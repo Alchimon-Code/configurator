@@ -75,6 +75,9 @@ def build_new():
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mc11', n=x['n'], a=x))
     for x in m11['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    ak = json.load(open(SRC + 'aksol_acc_items.json', encoding='utf-8'))  # sources/akel/parse_aksol_acc.py
+    for x in ak['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
