@@ -44,6 +44,9 @@ def build_new():
     ed = json.load(open(SRC + 'aksol_edm_items.json', encoding='utf-8'))  # sources/akel/parse_aksol_edm.py
     for x in ed['items']:
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='aksol_edm', n=x['desig'], a=x))
+    v55 = json.load(open(SRC + 'va55_nrtr_items.json', encoding='utf-8'))  # sources/akel/parse_va55_nrtr.py
+    for x in v55['items']:
+        items.append(dict(s=x['s'], pg=0, src=x['src'], c='va55_nrtr', n=x['n'], a=x))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -137,10 +140,17 @@ def to_item(x):
         return 'km', ', '.join(parts), a, flags
     if x['c'] == 'aksol_nr':
         a = x['a']
-        n = (f"Выключатель автоматический в литом корпусе {a['n']}, {a['poles']}, {a['cur']} А, "
+        n = (f"Выключатель автоматический в литом корпусе {a['n']}, {a['poles']}P, {a['cur']} А, "
              f"{a['icu']} кА, расцепитель НР, стационарный, АКЭЛ")
         p = {'series': 'ВА57-AKSOL НР (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': a['poles'],
              'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': 'НР', 'mount': 'С'}
+        return 'mccb', n, p, flags
+    if x['c'] == 'va55_nrtr':
+        a = x['a']
+        n = (f"Выключатель автоматический в литом корпусе {a['n']}, {a['poles']}P, {a['cur']} А, "
+             f"{a['icu']} кА, расцепитель {a['trip']}, стационарный, АКЭЛ")
+        p = {'series': 'ВА55 НР/ТР (АКЭЛ)', 'poles': a['poles'], 'cur': a['cur'],
+             'icu': f"{a['icu']} кА", 'trip': a['trip'], 'mount': 'С'}
         return 'mccb', n, p, flags
     if x['c'] == 'aksol_edm':
         a = x['a']
