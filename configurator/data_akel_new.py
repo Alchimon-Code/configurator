@@ -52,6 +52,11 @@ def build_new():
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='ba57_04', n=x['n'], a=x))
     for x in b57['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['n']} {x['desc']}".strip()))
+    msl = json.load(open(SRC + 'mcb_sl_items.json', encoding='utf-8'))  # sources/akel/parse_mcb_sl.py
+    for x in msl['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mcb_sl', n=x['s'], a=x))
+    for x in msl['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -85,7 +90,11 @@ def build_new():
 
 def url_for(src):
     import urllib.parse
-    return 'https://ak-el.ru/upload/pdf/' + urllib.parse.quote(src + '.pdf')
+    if src.endswith('.txt'):          # имя исходника .txt → ссылка на PDF с тем же именем без .txt
+        src = src[:-4]
+    if not src.endswith('.pdf'):
+        src = src + '.pdf'
+    return 'https://ak-el.ru/upload/pdf/' + urllib.parse.quote(src)
 
 
 if __name__ == '__main__':
@@ -164,6 +173,12 @@ def to_item(x):
         p = {'series': 'ВА57-AKSOL ЭДМ/РМП/ТМ (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': a['poles'],
              'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': a['trip'], 'mount': 'С'}
         return 'mccb', n, p, flags
+    if x['c'] == 'mcb_sl':
+        a = x['a']
+        n = (f"Выключатель автоматический модульный ВА47 MCB-SL {a['poles']}P {a['cur']} А "
+             f"({a['curve']}) 6 кА АКЭЛ")
+        p = {'series': 'MCB-SL (АКЭЛ)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'], 'icu': '6 кА'}
+        return 'mcb', n, p, flags
     if x['c'] == 'ba57_04':
         a = x['a']
         cur_s = str(a['cur']).replace('.', ',')

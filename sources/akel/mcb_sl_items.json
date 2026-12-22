@@ -1,0 +1,1452 @@
+{
+ "items": [
+  {
+   "s": "300001L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300002L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300003L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300004L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300005L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300006L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300007L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300008L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300009L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300010L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300011L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300012L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300013L",
+   "poles": 1,
+   "curve": "B",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300014L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300015L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300016L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300017L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300018L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300019L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300020L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300021L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300022L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300023L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300024L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300025L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300026L",
+   "poles": 2,
+   "curve": "B",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300027L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300028L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300029L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300030L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300031L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300032L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300033L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300034L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300035L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300036L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300037L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300038L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300039L",
+   "poles": 3,
+   "curve": "B",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300040L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300041L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300042L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300043L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300044L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300045L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300046L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300047L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300048L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300049L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300050L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300051L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300052L",
+   "poles": 4,
+   "curve": "B",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300053L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300054L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300055L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300056L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300057L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300058L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300059L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300060L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300061L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300062L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300063L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300064L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300065L",
+   "poles": 1,
+   "curve": "C",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300066L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300067L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300068L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300069L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300070L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300071L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300072L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300073L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300074L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300075L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300076L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300077L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300078L",
+   "poles": 2,
+   "curve": "C",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300079L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300080L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300081L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300082L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300083L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300084L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300085L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300086L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300087L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300088L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300089L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300090L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300091L",
+   "poles": 3,
+   "curve": "C",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300092L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300093L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300094L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300095L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300096L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300097L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300098L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300099L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300100L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300101L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300102L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300103L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300104L",
+   "poles": 4,
+   "curve": "C",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300105L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300106L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300107L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300108L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300109L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300110L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300111L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300112L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300113L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300114L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300115L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300116L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300117L",
+   "poles": 1,
+   "curve": "D",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300118L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300119L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300120L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300121L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300122L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300123L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300124L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300125L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300126L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300127L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300128L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300129L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300130L",
+   "poles": 2,
+   "curve": "D",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300131L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300132L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300133L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300134L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300135L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300136L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300137L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300138L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300139L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300140L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300141L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300142L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300143L",
+   "poles": 3,
+   "curve": "D",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300144L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 1,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300145L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 2,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300146L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 3,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300147L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 4,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300148L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 6,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300149L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 10,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300150L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 16,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300151L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 20,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300152L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 25,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300153L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 32,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300154L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 40,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300155L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 50,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "300156L",
+   "poles": 4,
+   "curve": "D",
+   "cur": 63,
+   "icu": 6,
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  }
+ ],
+ "acc": [
+  {
+   "s": "400550L",
+   "n": "ДК AX MCB-SL: Дополнительный контакт выключателей автоматических серии ВА47-MCB, 1CO/6A/240V/Чёрный",
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "400551L",
+   "n": "ДК AL MCB-SL: Вспомогательный контакт аварийного срабатывания выключателей ВА47-MCB, 1CO/6A/240V/Чёрный",
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "400552L",
+   "n": "HP SHT MCB-SL: Независимый расцепитель 110–415 VAC",
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "400553L",
+   "n": "PMH UVT MCB-SL: Расцепитель минимального/максимального напряжения 230 VAC",
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "400554L",
+   "n": "ДК AX+SHT MCB-SL: Доп. контакт + независимый расцепитель",
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "400555L",
+   "n": "ДК AX+UVT MCB-SL: Доп. контакт + расцепитель мин./макс. напряжения",
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  },
+  {
+   "s": "400556L",
+   "n": "ДК AXL MCB-SL: Комбинированный контакт выключателей автоматических серии ВА47-MCB",
+   "src": "BA47-MCB-S.pdf",
+   "pg": 5
+  }
+ ]
+}
