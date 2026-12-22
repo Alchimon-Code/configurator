@@ -31,6 +31,9 @@ for pi in range(28, 33):   # индекс страницы 0-based → стра�
         if m and pi + 1 in (29, 30):
             rec.update(poles=int(m.group(1)), cur=int(m.group(2)), coil=m.group(3))
             items.append(rec)
+        elif name.startswith('ВА47 MC-'):
+            # контакторы без слова «Контактор» в наименовании (стр. 31–33): уже в сборке через mc_new, в аксессуары не включаем
+            continue
         else:
             acc.append(rec)
 json.dump({'items': items, 'acc': acc, 'odd': odd}, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -88,6 +88,16 @@ def build_new():
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='va55_nreb', n=x['n'], a=x))
     for x in vn['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    me = json.load(open(SRC + 'mc_e_items.json', encoding='utf-8'))  # sources/akel/parse_mc_e.py
+    for x in me['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mc_e', n=x['model'], a=x))
+    for x in me['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    v8 = json.load(open(SRC + 'va55_800_items.json', encoding='utf-8'))  # sources/akel/parse_va55_800.py
+    for x in v8['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='va55_800', n=x['n'], a=x))
+    for x in v8['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -116,6 +126,9 @@ def build_new():
         if re.match(r'^(МП\d?|КАС|КСС|КСУ|НР|ДК|AX|AL|AXL)\b', n):
             accs.append(dict(base, n=n))
             continue
+    # старые извлечённые пары ВА47 MC-E ошибочно давали аксессуары (418950–418967) как контакторы — убираем
+    acc_s = {a['s'] for a in accs}
+    items = [i for i in items if not (i['c'] == 'mc_new' and i['s'] in acc_s and i.get('src') == 'ВА47_MC-E_07.2026')]
     return items, accs
 
 
@@ -226,6 +239,17 @@ def to_item(x):
              'cur': a['cur'], 'trip': a['trip'], 'mount': 'С'}
         if a['icu']: p['icu'] = f"{a['icu']} кА"
         return 'mccb', n, p, flags
+    if x['c'] == 'va55_800':
+        a = x['a']
+        n = (f"Выключатель автоматический в литом корпусе {a['n']}, 3P, {a['cur']} А, {a['icu']} кА, "
+             f"800 VAC, расцепитель {a['trip']}, стационарный, АКЭЛ")
+        p = {'series': f"ВА55-800VAC {a['frame']}AF (АКЭЛ)", 'frame': f"{a['frame']}AF", 'poles': '3P',
+             'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': a['trip'], 'mount': 'С'}
+        return 'mccb', n, p, flags
+    if x['c'] == 'mc_e':
+        a = x['a']
+        n = (f"Контактор {x['n']}, 3P, 1НО+1НЗ, {a['cur']} А, катушка 220VAC, АКЭЛ")
+        return 'km', n, {'series': 'MC-E (АКЭЛ)', 'poles': '3P', 'cur': a['cur'], 'coil': '220VAC'}, flags
     if x['c'] == 'mt_f':
         a = x['a']
         n = f"Реле тепловое {a['n']}, уставка {a['range']}, версия контакторов F AD, АКЭЛ"
