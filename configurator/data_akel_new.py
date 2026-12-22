@@ -67,6 +67,9 @@ def build_new():
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='va55_30hp', n=x['n'], a=x))
     for x in v30['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    mf = json.load(open(SRC + 'mc_f_items.json', encoding='utf-8'))  # sources/akel/parse_mc_f.py
+    for x in mf['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mc_f', n=x['model'], a=x))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -191,6 +194,13 @@ def to_item(x):
         p = {'series': 'ВА55-30 НР 100AF (АКЭЛ)', 'frame': '100AF', 'poles': a['poles'], 'cur': a['cur'],
              'icu': f'{icu} кА', 'trip': 'НР', 'mount': 'С'}
         return 'mccb', n, p, flags
+    if x['c'] == 'mc_f':
+        a = x['a']
+        fix = ' с электромагнитной фиксацией' if a['fix'] else ''
+        n = (f"Контактор {a['model']}, 3P, {a['cur']} А, катушка {a['coil']}{fix}, "
+             f"винтовые клеммы, АКЭЛ")
+        p = {'series': 'MC-F (АКЭЛ)', 'poles': '3P', 'cur': a['cur'], 'coil': a['coil']}
+        return 'km', n, p, flags
     if x['c'] == 'hbsol_m':
         a = x['a']
         n = (f"Выключатель автоматический модульный HBSOL-M {a['poles']}P {a['cur']} А "

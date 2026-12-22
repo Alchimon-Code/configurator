@@ -1,0 +1,545 @@
+{
+ "items": [
+  {
+   "s": "477100",
+   "model": "BA47-MC-115FL M7",
+   "cur": 115,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477101",
+   "model": "BA47-MC-115FL Z7",
+   "cur": 115,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477102",
+   "model": "BA47-MC-150FL M7",
+   "cur": 150,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477103",
+   "model": "BA47-MC-150FL Z7",
+   "cur": 150,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477104",
+   "model": "BA47-MC-185FL M7",
+   "cur": 185,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477105",
+   "model": "BA47-MC-185FL Z7",
+   "cur": 185,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477106",
+   "model": "BA47-MC-225FL M7",
+   "cur": 225,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477107",
+   "model": "BA47-MC-225FL Z7",
+   "cur": 225,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477108",
+   "model": "BA47-MC-265FL M7",
+   "cur": 265,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477109",
+   "model": "BA47-MC-265FL Z7",
+   "cur": 265,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477110",
+   "model": "BA47-MC-330FL M7",
+   "cur": 330,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477111",
+   "model": "BA47-MC-330FL Z7",
+   "cur": 330,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477112",
+   "model": "BA47-MC-400FL M7",
+   "cur": 400,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477113",
+   "model": "BA47-MC-400FL Z7",
+   "cur": 400,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477114",
+   "model": "BA47-MC-500FL M7",
+   "cur": 500,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477115",
+   "model": "BA47-MC-500FL Z7",
+   "cur": 500,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477116",
+   "model": "BA47-MC-630FL M7",
+   "cur": 630,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477117",
+   "model": "BA47-MC-630FL Z7",
+   "cur": 630,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477118",
+   "model": "BA47-MC-800FL M7",
+   "cur": 800,
+   "coil": "220VAC/DC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477119",
+   "model": "BA47-MC-800FL Z7",
+   "cur": 800,
+   "coil": "110VDC",
+   "fix": true,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 14
+  },
+  {
+   "s": "477120",
+   "model": "BA47-MC-115F M7",
+   "cur": 115,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477121",
+   "model": "BA47-MC-115F MD",
+   "cur": 115,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477122",
+   "model": "BA47-MC-115F KUE",
+   "cur": 115,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477123",
+   "model": "BA47-MC-115F BNE",
+   "cur": 115,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477124",
+   "model": "BA47-MC-150F M7",
+   "cur": 150,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477125",
+   "model": "BA47-MC-150F MD",
+   "cur": 150,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477126",
+   "model": "BA47-MC-150F KUE",
+   "cur": 150,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477127",
+   "model": "BA47-MC-150F BNE",
+   "cur": 150,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477128",
+   "model": "BA47-MC-185F M7",
+   "cur": 185,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477129",
+   "model": "BA47-MC-185F MD",
+   "cur": 185,
+   "coil": "110VDC/220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477130",
+   "model": "BA47-MC-185F KUE",
+   "cur": 185,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477131",
+   "model": "BA47-MC-185F BNE",
+   "cur": 185,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477132",
+   "model": "BA47-MC-225F M7",
+   "cur": 225,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477133",
+   "model": "BA47-MC-225F MD",
+   "cur": 225,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477134",
+   "model": "BA47-MC-225F KUE",
+   "cur": 225,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477135",
+   "model": "BA47-MC-225F BNE",
+   "cur": 225,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477136",
+   "model": "BA47-MC-265F M7",
+   "cur": 265,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477137",
+   "model": "BA47-MC-265F MD",
+   "cur": 265,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477138",
+   "model": "BA47-MC-265F KUE",
+   "cur": 265,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477139",
+   "model": "BA47-MC-265F BNE",
+   "cur": 265,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477140",
+   "model": "BA47-MC-330F M7",
+   "cur": 330,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477141",
+   "model": "BA47-MC-330F MD",
+   "cur": 330,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477142",
+   "model": "BA47-MC-330F KUE",
+   "cur": 330,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477143",
+   "model": "BA47-MC-330F BNE",
+   "cur": 330,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477144",
+   "model": "BA47-MC-400F M7",
+   "cur": 400,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477145",
+   "model": "BA47-MC-400F MD",
+   "cur": 400,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477146",
+   "model": "BA47-MC-400F KUE",
+   "cur": 400,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477147",
+   "model": "BA47-MC-400F BNE",
+   "cur": 400,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477148",
+   "model": "BA47-MC-500F M7",
+   "cur": 500,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477149",
+   "model": "BA47-MC-500F MD",
+   "cur": 500,
+   "coil": "24-60 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477150",
+   "model": "BA47-MC-500F KUE",
+   "cur": 500,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477151",
+   "model": "BA47-MC-500F BNE",
+   "cur": 500,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477152",
+   "model": "BA47-MC-630F M7",
+   "cur": 630,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477153",
+   "model": "BA47-MC-630F MD",
+   "cur": 630,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477154",
+   "model": "BA47-MC-630F KUE",
+   "cur": 630,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477155",
+   "model": "BA47-MC-630F BNE",
+   "cur": 630,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477156",
+   "model": "BA47-MC-800F M7",
+   "cur": 800,
+   "coil": "220-230 AC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477157",
+   "model": "BA47-MC-800F MD",
+   "cur": 800,
+   "coil": "220VDC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477158",
+   "model": "BA47-MC-800F KUE",
+   "cur": 800,
+   "coil": "100-250 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  },
+  {
+   "s": "477159",
+   "model": "BA47-MC-800F BNE",
+   "cur": 800,
+   "coil": "48-132 AC/DC",
+   "fix": false,
+   "src": "BA47-MC-F_07.2026",
+   "pg": 15
+  }
+ ],
+ "acc": []
+}
