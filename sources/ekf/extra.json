@@ -1,0 +1,37 @@
+{
+ "ctr-s-50-220": {
+  "vendor_code": "ctr-s-50-220",
+  "name": "Контактор КМЭ-3 50А 1NO+1NC 230В AC EKF",
+  "status": "Регулярная",
+  "price": 3530,
+  "slug": "kontaktor-kme-malogabaritnyj-50a-220v-no-nc-ekf-proxima"
+ },
+ "ctr-s-95-220": {
+  "vendor_code": "ctr-s-95-220",
+  "name": "Контактор КМЭ-3 95А 1NO+1NC 230В AC EKF",
+  "status": "Регулярная",
+  "price": 4943,
+  "slug": "kontaktor-kme-malogabaritnyj-95a-220v-no-nc-ekf-proxima"
+ },
+ "acb-45-uvr-3200-6300-230ac": {
+  "vendor_code": "acb-45-uvr-3200-6300-230ac",
+  "name": "Расцепитель минимального напряжения ВА-45 3200-6300 типоразмеры 230В AC EKF",
+  "status": "Регулярная",
+  "price": 21763,
+  "slug": "rascepitel-minimalnogo-napryazheniya-va-45-3200-6300-tiporazmery-230v-ac-ekf"
+ },
+ "acb-45-uvr-3200-6300-400ac": {
+  "vendor_code": "acb-45-uvr-3200-6300-400ac",
+  "name": "Расцепитель минимального напряжения ВА-45 3200-6300 типоразмеры 400В AC EKF",
+  "status": "Регулярная",
+  "price": 21763,
+  "slug": "rascepitel-minimalnogo-napryazheniya-va-45-3200-6300-tiporazmery-400v-ac-ekf"
+ },
+ "mccb99-400-250m": {
+  "vendor_code": "mccb99-400-250m",
+  "name": "Выключатель автоматический в литом корпусе ВА-99М 400/250А 3P 10In 42кА с термомагнитным расцепителем EKF",
+  "status": "Регулярная",
+  "price": 18663,
+  "slug": "vyklyuchatel-avtomaticheskij-va-99m-400-250a-3p-42ka-ekf-proxima"
+ }
+}

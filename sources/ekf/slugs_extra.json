@@ -1,0 +1,1199 @@
+{
+ "mccb99m-100-cd2-24dc": {
+  "vendor_code": "mccb99m-100-cd2-24dc",
+  "name": "Привод моторный для ВА-99М 100 DC 24В EKF",
+  "status": "Заказная",
+  "price": 33322,
+  "slug": "motornyj-privod-cd2-24v-dc-va-99m-100-ekf"
+ },
+ "mccb99m-100-sht-400ac": {
+  "vendor_code": "mccb99m-100-sht-400ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 100 AC 400В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1226,
+  "slug": "nezavisimyj-rascepitel-400v-as-va-99m-100-ekf"
+ },
+ "mccb99m-100-sht-110dc": {
+  "vendor_code": "mccb99m-100-sht-110dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 100 DC 110В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 2019,
+  "slug": "nezavisimyj-rascepitel-110v-dc-va-99m-100-ekf"
+ },
+ "mccb99m-100-cd2-230ac": {
+  "vendor_code": "mccb99m-100-cd2-230ac",
+  "name": "Привод моторный для ВА-99М 100 AC 230В EKF",
+  "status": "Регулярная",
+  "price": 18131,
+  "slug": "motornyj-privod-cd2-230b-as-va-99m-100-ekf"
+ },
+ "mccb99m-100-pin-3f": {
+  "vendor_code": "mccb99m-100-pin-3f",
+  "name": "Панель втычная для ВА-99М 100 переднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 5154,
+  "slug": "panel-vtychnaya-dlya-va-99m-100-perednego-prisoedineniya-ekf"
+ },
+ "mccb99m-100-ocp-k2": {
+  "vendor_code": "mccb99m-100-ocp-k2",
+  "name": "Внешние выводы для ВА-99М 100 (6 шт.) EKF",
+  "status": "Регулярная",
+  "price": 1273,
+  "slug": "komplekt-plastin-soedinitelny-dlya-va-99m-100-6-sht-ekf"
+ },
+ "mccb99m-100-cs1": {
+  "vendor_code": "mccb99m-100-cs1",
+  "name": "Ручной поворотный привод для ВА-99М 100 прямой EKF",
+  "status": "Регулярная",
+  "price": 3122,
+  "slug": "ruchnoj-povorotnyj-privod-cs1-va-99m-100-ekf"
+ },
+ "mccb99m-a-002": {
+  "vendor_code": "mccb99m-a-002",
+  "name": "Контакт сигнальный (AL) для ВА-99М 100 левый EKF",
+  "status": "Регулярная",
+  "price": 573,
+  "slug": "avarijnyj-kontakt-k-va-99m-100-ekf-proxima"
+ },
+ "mccb99m-a-008": {
+  "vendor_code": "mccb99m-a-008",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 100 левый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1014,
+  "slug": "avarijnyj-dop-kontakt-k-va-99m-100-ekf-proxima"
+ },
+ "mccb99m-a-020": {
+  "vendor_code": "mccb99m-a-020",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 100 AC 400В правый с клеммной колодкой EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 901,
+  "slug": "nezavisimyj-rascepitel-400v-as-k-va-99m-100-ekf-proxima"
+ },
+ "mccb99m-100-pin-3r": {
+  "vendor_code": "mccb99m-100-pin-3r",
+  "name": "Панель втычная для ВА-99М 100 заднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 5154,
+  "slug": "panel-vtychnaya-dlya-va-99m-100-zadnego-prisoedineniya-ekf"
+ },
+ "mccb99m-100-alax-w": {
+  "vendor_code": "mccb99m-100-alax-w",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 100 левый с проводами EKF",
+  "status": "Заказная",
+  "price": 1035,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-s-provodami-va-99m-100-ekf"
+ },
+ "mccb99m-100-sht-220dc": {
+  "vendor_code": "mccb99m-100-sht-220dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 100 DC 220В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 2019,
+  "slug": "nezavisimyj-rascepitel-220v-dc-va-99m-100-ekf"
+ },
+ "mccb99m-a-038": {
+  "vendor_code": "mccb99m-a-038",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 100 левый EKF",
+  "status": "Регулярная",
+  "price": 640,
+  "slug": "dopolnitelnyj-kontakt-k-va-99m-100-ekf-proxima"
+ },
+ "mccb99m-100-ax": {
+  "vendor_code": "mccb99m-100-ax",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 100 левый EKF",
+  "status": "Регулярная",
+  "price": 640,
+  "slug": "dopolnitelnyj-kontakt-va-99m-100-ekf"
+ },
+ "mccb99m-a-045": {
+  "vendor_code": "mccb99m-a-045",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 100 AC 230В правый EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 2569,
+  "slug": "rascepitel-minimalnogo-napryazheniya-k-230v-ac-va-99m-100-ekf-proxima"
+ },
+ "mccb99m-100-cd2-220dc": {
+  "vendor_code": "mccb99m-100-cd2-220dc",
+  "name": "Привод моторный для ВА-99М 100 DC 220В EKF",
+  "status": "Заказная",
+  "price": 29156,
+  "slug": "motornyj-privod-cd2-220v-dc-va-99m-100-ekf"
+ },
+ "mccb99m-100-uvt-230ac": {
+  "vendor_code": "mccb99m-100-uvt-230ac",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 100 AC 230В правый EKF",
+  "status": "Регулярная",
+  "price": 2517,
+  "slug": "rascepitel-minimalnogo-napryazheniya-230v-ac-va-99m-100-ekf"
+ },
+ "mccb99m-100-alax": {
+  "vendor_code": "mccb99m-100-alax",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 100 левый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1035,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-va-99m-100-ekf"
+ },
+ "mccb99m-100-mil-3p": {
+  "vendor_code": "mccb99m-100-mil-3p",
+  "name": "Механическая взаимная блокировка для ВА-99М 100 3P EKF",
+  "status": "Регулярная",
+  "price": 4366,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3p-va-99m-100-ekf"
+ },
+ "mccb99m-100-sht-230ac-w": {
+  "vendor_code": "mccb99m-100-sht-230ac-w",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 100 AC 230В правый с проводами EKF",
+  "status": "Регулярная",
+  "price": 1226,
+  "slug": "nezavisimyj-rascepitel-230v-as-s-provodami-va-99m-100-ekf"
+ },
+ "mccb99m-100-sht-230ac": {
+  "vendor_code": "mccb99m-100-sht-230ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 100 AC 230В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1226,
+  "slug": "nezavisimyj-rascepitel-230v-as-va-99m-100-ekf"
+ },
+ "mccb99m-100-al": {
+  "vendor_code": "mccb99m-100-al",
+  "name": "Контакт сигнальный (AL) для ВА-99М 100 левый EKF",
+  "status": "Регулярная",
+  "price": 584,
+  "slug": "avarijnyj-kontakt-va-99m-100-ekf"
+ },
+ "mccb99m-250-al": {
+  "vendor_code": "mccb99m-250-al",
+  "name": "Контакт сигнальный (AL) для ВА-99М 250 левый EKF",
+  "status": "Регулярная",
+  "price": 968,
+  "slug": "avarijnyj-kontakt-va-99m-250-ekf"
+ },
+ "mccb99m-250-sht-230ac-w": {
+  "vendor_code": "mccb99m-250-sht-230ac-w",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 250 AC 230В правый с проводами EKF",
+  "status": "Регулярная",
+  "price": 1742,
+  "slug": "nezavisimyj-rascepitel-230v-as-s-provodami-va-99m-250-ekf"
+ },
+ "mccb99m-250-pin-3f": {
+  "vendor_code": "mccb99m-250-pin-3f",
+  "name": "Панель втычная для ВА-99М 250 переднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 11614,
+  "slug": "panel-vtychnaya-dlya-va-99m-250-perednego-prisoedineniya-ekf"
+ },
+ "mccb99m-250-cd2-24dc": {
+  "vendor_code": "mccb99m-250-cd2-24dc",
+  "name": "Привод моторный для ВА-99М 250 DC 24В EKF",
+  "status": "Заказная",
+  "price": 44477,
+  "slug": "motornyj-privod-cd2-24v-dc-va-99m-250-ekf"
+ },
+ "mccb99m-250-sht-220dc": {
+  "vendor_code": "mccb99m-250-sht-220dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 250 DC 220В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 3058,
+  "slug": "nezavisimyj-rascepitel-220v-dc-va-99m-250-ekf"
+ },
+ "mccb99m-250-sht-400ac": {
+  "vendor_code": "mccb99m-250-sht-400ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 250 AC 400В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1742,
+  "slug": "nezavisimyj-rascepitel-400v-as-va-99m-250-ekf"
+ },
+ "mccb99m-250-uvt-230ac": {
+  "vendor_code": "mccb99m-250-uvt-230ac",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 250 AC 230В правый EKF",
+  "status": "Регулярная",
+  "price": 2003,
+  "slug": "rascepitel-minimalnogo-napryazheniya-230v-ac-va-99m-250-ekf"
+ },
+ "mccb99m-a-003": {
+  "vendor_code": "mccb99m-a-003",
+  "name": "Контакт сигнальный (AL) для ВА-99М 250 правый EKF",
+  "status": "Регулярная",
+  "price": 855,
+  "slug": "avarijnyj-kontakt-k-va-99m-250-ekf-proxima"
+ },
+ "mccb99m-a-009": {
+  "vendor_code": "mccb99m-a-009",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 250 левый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1444,
+  "slug": "avarijnyj-dop-kontakt-k-va-99m-250-ekf-proxima"
+ },
+ "mccb99m-250-cd2-220dc": {
+  "vendor_code": "mccb99m-250-cd2-220dc",
+  "name": "Привод моторный для ВА-99М 250 DC 220В EKF",
+  "status": "Заказная",
+  "price": 40029,
+  "slug": "motornyj-privod-cd2-220v-dc-va-99m-250-ekf"
+ },
+ "mccb99m-a-021": {
+  "vendor_code": "mccb99m-a-021",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 250 AC 400В правый с клеммной колодкой EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 1430,
+  "slug": "nezavisimyj-rascepitel-400v-as-k-va-99m-250-ekf-proxima"
+ },
+ "mccb99m-a-039": {
+  "vendor_code": "mccb99m-a-039",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 250 левый EKF",
+  "status": "Регулярная",
+  "price": 1101,
+  "slug": "dopolnitelnyj-kontakt-k-va-99m-250-ekf-proxima"
+ },
+ "mccb99m-250-ax": {
+  "vendor_code": "mccb99m-250-ax",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 250 левый EKF",
+  "status": "Регулярная",
+  "price": 1123,
+  "slug": "dopolnitelnyj-kontakt-va-99m-250-ekf"
+ },
+ "mccb99m-a-046": {
+  "vendor_code": "mccb99m-a-046",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 250 AC 230В правый EKF",
+  "status": "Регулярная",
+  "price": 1858,
+  "slug": "rascepitel-minimalnogo-napryazheniya-k-230v-ac-va-99m-250-ekf-proxima"
+ },
+ "mccb99m-250-cd2-230ac": {
+  "vendor_code": "mccb99m-250-cd2-230ac",
+  "name": "Привод моторный для ВА-99М 250 AC 230В EKF",
+  "status": "Регулярная",
+  "price": 21757,
+  "slug": "motornyj-privod-cd2-230b-as-va-99m-250-ekf"
+ },
+ "mccb99m-250-alax": {
+  "vendor_code": "mccb99m-250-alax",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 250 левый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1848,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-va-99m-250-ekf"
+ },
+ "mccb99m-250-alax-w": {
+  "vendor_code": "mccb99m-250-alax-w",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 250 левый с проводами EKF",
+  "status": "Регулярная",
+  "price": 1848,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-s-provodami-va-99m-250-ekf"
+ },
+ "mccb99m-250-pin-3r": {
+  "vendor_code": "mccb99m-250-pin-3r",
+  "name": "Панель втычная для ВА-99М 250 заднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 8768,
+  "slug": "panel-vtychnaya-dlya-va-99m-250-zadnego-prisoedineniya-ekf"
+ },
+ "mccb99m-250-cs1": {
+  "vendor_code": "mccb99m-250-cs1",
+  "name": "Ручной поворотный привод для ВА-99М 250 прямой EKF",
+  "status": "Регулярная",
+  "price": 3711,
+  "slug": "ruchnoj-povorotnyj-privod-cs1-va-99m-250-ekf"
+ },
+ "mccb99m-250-mil-3p": {
+  "vendor_code": "mccb99m-250-mil-3p",
+  "name": "Механическая взаимная блокировка для ВА-99М 250 3P EKF",
+  "status": "Регулярная",
+  "price": 4563,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3p-va-99m-250-ekf"
+ },
+ "mccb99m-250-sht-230ac": {
+  "vendor_code": "mccb99m-250-sht-230ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 250 AC 230В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 1742,
+  "slug": "nezavisimyj-rascepitel-230v-as-va-99m-250-ekf"
+ },
+ "mccb99m-250-sht-110dc": {
+  "vendor_code": "mccb99m-250-sht-110dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 250 DC 110В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 3058,
+  "slug": "nezavisimyj-rascepitel-110v-dc-va-99m-250-ekf"
+ },
+ "mccb99m-400-uvt-230ac": {
+  "vendor_code": "mccb99m-400-uvt-230ac",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 400 AC 230В правый EKF",
+  "status": "Регулярная",
+  "price": 2588,
+  "slug": "rascepitel-minimalnogo-napryazheniya-230v-ac-va-99m-400-ekf"
+ },
+ "mccb99m-400-al": {
+  "vendor_code": "mccb99m-400-al",
+  "name": "Контакт сигнальный (AL) для ВА-99М 400 левый EKF",
+  "status": "Регулярная",
+  "price": 1234,
+  "slug": "avarijnyj-kontakt-va-99m-400-ekf"
+ },
+ "mccb99m-400-pin-3r": {
+  "vendor_code": "mccb99m-400-pin-3r",
+  "name": "Панель втычная для ВА-99М 400 заднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 16145,
+  "slug": "panel-vtychnaya-dlya-va-99m-400-zadnego-prisoedineniya-ekf"
+ },
+ "mccb99m-400-sht-230ac": {
+  "vendor_code": "mccb99m-400-sht-230ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 400 AC 230В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 2498,
+  "slug": "nezavisimyj-rascepitel-230v-as-va-99m-400-ekf"
+ },
+ "mccb99m-400-cd2-230ac": {
+  "vendor_code": "mccb99m-400-cd2-230ac",
+  "name": "Привод моторный для ВА-99М 400 AC 230В EKF",
+  "status": "Регулярная",
+  "price": 30014,
+  "slug": "motornyj-privod-cd2-230b-as-va-99m-400-ekf"
+ },
+ "mccb99m-a-004": {
+  "vendor_code": "mccb99m-a-004",
+  "name": "Контакт сигнальный (AL) для ВА-99М 400 левый EKF",
+  "status": "Регулярная",
+  "price": 1234,
+  "slug": "avarijnyj-kontakt-k-va-99m-400-ekf-proxima"
+ },
+ "mccb99m-a-022": {
+  "vendor_code": "mccb99m-a-022",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 400 AC 400В правый с клеммной колодкой EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 2328,
+  "slug": "nezavisimyj-rascepitel-400v-as-k-va-99m-400-ekf-proxima"
+ },
+ "mccb99m-400-sht-230ac-w": {
+  "vendor_code": "mccb99m-400-sht-230ac-w",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 400 AC 230В правый с проводами EKF",
+  "status": "Регулярная",
+  "price": 2548,
+  "slug": "nezavisimyj-rascepitel-230v-as-s-provodami-va-99m-400-ekf"
+ },
+ "mccb99m-400-dod-3f": {
+  "vendor_code": "mccb99m-400-dod-3f",
+  "name": "Панель выкатная для ВА-99М 400 переднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 56930,
+  "slug": "panel-vykatnaya-dlya-va-99m-400-perednego-prisoedineniya-ekf"
+ },
+ "mccb99m-a-047": {
+  "vendor_code": "mccb99m-a-047",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 400 AC 230В правый EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 2588,
+  "slug": "rascepitel-minimalnogo-napryazheniya-k-230v-ac-va-99m-400-ekf-proxima"
+ },
+ "mccb99m-400-alax": {
+  "vendor_code": "mccb99m-400-alax",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 400 левый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 2078,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-va-99m-400-ekf"
+ },
+ "mccb99m-a-127": {
+  "vendor_code": "mccb99m-a-127",
+  "name": "Ручной поворотный привод для ВА-99М 400 эксцентрик EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 4632,
+  "slug": "ruchnoj-povorotnyj-privod-ekscentrikom-k-va-99m-400-ekf-proxima"
+ },
+ "mccb99m-a-157": {
+  "vendor_code": "mccb99m-a-157",
+  "name": "Механическая взаимная блокировка для ВА-99М 400 3P EKF",
+  "status": "Регулярная",
+  "price": 6388,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3r-va-99m-400-ekf-proxima"
+ },
+ "mccb99m-400-sht-110dc": {
+  "vendor_code": "mccb99m-400-sht-110dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 400 DC 110В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 7612,
+  "slug": "nezavisimyj-rascepitel-110v-dc-va-99m-400-ekf"
+ },
+ "mccb99m-400-sht-400ac": {
+  "vendor_code": "mccb99m-400-sht-400ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 400 AC 400В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 3066,
+  "slug": "nezavisimyj-rascepitel-400v-as-va-99m-400-ekf"
+ },
+ "mccb99m-400-dod-3r": {
+  "vendor_code": "mccb99m-400-dod-3r",
+  "name": "Панель выкатная для ВА-99М 400 заднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 25923,
+  "slug": "panel-vykatnaya-dlya-va-99m-400-zadnego-prisoedineniya-ekf"
+ },
+ "mccb99m-400-ax": {
+  "vendor_code": "mccb99m-400-ax",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 400 левый EKF",
+  "status": "Регулярная",
+  "price": 1227,
+  "slug": "dopolnitelnyj-kontakt-va-99m-400-ekf"
+ },
+ "mccb99m-400-sht-220dc": {
+  "vendor_code": "mccb99m-400-sht-220dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 400 DC 220В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 7612,
+  "slug": "nezavisimyj-rascepitel-220v-dc-va-99m-400-ekf"
+ },
+ "mccb99m-400-pin-3f": {
+  "vendor_code": "mccb99m-400-pin-3f",
+  "name": "Панель втычная для ВА-99М 400 переднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 18392,
+  "slug": "panel-vtychnaya-dlya-va-99m-400-perednego-prisoedineniya-ekf"
+ },
+ "mccb99m-400-cd2-24dc": {
+  "vendor_code": "mccb99m-400-cd2-24dc",
+  "name": "Привод моторный для ВА-99М 400 DC 24В EKF",
+  "status": "Заказная",
+  "price": 49982,
+  "slug": "motornyj-privod-cd2-24v-dc-va-99m-400-ekf"
+ },
+ "mccb99m-400-cd2-220dc": {
+  "vendor_code": "mccb99m-400-cd2-220dc",
+  "name": "Привод моторный для ВА-99М 400 DC 220В EKF",
+  "status": "Заказная",
+  "price": 44984,
+  "slug": "motornyj-privod-cd2-220v-dc-va-99m-400-ekf"
+ },
+ "mccb99m-400-cs1": {
+  "vendor_code": "mccb99m-400-cs1",
+  "name": "Ручной поворотный привод для ВА-99М 400 прямой EKF",
+  "status": "Регулярная",
+  "price": 4632,
+  "slug": "ruchnoj-povorotnyj-privod-cs1-va-99m-400-ekf"
+ },
+ "mccb99m-400-alax-w": {
+  "vendor_code": "mccb99m-400-alax-w",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 400 левый с проводами EKF",
+  "status": "Регулярная",
+  "price": 2078,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-s-provodami-va-99m-400-ekf"
+ },
+ "mccb99m-400-mil-3p": {
+  "vendor_code": "mccb99m-400-mil-3p",
+  "name": "Механическая взаимная блокировка для ВА-99М 400 3P EKF",
+  "status": "Регулярная",
+  "price": 6767,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3p-va-99m-400-ekf"
+ },
+ "mccb99m-630-alax": {
+  "vendor_code": "mccb99m-630-alax",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 630 левый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 2802,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-va-99m-630-ekf"
+ },
+ "mccb99m-630-cd2-24dc": {
+  "vendor_code": "mccb99m-630-cd2-24dc",
+  "name": "Привод моторный для ВА-99М 630 DC 24В EKF",
+  "status": "Заказная",
+  "price": 53879,
+  "slug": "motornyj-privod-cd2-24v-dc-va-99m-630-ekf"
+ },
+ "mccb99m-630-sht-400ac": {
+  "vendor_code": "mccb99m-630-sht-400ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 630 AC 400В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 3297,
+  "slug": "nezavisimyj-rascepitel-400v-as-va-99m-630-ekf"
+ },
+ "mccb99m-630-pin-3r": {
+  "vendor_code": "mccb99m-630-pin-3r",
+  "name": "Панель втычная для ВА-99М 630 заднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 27956,
+  "slug": "panel-vtychnaya-dlya-va-99m-630-zadnego-prisoedineniya-ekf"
+ },
+ "mccb99m-630-uvt-230ac": {
+  "vendor_code": "mccb99m-630-uvt-230ac",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 630 AC 230В правый EKF",
+  "status": "Регулярная",
+  "price": 5297,
+  "slug": "rascepitel-minimalnogo-napryazheniya-230v-ac-va-99m-630-ekf"
+ },
+ "mccb99m-a-005": {
+  "vendor_code": "mccb99m-a-005",
+  "name": "Контакт сигнальный (AL) для ВА-99М 630 левый EKF",
+  "status": "Регулярная",
+  "price": 1572,
+  "slug": "avarijnyj-kontakt-k-va-99m-630-ekf-proxima"
+ },
+ "mccb99m-a-023": {
+  "vendor_code": "mccb99m-a-023",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 630 AC 400В правый с клеммной колодкой EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 3297,
+  "slug": "nezavisimyj-rascepitel-400v-as-k-va-99m-630-ekf-proxima"
+ },
+ "mccb99m-a-041": {
+  "vendor_code": "mccb99m-a-041",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 630 левый EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 1576,
+  "slug": "dopolnitelnyj-kontakt-k-va-99m-630-ekf-proxima"
+ },
+ "mccb99m-a-048": {
+  "vendor_code": "mccb99m-a-048",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 630 AC 230В правый EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 4030,
+  "slug": "rascepitel-minimalnogo-napryazheniya-k-230v-ac-va-99m-630-ekf-proxima"
+ },
+ "mccb99m-630-mil-3p": {
+  "vendor_code": "mccb99m-630-mil-3p",
+  "name": "Механическая взаимная блокировка для ВА-99М 630 3P EKF",
+  "status": "Регулярная",
+  "price": 5284,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3p-va-99m-630-ekf"
+ },
+ "mccb99m-a-128": {
+  "vendor_code": "mccb99m-a-128",
+  "name": "Ручной поворотный привод для ВА-99М 630 эксцентрик EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 5155,
+  "slug": "ruchnoj-povorotnyj-privod-ekscentrikom-k-va-99m-630-ekf-proxima"
+ },
+ "mccb99m-630-sht-110dc": {
+  "vendor_code": "mccb99m-630-sht-110dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 630 DC 110В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 7707,
+  "slug": "nezavisimyj-rascepitel-110v-dc-va-99m-630-ekf"
+ },
+ "mccb99m-630-sht-230ac": {
+  "vendor_code": "mccb99m-630-sht-230ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 630 AC 230В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 3354,
+  "slug": "nezavisimyj-rascepitel-230v-as-va-99m-630-ekf"
+ },
+ "mccb99m-630-dod-3f": {
+  "vendor_code": "mccb99m-630-dod-3f",
+  "name": "Панель выкатная для ВА-99М 630 переднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 34024,
+  "slug": "panel-vykatnaya-dlya-va-99m-630-perednego-prisoedineniya-ekf"
+ },
+ "mccb99m-630-ax": {
+  "vendor_code": "mccb99m-630-ax",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 630 левый EKF",
+  "status": "Регулярная",
+  "price": 1576,
+  "slug": "dopolnitelnyj-kontakt-va-99m-630-ekf"
+ },
+ "mccb99m-a-158": {
+  "vendor_code": "mccb99m-a-158",
+  "name": "Механическая взаимная блокировка для ВА-99М 630 3P EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 6824,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3r-va-99m-630-ekf-proxima"
+ },
+ "mccb99m-630-sht-220dc": {
+  "vendor_code": "mccb99m-630-sht-220dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 630 DC 220В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 7707,
+  "slug": "nezavisimyj-rascepitel-220v-dc-va-99m-630-ekf"
+ },
+ "mccb99m-630-al": {
+  "vendor_code": "mccb99m-630-al",
+  "name": "Контакт сигнальный (AL) для ВА-99М 630 левый EKF",
+  "status": "Регулярная",
+  "price": 1572,
+  "slug": "avarijnyj-kontakt-va-99m-630-ekf"
+ },
+ "mccb99m-630-alax-w": {
+  "vendor_code": "mccb99m-630-alax-w",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 630 левый с проводами EKF",
+  "status": "Заказная",
+  "price": 2802,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-s-provodami-va-99m-630-ekf"
+ },
+ "mccb99m-630-pin-3f": {
+  "vendor_code": "mccb99m-630-pin-3f",
+  "name": "Панель втычная для ВА-99М 630 переднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 30697,
+  "slug": "panel-vtychnaya-dlya-va-99m-630-perednego-prisoedineniya-ekf"
+ },
+ "mccb99m-630-dod-3r": {
+  "vendor_code": "mccb99m-630-dod-3r",
+  "name": "Панель выкатная для ВА-99М 630 заднего присоединения EKF",
+  "status": "Регулярная",
+  "price": 34024,
+  "slug": "panel-vykatnaya-dlya-va-99m-630-zadnego-prisoedineniya-ekf"
+ },
+ "mccb99m-630-cd2-220dc": {
+  "vendor_code": "mccb99m-630-cd2-220dc",
+  "name": "Привод моторный для ВА-99М 630 DC 220В EKF",
+  "status": "Заказная",
+  "price": 48491,
+  "slug": "motornyj-privod-cd2-220v-dc-va-99m-630-ekf"
+ },
+ "mccb99m-630-sht-230ac-w": {
+  "vendor_code": "mccb99m-630-sht-230ac-w",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 630 AC 230В правый с проводами EKF",
+  "status": "Регулярная",
+  "price": 3354,
+  "slug": "nezavisimyj-rascepitel-230v-as-s-provodami-va-99m-630-ekf"
+ },
+ "mccb99m-630-cs1": {
+  "vendor_code": "mccb99m-630-cs1",
+  "name": "Ручной поворотный привод для ВА-99М 630 прямой EKF",
+  "status": "Регулярная",
+  "price": 5273,
+  "slug": "ruchnoj-povorotnyj-privod-cs1-va-99m-630-ekf"
+ },
+ "mccb99m-630-cd2-230ac": {
+  "vendor_code": "mccb99m-630-cd2-230ac",
+  "name": "Привод моторный для ВА-99М 630 AC 230В EKF",
+  "status": "Регулярная",
+  "price": 33016,
+  "slug": "motornyj-privod-cd2-230b-as-va-99m-630-ekf"
+ },
+ "mccb99m-800-al": {
+  "vendor_code": "mccb99m-800-al",
+  "name": "Контакт сигнальный (AL) для ВА-99М 800 левый EKF",
+  "status": "Регулярная",
+  "price": 1579,
+  "slug": "avarijnyj-kontakt-va-99m-800-ekf"
+ },
+ "mccb99m-800-cs1": {
+  "vendor_code": "mccb99m-800-cs1",
+  "name": "Ручной поворотный привод для ВА-99М 800 прямой EKF",
+  "status": "Регулярная",
+  "price": 5223,
+  "slug": "ruchnoj-povorotnyj-privod-cs1-va-99m-800-ekf"
+ },
+ "mccb99m-a-006": {
+  "vendor_code": "mccb99m-a-006",
+  "name": "Контакт сигнальный (AL) для ВА-99М 800 левый EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 1579,
+  "slug": "avarijnyj-kontakt-k-va-99m-800-ekf-proxima"
+ },
+ "mccb99m-a-012": {
+  "vendor_code": "mccb99m-a-012",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 800 левый с клеммной колодкой EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 4981,
+  "slug": "avarijnyj-dop-kontakt-k-va-99m-800-ekf-proxima"
+ },
+ "mccb99m-a-018": {
+  "vendor_code": "mccb99m-a-018",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 800 AC 230В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 3747,
+  "slug": "nezavisimyj-rascepitel-230v-as-k-va-99m-800-ekf-proxima"
+ },
+ "mccb99m-a-800-ocp": {
+  "vendor_code": "mccb99m-a-800-ocp",
+  "name": "Внешние выводы для ВА-99М 800 (6 шт.) EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 12305,
+  "slug": "komplekt-plastin-soedinitelny-dlya-va-99m-800-6-sht-ekf-proxima"
+ },
+ "mccb99m-a-024": {
+  "vendor_code": "mccb99m-a-024",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 800 AC 400В правый с клеммной колодкой EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 3972,
+  "slug": "nezavisimyj-rascepitel-400v-as-k-va-99m-800-ekf-proxima"
+ },
+ "mccb99m-800-sht-230ac": {
+  "vendor_code": "mccb99m-800-sht-230ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 800 AC 230В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 3747,
+  "slug": "nezavisimyj-rascepitel-230v-as-va-99m-800-ekf"
+ },
+ "mccb99m-a-042": {
+  "vendor_code": "mccb99m-a-042",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 800 левый EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 1579,
+  "slug": "dopolnitelnyj-kontakt-k-va-99m-800-ekf-proxima"
+ },
+ "mccb99m-a-049": {
+  "vendor_code": "mccb99m-a-049",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 800 AC 230В правый EKF",
+  "status": "Регулярная",
+  "price": 4087,
+  "slug": "rascepitel-minimalnogo-napryazheniya-k-230v-ac-va-99m-800-ekf-proxima"
+ },
+ "mccb99m-800-sht-400ac": {
+  "vendor_code": "mccb99m-800-sht-400ac",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 800 AC 400В правый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 4089,
+  "slug": "nezavisimyj-rascepitel-400v-as-va-99m-800-ekf"
+ },
+ "mccb99m-a-159": {
+  "vendor_code": "mccb99m-a-159",
+  "name": "Механическая взаимная блокировка для ВА-99М 800 3P EKF",
+  "status": "Выводимая из ассортимента",
+  "price": 5582,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3r-va-99m-800-ekf-proxima"
+ },
+ "mccb99m-800-alax": {
+  "vendor_code": "mccb99m-800-alax",
+  "name": "Совмещенный вспомогательный и сигнальный контакт (AX+AL) для ВА-99М 800 левый с клеммной колодкой EKF",
+  "status": "Регулярная",
+  "price": 5081,
+  "slug": "avarijnyj-dopolnitelnyj-kontakt-va-99m-800-ekf"
+ },
+ "mccb99m-800-cd2-220dc": {
+  "vendor_code": "mccb99m-800-cd2-220dc",
+  "name": "Привод моторный для ВА-99М 800 DC 220В EKF",
+  "status": "Заказная",
+  "price": 48292,
+  "slug": "motornyj-privod-cd2-220v-dc-va-99m-800-ekf"
+ },
+ "mccb99m-800-mil-3p": {
+  "vendor_code": "mccb99m-800-mil-3p",
+  "name": "Механическая взаимная блокировка для ВА-99М 800 3P EKF",
+  "status": "Регулярная",
+  "price": 5756,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-2--3p-va-99m-800-ekf"
+ },
+ "mccb99m-800-ocp-k2": {
+  "vendor_code": "mccb99m-800-ocp-k2",
+  "name": "Внешние выводы для ВА-99М 800 (6 шт.) EKF",
+  "status": "Регулярная",
+  "price": 15303,
+  "slug": "komplekt-plastin-soedinitelny-dlya-va-99m-800-6-sht-ekf"
+ },
+ "mccb99m-800-ax": {
+  "vendor_code": "mccb99m-800-ax",
+  "name": "Контакт вспомогательный (AX) для ВА-99М 800 левый EKF",
+  "status": "Регулярная",
+  "price": 1548,
+  "slug": "dopolnitelnyj-kontakt-va-99m-800-ekf"
+ },
+ "mccb99m-800-cd2-24dc": {
+  "vendor_code": "mccb99m-800-cd2-24dc",
+  "name": "Привод моторный для ВА-99М 800 DC 24В EKF",
+  "status": "Заказная",
+  "price": 50998,
+  "slug": "motornyj-privod-cd2-24v-dc-va-99m-800-ekf"
+ },
+ "mccb99m-800-sht-110dc": {
+  "vendor_code": "mccb99m-800-sht-110dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 800 DC 110В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 12560,
+  "slug": "nezavisimyj-rascepitel-110v-dc-va-99m-800-ekf"
+ },
+ "mccb99m-800-sht-220dc": {
+  "vendor_code": "mccb99m-800-sht-220dc",
+  "name": "Расцепитель независимый (SHT) для ВА-99М 800 DC 220В правый с клеммной колодкой EKF",
+  "status": "Заказная",
+  "price": 12560,
+  "slug": "nezavisimyj-rascepitel-220v-dc-va-99m-800-ekf"
+ },
+ "mccb99m-800-uvt-230ac": {
+  "vendor_code": "mccb99m-800-uvt-230ac",
+  "name": "Расцепитель минимального напряжения (UVT) для ВА-99М 800 AC 230В правый EKF",
+  "status": "Заказная",
+  "price": 5287,
+  "slug": "rascepitel-minimalnogo-napryazheniya-230v-ac-va-99m-800-ekf"
+ },
+ "mccb99m-800-cd2-230ac": {
+  "vendor_code": "mccb99m-800-cd2-230ac",
+  "name": "Привод моторный для ВА-99М 800 AC 230В EKF",
+  "status": "Регулярная",
+  "price": 41182,
+  "slug": "motornyj-privod-cd2-230b-as-va-99m-800-ekf"
+ },
+ "mbkt3-va-45": {
+  "vendor_code": "mbkt3-va-45",
+  "name": "Механическая взаимная блокировка трех ВА-45 тросами EKF",
+  "status": "Регулярная",
+  "price": 74832,
+  "slug": "me-anicheskaya-vzaimnaya-blokirovka-tre-va-45-trosami-ekf"
+ },
+ "mbk-va-45": {
+  "vendor_code": "mbk-va-45",
+  "name": "Механическая взаимоблокировка двух ВА-45 EKF",
+  "status": "Заказная",
+  "price": 10403,
+  "slug": "me-anicheskaya-vzaimoblokirovka-dvu-va45-ekf"
+ },
+ "mbkt-va-45": {
+  "vendor_code": "mbkt-va-45",
+  "name": "Механическая взаимоблокировка двух ВА-45 тросами EKF",
+  "status": "Регулярная",
+  "price": 12136,
+  "slug": "me-anicheskaya-vzaimoblokirovka-dvu-va45-trosami-ekf"
+ },
+ "ahdw-201": {
+  "vendor_code": "ahdw-201",
+  "name": "Зажим на DIN-рейку 2 винта HDW-201 EKF PROxima",
+  "status": "Регулярная",
+  "price": 37,
+  "slug": "zazhim-na-din-rejku-2-vinta-hdw-201-ekf-proxima"
+ },
+ "ahdw-211": {
+  "vendor_code": "ahdw-211",
+  "name": "Зажим на DIN-рейку 1 винт HDW-211 EKF PROxima",
+  "status": "Регулярная",
+  "price": 35,
+  "slug": "zazhim-na-din-rejku-1-vint-hdw-211-ekf-proxima"
+ },
+ "ahdw-ew": {
+  "vendor_code": "ahdw-ew",
+  "name": "Зажим на DIN-рейку пластиковый 1 винт EW EKF PROxima",
+  "status": "Регулярная",
+  "price": 19,
+  "slug": "zazhim-na-din-rejku-plastikovyj-1-vint-ew-ekf-proxima"
+ },
+ "ctr-st-11": {
+  "vendor_code": "ctr-st-11",
+  "name": "Приставка выдержки времени включения ПВЭ-11 0,1-3сек 1NO+1NC EKF",
+  "status": "Регулярная",
+  "price": 1200,
+  "slug": "pristavka-vyderzhki-vremeni-vklyucheniya-pve-11-0-1-3sek-no-nc-ekf-proxima"
+ },
+ "ctr-st-21": {
+  "vendor_code": "ctr-st-21",
+  "name": "Приставка выдержки времени отключения ПВЭ-21 0,1-3сек 1NO+1NC EKF",
+  "status": "Регулярная",
+  "price": 1259,
+  "slug": "pristavka-vyderzhki-vremeni-otklyucheniya-pve-21-0-1-3sek-no-nc-ekf-proxima"
+ },
+ "ctr-st-12": {
+  "vendor_code": "ctr-st-12",
+  "name": "Приставка выдержки времени включения ПВЭ-12 0,1-30сек 1NO+1NC EKF",
+  "status": "Регулярная",
+  "price": 1106,
+  "slug": "pristavka-vyderzhki-vremeni-vklyucheniya-pve-12-0-1-30sek-no-nc-ekf-proxima"
+ },
+ "ctr-st-23": {
+  "vendor_code": "ctr-st-23",
+  "name": "Приставка выдержки времени отключения ПВЭ-23 10-180сек 1NO+1NC EKF",
+  "status": "Регулярная",
+  "price": 1055,
+  "slug": "pristavka-vyderzhki-vremeni-otklyucheniya-pve-23-10-180sek-no-nc-ekf-proxima"
+ },
+ "ctr-st-22": {
+  "vendor_code": "ctr-st-22",
+  "name": "Приставка выдержки времени отключения ПВЭ-22 0,1-30сек 1NO+1NC EKF",
+  "status": "Регулярная",
+  "price": 364,
+  "slug": "pristavka-vyderzhki-vremeni-otklyucheniya-pve-22-0-1-30sek-no-nc-ekf-proxima"
+ },
+ "ctr-sc-21": {
+  "vendor_code": "ctr-sc-21",
+  "name": "Приставка контактная ПКЭ-02 2NC EKF PROxima",
+  "status": "Регулярная",
+  "price": 366,
+  "slug": "pristavka-kontaktnaya-pke-02-2nc-ekf-proxima"
+ },
+ "ctr-sc-23": {
+  "vendor_code": "ctr-sc-23",
+  "name": "Приставка контактная ПКЭ-11 NO+NC EKF PROxima",
+  "status": "Регулярная",
+  "price": 222,
+  "slug": "pristavka-kontaktnaya-pke-11-no-nc-ekf-proxima"
+ },
+ "ctr-sc-25": {
+  "vendor_code": "ctr-sc-25",
+  "name": "Приставка контактная ПКЭ-22 2NO+2NC EKF PROxima",
+  "status": "Регулярная",
+  "price": 296,
+  "slug": "pristavka-kontaktnaya-pke-22-2no-2nc-ekf-proxima"
+ },
+ "ctr-sc-26": {
+  "vendor_code": "ctr-sc-26",
+  "name": "Приставка контактная ПКЭ-40 4NO EKF PROxima",
+  "status": "Регулярная",
+  "price": 258,
+  "slug": "pristavka-kontaktnaya-pke-40-4no-ekf-proxima"
+ },
+ "rel-1314-7-10": {
+  "vendor_code": "rel-1314-7-10",
+  "name": "Реле тепловое РТЭ-1314 7-10А EKF",
+  "status": "Регулярная",
+  "price": 887,
+  "slug": "rele-teplovoe-rte-1314-7-10a-ekf-proxima"
+ },
+ "ctr-s-01": {
+  "vendor_code": "ctr-s-01",
+  "name": "Уcтройство блокировочное КМЭ до 32А EKF PROxima",
+  "status": "Регулярная",
+  "price": 241,
+  "slug": "uctrojstvo-blokirovochnoe-kme-do-32a-ekf-proxima"
+ },
+ "ctr-k-09-18a-400v": {
+  "vendor_code": "ctr-k-09-18a-400v",
+  "name": "Катушка управления КМЭ 09А-18А 400В EKF PROxima",
+  "status": "Регулярная",
+  "price": 353,
+  "slug": "katushka-upravleniya-kme-09a-18a-400v-ekf-proxima"
+ },
+ "apd-af": {
+  "vendor_code": "apd-af",
+  "name": "Соединительный блок между выключателем и контактором АПД/GV2 EKF",
+  "status": "Регулярная",
+  "price": 926,
+  "slug": "soedinitelnyj-blok-mezhdu-vyklyuchatelem-i-kontaktorom-apd-gv2"
+ },
+ "rel-1305-0.63-1": {
+  "vendor_code": "rel-1305-0.63-1",
+  "name": "Реле тепловое РТЭ-1305 0,63-1А EKF",
+  "status": "Регулярная",
+  "price": 784,
+  "slug": "rele-teplovoe-rte-1305-0-63-1a-ekf-proxima"
+ },
+ "rel-1306-1-1.6": {
+  "vendor_code": "rel-1306-1-1.6",
+  "name": "Реле тепловое РТЭ-1306 1-1,6А EKF",
+  "status": "Регулярная",
+  "price": 819,
+  "slug": "rele-teplovoe-rte-1306-1-1-6a-ekf-proxima"
+ },
+ "rel-1307-1.6-2.5": {
+  "vendor_code": "rel-1307-1.6-2.5",
+  "name": "Реле тепловое РТЭ-1307 1,6-2,5А EKF",
+  "status": "Регулярная",
+  "price": 819,
+  "slug": "rele-teplovoe-rte-1307-1-6-2-5a-ekf-proxima"
+ },
+ "rel-1308-2.5-4": {
+  "vendor_code": "rel-1308-2.5-4",
+  "name": "Реле тепловое РТЭ-1308 2,5-4А EKF",
+  "status": "Регулярная",
+  "price": 819,
+  "slug": "rele-teplovoe-rte-1308-2-5-4a-ekf-proxima"
+ },
+ "rel-1310-4-6": {
+  "vendor_code": "rel-1310-4-6",
+  "name": "Реле тепловое РТЭ-1310 4-6А EKF",
+  "status": "Регулярная",
+  "price": 819,
+  "slug": "rele-teplovoe-rte-1310-4-6a-ekf-proxima"
+ },
+ "rel-1304-0.4-0.63": {
+  "vendor_code": "rel-1304-0.4-0.63",
+  "name": "Реле тепловое РТЭ-1304 0,4-0,63А EKF",
+  "status": "Регулярная",
+  "price": 838,
+  "slug": "rele-teplovoe-rte-1304-0-4-0-63a-ekf-proxima"
+ },
+ "ctr-st-13": {
+  "vendor_code": "ctr-st-13",
+  "name": "Приставка выдержки времени включения ПВЭ-13 10-180сек 1NO+1NC EKF",
+  "status": "Регулярная",
+  "price": 1263,
+  "slug": "pristavka-vyderzhki-vremeni-vklyucheniya-pve-13-10-180sek-no-nc-ekf-proxima"
+ },
+ "ctr-sc-24": {
+  "vendor_code": "ctr-sc-24",
+  "name": "Приставка контактная ПКЭ-20 2NO EKF PROxima",
+  "status": "Регулярная",
+  "price": 246,
+  "slug": "pristavka-kontaktnaya-pke-20-2no-ekf-proxima"
+ },
+ "ctr-sc-22": {
+  "vendor_code": "ctr-sc-22",
+  "name": "Приставка контактная ПКЭ-04 4NC EKF PROxima",
+  "status": "Регулярная",
+  "price": 312,
+  "slug": "pristavka-kontaktnaya-pke-04-4nc-ekf-proxima"
+ },
+ "ctr-k-09-18a-110v": {
+  "vendor_code": "ctr-k-09-18a-110v",
+  "name": "Катушка управления КМЭ 09А-18А 110В EKF PROxima",
+  "status": "Регулярная",
+  "price": 353,
+  "slug": "katushka-upravleniya-kme-09a-18a-110v-ekf-proxima"
+ },
+ "ctr-k-09-18a-24v": {
+  "vendor_code": "ctr-k-09-18a-24v",
+  "name": "Катушка управления КМЭ 09А-18А 24В EKF PROxima",
+  "status": "Регулярная",
+  "price": 352,
+  "slug": "katushka-upravleniya-kme-09a-18a-24v-ekf-proxima"
+ },
+ "ctr-k-09-18a-36v": {
+  "vendor_code": "ctr-k-09-18a-36v",
+  "name": "Катушка управления КМЭ 09А-18А 36В EKF PROxima",
+  "status": "Регулярная",
+  "price": 353,
+  "slug": "katushka-upravleniya-kme-09a-18a-36v-ekf-proxima"
+ },
+ "rel-1312-5.5-8": {
+  "vendor_code": "rel-1312-5.5-8",
+  "name": "Реле тепловое РТЭ-1312 5,5-8А EKF",
+  "status": "Регулярная",
+  "price": 819,
+  "slug": "rele-teplovoe-rte-1312-5-5-8a-ekf-proxima"
+ },
+ "rel-1316-9-13": {
+  "vendor_code": "rel-1316-9-13",
+  "name": "Реле тепловое РТЭ-1316 9-13А EKF",
+  "status": "Регулярная",
+  "price": 828,
+  "slug": "rele-teplovoe-rte-1316-9-13a-ekf-proxima"
+ },
+ "rel-1321-12-18": {
+  "vendor_code": "rel-1321-12-18",
+  "name": "Реле тепловое РТЭ-1321 12-18А EKF",
+  "status": "Регулярная",
+  "price": 764,
+  "slug": "rele-teplovoe-rte-1321-12-18a-ekf-proxima"
+ },
+ "ctr-k-25-32a-110v": {
+  "vendor_code": "ctr-k-25-32a-110v",
+  "name": "Катушка управления КМЭ 25А-32А 110В EKF PROxima",
+  "status": "Регулярная",
+  "price": 428,
+  "slug": "katushka-upravleniya-kme-25a-32a-110v-ekf-proxima"
+ },
+ "ctr-k-25-32a-24v": {
+  "vendor_code": "ctr-k-25-32a-24v",
+  "name": "Катушка управления КМЭ 25А-32А 24В EKF PROxima",
+  "status": "Регулярная",
+  "price": 428,
+  "slug": "katushka-upravleniya-kme-25a-32a-24v-ekf-proxima"
+ },
+ "ctr-k-25-32a-230v": {
+  "vendor_code": "ctr-k-25-32a-230v",
+  "name": "Катушка управления КМЭ 25А-32А 230В EKF PROxima",
+  "status": "Регулярная",
+  "price": 429,
+  "slug": "katushka-upravleniya-kme-25a-32a-230v-ekf-proxima"
+ },
+ "ctr-k-25-32a-36v": {
+  "vendor_code": "ctr-k-25-32a-36v",
+  "name": "Катушка управления КМЭ 25А-32А 36В EKF PROxima",
+  "status": "Регулярная",
+  "price": 428,
+  "slug": "katushka-upravleniya-kme-25a-32a-36v-ekf-proxima"
+ },
+ "ctr-k-25-32a-400v": {
+  "vendor_code": "ctr-k-25-32a-400v",
+  "name": "Катушка управления КМЭ 25А-32А 400В EKF PROxima",
+  "status": "Регулярная",
+  "price": 429,
+  "slug": "katushka-upravleniya-kme-25a-32a-400v-ekf-proxima"
+ },
+ "rel-1322-17-25": {
+  "vendor_code": "rel-1322-17-25",
+  "name": "Реле тепловое РТЭ-1322 17-25А EKF",
+  "status": "Регулярная",
+  "price": 748,
+  "slug": "rele-teplovoe-rte-1322-17-25a-ekf-proxima"
+ },
+ "rel-2353-23-32": {
+  "vendor_code": "rel-2353-23-32",
+  "name": "Реле тепловое РТЭ-2353 23-32А EKF",
+  "status": "Регулярная",
+  "price": 2517,
+  "slug": "rele-teplovoe-rte-2353-23-32a-ekf-proxima"
+ },
+ "rel-2355-30-40": {
+  "vendor_code": "rel-2355-30-40",
+  "name": "Реле тепловое РТЭ-2330 30-40А EKF",
+  "status": "Регулярная",
+  "price": 1700,
+  "slug": "rele-teplovoe-rte-2355-30-40a-ekf-proxima"
+ },
+ "ctr-s-03": {
+  "vendor_code": "ctr-s-03",
+  "name": "Уcтройство блокировочное КМЭ до 95А EKF PROxima",
+  "status": "Регулярная",
+  "price": 420,
+  "slug": "uctrojstvo-blokirovochnoe-kme-do-95a-ekf-proxima"
+ },
+ "rel-3353-23-32": {
+  "vendor_code": "rel-3353-23-32",
+  "name": "Реле тепловое РТЭ-3353 23-32А EKF",
+  "status": "Регулярная",
+  "price": 1706,
+  "slug": "rele-teplovoe-rte-3353-23-32a-ekf-proxima"
+ },
+ "ctr-k-40-95a-110v": {
+  "vendor_code": "ctr-k-40-95a-110v",
+  "name": "Катушка управления КМЭ 40А-95А 110В EKF PROxima",
+  "status": "Регулярная",
+  "price": 535,
+  "slug": "katushka-upravleniya-kme-40a-95a-110v-ekf-proxima"
+ },
+ "ctr-k-40-95a-24v": {
+  "vendor_code": "ctr-k-40-95a-24v",
+  "name": "Катушка управления КМЭ 40А-95А 24В EKF PROxima",
+  "status": "Регулярная",
+  "price": 535,
+  "slug": "katushka-upravleniya-kme-40a-95a-24v-ekf-proxima"
+ },
+ "ctr-k-40-95a-36v": {
+  "vendor_code": "ctr-k-40-95a-36v",
+  "name": "Катушка управления КМЭ 40А-95А 36В EKF PROxima",
+  "status": "Заказная",
+  "price": 535,
+  "slug": "katushka-upravleniya-kme-40a-95a-36v-ekf-proxima"
+ },
+ "ctr-k-40-95a-400v": {
+  "vendor_code": "ctr-k-40-95a-400v",
+  "name": "Катушка управления КМЭ 40А-95А 400В EKF PROxima",
+  "status": "Регулярная",
+  "price": 537,
+  "slug": "katushka-upravleniya-kme-40a-95a-400v-ekf-proxima"
+ },
+ "rel-3357-37-50": {
+  "vendor_code": "rel-3357-37-50",
+  "name": "Реле тепловое РТЭ-3357 37-50А EKF",
+  "status": "Регулярная",
+  "price": 1706,
+  "slug": "rele-teplovoe-rte-3357-37-50a-ekf-proxima"
+ },
+ "rel-3355-30-40": {
+  "vendor_code": "rel-3355-30-40",
+  "name": "Реле тепловое РТЭ-3330 30-40А EKF",
+  "status": "Регулярная",
+  "price": 2368,
+  "slug": "rele-teplovoe-rte-3355-30-40a-ekf-proxima"
+ },
+ "rel-3361-55-70": {
+  "vendor_code": "rel-3361-55-70",
+  "name": "Реле тепловое РТЭ-3361 55-70А EKF",
+  "status": "Регулярная",
+  "price": 2025,
+  "slug": "rele-teplovoe-rte-3361-55-70a-ekf-proxima"
+ },
+ "rel-3363-63-80": {
+  "vendor_code": "rel-3363-63-80",
+  "name": "Реле тепловое РТЭ-3363 63-80А EKF",
+  "status": "Регулярная",
+  "price": 1995,
+  "slug": "rele-teplovoe-rte-3363-63-80a-ekf-proxima"
+ },
+ "rel-3359-48-65": {
+  "vendor_code": "rel-3359-48-65",
+  "name": "Реле тепловое РТЭ-3359 48-65А EKF",
+  "status": "Регулярная",
+  "price": 2048,
+  "slug": "rele-teplovoe-rte-3359-48-65a-ekf-proxima"
+ },
+ "mccb99C-250-250+N": {
+  "vendor_code": "mccb99C-250-250+N",
+  "name": "Выключатель автоматический в литом корпусе ВА-99C 250/250А 3P+N 45кА с термомагнитным расцепителем EKF",
+  "status": "Заказная",
+  "price": 29749,
+  "slug": "vyklyuchatel-avtomaticheskij-va-99c-compact-ns-250-250a-3p-n-45ka-ekf-proxima"
+ },
+ "mccb99-4P5In250-250m": {
+  "vendor_code": "mccb99-4P5In250-250m",
+  "name": "Выключатель автоматический в литом корпусе ВА-99М 250/250А 4P 5In 35кА с термомагнитным расцепителем EKF",
+  "status": "Заказная",
+  "price": 18485,
+  "slug": "vyklyuchatel-avtomaticheskij-va-99m-250-250a-4p-5in-35ka-ekf-proxima"
+ }
+}

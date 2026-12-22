@@ -1,0 +1,138 @@
+"""Позиции АКЭЛ, которых не было в конфигураторе: разобраны из каталогов 2026 г. (sources/akel/new).
+Берутся только надёжные пары «артикул → наименование» (одно наименование на артикул, без служебного
+мусора таблиц). Группы, которые пока не сверены вручную, сюда не входят — они в отчёте конфликтов."""
+import json, re
+
+import os as _os
+SRC = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'sources', 'akel') + _os.sep
+URLS = {  # файлы каталогов, как на ak-el.ru
+    'BA57_04.2026-с': 'https://ak-el.ru/upload/pdf/BA57_04.2026-с.pdf',
+    'BA47-MC_11.2026': 'https://ak-el.ru/upload/pdf/BA47-MC_11.2026.pdf',
+    'BA47-MC-F_07.2026': 'https://ak-el.ru/upload/pdf/BA47-MC-F_07.2026.pdf',
+    'ВА47_MC-E_07.2026': 'https://ak-el.ru/upload/pdf/ВА47_MC-E_07.2026.pdf',
+}
+LAT = str.maketrans({'A': 'А', 'B': 'В', 'C': 'С', 'E': 'Е', 'H': 'Н', 'M': 'М', 'O': 'О', 'P': 'Р', 'T': 'Т', 'X': 'Х'})
+
+
+def _fix_latin(n):
+    # латиница внутри кириллических обозначений (ТC, CT, MP) → кириллица
+    return ' '.join(
+        (w.translate(LAT) if re.search(r'[А-Яа-я]', w) and re.search(r'[A-Za-z]', w) else w)
+        for w in n.split(' '))
+
+
+def _load():
+    C = json.load(open(SRC + 'clean_pairs.json', encoding='utf-8'))
+    out = []
+    for x in C['hi']:
+        if x['src'].startswith('va57_aksol_2021'):
+            continue  # старый каталог 2021 г., заменён 2026
+        if len(re.findall(r'\b(?:ВА|BA)\d{2}', x['name'])) > 2:
+            continue  # два разных обозначения в одном наименовании — сверка вручную
+        out.append(x)
+    return out
+
+
+def build_new():
+    """Возвращает (items, accessories). items — dict(s,n,cat,pg,src,p,f). accessories — dict(code, n, pg, src)."""
+    items, accs = [], []
+    for x in _load():
+        n = _fix_latin(x['name'])
+        s = x['sku']
+        base = dict(s=s, pg=x['page'], src=x['src'])
+        m = re.match(r'^(?:ВА57|BA57)\s*(ТС|ТД)(\d{2,4})-(\d{2,3})(МР|ТМ|ЭМ|НР|ЭБ|ВН|МП|ТМД|ЭМР)(\d{1,4})\s*(\d)?\s*(СТ|С)?', n)
+        if m:
+            kind, frame, icu, trip, cur, pole, _ = m.groups()
+            poles = {'1': '1P', '3': '3P', '4': '4P'}.get(pole or '', None)
+            items.append(dict(base, c='va57', n=n, a=dict(
+                kind=kind, frame=int(frame), icu=int(icu), trip=trip, cur=int(cur), poles=poles)))
+            continue
+        if re.match(r'^(?:ВА47|BA47)\s*-?\s*(?:МС|MC)[- ]?', n) and not re.search(r'РТ', n):
+            n = re.sub(r'^(.{5,40}?) \1 ', r'\1 ', n)  # «ВА47-МС-115F MD ВА47-МС-115F MD» → один раз
+            coils = set(re.findall(r'\b(MD|KUE|BNE|M7|FM7|AC\d{3}\S*|AC/DC|AC|DC)\b', n))
+            if len(set(c for c in coils if c in ('MD', 'KUE', 'BNE', 'M7', 'FM7'))) > 1:
+                continue  # в наименовании два типа катушки — сверка вручную
+            cur = re.search(r'(\d{2,3})\s*[FfАaAa]\b', n)
+            items.append(dict(base, c='mc_new', n=n, a=dict(cur=int(cur.group(1)) if cur else None)))
+            continue
+        if re.match(r'^(?:ВА47|BA47)-?РТ', n):
+            cur = re.search(r'/?(\d+(?:\.\d+)?)\s*A', n)
+            items.append(dict(base, c='mt_new', n=n, a=dict(cur=cur.group(1) if cur else None)))
+            continue
+        if re.match(r'^(МП\d?|КАС|КСС|КСУ|НР|ДК|AX|AL|AXL)\b', n):
+            accs.append(dict(base, n=n))
+            continue
+    return items, accs
+
+
+def url_for(src):
+    import urllib.parse
+    return 'https://ak-el.ru/upload/pdf/' + urllib.parse.quote(src + '.pdf')
+
+
+if __name__ == '__main__':
+    it, ac = build_new()
+    from collections import Counter
+    print(len(it), Counter(i['c'] for i in it), len(ac))
+    for i in it[:3] + [x for x in it if x['s'] == '107188']: print(i)
+    for a in ac[:3]: print(a)
+
+
+# ---------------------------------------------------------------- параметры для фильтров и полные наименования
+def _poles(n):
+    m = re.search(r'\b([1-4])\s*[PpРр]\b|\b([1-4])\s*СТ\b|\b([1-4])\s*CT\b|\b([1-4])P\+N\b', n)
+    if not m:
+        return None
+    d = next(g for g in m.groups() if g)
+    return {'1': '1P', '2': '2P', '3': '3P', '4': '4P'}[d]
+
+
+def _coil(n):
+    n = n.replace('DС', 'DC').replace('AС', 'AC')
+    found = []
+    for lo, hi, kind in re.findall(r'(\d{2,3})(?:\s*[-~–]\s*(\d{2,3}))?\s*V?\s*(AC|DC)\b', n):
+        v = f'{lo}–{hi}' if hi else lo
+        found.append(f'{v} В {kind}')
+    if not found:
+        return 'уточнить'
+    return ', '.join(dict.fromkeys(found))
+
+
+def to_item(x):
+    """→ (cat, full_name, a_params, flags) для одной позиции из build_new()."""
+    flags = [('info', 'Позиция добавлена из каталога АКЭЛ 2026 г. (разбор таблиц заказа). '
+                      'Аксессуары для неё пока не подобраны — уточните по каталогу.')]
+    if x['c'] == 'va57':
+        a = x['a']
+        d = re.match(r'^(ВА57(?:ТС|ТД)\d{2,4}-\d{2,3}(?:МР|ТМ|ЭМ|НР|ЭБ|ВН|МП|ТМД|ЭМР)\d{1,4})', x['n'])
+        desig = d.group(1) if d else x['n']
+        parts = [f'Выключатель автоматический в литом корпусе {desig}']
+        if a['poles']:
+            parts.append(a['poles'])
+        parts += [f"{a['cur']} А", f"{a['icu']} кА", f"расцепитель {a['trip']}", 'АКЭЛ']
+        p = {'series': f"ВА57 {a['kind']} (АКЭЛ)", 'frame': f"{a['frame']}AF", 'poles': a['poles'],
+             'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': a['trip']}
+        return 'mccb', ', '.join(parts), {k: v for k, v in p.items() if v is not None}, flags
+    if x['c'] == 'mc_new':
+        n = x['n']
+        d = re.match(r'^(ВА47[\s-]*(?:МС|MC)[-\s]?\S+)', n)
+        desig = (d.group(1) if d else n).replace('ВА47-МС', 'ВА47 MC').replace('ВА47 МС', 'ВА47 MC')
+        desig = re.sub(r'\s+', ' ', desig)
+        poles, coil, cur = _poles(n), _coil(n), x['a']['cur']
+        parts = [f'Контактор {desig}'] + ([poles] if poles else []) + ([f'{cur} А'] if cur else [])
+        parts += [f'катушка {coil}' if coil != 'уточнить' else 'катушку уточнить', 'АКЭЛ']
+        a = {'series': 'MC (АКЭЛ)', 'coil': coil}
+        if poles: a['poles'] = poles
+        if cur: a['cur'] = cur
+        return 'km', ', '.join(parts), a, flags
+    if x['c'] == 'mt_new':
+        n = x['n']
+        d = re.match(r'^(ВА47-?РТ-\S+)', n)
+        desig = d.group(1) if d else n
+        r = re.search(r'(\d+(?:\.\d+)?)\s*(?:\.{2,3}|…)\s*(\d+(?:\.\d+)?)\s*A', n)
+        rng = f'{r.group(1)}–{r.group(2)} А'.replace('.', ',') if r else None
+        name = f'Реле тепловое {desig}' + (f', уставка {rng}' if rng else '') + ', АКЭЛ'
+        a = {'series': 'РТ (АКЭЛ)'}
+        if rng: a['range'] = rng
+        return 'relay', name, a, flags
+    raise KeyError(x['c'])

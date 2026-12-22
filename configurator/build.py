@@ -1,0 +1,413 @@
+import os
+"""Сборка самодостаточного конфигуратора: данные трёх брендов + template.html → konfigurator.html."""
+import collections
+import json
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import data_akel as AK          # noqa: E402
+import data_akel_acc as AA      # noqa: E402
+import data_ekf as E            # noqa: E402
+import data_keaz as K           # noqa: E402
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
+TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
+
+CATS = [
+    ('mccb', 'Автоматы в литом корпусе'),
+    ('acb', 'Воздушные автоматы'),
+    ('mcb', 'Модульные автоматы'),
+    ('avdt', 'АВДТ (дифавтоматы)'),
+    ('uzo', 'УЗО и блоки дифзащиты'),
+    ('vn', 'Выключатели нагрузки и рубильники'),
+    ('km', 'Контакторы'),
+    ('relay', 'Тепловые реле'),
+    ('acc', 'Аксессуары из вашего списка'),
+]
+
+ITEMS = []
+ACC = {}
+PROF = {}
+
+
+def num(x):
+    return int(x) if isinstance(x, float) and x.is_integer() else x
+
+
+def clean(d):
+    return {k: num(v) for k, v in d.items() if v not in (None, '', [], {})}
+
+
+def add_item(b, c, s, n, a, **kw):
+    ITEMS.append(clean(dict(b=b, c=c, s=s, n=n.strip(), a=clean(a), **kw)))
+
+
+def add_acc(key, **kw):
+    if key not in ACC:
+        ACC[key] = clean(kw)
+
+
+def convert_profile(prefix, pr):
+    keys = lambda lst: [f'{prefix}:{x}' for x in lst]
+    out = {'s': [[t, keys(l)] for t, l in pr['sec'] if l]}
+    out['l'] = []
+    for lm in pr.get('limits', []):
+        if not lm['skus']:
+            continue
+        out['l'].append(clean(dict(k=keys(lm['skus']), max=lm['max'], t=lm['label'],
+                                   h=1 if lm.get('hard') else 0,
+                                   when=keys(lm['when']) if lm.get('when') else None,
+                                   bonus=keys(lm['bonus']) if lm.get('bonus') else None)))
+    out['r'] = []
+    for r in pr.get('rules') or []:
+        if not r['a'] or not r['b']:
+            continue
+        out['r'].append(clean(dict(t=r['t'], a=keys(r['a']), b=keys(r['b']), m=r['msg'],
+                                   iff=keys(r['if_any']) if r.get('if_any') else None)))
+    out['n'] = pr.get('notes', [])
+    out['o'] = {f'{prefix}:{k}': v for k, v in (pr.get('on') or {}).items()}
+    out['d'] = {f'{prefix}:{k}': v for k, v in (pr.get('defq') or {}).items()}
+    return clean(out)
+
+
+def icu_from_name(n):
+    m = re.search(r'(\d+(?:,\d+)?) ?(?:кА|kA)', n)
+    return f'{m.group(1)} кА' if m else None
+
+
+MOUNT = {'С': 'стационарный', 'С3': 'стационарный, заднее присоединение', 'В': 'выкатной'}
+MODULAR = 'Выключатель автоматический модульный'
+RCBO = 'Выключатель автоматический дифференциального тока (АВДТ)'
+RCCB = 'Выключатель дифференциального тока (УЗО)'
+MAGNETIC = 'только электромагнитный расцепитель'
+
+
+def with_brand(n, brand):
+    n = n.strip()
+    return n if brand in n.upper() else f'{n} {brand}'
+
+
+def akel_full(i):
+    """Полное наименование: тип изделия + обозначение из каталога + основные параметры + АКЭЛ."""
+    a, c, d = i['a'], i['c'], i['n']
+    cur = str(a.get('cur', '')).replace('.', ',')
+    if c == 'va55':
+        # в каталоге у части обозначений латинская «C» и лишний пробел («…-С -PRO»)
+        d = re.sub(r'\s+-', '-', d).replace('-C-PRO', '-С-PRO').replace('-CЗ-PRO', '-СЗ-PRO')
+        d = d.replace('ЭДМ5E', 'ЭДМ5Е').replace('ЭДМ6E', 'ЭДМ6Е')   # латинская E в таблицах 690 В
+        sw = a['trip'] == 'ВН'
+        head = 'Выключатель нагрузки' if sw else 'Выключатель автоматический'
+        out = [f'{head} в литом корпусе {d}', a['poles'], f'{cur} А']
+        if not sw:
+            out += [a['icu'], f'расцепитель {a["trip"]}' + (' с МАК' if a['mak'] == 'МАК' else '')]
+        return ', '.join(out + [MOUNT[a['mount']]]) + ', АКЭЛ'
+    if c == 'mcb':
+        code, ka = a['series'].split(' ', 1)
+        dc = ' постоянного тока' if code.endswith('DC') else ''
+        return f'{MODULAR}{dc} ВА47 MCB-{code} {a["poles"]} {cur} А ({a["curve"]}) {ka} АКЭЛ'
+    if c == 'aksol':
+        series = a['series']
+        model, kind = {'N (AC) 10 кА': ('MCB-N-AKSOL', ''), 'H (AC) 10 кА': ('MCB-H-AKSOL', ''),
+                       'L (AC) 15 кА': ('MCB-L-AKSOL', ''), 'H (DC)': ('MCB-H-AKSOL-DC', ' постоянного тока'),
+                       'UC': ('MCB-H-AKSOL-UC', ' переменного и постоянного тока')}[series]
+        ka = ' '.join(a['ka'].split()[:2])
+        return f'{MODULAR}{kind} ВА47 {model} {a["poles"]} {cur} А ({a["curve"]}) {ka} АКЭЛ'
+    if c == 'm125l':
+        dc = ' постоянного тока' if a['kind'] == 'DC' else ''
+        return f'{MODULAR}{dc} M125L ({a["kind"]}) {a["poles"]} {cur} А ({a["curve"]}) {a["ka"]} АКЭЛ'
+    if c == 'm125h':
+        return f'{MODULAR} M125H(MA) {a["poles"]} {cur} А ({a["curve"]}) 10 кА, {MAGNETIC}, АКЭЛ'
+    if c == 'nma':
+        return f'{MODULAR} ВА47 MCB-N-MA {a["poles"]} {cur} А (D) 6 кА, {MAGNETIC}, АКЭЛ'
+    if c in ('ard', 'ards', 'ardh', 'arc', 'arc_aksol'):
+        p = akel_params(i)
+        series = p['series'].replace(' (АКЭЛ)', '')
+        curve = f' ({p["curve"]})' if p.get('curve') else ''
+        return f'{RCBO} {series} {p["poles"]} {cur} А{curve} {p["leak"]} мА тип {p["type"]} {p["icu"]} АКЭЛ'
+    if c in ('vdh', 'vdh_aksol'):
+        p = akel_params(i)
+        series = 'VDH AKSOL' if c == 'vdh_aksol' else 'VDH'
+        return f'{RCCB} {series} {p["poles"]} {cur} А {p["leak"]} мА тип {p["type"]} АКЭЛ'
+    if c == 'msd':
+        return f'Выключатель нагрузки модульный MSD {a["poles"]} {cur} А АКЭЛ'
+    if c == 'udt':
+        release = 'механический' if a['kind'].startswith('УДТМ') else 'электронный'
+        return f'Блок дифференциального тока {d}, {release}, 63 А, АКЭЛ'
+    if c == 'mc':
+        coil = 'катушка ' + a['coil'] if a['coil'] != 'уточнить' else 'катушку уточнить'
+        return f'Контактор {d}, 3P, {cur} А, 2НО+2НЗ, {coil}, АКЭЛ'
+    if c == 'mt':
+        model = d.split(' реле')[0]
+        return f'Реле тепловое {model}, уставка {a["range"]}, для контакторов {a["comp"]}, АКЭЛ'
+    raise KeyError(c)
+
+
+# ============================================================ EKF
+EKF_CAT = {'e_mccb': 'mccb', 'e_acb': 'acb', 'e_mcb': 'mcb', 'e_mcb100': 'mcb', 'e_avdt': 'avdt',
+           'e_vn': 'vn', 'e_kme': 'km', 'e_acc': 'acc'}
+
+
+def ekf():
+    skus = list(dict.fromkeys(E.USERS + E.ALT + ['acb-45-uvr-3200-6300-230ac']))
+    for s in skus:
+        cat, a = E.classify(s)
+        name, price, status, url = E.info(s)
+        c = EKF_CAT[cat]
+        p = {}
+        if cat == 'e_mccb':
+            p = {'series': a['series'] + ' (EKF)', 'frame': str(a['frame']), 'poles': a['poles'],
+                 'cur': a['cur'], 'icu': a['icu'], 'trip': 'термомагнитный' + (f' {a["im"]}' if a.get('im') else '')}
+        elif cat == 'e_acb':
+            p = {'series': 'ВА-45 (EKF)', 'cur': a['cur'], 'poles': '3P', 'icu': icu_from_name(name)}
+        elif cat in ('e_mcb', 'e_mcb100'):
+            p = {'series': a['series'] + ' (EKF)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'],
+                 'icu': icu_from_name(name)}
+        elif cat == 'e_avdt':
+            p = {'series': 'АВДТ-63N (EKF)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'],
+                 'leak': a['leak'], 'type': a['type'], 'icu': icu_from_name(name)}
+        elif cat == 'e_vn':
+            p = {'series': a['series'] + ' (EKF)', 'poles': a['poles'], 'cur': a['cur']}
+        elif cat == 'e_kme':
+            p = {'series': a['series'] + ' (EKF)', 'poles': '3P', 'cur': a['cur'], 'coil': a['coil']}
+        else:
+            p = {'group': 'ВА-45 (EKF)'}
+        rep = [[r, t] for r, t in E.REPL.get(s, [])]
+        flags = list(E.FLAGS.get(s, []))
+        key = None
+        pr = E.profile(s)
+        if pr:
+            key = f'e:{s}'
+            PROF[key] = convert_profile('e', pr)
+            for _, lst in pr['sec']:
+                for x in lst:
+                    n2, pr2, st2, u2 = E.info(x)
+                    add_acc(f'e:{x}', n=with_brand(n2, 'EKF'), p=pr2, st=st2, u=u2, f=E.acc_flags(x))
+        alt = s not in E.USERS
+        add_item('e', c, s, with_brand(name, 'EKF'), p, d=name.strip(), p=price, st=status, u=url, f=flags, k=key,
+                 rep=rep, alt=alt or None)
+
+
+# ============================================================ КЭАЗ
+KEAZ_CAT = {'k_od': 'mccb', 'k_va57': 'mccb', 'k_oa': 'acb', 'k_mcb': 'mcb', 'k_avdt': 'avdt',
+            'k_km': 'km', 'k_vr': 'vn', 'k_acc_main': 'acc'}
+
+
+def keaz():
+    for s in K.USERS:
+        cat, a = K.classify(s)
+        name, price, close, url = K.info(s)
+        sp = K.specs(s)
+        c = KEAZ_CAT[cat]
+        npoles = sp.get('Количество полюсов')
+        npoles = f'{npoles}P' if npoles else None
+        if cat == 'k_od':
+            p = {'series': 'OptiMat D (КЭАЗ)', 'frame': a['frame'], 'trip': a['trip'], 'cur': a.get('cur'),
+                 'icu': a.get('icu'), 'poles': npoles}
+        elif cat == 'k_va57':
+            p = {'series': 'ВА57-35 (КЭАЗ)', 'cur': a['cur'], 'icu': a['icu'], 'poles': npoles}
+        elif cat == 'k_oa':
+            p = {'series': 'OptiMat A (КЭАЗ)', 'frame': a['size'], 'cur': a['cur'], 'icu': a['icu'],
+                 'poles': a['poles']}
+        elif cat == 'k_mcb':
+            p = {'series': a['series'] + ' (КЭАЗ)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'],
+                 'icu': a['icu']}
+        elif cat == 'k_avdt':
+            p = {'series': a['series'] + ' (КЭАЗ)', 'poles': a['poles'], 'curve': 'C', 'cur': a['cur'],
+                 'leak': a['leak'], 'type': a['type'], 'icu': a['icu']}
+        elif cat == 'k_km':
+            p = {'series': a['series'] + ' (КЭАЗ)', 'cur': a['cur'], 'poles': a['poles'], 'coil': a['coil']}
+        elif cat == 'k_vr':
+            p = {'series': 'ВР32 (КЭАЗ)', 'frame': a['series'], 'cur': a['cur'], 'poles': npoles}
+        else:
+            p = {'group': a['group']}
+        flags = list(K.FLAGS.get(s, []))
+        key = None
+        pr = K.profile(s)
+        if pr:
+            key = f'k:{s}'
+            PROF[key] = convert_profile('k', pr)
+            for _, lst in pr['sec']:
+                for x in lst:
+                    n2, pr2, cl2, u2 = K.info(x)
+                    add_acc(f'k:{x}', n=with_brand(n2, 'КЭАЗ'), p=pr2, st='по запросу' if cl2 else None, u=u2,
+                            f=K.FLAGS.get(x))
+        add_item('k', c, s, with_brand(name, 'КЭАЗ'), p, d=name.strip(), p=price,
+                 st='Цена по запросу' if price is None else None, u=url, f=flags, k=key)
+
+
+# ============================================================ АКЭЛ
+AK_CAT = {'va55': 'mccb', 'mcb': 'mcb', 'aksol': 'mcb', 'm125l': 'mcb', 'm125h': 'mcb', 'nma': 'mcb',
+          'ard': 'avdt', 'ards': 'avdt', 'ardh': 'avdt', 'arc': 'avdt', 'arc_aksol': 'avdt',
+          'vdh': 'uzo', 'vdh_aksol': 'uzo', 'udt': 'uzo', 'msd': 'vn', 'mc': 'km', 'mt': 'relay'}
+
+
+def akel_params(i):
+    a, c = i['a'], i['c']
+    if c == 'va55':
+        return {'series': 'ВА55-PRO (АКЭЛ)', 'frame': a['frame'], 'poles': a['poles'], 'cur': a['cur'],
+                'trip': a['trip'], 'mak': a['mak'], 'mount': a['mount'],
+                'icu': a['icu'] if a['icu'] != '—' and a['trip'] != 'ВН' else None}
+    if c == 'mcb':
+        s, ka = a['series'].split(' ', 1)
+        s = {'N-DC': 'MCB-N DC', 'H-DC': 'MCB-H DC'}.get(s, 'MCB-' + s)
+        return {'series': s + ' (АКЭЛ)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'], 'icu': ka}
+    if c == 'aksol':
+        s = {'N (AC) 10 кА': 'MCB-N-AKSOL', 'H (AC) 10 кА': 'MCB-H-AKSOL', 'L (AC) 15 кА': 'MCB-L-AKSOL',
+             'H (DC)': 'MCB-H-AKSOL DC', 'UC': 'MCB-H-AKSOL UC'}[a['series']]
+        return {'series': s + ' (АКЭЛ)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'],
+                'icu': a['ka']}
+    if c == 'm125l':
+        return {'series': f'M125L {a["kind"]} (АКЭЛ)', 'poles': a['poles'], 'curve': a['curve'],
+                'cur': a['cur'], 'icu': a['ka']}
+    if c == 'm125h':
+        return {'series': 'M125H(MA) (АКЭЛ)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'],
+                'icu': '10 кА'}
+    if c == 'nma':
+        return {'series': 'MCB-N-MA (АКЭЛ)', 'poles': a['poles'], 'curve': 'D', 'cur': a['cur'], 'icu': '6 кА'}
+    if c in ('ard', 'ards', 'ardh', 'arc', 'arc_aksol'):
+        series = {'ard': 'ARD', 'ards': 'ARD-S', 'ardh': 'ARD-H', 'arc': 'ARC', 'arc_aksol': 'ARC AKSOL'}[c]
+        poles = a.get('poles') or '1P+N'
+        return {'series': series + ' (АКЭЛ)', 'poles': poles, 'curve': a.get('curve'), 'cur': a['cur'],
+                'leak': a['leak'], 'type': a.get('type') or 'AC',
+                'icu': icu_from_name(i['n']) or {'ard': '6 кА', 'arc_aksol': '10 кА'}[c]}
+    if c == 'vdh':
+        return {'series': 'VDH (АКЭЛ)', 'poles': a['poles'], 'cur': a['cur'], 'leak': a['leak'], 'type': 'AC'}
+    if c == 'vdh_aksol':
+        return {'series': 'VDH AKSOL (АКЭЛ)', 'poles': a['poles'], 'cur': a['cur'], 'leak': a['leak'],
+                'type': a['type']}
+    if c == 'udt':
+        s = 'УДТМ AKSOL' if a['kind'].startswith('УДТМ') else 'УДТ AKSOL'
+        return {'series': s + ' (АКЭЛ)', 'poles': a['poles'], 'cur': 63, 'leak': a['leak'], 'type': a['type']}
+    if c == 'msd':
+        return {'series': 'MSD (АКЭЛ)', 'poles': a['poles'], 'cur': a['cur']}
+    if c == 'mc':
+        return {'series': 'MC-D (АКЭЛ)', 'poles': '3P', 'cur': a['cur'], 'coil': a['coil']}
+    if c == 'mt':
+        return {'series': a['frame'] + ' (АКЭЛ)', 'range': a['range']}
+    raise KeyError(c)
+
+
+def akel():
+    items = AK.build_items()
+    udt = [i for i in items if i['c'] == 'udt']
+    relays = [i for i in items if i['c'] == 'mt']
+    for c, v in AA.ACC.items():
+        add_acc(f'a:{c}', n=v['n'], u=f'{AK.URL[v["src"]]}#page={v["pg"]}', pg=v['pg'], f=v['f'])
+    for i in udt + relays:
+        add_acc(f'a:{i["s"]}', n=akel_full(i), u=f'{AK.URL[i["src"]]}#page={i["pg"]}', pg=i['pg'], f=i['f'])
+
+    done = set()
+    for i in items:
+        c = i['c']
+        k = i['k']
+        key = None
+        if k and not k.startswith('none|'):
+            key = f'a:{k}'
+            if c == 'mc':
+                cur = i['a']['cur']
+                key = f'a:{k}'
+            if key not in done:
+                done.add(key)
+                pr = AA.profile_for(k)
+                if k.startswith('aks|'):
+                    _, series, poles = k.split('|')
+                    if series in ('H', 'L'):
+                        need = pr['udt_poles']
+                        lst = [u['s'] for u in udt if u['a']['poles'] == need]
+                        assert lst, k
+                        pr['sec'].append((f'Блоки дифзащиты УДТ / УДТМ ({need})', lst))
+                        pr['limits'].append(AA.lim(lst, 1, 'один блок УДТ'))
+                        pr['notes'].append('УДТ/УДТМ (63 А) по каталогу ставятся на MCB-L/H-AKSOL: '
+                                           '1P+N — на 1P, 2P — на 2P, 3P — на 3P, 3P+N — на 4P.')
+                if k.startswith('mc|'):
+                    cur = int(k.split('|')[1])
+                    ids = {code for code, _, (lo, hi) in AK.MT if lo <= cur <= hi}
+                    lst = [r['s'] for r in relays if r['s'] in ids]
+                    if lst:
+                        pr['sec'].append(('Тепловые реле MT-D (по номиналу контактора)', lst))
+                        pr['limits'].append(AA.lim(lst, 1, 'одно тепловое реле'))
+                        pr['notes'].append('Реле подбирайте по рабочему току двигателя — диапазон уставки в названии.')
+                PROF[key] = convert_profile('a', pr)
+        note = k[5:] if k and k.startswith('none|') else None
+        flags = list(i['f'])
+        if c == 'va55' and '690' in i['a']['icu']:
+            flags.append(('info', 'Аксессуары показаны как для остальных ВА55-PRO этого габарита: отдельных '
+                                  'указаний для 690 В в каталоге нет.'))
+        add_item('a', AK_CAT[c], i['s'], akel_full(i), akel_params(i), d=i['n'], pr=i.get('pr'), f=flags, k=key, note=note,
+                 u=f'{AK.URL[i["src"]]}#page={i["pg"]}', pg=i['pg'], inf=1 if i['inf'] else None)
+
+
+def akel_new():
+    """Позиции АКЭЛ из каталогов 2026 г., которых не было (ВА57, MC-контакторы, РТ-реле, аксессуары)."""
+    import data_akel_new as NW
+    have = {i['s'] for i in ITEMS}
+    items, accs = NW.build_new()
+    for x in accs:
+        key = f"a:{x['s']}"
+        if key in ACC:
+            continue
+        n = x['n'] if x['n'].endswith('АКЭЛ') else x['n'] + ', АКЭЛ'
+        add_acc(key, n=n, u=f"{NW.url_for(x['src'])}#page={x['pg']}", pg=x['pg'], f=[])
+    for x in items:
+        if x['s'] in have:
+            continue
+        have.add(x['s'])
+        cat, name, a, flags = NW.to_item(x)
+        add_item('a', cat, x['s'], name, a, d=x['n'], f=flags, k=None, note=None,
+                 u=f"{NW.url_for(x['src'])}#page={x['pg']}", pg=x['pg'], inf=None)
+
+
+# ============================================================ сборка
+def check():
+    used = collections.Counter()
+    for key, pr in PROF.items():
+        for _, lst in pr.get('s', []):
+            for x in lst:
+                assert x in ACC, (key, x)
+                used[x] += 1
+        allk = {x for _, lst in pr.get('s', []) for x in lst}
+        for lm in pr.get('l', []):
+            assert set(lm['k']) <= set(ACC), (key, lm)
+        for r in pr.get('r', []):
+            for x in r['a'] + r['b'] + r.get('iff', []):
+                assert x in ACC, (key, x)
+        for x in list(pr.get('o', {})) + list(pr.get('d', {})):
+            assert x in allk, (key, x)
+    for it in ITEMS:
+        if it.get('k'):
+            assert it['k'] in PROF, it
+        assert it['c'] in dict(CATS), it
+        for r, _ in it.get('rep', []):
+            assert any(x['b'] == it['b'] and x['s'] == r for x in ITEMS), (it['s'], r)
+    dup = [k for k, v in collections.Counter((i['b'], i['s']) for i in ITEMS).items() if v > 1]
+    print('повторяющиеся артикулы:', dup)
+    unused = sorted(k for k in ACC if k not in used)
+    print('аксессуаров без профиля:', len(unused), unused[:20])
+
+
+def main():
+    ekf()
+    keaz()
+    akel()
+    akel_new()
+    check()
+    # исходное обозначение нужно только там, где артикул повторяется (старые сохранённые спецификации)
+    dup = collections.Counter((i['b'], i['s']) for i in ITEMS)
+    for i in ITEMS:
+        if dup[(i['b'], i['s'])] < 2 and not i.get('pr'):
+            i.pop('d', None)
+    data = dict(cats=CATS, items=ITEMS, acc=ACC, prof=PROF, date='22.12.2026')
+    js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    js = js.replace('</', '<\\/').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+    html = open(TPL, encoding='utf-8').read()
+    assert html.count('/*__DATA__*/') == 1
+    html = html.replace('/*__DATA__*/', js)
+    open(OUT, 'w', encoding='utf-8').write(html)
+    c = collections.Counter((i['b'], i['c']) for i in ITEMS)
+    print(dict(c))
+    print('позиций', len(ITEMS), 'аксессуаров', len(ACC), 'профилей', len(PROF), 'байт', len(html.encode()))
+
+
+if __name__ == '__main__':
+    main()

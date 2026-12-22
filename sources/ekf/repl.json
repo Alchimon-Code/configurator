@@ -1,0 +1,135 @@
+{
+ "M636110B": {
+  "vendor_code": "M636110B",
+  "name": "Автоматический выключатель ВА 47-63N 1P 10А (B) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 390,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-10a-b-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636110C": {
+  "vendor_code": "M636110C",
+  "name": "Автоматический выключатель ВА 47-63N 1P 10А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 304,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-10a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636116C": {
+  "vendor_code": "M636116C",
+  "name": "Автоматический выключатель ВА 47-63N 1P 16А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 293,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-16a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636116D": {
+  "vendor_code": "M636116D",
+  "name": "Автоматический выключатель ВА 47-63N 1P 16А (D) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 388,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-16a-d-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636120B": {
+  "vendor_code": "M636120B",
+  "name": "Автоматический выключатель ВА 47-63N 1P 20А (B) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 376,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-20a-b-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636120C": {
+  "vendor_code": "M636120C",
+  "name": "Автоматический выключатель ВА 47-63N 1P 20А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 324,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-20a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636120D": {
+  "vendor_code": "M636120D",
+  "name": "Автоматический выключатель ВА 47-63N 1P 20А (D) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 386,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-20a-d-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636125B": {
+  "vendor_code": "M636125B",
+  "name": "Автоматический выключатель ВА 47-63N 1P 25А (B) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 379,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-25a-b-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636125C": {
+  "vendor_code": "M636125C",
+  "name": "Автоматический выключатель ВА 47-63N 1P 25А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 307,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-25a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636132C": {
+  "vendor_code": "M636132C",
+  "name": "Автоматический выключатель ВА 47-63N 1P 32А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 346,
+  "slug": "avtomaticheskij-vyklyuchatel-1p-32a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636316C": {
+  "vendor_code": "M636316C",
+  "name": "Автоматический выключатель ВА 47-63N 3P 16А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 1201,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-16a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636325C": {
+  "vendor_code": "M636325C",
+  "name": "Автоматический выключатель ВА 47-63N 3P 25А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 1187,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-25a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636325D": {
+  "vendor_code": "M636325D",
+  "name": "Автоматический выключатель ВА 47-63N 3P 25А (D) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 1215,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-25a-d-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636332B": {
+  "vendor_code": "M636332B",
+  "name": "Автоматический выключатель ВА 47-63N 3P 32А (B) 6кА PROXIMA EKF",
+  "status": "Заказная",
+  "price": 1033,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-32a-b-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636332C": {
+  "vendor_code": "M636332C",
+  "name": "Автоматический выключатель ВА 47-63N 3P 32А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 1201,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-32a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636332D": {
+  "vendor_code": "M636332D",
+  "name": "Автоматический выключатель ВА 47-63N 3P 32А (D) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 1320,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-32a-d-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636340B": {
+  "vendor_code": "M636340B",
+  "name": "Автоматический выключатель ВА 47-63N 3P 40А (B) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 1341,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-40a-b-6ka-va-47-63n-ekf-proxima"
+ },
+ "M636340C": {
+  "vendor_code": "M636340C",
+  "name": "Автоматический выключатель ВА 47-63N 3P 40А (C) 6кА PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 1284,
+  "slug": "avtomaticheskij-vyklyuchatel-3p-40a-c-6ka-va-47-63n-ekf-proxima"
+ },
+ "S63332": {
+  "vendor_code": "S63332",
+  "name": "Выключатель нагрузки ВН-63N 3P 32А PROXIMA EKF",
+  "status": "Регулярная",
+  "price": 818,
+  "slug": "vyklyuchatel-nagruzki-3p-32a-vn-63n-ekf-proxima"
+ }
+}

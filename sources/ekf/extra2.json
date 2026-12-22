@@ -1,0 +1,23 @@
+{
+ "mccb99m-250-ocp-k2": {
+  "vendor_code": "mccb99m-250-ocp-k2",
+  "name": "Внешние выводы для ВА-99М 250 (6 шт.) EKF",
+  "status": "Регулярная",
+  "price": 3575,
+  "slug": "komplekt-plastin-soedinitelny-dlya-va-99m-250-6-sht-ekf"
+ },
+ "mccb99m-400-ocp-k2": {
+  "vendor_code": "mccb99m-400-ocp-k2",
+  "name": "Внешние выводы для ВА-99М 400 (6 шт.) EKF",
+  "status": "Регулярная",
+  "price": 7181,
+  "slug": "komplekt-plastin-soedinitelny-dlya-va-99m-400-6-sht-ekf"
+ },
+ "mccb99m-630-ocp-k2": {
+  "vendor_code": "mccb99m-630-ocp-k2",
+  "name": "Внешние выводы для ВА-99М 630 (6 шт.) EKF",
+  "status": "Регулярная",
+  "price": 10213,
+  "slug": "komplekt-plastin-soedinitelny-dlya-va-99m-630-6-sht-ekf"
+ }
+}

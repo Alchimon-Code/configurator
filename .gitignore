@@ -1,0 +1,5 @@
+# большие исходные PDF — скачиваются скриптом sources/download_pdfs.py
+*.pdf
+__pycache__/
+*.pyc
+.cache/

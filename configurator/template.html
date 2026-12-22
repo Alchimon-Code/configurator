@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конфигуратор EKF · КЭАЗ · АКЭЛ</title>
+<style>
+:root{
+  --bg:#f2f3f7;--card:#fff;--line:#e1e4ea;--line2:#eef0f4;--text:#1a2030;--muted:#667085;
+  --accent:#2456d6;--accent2:#1a43ab;--soft:#e9effd;--ok:#067647;
+  --e:#c2410c;--k:#155a96;--a:#a3133c;
+  --err:#b42318;--errbg:#fef3f2;--errln:#fecdca;
+  --warn:#8a5300;--warnbg:#fff8eb;--warnln:#fddc8a;
+  --info:#1849a9;--infobg:#eff6ff;--infoln:#c7d7fe;
+  --hh:58px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:calc(var(--hh) + 10px)}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:16px;line-height:1.15}
+.logo span{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.05em}
+.search{flex:1 1 220px;min-width:160px;max-width:620px}
+.search input{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fafbfc}
+.search input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff}
+.hbtns{margin-left:auto;display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:#aab2c2}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--accent2)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.danger{color:var(--err);border-color:var(--errln)}
+#specBtn b{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:#fff;color:var(--accent);font-size:12px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:13px}
+.x{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);padding:0 4px}
+.x:hover{color:var(--err)}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;padding:14px;align-items:start;max-width:1560px;margin:0 auto}
+main{min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.sel .row{display:flex;gap:10px;align-items:flex-start}
+.sel .row+.row{margin-top:8px}
+.sel .lbl{flex:0 0 52px;color:var(--muted);font-size:12.5px;padding-top:5px}
+.sel .chips{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;line-height:1.4;font-size:13.5px;text-align:left}
+.chip:hover{border-color:var(--accent)}
+.chip i{font-style:normal;color:var(--muted);font-size:11.5px;margin-left:6px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.on i{color:#dbe4ff}
+.chip.cur{background:var(--soft);border-color:var(--accent);color:var(--accent2);font-weight:600}
+.chip.off{color:#a6adbb;background:#f7f8fa;border-style:dashed}
+.chip.zero{opacity:.4}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.e{background:var(--e)}.dot.k{background:var(--k)}.dot.a{background:var(--a)}
+.phead{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-bottom:8px}
+.phead b{font-size:13.5px}
+.phead [data-clear-params]{margin-left:auto}
+.params{display:flex;flex-wrap:wrap;gap:8px 26px}
+.param{max-width:100%}
+.param.wide{flex-basis:100%}
+.param>span{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.param .chip{min-width:38px;text-align:center}
+.help{font-size:12px;color:var(--muted);margin-top:4px}
+
+.br{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:4px;color:#fff;white-space:nowrap}
+.br.e{background:var(--e)}.br.k{background:var(--k)}.br.a{background:var(--a)}
+.sku{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--text);background:var(--line2);border:1px solid transparent;border-radius:4px;padding:0 6px;cursor:copy;overflow-wrap:anywhere;text-align:left}
+.sku:hover{border-color:var(--accent)}
+.sku.big{font-size:16px;font-weight:700;padding:3px 10px}
+.tag{font-size:11px;border-radius:4px;padding:0 5px;border:1px solid;white-space:nowrap}
+.tag.err{color:var(--err);background:var(--errbg);border-color:var(--errln)}
+.tag.warn{color:var(--warn);background:var(--warnbg);border-color:var(--warnln)}
+.tag.info{color:var(--info);background:var(--infobg);border-color:var(--infoln)}
+.flag{border:1px solid;border-radius:8px;padding:6px 10px;margin:8px 0 0;font-size:13px}
+.flag.err{color:var(--err);background:var(--errbg);border-color:var(--errln)}
+.flag.warn{color:var(--warn);background:var(--warnbg);border-color:var(--warnln)}
+.flag.info{color:var(--info);background:var(--infobg);border-color:var(--infoln)}
+.full{overflow-wrap:anywhere}
+
+.lhead{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.lhead b{font-size:15px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 6px;border-top:1px solid var(--line2);cursor:pointer;border-radius:6px}
+.res:hover{background:#f6f8ff}
+.res .full{font-weight:550}
+.meta{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.rside{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.price{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.more{display:block;width:100%;margin-top:10px}
+.empty{padding:26px 14px;text-align:center;color:var(--muted)}
+
+.card{border:2px solid var(--accent)}
+.ctop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.ctop .linkbtn{margin-left:auto}
+.card h2{font-size:18px;line-height:1.35;margin:8px 0 10px;overflow-wrap:anywhere}
+.idline{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.priceline{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.priceline b{font-size:18px}
+.rep{border:1px dashed #b9c2d3;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}
+.rep div{margin-top:5px}
+
+.ahead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.ahead h3{margin:0;font-size:15px}
+.ahead .linkbtn{margin-left:auto}
+.chosen{margin:8px 0 4px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.chosen>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start;padding:2px 0;font-size:13px}
+.chosen .n{color:var(--ok);font-weight:700}
+details{border-top:1px solid var(--line2)}
+details:first-of-type{margin-top:8px}
+summary{cursor:pointer;font-weight:600;padding:9px 0;list-style-position:inside}
+summary i{font-style:normal;font-weight:400;color:var(--muted);font-size:12px;margin-left:5px}
+summary em{font-style:normal;font-weight:600;color:var(--ok);font-size:12px;margin-left:8px}
+summary u{text-decoration:none;font-weight:400;color:var(--muted);font-size:11.5px;margin-left:8px;border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
+.ar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 6px;border-radius:8px;cursor:pointer}
+.ar:hover{background:#f6f8ff}
+.ar.on{background:var(--soft)}
+.tgl{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:0;font-size:17px;line-height:1;color:var(--accent)}
+.ar.radio .tgl{border-radius:50%}
+.ar.on .tgl{background:var(--accent);border-color:var(--accent);color:#fff}
+.stepper{display:flex;gap:3px;align-items:center;margin-top:4px}
+.stepper button{width:24px;height:24px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:0;line-height:1}
+.stepper b{min-width:16px;text-align:center;font-variant-numeric:tabular-nums}
+.note-on{font-size:12px;color:var(--warn);margin-top:2px}
+.aflag{font-size:12px;margin-top:2px}
+.aflag.err{color:var(--err)}.aflag.warn{color:var(--warn)}.aflag.info{color:var(--info)}
+.notes{margin:10px 0 0;padding:8px 10px 8px 26px;background:#f7f8fa;border-radius:8px;color:var(--muted);font-size:12.5px}
+.notes li+li{margin-top:3px}
+
+.abar{position:sticky;bottom:8px;z-index:20;background:#101828;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 28px rgba(16,24,40,.28)}
+.abar .flag{margin:0 0 6px;padding:4px 9px;font-size:12.5px}
+.msgs{max-height:20vh;overflow:auto}
+.arow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.asum{flex:1 1 180px}
+.asum b{font-size:16px}
+.asum span{color:#b7bfd0;font-size:12.5px}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty button{width:30px;height:30px;border:1px solid #475067;background:transparent;color:#fff;border-radius:7px}
+.qty input{width:58px;height:30px;text-align:center;border:0;border-radius:7px;background:#fff;color:var(--text)}
+.abar .btn.primary{font-weight:700;padding:8px 16px}
+
+#spec{position:sticky;top:calc(var(--hh) + 14px);max-height:calc(100vh - var(--hh) - 28px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sh h2{margin:0;font-size:16px}
+.sh [data-paste]{margin-left:auto}
+.sh .x{display:none}
+.paste{padding:10px 0;border-bottom:1px solid var(--line)}
+.paste textarea{display:block;width:100%;height:110px;margin-bottom:8px;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.paste .rep2{font-size:12.5px;margin-top:8px}
+.paste .rep2 ul{margin:4px 0;padding-left:18px}
+.paste .rep2 .flag>div{margin-top:8px}
+.sb{overflow:auto;flex:1;min-height:60px;padding:0 12px}
+.sf{border-top:1px solid var(--line);padding:10px 14px;background:#fbfcfd}
+.grp{border-bottom:1px solid var(--line);padding:8px 0}
+.grp:last-child{border-bottom:0}
+.sl{display:grid;grid-template-columns:26px minmax(0,1fr) 22px;gap:0 6px;padding:3px 0}
+.sl.sub{padding-left:10px;font-size:13px}
+.sl>.no{color:var(--muted);font-size:12px;padding-top:2px}
+.sl:not(.sub) .full{font-weight:600}
+.sl .x{font-size:17px;align-self:start}
+.scalc{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.scalc .sum{margin-left:auto;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.scalc input{width:54px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:1px}
+.totals{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;font-size:13px}
+.totals div{display:flex;justify-content:space-between;gap:10px}
+.totals b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.totals .all{font-size:15px;border-top:1px solid var(--line);padding-top:4px;margin-top:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+#copyArea{width:100%;height:100px;margin-top:8px;border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.hint{color:var(--muted);font-size:12px;margin-top:6px}
+
+#backdrop{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:40}
+#about{position:fixed;z-index:42;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,94%);max-height:86vh;overflow:auto;background:#fff;border-radius:12px;padding:16px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#about h2{margin:0 0 8px;font-size:17px}
+#about h3{font-size:14px;margin:14px 0 4px}
+#about ul{margin:4px 0;padding-left:20px}
+#toast{position:fixed;left:50%;top:calc(var(--hh) + 8px);transform:translateX(-50%);background:#111827;color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:92%}
+#toast.show{opacity:.96}
+
+#specBtn{display:none}
+.narrow-only{display:none}
+@media (max-width:640px){.narrow-only{display:inline}}
+@media (max-width:1139px){
+  #specBtn{display:inline-block}
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  #spec{display:none;position:fixed;top:0;right:0;bottom:0;max-height:none;width:min(520px,100%);z-index:41;border-radius:0;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
+  #spec.open{display:flex}
+  .sh .x{display:block}
+}
+@media (max-width:640px){
+  header{padding:8px 8px;gap:6px;flex-wrap:nowrap}
+  .logo,.wide-only{display:none}
+  .search{flex:1 1 0;min-width:0}
+  .hbtns{gap:6px}
+  .hbtns .btn{padding:7px 9px}
+  .wrap{padding:8px}
+  .panel{padding:10px}
+  .sel .row{flex-direction:column;gap:3px}
+  .sel .lbl{flex:none;padding:0}
+  .sel .chips{flex:none;width:100%}
+  .chip{padding:5px 10px}
+  .res{grid-template-columns:minmax(0,1fr)}
+  .rside{flex-direction:row;justify-content:space-between;align-items:center}
+  .card h2{font-size:16px}
+  .abar{bottom:4px;padding:8px 10px}
+  .asum{flex-basis:100%}
+  .asum br{display:none}
+  .asum span{margin-left:6px}
+  .arow .btn.primary{margin-left:auto}
+}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="logo">Конфигуратор<span>EKF · КЭАЗ · АКЭЛ</span></div>
+  <div class="search"><input id="q" type="search" placeholder="Артикул или название" autocomplete="off" aria-label="Поиск по артикулу или названию"></div>
+  <div class="hbtns">
+    <button class="btn" data-about title="О данных" aria-label="О данных"><span class="wide-only">О данных</span><span class="narrow-only">?</span></button>
+    <button class="btn primary" id="specBtn" data-spec aria-label="Спецификация"><span class="wide-only">Спецификация</span><span class="narrow-only">Спец.</span><b id="specCount">0</b></button>
+  </div>
+</header>
+<div class="wrap">
+  <main id="main"></main>
+  <aside id="spec" aria-label="Спецификация"></aside>
+</div>
+<div id="backdrop" hidden></div>
+<div id="about" hidden></div>
+<div id="toast" role="status"></div>
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const ITEMS = D.items, ACC = D.acc, PROF = D.prof, CATS = D.cats;
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ'};
+const CATNAME = Object.fromEntries(CATS);
+const CATSHORT = {acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары'};
+/* порядок параметров = приоритет: при конфликте сохраняются те, что левее */
+const PARAMS = {
+  mccb:['cur','poles','icu','trip','mak','mount','frame'], acb:['cur','poles','icu','frame'],
+  mcb:['poles','curve','cur','icu'], avdt:['poles','curve','cur','leak','type','icu'],
+  uzo:['poles','cur','leak','type'], vn:['cur','poles','frame'], km:['cur','coil','poles'],
+  relay:['range'], acc:['group']};
+/* эти параметры имеют смысл и без выбранной серии */
+const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group']);
+const PLABEL = {cur:'Номинальный ток, А', poles:'Полюса', icu:'Откл. способность', trip:'Расцепитель', mak:'Сигнал аварии (МАК)',
+  mount:'Исполнение', frame:'Габарит', curve:'Характеристика', leak:'Ток утечки, мА', type:'Тип по утечке',
+  coil:'Катушка', range:'Уставка реле', group:'Группа'};
+const VLABEL = {mak:{'МАК':'с МАК','без МАК':'без МАК'},
+  mount:{'С':'стационарный','С3':'заднее присоединение','В':'выкатной'}};
+const TRIPHELP = {
+  'ТМ':'термоэлектромагнитный, время-токовая характеристика тип 1',
+  'ТМД':'термоэлектромагнитный, время-токовая характеристика тип 2',
+  'ВН':'выключатель нагрузки, без защиты',
+  'ЭМР':'электронный для защиты двигателя, с выбором класса срабатывания',
+  'МР':'электромагнитный',
+  'ЭБ':'электронный базовый (LSI)',
+  'ЭБМ':'электронный базовый модифицированный (LSI), регулируется и время срабатывания',
+  'ЭДМ5Е':'электронный многофункциональный (LSI), учёт электроэнергии и журнал аварий',
+  'ЭДМ6Е':'электронный многофункциональный (LSIG), учёт электроэнергии и журнал аварий',
+  'ЭЦМ':'электронный многофункциональный (LSIG)',
+  'РМП':'электронный многофункциональный (LSIG) с функцией связи',
+  'ЭМ':'электронный модифицированный (LSI)',
+  'ЭГ':'электронный для защиты генераторов (LSI)'};
+const PAGE = 30;
+/* как ещё могут называть эти аппараты в поиске */
+const CATWORDS = {mccb:'автомат в литом корпусе', acb:'воздушный автомат', mcb:'модульный автомат', avdt:'дифавтомат авдт',
+  uzo:'узо дифблок', vn:'выключатель нагрузки рубильник разъединитель', km:'контактор пускатель', relay:'тепловое реле'};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+const rub = v => nf.format(v) + '\u00a0₽';
+const dec = v => String(v).replace('.', ',');
+const codeOf = key => key.slice(2);
+const plural = (n, one, few, many) => { const d = n % 10, h = n % 100;
+  return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many; };
+const val = (x, k) => x.a && x.a[k] != null ? String(x.a[k]) : null;
+const vlabel = (k, v) => VLABEL[k] && VLABEL[k][v] || (k === 'cur' ? dec(v) : v);
+const seriesName = s => s.replace(/ \((EKF|КЭАЗ|АКЭЛ)\)$/, '');
+const indexOfItem = new Map(ITEMS.map((x, i) => [x, i]));
+const SKUCOUNT = {};
+for (const x of ITEMS) SKUCOUNT[x.s] = (SKUCOUNT[x.s] || 0) + 1;
+for (const k of Object.keys(ACC)) if (!ITEMS.some(x => x.b === k[0] && x.s === codeOf(k))) SKUCOUNT[codeOf(k)] = (SKUCOUNT[codeOf(k)] || 0) + 1;
+const SERIESNO = new Map();
+for (const x of ITEMS) { const s = val(x, 'series'); if (s !== null && !SERIESNO.has(s)) SERIESNO.set(s, SERIESNO.size); }
+const BRANDNO = {e:0, k:1, a:2}, SORTKEYS = ['cur', 'poles', 'curve', 'leak', 'icu', 'trip'];
+function cmpItems(x, y) {
+  let d = BRANDNO[x.b] - BRANDNO[y.b] || (SERIESNO.get(val(x, 'series')) || 0) - (SERIESNO.get(val(y, 'series')) || 0);
+  for (const k of SORTKEYS) { if (d) return d; const a = val(x, k), b = val(y, k); if (a !== null && b !== null) d = cmpVal(a, b); }
+  return d;
+}
+
+/* ---------- поиск ---------- */
+const LOOK = {'а':'a','в':'b','е':'e','ё':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','х':'x','у':'y'};
+const norm = s => String(s).toLowerCase().replace(/[авеёкмнорстху]/g, c => LOOK[c]);
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const UNIT = /^(a|b|ma|ka|kbt)$/, GLUED = /^(\d+(?:[.,]\d+)?)(a|b|ma|ka|kbt)$/;
+const numUnit = (n, u) => new RegExp('(?<![\\d.,])' + reEsc(n) + '\\s?' + u + '(?!\\p{L})', 'u');
+function matcher(w) {
+  if (/^\d{1,3}$/.test(w)) return new RegExp('(?<![\\d.,])' + w + '(?![\\d]|[.,]\\d)');
+  if (/^[a-z]{1,2}\d{1,3}$/.test(w)) return new RegExp(reEsc(w) + '(?!\\d)');
+  if (/^[a-z]$/.test(w)) return new RegExp('(?<![\\p{L}\\d])' + w + '(?!\\p{L})', 'u');
+  return null;
+}
+function tokens(q) {
+  const raw = norm(q).split(/\s+/).map(w => w.replace(/^[(«]+|[,;.)»]+$/g, '')).filter(Boolean), out = [];
+  const TIP = norm('тип');
+  for (let i = 0; i < raw.length; i++) {
+    const w = raw[i], m = w.match(GLUED);
+    if (w === TIP && /^(a|ac)$/.test(raw[i + 1] || '')) out.push({w, re: new RegExp(TIP + ' ' + raw[++i] + '(?!\\p{L})', 'u')});
+    else if (m) out.push({w, re: numUnit(m[1], m[2])});
+    else if (/^\d+(?:[.,]\d+)?$/.test(w) && UNIT.test(raw[i + 1] || '')) out.push({w, re: numUnit(w, raw[++i])});
+    else out.push({w, re: matcher(w)});
+  }
+  return out;
+}
+const hit = (hay, t) => t.re ? t.re.test(hay) : hay.includes(t.w);
+for (const x of ITEMS) {
+  const a = x.a || {};
+  x._h = norm([x.n, x.d, x.s, x.pr, a.series, a.curve && a.cur != null ? a.curve + a.cur : '', a.cur != null ? a.cur + 'а' : '',
+    a.leak ? a.leak + 'ма' : '', a.frame, a.poles, a.trip, a.coil, a.group, BR[x.b], CATWORDS[x.c]].filter(Boolean).join(' '));
+}
+const ACCKEYS = Object.keys(ACC);
+for (const k of ACCKEYS) ACC[k]._h = norm(ACC[k].n + ' ' + codeOf(k) + ' ' + BR[k[0]]);
+
+/* к каким аппаратам подходит аксессуар */
+const USAGE = {};
+for (const [pk, p] of Object.entries(PROF))
+  for (const [, list] of p.s || [])
+    for (const k of list) (USAGE[k] || (USAGE[k] = new Set())).add(pk);
+const PCOUNT = {};
+for (const x of ITEMS) if (x.k) PCOUNT[x.k] = (PCOUNT[x.k] || 0) + 1;
+const usedCount = key => USAGE[key] ? [...USAGE[key]].reduce((s, p) => s + (PCOUNT[p] || 0), 0) : 0;
+
+/* ---------- состояние ---------- */
+const state = {cat:'mccb', brand:'', series:'', sel:{}, item:null, view:'cfg', used:null, q:'', limit:PAGE,
+  acc:{}, qty:1, open:{}, drawer:false, confirmClear:false, paste:false, pasteText:'', pasteReport:null};
+
+const STORE = 'konfig-spec-v1';
+let spec = [];
+try { spec = JSON.parse(localStorage.getItem(STORE) || '[]'); if (!Array.isArray(spec)) spec = []; } catch (e) { spec = []; }
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(spec)); } catch (e) { /* песочница */ } };
+const findItem = (b, s, n) => ITEMS.find(x => x.b === b && x.s === s && (x.n === n || x.d === n))
+  || ITEMS.find(x => x.b === b && (x.n === n || x.d === n)) || ITEMS.find(x => x.b === b && x.s === s);
+/* старые сохранённые строки: берём актуальные артикул и название */
+for (const c of spec) if (!c.acc_only) { const x = findItem(c.b, c.s, c.n); if (x) { c.s = x.s; c.n = x.n; } }
+
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function copyText(text, okMsg) {
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) toast(okMsg); else showManualCopy(text);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback);
+  else fallback();
+}
+function showManualCopy(text) {
+  const area = $('#copyArea');
+  if (area && area.offsetParent !== null) { area.hidden = false; area.value = text; area.focus(); area.select(); toast('Скопируйте выделенный текст: Ctrl+C'); }
+  else toast('Не удалось скопировать — выделите текст вручную');
+}
+
+/* ---------- подбор по параметрам ---------- */
+const match = (x, sel) => Object.entries(sel).every(([k, v]) => val(x, k) === v);
+const scope = () => ITEMS.filter(x => x.c === state.cat && (!state.brand || x.b === state.brand) && (!state.series || val(x, 'series') === state.series));
+function greedy(pool, want, order) {
+  const kept = {};
+  for (const k of order) {
+    if (want[k] == null) continue;
+    const next = pool.filter(x => val(x, k) === want[k]);
+    if (next.length) { pool = next; kept[k] = want[k]; }
+  }
+  return {kept, pool};
+}
+const distinct = (list, k) => [...new Set(list.map(x => val(x, k)).filter(v => v !== null && v !== 'уточнить'))];
+
+/* всё, что нужно для отрисовки шага «параметры» и результата */
+function context() {
+  const sc = scope();
+  let x = state.item != null ? ITEMS[state.item] : null;
+  if (x && !sc.includes(x)) x = null;
+  if (x && !match(x, state.sel)) x = null;
+  if (!x) state.item = null;
+  const filtered = sc.filter(y => match(y, state.sel)).sort(cmpItems);
+  if (!x && filtered.length === 1) x = filtered[0];
+  const series = state.series || (x ? val(x, 'series') : null) || (distinct(sc, 'series').length === 1 ? distinct(sc, 'series')[0] : null);
+  const pscope = series ? sc.filter(y => val(y, 'series') === series) : sc;
+  const params = (PARAMS[state.cat] || []).filter(k => (series || COMMON.has(k) || k in state.sel) && distinct(pscope, k).length > 1);
+  return {sc, x, filtered, series, pscope, params};
+}
+function cleanSel() {
+  const sc = scope(), order = PARAMS[state.cat] || [];
+  state.sel = greedy(sc, state.sel, order).kept;
+}
+function pick(k, v) {
+  const c = context(), order = PARAMS[state.cat] || [];
+  if (state.sel[k] === v) { delete state.sel[k]; state.item = null; render(); return; }
+  const explicit = order.filter(p => p !== k && p in state.sel);
+  let want = {...state.sel, [k]: v}, msg = '';
+  if (c.x) {
+    /* переключаем вариант: ищем самый близкий к текущему аппарат с новым значением */
+    for (const p of order) if (!(p in want) && val(c.x, p) !== null) want[p] = val(c.x, p);
+    want.series = val(c.x, 'series');
+    const rest = order.filter(p => p !== k && !explicit.includes(p));
+    const {pool} = greedy(c.sc, want, [k, 'series', ...explicit, ...rest]);
+    const best = pool[0];
+    const dropped = explicit.filter(p => val(best, p) !== state.sel[p]);
+    /* габарит следует из тока — о нём не сообщаем */
+    const changed = rest.filter(p => p !== 'frame' && c.params.includes(p) && val(c.x, p) !== null && val(best, p) !== null && val(best, p) !== val(c.x, p));
+    for (const p of dropped) delete state.sel[p];
+    state.sel[k] = v;
+    state.item = indexOfItem.get(best);
+    const list = [...dropped, ...changed].map(p => `${PLABEL[p].replace(/, .*/, '')}: ${val(best, p) === null ? '—' : vlabel(p, val(best, p))}`);
+    if (list.length) msg = 'Также изменилось — ' + list.join('; ');
+  } else {
+    const {kept} = greedy(c.sc, want, [k, ...explicit]);
+    const dropped = explicit.filter(p => !(p in kept));
+    state.sel = kept; state.item = null;
+    if (dropped.length) msg = 'Сброшено: ' + dropped.map(p => PLABEL[p].replace(/, .*/, '')).join(', ');
+  }
+  state.limit = PAGE; state.qty = 1;
+  if (msg) toast(msg);
+  render();
+}
+
+/* ---------- отрисовка: общие куски ---------- */
+const tag = (cls, text) => `<span class="tag ${cls}">${esc(text)}</span>`;
+function statusTag(st) {
+  if (!st || st === 'Регулярная') return '';
+  if (st === 'Снята с производства') return tag('err', 'снят с производства');
+  if (st === 'Выводимая из ассортимента') return tag('warn', 'выводится');
+  return tag('info', st === 'Заказная' ? 'под заказ' : st.toLowerCase());
+}
+const flagTag = o => (o.f || []).some(f => f[0] === 'err') ? tag('err', '⚠ проверить') : (o.f || []).some(f => f[0] === 'warn') ? tag('warn', '⚠ примечание') : '';
+const itemTags = x => (SKUCOUNT[x.s] > 1 ? tag('warn', 'артикул повторяется') : '') + statusTag(x.st) + (x.alt ? tag('info', 'замена, не из вашего списка') : '') + (x.inf ? tag('warn', 'артикул расчётный') : '') + flagTag(x);
+function summary(x) {   // только для EKF и КЭАЗ: у АКЭЛ всё уже есть в названии
+  if (x.b === 'a') return '';
+  const a = x.a || {}, p = [];
+  if (a.group) p.push(a.group);
+  if (a.frame) p.push('габарит ' + a.frame);
+  if (a.poles) p.push(a.poles);
+  if (a.cur != null) p.push(a.curve ? a.curve + dec(a.cur) : dec(a.cur) + ' А');
+  if (a.trip) p.push(a.trip);
+  if (a.leak) p.push(a.leak + ' мА, тип ' + a.type);
+  if (a.coil) p.push('катушка ' + a.coil);
+  if (a.icu) p.push(a.icu);
+  return p.join(' · ');
+}
+const priceHtml = o => o.p != null ? `<span class="price">${rub(o.p)}</span>` : '<span class="muted small">без цены</span>';
+function resRow(x) {
+  const i = indexOfItem.get(x), s = summary(x);
+  return `<div class="res" data-open="${i}" tabindex="0">
+<div><div class="full">${esc(x.n)}</div><div class="meta"><span class="br ${x.b}">${BR[x.b]}</span><button class="sku" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button>${s ? `<span>${esc(s)}</span>` : ''}${itemTags(x)}</div></div>
+<div class="rside">${priceHtml(x)}<button class="btn sm" data-add="${i}" title="Добавить без аксессуаров">＋ в спецификацию</button></div></div>`;
+}
+function listPanel(list, head) {
+  return `<section class="panel"><div class="lhead">${head}</div>` +
+    list.slice(0, state.limit).map(resRow).join('') +
+    (list.length > state.limit ? `<button class="btn more" data-more>Показать ещё (${list.length - state.limit})</button>` : '') + '</section>';
+}
+
+/* ---------- шаги ---------- */
+function stepsHtml(c) {
+  const byBrand = state.brand ? ITEMS.filter(x => x.b === state.brand) : ITEMS;
+  const count = {}; for (const x of byBrand) count[x.c] = (count[x.c] || 0) + 1;
+  const cats = CATS.map(([id, name]) => `<button class="chip${state.cat === id ? ' on' : ''}${count[id] ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}">${esc(CATSHORT[id] || name)}</button>`).join('');
+
+  const inCat = ITEMS.filter(x => x.c === state.cat);
+  const brands = ['', 'e', 'k', 'a'].map(b => {
+    const n = b ? inCat.filter(x => x.b === b).length : inCat.length;
+    return `<button class="chip${state.brand === b ? ' on' : ''}${n ? '' : ' zero'}" data-brand="${b}"${n ? '' : ' disabled'}>${b ? `<span class="dot ${b}"></span>${BR[b]}` : 'Все'}<i>${n}</i></button>`;
+  }).join('');
+  const groups = new Map();
+  for (const x of inCat) {
+    const s = val(x, 'series');
+    if (s === null || (state.brand && x.b !== state.brand)) continue;
+    if (!groups.has(s)) groups.set(s, {b: x.b, icu: new Set()});
+    if (val(x, 'icu')) groups.get(s).icu.add(val(x, 'icu'));
+  }
+  const series = groups.size > 1 || state.series || state.brand && groups.size ? [...groups].map(([s, g]) => {
+    const cls = state.series === s ? ' on' : c.x && val(c.x, 'series') === s || groups.size === 1 ? ' cur' : '';
+    const icu = g.icu.size === 1 ? [...g.icu][0] : '';
+    return `<button class="chip${cls}" data-series="${esc(s)}"><span class="dot ${g.b}"></span>${esc(seriesName(s))}${icu && (state.cat === 'mcb' || state.cat === 'avdt') ? `<i>${esc(icu)}</i>` : ''}</button>`;
+  }).join('') : '';
+
+  const rows = c.params.map(k => {
+    const values = distinct(c.pscope, k).sort(cmpVal);
+    const others = {...state.sel}; delete others[k];
+    const chips = values.map(v => {
+      const possible = c.pscope.some(x => val(x, k) === v && match(x, others));
+      const cls = state.sel[k] === v ? ' on' : c.x && val(c.x, k) === v ? ' cur' : possible ? '' : ' off';
+      const title = k === 'trip' && TRIPHELP[v] ? TRIPHELP[v] : possible ? '' : 'Нажмите — остальные параметры подстроятся';
+      return `<button class="chip${cls}" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${state.sel[k] === v}"${title ? ` title="${esc(title)}"` : ''}>${esc(vlabel(k, v))}</button>`;
+    }).join('');
+    const trip = k === 'trip' ? (state.sel.trip || c.x && val(c.x, 'trip')) : null;
+    const wide = values.length > 6 || values.join('').length > 34;
+    return `<div class="param${wide ? ' wide' : ''}" data-param="${k}"><span>${PLABEL[k]}</span><div class="chips">${chips}</div>${trip && TRIPHELP[trip] ? `<div class="help">${esc(trip)} — ${esc(TRIPHELP[trip])}</div>` : ''}</div>`;
+  }).join('');
+
+  const n = c.filtered.length;
+  const found = c.x ? 'выбрана 1 позиция' : `найдено: ${n} ${plural(n, 'вариант', 'варианта', 'вариантов')}`;
+  const dirty = Object.keys(state.sel).length || state.item != null;
+
+  return `<section class="panel sel"><div class="row"><span class="lbl">Тип</span><div class="chips" id="cats">${cats}</div></div>
+<div class="row"><span class="lbl">Бренд</span><div class="chips" id="brands">${brands}</div></div>
+${series ? `<div class="row"><span class="lbl">Серия</span><div class="chips" id="series">${series}</div></div>` : ''}</section>` +
+    (rows ? `<section class="panel"><div class="phead"><b>Параметры</b><button class="linkbtn" data-toresult>${found} ↓</button>${dirty ? '<button class="linkbtn" data-clear-params>сбросить</button>' : ''}</div><div class="params" id="params">${rows}</div></section>` : '');
+}
+function cmpVal(a, b) {
+  const x = parseFloat(a.replace(',', '.')), y = parseFloat(b.replace(',', '.'));
+  if (!isNaN(x) && !isNaN(y) && x !== y) return x - y;
+  return a.localeCompare(b, 'ru', {numeric: true});
+}
+
+/* ---------- результат: карточка и аксессуары ---------- */
+function cardHtml(c) {
+  const x = c.x;
+  const self = x.b + ':' + x.s;
+  const h = [`<article class="panel card" id="card"><div class="ctop"><span class="br ${x.b}">${BR[x.b]}</span><span>${esc(CATNAME[x.c])}${val(x, 'series') ? ' · ' + esc(seriesName(val(x, 'series'))) : ''}</span>${c.filtered.length > 1 ? `<button class="linkbtn" data-back>← все варианты (${c.filtered.length})</button>` : ''}</div>
+<h2 class="full">${esc(x.n)}</h2>
+<div class="idline"><span>Артикул <button class="sku big" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button></span><button class="btn sm" data-copyname="${esc(x.n)}">Копировать название</button>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${x.pg ? 'каталог, стр. PDF ' + x.pg : 'карточка на сайте'} ↗</a>` : ''}</div>
+<div class="priceline">${x.p != null ? `<b>${rub(x.p)}</b><span class="muted small">${x.b === 'e' ? 'РРЦ с НДС' : 'с НДС, keaz.ru'}</span>` : `<span class="muted">${x.b === 'a' ? 'Цены АКЭЛ в источниках нет' : 'Цена по запросу'}</span>`}${statusTag(x.st)}${x.alt ? tag('info', 'замена, не из вашего списка') : ''}</div>`];
+  const s = summary(x);
+  if (s) h.push(`<div class="meta">${esc(s)}</div>`);
+  if (SKUCOUNT[x.s] > 1) h.push(`<div class="flag warn">Артикул ${esc(x.s)} есть у ${SKUCOUNT[x.s]} разных позиций — различайте по названию. <button class="linkbtn" data-find="${esc(x.s)}">Показать все</button></div>`);
+  if (x.inf) h.push('<div class="flag warn">Артикул расчётный: в каталоге напечатан другой код.</div>');
+  for (const [lvl, t] of x.f || []) h.push(`<div class="flag ${lvl}">${esc(t)}</div>`);
+  if (x.rep && x.rep.length) {
+    h.push('<div class="rep"><b>Замена / альтернатива</b>' + x.rep.map(([s2, t]) => {
+      const y = ITEMS.find(z => z.b === x.b && z.s === s2);
+      return `<div><button class="btn sm" data-goto="${indexOfItem.get(y)}">${esc(s2)}</button> ${esc(t)}. ${y.p != null ? rub(y.p) : ''} ${statusTag(y.st)}</div>`;
+    }).join('') + '</div>');
+  }
+  if (usedCount(self)) h.push(`<div class="rep">Это аксессуар. <button class="linkbtn" data-used="${esc(self)}">Показать аппараты, к которым он подходит (${usedCount(self)})</button></div>`);
+  h.push('</article>');
+  return h.join('');
+}
+/* в разделе можно выбрать только один аксессуар */
+const isRadio = (pr, keys) => keys.length > 1 && (pr.l || []).some(l => l.h && l.max === 1 && !l.when && keys.every(k => l.k.includes(k)));
+function accRow(pr, key, radio) {
+  const A = ACC[key], q = state.acc[key] || 0, on = pr.o && pr.o[key];
+  return `<div class="ar${radio ? ' radio' : ''}${q ? ' on' : ''}" data-row="${esc(key)}" data-radio="${radio ? 1 : ''}">
+<button class="tgl" data-toggle="${esc(key)}" data-radio="${radio ? 1 : ''}" aria-pressed="${!!q}" aria-label="${q ? 'Убрать' : 'Добавить'} ${esc(codeOf(key))}">${q ? '✓' : '+'}</button>
+<div><div class="full">${esc(A.n)}</div><div class="meta"><button class="sku" data-copy="${esc(codeOf(key))}">${esc(codeOf(key))}</button>${A.p != null ? priceHtml(A) : ''}${statusTag(A.st)}${A.u ? `<a href="${esc(A.u)}" target="_blank" rel="noopener">${A.pg ? 'стр. ' + A.pg : 'сайт'} ↗</a>` : ''}</div>
+${on ? `<div class="note-on">${esc(on)}</div>` : ''}${(A.f || []).map(f => `<div class="aflag ${f[0]}">${esc(f[1])}</div>`).join('')}</div>
+<div>${q && !radio ? `<div class="stepper"><button data-dec="${esc(key)}" aria-label="Меньше">−</button><b>${q}</b><button data-inc="${esc(key)}" aria-label="Больше">+</button></div>` : ''}</div></div>`;
+}
+function accHtml(x) {
+  const pr = x.k ? PROF[x.k] : null;
+  if (!pr || !(pr.s || []).length) {
+    const notes = [...(x.note ? [x.note] : []), ...(pr && pr.n || [])];
+    return `<section class="panel"><div class="ahead"><h3>Аксессуары</h3></div><div class="muted small">${notes.length ? notes.map(esc).join('<br>') : 'Для этой позиции в источниках аксессуаров нет.'}</div></section>`;
+  }
+  const sections = pr.s, total = new Set(sections.flatMap(s => s[1])).size;
+  const chosen = Object.entries(state.acc);
+  const allOpen = sections.every(([t, keys]) => isOpen(t, keys, sections));
+  return `<section class="panel" id="acc"><div class="ahead"><h3>Аксессуары</h3><span class="muted small">${total} ${plural(total, 'вариант', 'варианта', 'вариантов')} в ${sections.length} ${plural(sections.length, 'разделе', 'разделах', 'разделах')}</span><button class="linkbtn" data-expand="${allOpen ? '' : 1}">${allOpen ? 'свернуть все' : 'развернуть все'}</button></div>
+${chosen.length ? `<div class="chosen">${chosen.map(([k, q]) => `<div><span class="n">${q}×</span><span class="full">${esc(ACC[k].n)}</span><button class="x" data-remove="${esc(k)}" title="Убрать" aria-label="Убрать ${esc(codeOf(k))}">×</button></div>`).join('')}</div>` : ''}
+${sections.map(([title, keys]) => {
+    const n = keys.reduce((s, k) => s + (state.acc[k] || 0), 0), radio = isRadio(pr, keys);
+    return `<details data-sec="${esc(title)}"${isOpen(title, keys, sections) ? ' open' : ''}><summary>${esc(title)}<i>${keys.length}</i>${radio ? '<u>один на выбор</u>' : ''}${n ? `<em>✓ выбрано ${n}</em>` : ''}</summary>${keys.map(k => accRow(pr, k, radio)).join('')}</details>`;
+  }).join('')}
+${pr.n && pr.n.length ? `<ul class="notes">${pr.n.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}</section>`;
+}
+const isOpen = (title, keys, sections) => title in state.open ? state.open[title] : sections.length <= 2;
+
+/* ---------- правила ---------- */
+const activeLimit = (lim, sel) => !lim.when || lim.when.some(k => sel[k]);
+const limitMax = (lim, sel) => lim.max + (lim.bonus && lim.bonus.some(k => sel[k]) ? 1 : 0);
+const sumOf = (keys, sel, except) => keys.reduce((s, k) => s + (k === except ? 0 : (sel[k] || 0)), 0);
+function incSel(pr, sel, key) {
+  const q = sel[key] || 0;
+  let add = q === 0 && pr.d && pr.d[key] ? pr.d[key] : 1;
+  const replaced = [];
+  for (const lim of pr.l || []) {
+    if (!lim.h || !lim.k.includes(key) || !activeLimit(lim, sel)) continue;
+    const max = limitMax(lim, sel), others = sumOf(lim.k, sel, key);
+    if (others + q + add <= max) continue;
+    if (max === 1) {
+      for (const k of lim.k) if (k !== key && sel[k]) { delete sel[k]; replaced.push(codeOf(k)); }
+      if (q >= 1) { toast('Максимум 1: ' + lim.t); return; }
+      add = 1;
+    } else {
+      const room = max - others - q;
+      if (room <= 0) { toast(`Максимум ${max}: ${lim.t}`); return; }
+      add = room;
+    }
+  }
+  sel[key] = q + add;
+  if (replaced.length) toast('Заменено: ' + replaced.join(', ') + ' → ' + codeOf(key));
+}
+function decSel(sel, key) { if (!sel[key]) return; sel[key] -= 1; if (sel[key] <= 0) delete sel[key]; }
+function evaluate(pr, sel) {
+  const out = [];
+  if (!pr) return out;
+  const any = keys => keys.some(k => sel[k]);
+  for (const lim of pr.l || []) {
+    if (!activeLimit(lim, sel)) continue;
+    const cnt = sumOf(lim.k, sel), max = limitMax(lim, sel);
+    if (cnt > max) out.push([lim.h ? 'err' : 'warn', `${lim.h ? 'Не больше' : 'Обычно не больше'} ${max}: ${lim.t} (выбрано ${cnt}).`]);
+  }
+  for (const r of pr.r || []) {
+    if (!any(r.a)) continue;
+    if (r.t === 'requires' && !(r.iff && !any(r.iff)) && !any(r.b)) out.push(['warn', r.m]);
+    if (r.t === 'conflicts' && any(r.b)) out.push(['err', r.m]);
+    if (r.t === 'suggest' && !any(r.b)) out.push(['info', r.m]);
+  }
+  const order = {err: 0, warn: 1, info: 2};
+  return out.sort((a, b) => order[a[0]] - order[b[0]]);
+}
+/* при смене аппарата оставляем только аксессуары, которые подходят новому */
+let accOwner = null;
+function syncAcc(x) {
+  const id = x ? indexOfItem.get(x) : null;
+  if (id === accOwner || !x) return;
+  accOwner = id;
+  const pr = x.k ? PROF[x.k] : null, allowed = new Set(pr ? (pr.s || []).flatMap(s => s[1]) : []);
+  const lost = Object.keys(state.acc).filter(k => !allowed.has(k));
+  for (const k of lost) delete state.acc[k];
+  if (lost.length) toast('Сняты аксессуары, не подходящие новому аппарату: ' + lost.map(codeOf).join(', '));
+}
+function barHtml(x) {
+  const pr = x.k ? PROF[x.k] : null, msgs = evaluate(pr, state.acc);
+  let sum = x.p != null ? x.p * state.qty : 0, noPrice = x.p != null ? 0 : 1, n = 0;
+  for (const [k, q] of Object.entries(state.acc)) { n += 1; const p = ACC[k].p; if (p != null) sum += p * q * state.qty; else noPrice += 1; }
+  return `<div class="abar" id="abar">${msgs.length ? `<div class="msgs">${msgs.map(([l, m]) => `<div class="flag ${l}">${esc(m)}</div>`).join('')}</div>` : ''}
+<div class="arow"><div class="asum">${n ? `Аппарат + ${n} ${plural(n, 'аксессуар', 'аксессуара', 'аксессуаров')}` : 'Аппарат без аксессуаров'}<br>${sum ? `<b>${rub(sum)}</b> ` : ''}<span>${noPrice ? `${sum ? '+ ' : ''}${noPrice} поз. без цены` : ''}</span></div>
+<span class="qty"><button data-q="-1" aria-label="Меньше">−</button><input id="devQty" type="number" min="1" max="9999" value="${state.qty}" aria-label="Количество аппаратов"><button data-q="1" aria-label="Больше">+</button></span>
+<button class="btn primary" data-addcfg><span class="wide-only">Добавить в спецификацию</span><span class="narrow-only">В спецификацию</span></button></div></div>`;
+}
+
+/* ---------- представления главной области ---------- */
+function cfgView() {
+  cleanSel();
+  const c = context();
+  syncAcc(c.x);
+  let result;
+  if (c.x) result = cardHtml(c) + accHtml(c.x) + barHtml(c.x);
+  else {
+    const n = c.filtered.length;
+    result = listPanel(c.filtered, `<b>${n} ${plural(n, 'вариант', 'варианта', 'вариантов')}</b><span class="muted small">уточните параметры или нажмите на нужную позицию</span>`);
+  }
+  return stepsHtml(c) + `<div id="result">${result}</div>`;
+}
+function accHit(k) {
+  const A = ACC[k], n = usedCount(k);
+  return `<div class="res" data-used="${n ? esc(k) : ''}"><div><div class="full">${esc(A.n)}</div><div class="meta"><span class="br ${k[0]}">${BR[k[0]]}</span><button class="sku" data-copy="${esc(codeOf(k))}">${esc(codeOf(k))}</button>${statusTag(A.st)}${flagTag(A)}${n ? `<button class="linkbtn" data-used="${esc(k)}">подходит к ${n} ${plural(n, 'аппарату', 'аппаратам', 'аппаратам')}</button>` : ''}</div></div>
+<div class="rside">${priceHtml(A)}<button class="btn sm" data-addacc="${esc(k)}">＋ в спецификацию</button></div></div>`;
+}
+function searchView() {
+  const t = tokens(state.q), exact = o => t.some(w => w.w === norm(o));
+  const items = ITEMS.filter(x => t.every(w => hit(x._h, w))).sort((a, b) => exact(b.s) - exact(a.s) || cmpItems(a, b));
+  const accs = ACCKEYS.filter(k => t.every(w => hit(ACC[k]._h, w))).sort((a, b) => exact(codeOf(b)) - exact(codeOf(a)));
+  const back = '<button class="linkbtn" data-reset>← вернуться к подбору</button>';
+  if (!items.length && !accs.length) return `<section class="panel"><div class="lhead">${back}</div><div class="empty">Ничего не найдено. Проверьте артикул или сократите запрос.</div></section>`;
+  const a = accs.length ? `<section class="panel" id="accHits"><div class="lhead"><b>Аксессуары: ${accs.length}</b>${items.length ? '' : back}</div>${accs.slice(0, 25).map(accHit).join('')}${accs.length > 25 ? '<div class="muted small">Показаны первые 25 — уточните запрос.</div>' : ''}</section>` : '';
+  const i = items.length ? listPanel(items, `<b>Аппараты: ${items.length}</b>${back}`) : '';
+  const accFirst = accs.length && accs.some(k => exact(codeOf(k))) && !items.some(x => exact(x.s));
+  return `<div id="result">${accFirst ? a + i : i + a}</div>`;
+}
+function usedView() {
+  const set = USAGE[state.used] || new Set(), list = ITEMS.filter(x => x.k && set.has(x.k)).sort(cmpItems), A = ACC[state.used];
+  return `<div id="result">${listPanel(list, `<span><b>${list.length} ${plural(list.length, 'аппарат', 'аппарата', 'аппаратов')}</b> для ${esc(codeOf(state.used))}: ${esc(A.n)}</span><button class="linkbtn" data-reset>← вернуться к подбору</button>`)}</div>`;
+}
+const hasIssue = x => !!x.inf || (x.f || []).some(f => f[0] !== 'info');
+function issuesView() {
+  const list = ITEMS.filter(hasIssue).sort(cmpItems);
+  return `<div id="result">${listPanel(list, `<b>Позиции с замечаниями: ${list.length}</b><button class="linkbtn" data-reset>← вернуться к подбору</button>`)}</div>`;
+}
+function render() {
+  const active = document.activeElement;
+  const focus = active && $('#main').contains(active) ? ['fk', 'fv', 'cat', 'brand', 'series', 'toggle', 'inc', 'dec', 'q']
+    .filter(a => active.dataset[a] != null).map(a => `[data-${a}="${CSS.escape(active.dataset[a])}"]`).join('') : '';
+  $('#main').innerHTML = state.q.trim() ? searchView() : state.view === 'used' ? usedView() : state.view === 'issues' ? issuesView() : cfgView();
+  if (focus) { const el = $('#main').querySelector(focus); if (el) el.focus({preventScroll: true}); }
+}
+function openItem(i) {
+  const x = ITEMS[i];
+  const fromCfg = !state.q.trim() && state.view === 'cfg' && x.c === state.cat && scope().includes(x) && match(x, state.sel);
+  if (!fromCfg) {   // пришли из поиска, замены или «к чему подходит»
+    state.q = ''; $('#q').value = ''; state.view = 'cfg'; state.cat = x.c; state.brand = x.b;
+    state.series = val(x, 'series') || ''; state.sel = {};
+    state.acc = {}; accOwner = null; state.open = {};
+  }
+  if (state.item !== i) state.qty = 1;
+  state.item = i;
+  render();
+  const card = $('#card');
+  if (!card) return;
+  const top = card.getBoundingClientRect().top;
+  if (top < $('#hdr').offsetHeight || top > window.innerHeight * 0.45) card.scrollIntoView({block: 'start'});
+}
+
+/* ---------- спецификация ---------- */
+function addConfig(x, sel, qty, quiet) {
+  const acc = Object.entries(sel).sort();
+  const same = spec.find(c => !c.acc_only && c.b === x.b && c.s === x.s && (c.n === x.n || c.n === x.d) && JSON.stringify(c.acc) === JSON.stringify(acc));
+  if (same) same.q += qty; else spec.push({b: x.b, s: x.s, n: x.n, q: qty, acc});
+  save(); if (quiet) return; renderSpec(); toast(`Добавлено в спецификацию: ${x.s}${qty > 1 ? ' × ' + qty : ''}`);
+}
+function addAccOnly(key, qty = 1, quiet) {
+  const same = spec.find(c => c.acc_only === key);
+  if (same) same.q += qty; else spec.push({acc_only: key, b: key[0], s: codeOf(key), n: ACC[key].n, q: qty, acc: []});
+  save(); if (quiet) return; renderSpec(); toast('Добавлено в спецификацию: ' + codeOf(key));
+}
+
+/* ---------- вставка списка артикулов ---------- */
+const BYSKU = new Map();
+const addSku = (sku, ref) => { const k = norm(sku); if (!BYSKU.has(k)) BYSKU.set(k, []); BYSKU.get(k).push(ref); };
+ITEMS.forEach((x, i) => { addSku(x.s, {i}); if (x.pr) addSku(x.pr, {i}); });   // pr — код, напечатанный в каталоге
+for (const k of ACCKEYS) if (!ITEMS.some(x => x.b === k[0] && x.s === codeOf(k))) addSku(codeOf(k), {k});
+const addRef = (r, q) => r.k ? addAccOnly(r.k, q, true) : addConfig(ITEMS[r.i], {}, q, true);
+function parseLine(line) {
+  const tabbed = line.includes('\t');
+  const cells = line.split(tabbed ? '\t' : /[\s;,]+/).map(c => c.trim()).filter(Boolean);
+  const at = cells.findIndex(c => BYSKU.has(norm(c)));
+  if (at < 0) return null;
+  /* количество — следующее целое число после артикула (в таблице — в любой колонке правее) */
+  const next = (tabbed ? cells.slice(at + 1) : cells.slice(at + 1, at + 2)).map(c => c.match(/^(\d{1,4})\s*(шт\.?)?$/i)).find(Boolean);
+  let found = BYSKU.get(norm(cells[at]));
+  if (found.length > 1) {   // повторяющийся артикул: если в строке есть название, берём по нему
+    const hay = norm(line), byName = found.filter(f => !f.k && [ITEMS[f.i].n, ITEMS[f.i].d].some(n => n && hay.includes(norm(n))));
+    if (byName.length === 1) found = byName;
+  }
+  return {sku: cells[at], q: next && +next[1] > 0 ? +next[1] : 1, found};
+}
+function pasteAdd() {
+  const rep = {added: 0, missing: [], many: []};
+  for (const line of state.pasteText.split(/\r?\n/)) {
+    if (!line.trim() || /^итого|полное наименование/i.test(line.trim())) continue;   // пустые строки, шапка и итог выгрузки
+    const r = parseLine(line.trim());
+    if (!r) rep.missing.push(line.trim());
+    else if (r.found.length > 1) rep.many.push(r);
+    else { addRef(r.found[0], r.q); rep.added += 1; }
+  }
+  state.pasteReport = rep;
+  if (!rep.missing.length && !rep.many.length) state.pasteText = '';
+  renderSpec();
+}
+function pasteHtml() {
+  if (!state.paste) return '';
+  const r = state.pasteReport;
+  const name = f => f.k ? ACC[f.k].n : ITEMS[f.i].n;
+  return `<div class="paste"><textarea id="pasteText" aria-label="Список артикулов" placeholder="По одной позиции в строке: артикул и, если нужно, количество. Например:\n207400 3\nctr-s-18-220\nМожно вставить колонки из Excel.">${esc(state.pasteText)}</textarea>
+<div class="btns"><button class="btn primary sm" data-pastego>Найти и добавить</button><button class="btn sm" data-paste>Закрыть</button></div>
+${r ? `<div class="rep2"><b>Добавлено строк: ${r.added}.</b>${r.many.map((m, n) => `<div class="flag warn">Артикул ${esc(m.sku)} есть у нескольких позиций — выберите нужную:${m.found.map((f, j) => `<div>${esc(name(f))} <button class="btn sm" data-pastepick="${n}|${j}">Добавить${m.q > 1 ? ' × ' + m.q : ''}</button></div>`).join('')}</div>`).join('')}${r.missing.length ? `<div class="flag err">Не найдено (${r.missing.length}):<ul>${r.missing.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}</div>` : ''}</div>`;
+}
+function specLines() {
+  return spec.map((c, idx) => {
+    const x = c.acc_only ? null : findItem(c.b, c.s, c.n);
+    const A = c.acc_only ? ACC[c.acc_only] : null;
+    const src = x || A || {};
+    const flags = (src.f || []).filter(f => f[0] !== 'info').map(f => f[1]);
+    if (x && x.inf) flags.push('артикул расчётный');
+    if (src.st && src.st !== 'Регулярная') flags.push('статус: ' + src.st);
+    const pr = x && x.k ? PROF[x.k] : null;
+    const msgs = evaluate(pr, Object.fromEntries(c.acc)).filter(m => m[0] !== 'info');
+    const head = {idx, no: String(idx + 1), b: c.b, s: c.s, n: src.n || c.n, q: c.q, p: src.p, notes: flags.concat(msgs.map(m => m[1]))};
+    const lines = c.acc.map(([k, q], j) => {
+      const a = ACC[k] || {n: '(нет в данных)'};
+      const notes = (a.f || []).filter(f => f[0] !== 'info').map(f => f[1]);
+      if (pr && pr.o && pr.o[k]) notes.push(pr.o[k]);
+      if (a.st && a.st !== 'Регулярная') notes.push('статус: ' + a.st);
+      return {idx, key: k, no: `${idx + 1}.${j + 1}`, b: k[0], s: codeOf(k), n: a.n, per: q, q: q * c.q, p: a.p, notes};
+    });
+    return {head, lines};
+  });
+}
+function specTotals(groups) {
+  const t = {};
+  for (const g of groups) for (const l of [g.head, ...g.lines]) {
+    const o = t[l.b] || (t[l.b] = {sum: 0, noPrice: 0});
+    if (l.p != null) o.sum += l.p * l.q; else o.noPrice += 1;
+  }
+  return t;
+}
+const HEAD = ['№', 'Производитель', 'Артикул', 'Полное наименование', 'Кол-во', 'Цена с НДС, ₽', 'Сумма с НДС, ₽', 'Примечание'];
+function exportRows() {
+  const money = v => v == null ? '' : v.toFixed(2).replace('.', ',');
+  const groups = specLines(), rows = [HEAD];
+  for (const g of groups) for (const l of [g.head, ...g.lines])
+    rows.push([l.no, BR[l.b], l.s, l.n, String(l.q), money(l.p), money(l.p == null ? null : l.p * l.q), l.notes.join(' ')]);
+  const priced = groups.flatMap(g => [g.head, ...g.lines]).filter(l => l.p != null);
+  rows.push(['', '', '', 'Итого по позициям с ценой', '', '', money(priced.length ? priced.reduce((s, l) => s + l.p * l.q, 0) : null), '']);
+  return rows;
+}
+const tsv = () => exportRows().map(r => r.map(v => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\r\n');
+const csv = () => '\ufeff' + exportRows().map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+
+function specLine(l, head) {
+  return `<div class="sl${head ? '' : ' sub'}"><span class="no">${l.no}</span><div><div class="full">${esc(l.n)}</div>
+<div class="scalc"><span class="br ${l.b}">${BR[l.b]}</span><button class="sku" data-copy="${esc(l.s)}">${esc(l.s)}</button>${head
+    ? `<input type="number" min="1" max="9999" value="${l.q}" data-specq="${l.idx}" aria-label="Количество">`
+    : `<span>${l.q} шт.</span>`}<span>${l.p != null ? '× ' + rub(l.p) : ''}</span><span class="sum">${l.p != null ? rub(l.p * l.q) : 'без цены'}</span></div>
+${l.notes.length ? `<div class="aflag warn">${esc(l.notes.join(' '))}</div>` : ''}</div>
+<button class="x" ${head ? `data-del="${l.idx}" title="Удалить комплект"` : `data-delacc="${l.idx}|${esc(l.key)}" title="Убрать аксессуар"`}>×</button></div>`;
+}
+function renderSpec() {
+  const el = $('#spec');
+  const old = el.querySelector('.sb'), top = old ? old.scrollTop : 0;
+  const groups = specLines(), t = specTotals(groups), n = groups.length;
+  const all = Object.values(t).reduce((s, o) => s + o.sum, 0);
+  const noPrice = Object.values(t).reduce((s, o) => s + o.noPrice, 0);
+  $('#specCount').textContent = n;
+  el.classList.toggle('open', state.drawer);
+  el.innerHTML = `<div class="sh"><h2>Спецификация</h2><span class="muted small">${n || ''}${n ? ' поз.' : ''}</span><button class="linkbtn" data-paste>вставить артикулы</button><button class="x" data-closedrawer aria-label="Закрыть">×</button></div>
+<div class="sb">${pasteHtml()}${n ? groups.map(g => `<div class="grp">${specLine(g.head, true)}${g.lines.map(l => specLine(l, false)).join('')}</div>`).join('')
+    : '<div class="empty">Пока пусто.<br>Выберите аппарат и аксессуары, затем нажмите «Добавить в спецификацию».</div>'}</div>
+${n ? `<div class="sf"><div class="totals">${Object.entries(t).map(([b, o]) => `<div><span>${BR[b]}${o.noPrice ? ` <span class="muted">(без цены: ${o.noPrice})</span>` : ''}</span><b>${o.sum ? rub(o.sum) : '—'}</b></div>`).join('')}
+<div class="all"><span>Итого${noPrice ? ' по позициям с ценой' : ''}</span><b>${all ? rub(all) : '—'}</b></div></div>
+<div class="btns"><button class="btn primary" data-copyspec>Копировать для Excel</button><button class="btn" data-csv>Скачать CSV</button><button class="btn danger" data-clear>${state.confirmClear ? 'Точно очистить?' : 'Очистить'}</button></div>
+<textarea id="copyArea" hidden readonly></textarea>
+<div class="hint">Цены с НДС на ${esc(D.date)}: EKF — РРЦ, КЭАЗ — keaz.ru. Цен АКЭЛ нет.</div></div>` : ''}`;
+  el.querySelector('.sb').scrollTop = top;
+}
+function setDrawer(on) {
+  state.drawer = on; state.confirmClear = false;
+  $('#backdrop').hidden = !on && $('#about').hidden;
+  renderSpec();
+}
+
+/* ---------- о данных ---------- */
+function renderAbout(show) {
+  const el = $('#about');
+  el.hidden = !show; $('#backdrop').hidden = !show && !state.drawer;
+  if (!show) return;
+  const cnt = b => { const n = ITEMS.filter(x => x.b === b).length; return `${n} ${plural(n, 'позиция', 'позиции', 'позиций')}`; };
+  el.innerHTML = `<button class="x" data-closeabout style="float:right" aria-label="Закрыть">×</button><h2>Откуда данные (на ${esc(D.date)})</h2>
+<ul>
+<li><b>EKF</b> — ${cnt('e')}: ваш список и замены; названия, статусы и аксессуары с ekfgroup.com, цены — РРЦ с НДС.</li>
+<li><b>КЭАЗ</b> — ${cnt('k')} из вашего списка; названия, цены с НДС и вкладка «Аксессуары» с keaz.ru.</li>
+<li><b>АКЭЛ</b> — ${cnt('a')} из каталогов ВА55-PRO 12.2026, BA47 N-H-L 12.2026, AKSOL 10.2026, MC-D 07.2026. Цен нет. Номера страниц («стр.») — по нумерации PDF-файла.</li>
+</ul>
+<h3>Названия</h3>
+<ul>
+<li>У EKF и КЭАЗ — названия с сайта производителя.</li>
+<li>У АКЭЛ названия составлены из обозначения по каталогу, типа изделия и основных параметров: в таблицах заказа полного названия часто нет.</li>
+<li>Один артикул с двумя названиями: 208504, 208606, 281454 (все ВА55-PRO). Выбирайте по названию и уточняйте у АКЭЛ.</li>
+</ul>
+<h3>Пометки</h3>
+<ul>
+<li>${tag('err', '⚠ проверить')} — ошибка или противоречие в источнике, перед заказом уточните у производителя.</li>
+<li>${tag('warn', 'артикул расчётный')} — в каталоге напечатана опечатка, код восстановлен по ряду.</li>
+<li>${tag('info', 'замена, не из вашего списка')} — предложенная замена для снятой позиции EKF.</li>
+</ul>
+<p><button class="btn sm" data-issues>Показать позиции с замечаниями (${ITEMS.filter(hasIssue).length})</button></p>
+<h3>Правила подбора</h3>
+<ul>
+<li>Жёсткие ограничения (например, один НР или РМН, максимум контактов) взяты из каталогов и инструкций.</li>
+<li>«Обычно не больше» и подсказки — мои допущения там, где источник молчит; это указано в примечаниях.</li>
+<li>Проверяйте итоговую спецификацию по документации производителя.</li>
+</ul>`;
+}
+
+/* ---------- события ---------- */
+function resetView() { state.q = ''; $('#q').value = ''; state.view = 'cfg'; state.used = null; state.limit = PAGE; }
+function resetParams() { state.sel = {}; state.item = null; state.limit = PAGE; state.qty = 1; }
+
+document.addEventListener('click', ev => {
+  if (ev.target.id === 'backdrop') { renderAbout(false); setDrawer(false); return; }
+  if (ev.target.closest('a')) return;
+  const t = ev.target.closest('button,[data-open],[data-used],[data-row]');
+  if (!t) return;
+  const ds = t.dataset;
+  if ('toresult' in ds) { $('#result').scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+  if ('find' in ds) { state.q = ds.find; $('#q').value = ds.find; state.view = 'cfg'; state.limit = PAGE; render(); window.scrollTo(0, 0); return; }
+  if ('copy' in ds) { copyText(ds.copy, 'Артикул скопирован: ' + ds.copy); return; }
+  if ('copyname' in ds) { copyText(ds.copyname, 'Название скопировано'); return; }
+  if ('add' in ds) { addConfig(ITEMS[+ds.add], {}, 1); return; }
+  if ('addacc' in ds) { addAccOnly(ds.addacc); return; }
+  if ('issues' in ds) { renderAbout(false); resetView(); state.view = 'issues'; render(); window.scrollTo(0, 0); return; }
+  if ('used' in ds) { if (ds.used) { resetView(); state.view = 'used'; state.used = ds.used; render(); window.scrollTo(0, 0); } return; }
+  if ('open' in ds) { openItem(+ds.open); return; }
+  if ('goto' in ds) { openItem(+ds.goto); return; }
+  if ('cat' in ds) {
+    if (state.cat !== ds.cat) {
+      state.cat = ds.cat; state.series = ''; resetParams(); state.acc = {}; accOwner = null; state.open = {};
+      if (state.brand && !ITEMS.some(x => x.c === ds.cat && x.b === state.brand)) state.brand = '';
+    }
+    render(); return;
+  }
+  if ('brand' in ds) { state.brand = ds.brand; state.series = ''; state.item = null; state.limit = PAGE; render(); return; }
+  if ('series' in ds) { state.series = state.series === ds.series ? '' : ds.series; state.item = null; state.limit = PAGE; render(); return; }
+  if ('fk' in ds) { pick(ds.fk, ds.fv); return; }
+  if ('clearParams' in ds) { resetParams(); render(); return; }
+  if ('back' in ds) { state.item = null; render(); return; }
+  if ('reset' in ds) { resetView(); render(); return; }
+  if ('more' in ds) { state.limit += PAGE * 2; render(); return; }
+  if ('expand' in ds) { for (const d of document.querySelectorAll('#acc details')) state.open[d.dataset.sec] = !!ds.expand; render(); return; }
+  if ('toggle' in ds || 'row' in ds || 'inc' in ds || 'dec' in ds || 'remove' in ds) {
+    const x = context().x; if (!x || !x.k) return;
+    const pr = PROF[x.k];
+    if ('inc' in ds) incSel(pr, state.acc, ds.inc);
+    else if ('dec' in ds) decSel(state.acc, ds.dec);
+    else if ('remove' in ds) delete state.acc[ds.remove];
+    else {
+      const key = ds.toggle || ds.row;
+      if (!state.acc[key]) incSel(pr, state.acc, key);
+      else if ('toggle' in ds || ds.radio) delete state.acc[key];
+      else return;
+    }
+    render(); return;
+  }
+  if ('q' in ds) { state.qty = Math.min(9999, Math.max(1, state.qty + +ds.q)); render(); return; }
+  if ('addcfg' in ds) { addConfig(context().x, state.acc, state.qty); return; }
+  if ('spec' in ds) { setDrawer(true); return; }
+  if ('paste' in ds) { state.paste = !state.paste; state.pasteReport = null; renderSpec(); if (state.paste) $('#pasteText').focus(); return; }
+  if ('pastego' in ds) { pasteAdd(); return; }
+  if ('pastepick' in ds) {
+    const [n, j] = ds.pastepick.split('|').map(Number), m = state.pasteReport.many[n];
+    addRef(m.found[j], m.q); state.pasteReport.many.splice(n, 1); state.pasteReport.added += 1;
+    if (!state.pasteReport.many.length && !state.pasteReport.missing.length) state.pasteText = '';
+    renderSpec(); return;
+  }
+  if ('closedrawer' in ds) { setDrawer(false); return; }
+  if ('del' in ds) { spec.splice(+ds.del, 1); save(); renderSpec(); return; }
+  if ('delacc' in ds) { const [i, key] = ds.delacc.split('|'); spec[+i].acc = spec[+i].acc.filter(a => a[0] !== key); save(); renderSpec(); return; }
+  if ('copyspec' in ds) { copyText(tsv(), 'Спецификация скопирована — вставьте в Excel'); return; }
+  if ('csv' in ds) {
+    const url = URL.createObjectURL(new Blob([csv()], {type: 'text/csv;charset=utf-8'}));
+    const a = document.createElement('a'); a.href = url; a.download = 'specifikaciya.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (window.self !== window.top) toast('Если файл не скачался, откройте конфигуратор в браузере или нажмите «Копировать для Excel»');
+    return;
+  }
+  if ('clear' in ds) {
+    if (!state.confirmClear) { state.confirmClear = true; renderSpec(); return; }
+    spec = []; state.confirmClear = false; save(); renderSpec(); return;
+  }
+  if ('about' in ds) { renderAbout(true); return; }
+  if ('closeabout' in ds) { renderAbout(false); return; }
+});
+document.addEventListener('toggle', ev => {
+  const d = ev.target;
+  if (d.matches && d.matches('details[data-sec]')) state.open[d.dataset.sec] = d.open;
+}, true);
+document.addEventListener('input', ev => { if (ev.target.id === 'pasteText') state.pasteText = ev.target.value; });
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'devQty') { state.qty = Math.min(9999, Math.max(1, parseInt(t.value, 10) || 1)); render(); }
+  else if (t.dataset.specq != null) { spec[+t.dataset.specq].q = Math.min(9999, Math.max(1, parseInt(t.value, 10) || 1)); save(); renderSpec(); }
+});
+let qT;
+$('#q').addEventListener('input', ev => {
+  clearTimeout(qT);
+  qT = setTimeout(() => { state.q = ev.target.value; state.view = 'cfg'; state.limit = PAGE; render(); window.scrollTo(0, 0); }, 180);
+});
+document.addEventListener('keydown', ev => {
+  const tagName = document.activeElement.tagName;
+  if (ev.key === 'Escape') {
+    if (!$('#about').hidden) renderAbout(false);
+    else if (state.drawer) setDrawer(false);
+    else if (state.q || state.view !== 'cfg') { resetView(); render(); }
+  } else if (ev.key === '/' && tagName !== 'INPUT' && tagName !== 'TEXTAREA') { ev.preventDefault(); $('#q').focus(); }
+  else if (ev.key === 'Enter' && document.activeElement.matches('.res[data-open]')) openItem(+document.activeElement.dataset.open);
+});
+const setHH = () => document.documentElement.style.setProperty('--hh', $('#hdr').offsetHeight + 'px');
+window.addEventListener('resize', () => { setHH(); if (state.drawer && window.innerWidth >= 1140) setDrawer(false); });
+setHH(); render(); renderSpec();
+</script>
+</body>
+</html>
