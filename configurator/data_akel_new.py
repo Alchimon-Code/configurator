@@ -62,6 +62,11 @@ def build_new():
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='hbsol_m', n=x['s'], a=x))
     for x in hb['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    v30 = json.load(open(SRC + 'va55_30_hp_items.json', encoding='utf-8'))  # sources/akel/parse_va55_30_hp.py
+    for x in v30['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='va55_30hp', n=x['n'], a=x))
+    for x in v30['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -177,6 +182,14 @@ def to_item(x):
              f"{a['icu']} кА{', 690 В' if a['volt'] else ''}, расцепитель {a['trip']}, {a['mount']}, АКЭЛ")
         p = {'series': 'ВА57-AKSOL ЭДМ/РМП/ТМ (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': a['poles'],
              'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': a['trip'], 'mount': 'С'}
+        return 'mccb', n, p, flags
+    if x['c'] == 'va55_30hp':
+        a = x['a']
+        icu = 5 if a['poles'] == 1 else 30
+        n = (f"Выключатель автоматический в литом корпусе {a['n']}, {a['poles']}P, {a['cur']} А, "
+             f"{icu} кА, расцепитель НР, стационарный, АКЭЛ")
+        p = {'series': 'ВА55-30 НР 100AF (АКЭЛ)', 'frame': '100AF', 'poles': a['poles'], 'cur': a['cur'],
+             'icu': f'{icu} кА', 'trip': 'НР', 'mount': 'С'}
         return 'mccb', n, p, flags
     if x['c'] == 'hbsol_m':
         a = x['a']
