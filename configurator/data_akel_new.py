@@ -57,6 +57,11 @@ def build_new():
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mcb_sl', n=x['s'], a=x))
     for x in msl['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    hb = json.load(open(SRC + 'hbsol_m_items.json', encoding='utf-8'))  # sources/akel/parse_hbsol_m.py
+    for x in hb['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='hbsol_m', n=x['s'], a=x))
+    for x in hb['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -173,6 +178,13 @@ def to_item(x):
         p = {'series': 'ВА57-AKSOL ЭДМ/РМП/ТМ (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': a['poles'],
              'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': a['trip'], 'mount': 'С'}
         return 'mccb', n, p, flags
+    if x['c'] == 'hbsol_m':
+        a = x['a']
+        n = (f"Выключатель автоматический модульный HBSOL-M {a['poles']}P {a['cur']} А "
+             f"({a['curve']}) {a['icu']} кА АКЭЛ")
+        p = {'series': 'HBSOL-M AC (АКЭЛ)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'],
+             'icu': f"{a['icu']} кА"}
+        return 'mcb', n, p, flags
     if x['c'] == 'mcb_sl':
         a = x['a']
         n = (f"Выключатель автоматический модульный ВА47 MCB-SL {a['poles']}P {a['cur']} А "
