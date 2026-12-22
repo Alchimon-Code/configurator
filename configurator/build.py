@@ -10,6 +10,7 @@ import data_akel as AK          # noqa: E402
 import data_akel_acc as AA      # noqa: E402
 import data_ekf as E            # noqa: E402
 import data_keaz as K           # noqa: E402
+import data_keaz_full as KF     # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -25,6 +26,7 @@ CATS = [
     ('relay', 'Тепловые реле'),
     ('acc', 'Аксессуары из вашего списка'),
 ]
+CATS[-1:-1] = KF.CATS_EXTRA  # разделы полного каталога КЭАЗ идут перед аксессуарами
 
 ITEMS = []
 ACC = {}
@@ -389,6 +391,7 @@ def check():
 def main():
     ekf()
     keaz()
+    print('КЭАЗ полный каталог: позиций', KF.items(ITEMS, add_item))
     akel()
     akel_new()
     check()

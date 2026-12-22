@@ -241,13 +241,18 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const ITEMS = D.items, ACC = D.acc, PROF = D.prof, CATS = D.cats;
 const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ'};
 const CATNAME = Object.fromEntries(CATS);
-const CATSHORT = {acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары'};
+const CATSHORT = {acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
+  k_power:'КЭАЗ: силовые автоматы', k_din:'КЭАЗ: на DIN-рейку', k_switch:'КЭАЗ: разъединители, предохранители',
+  k_ctrl:'КЭАЗ: контакторы, пускатели', k_auto:'КЭАЗ: реле, автоматика', k_hv:'КЭАЗ: до 35 кВ',
+  k_other:'КЭАЗ: прочее', k_nosec:'КЭАЗ: без раздела'};
 /* порядок параметров = приоритет: при конфликте сохраняются те, что левее */
 const PARAMS = {
   mccb:['cur','poles','icu','trip','mak','mount','frame'], acb:['cur','poles','icu','frame'],
   mcb:['poles','curve','cur','icu'], avdt:['poles','curve','cur','leak','type','icu'],
   uzo:['poles','cur','leak','type'], vn:['cur','poles','frame'], km:['cur','coil','poles'],
-  relay:['range'], acc:['group']};
+  relay:['range'], acc:['group'],
+  k_power:['cur','poles','icu'], k_din:['poles','curve','cur','leak','type','icu'], k_switch:['cur','poles'],
+  k_ctrl:['cur','poles'], k_hv:['cur'], k_nosec:['cur','poles','icu']};
 /* эти параметры имеют смысл и без выбранной серии */
 const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group']);
 const PLABEL = {cur:'Номинальный ток, А', poles:'Полюса', icu:'Откл. способность', trip:'Расцепитель', mak:'Сигнал аварии (МАК)',
@@ -292,8 +297,11 @@ const vlabel = (k, v) => VLABEL[k] && VLABEL[k][v] || (k === 'cur' ? dec(v) : v)
 const seriesName = s => s.replace(/ \((EKF|КЭАЗ|АКЭЛ)\)$/, '');
 const indexOfItem = new Map(ITEMS.map((x, i) => [x, i]));
 const SKUCOUNT = {};
-for (const x of ITEMS) SKUCOUNT[x.s] = (SKUCOUNT[x.s] || 0) + 1;
-for (const k of Object.keys(ACC)) if (!ITEMS.some(x => x.b === k[0] && x.s === codeOf(k))) SKUCOUNT[codeOf(k)] = (SKUCOUNT[codeOf(k)] || 0) + 1;
+/* счётчик по паре «бренд + артикул»: одинаковые номера у разных брендов не считаются повтором */
+const SKEY = (b, s) => b + ':' + s;
+for (const x of ITEMS) SKUCOUNT[SKEY(x.b, x.s)] = (SKUCOUNT[SKEY(x.b, x.s)] || 0) + 1;
+const ITEMKEYS = new Set(ITEMS.map(x => SKEY(x.b, x.s)));
+for (const k of Object.keys(ACC)) if (!ITEMKEYS.has(SKEY(k[0], codeOf(k)))) SKUCOUNT[SKEY(k[0], codeOf(k))] = (SKUCOUNT[SKEY(k[0], codeOf(k))] || 0) + 1;
 const SERIESNO = new Map();
 for (const x of ITEMS) { const s = val(x, 'series'); if (s !== null && !SERIESNO.has(s)) SERIESNO.set(s, SERIESNO.size); }
 const BRANDNO = {e:0, k:1, a:2}, SORTKEYS = ['cur', 'poles', 'curve', 'leak', 'icu', 'trip'];
@@ -452,7 +460,7 @@ function statusTag(st) {
   return tag('info', st === 'Заказная' ? 'под заказ' : st.toLowerCase());
 }
 const flagTag = o => (o.f || []).some(f => f[0] === 'err') ? tag('err', '⚠ проверить') : (o.f || []).some(f => f[0] === 'warn') ? tag('warn', '⚠ примечание') : '';
-const itemTags = x => (SKUCOUNT[x.s] > 1 ? tag('warn', 'артикул повторяется') : '') + statusTag(x.st) + (x.alt ? tag('info', 'замена, не из вашего списка') : '') + (x.inf ? tag('warn', 'артикул расчётный') : '') + flagTag(x);
+const itemTags = x => (SKUCOUNT[SKEY(x.b, x.s)] > 1 ? tag('warn', 'артикул повторяется') : '') + statusTag(x.st) + (x.alt ? tag('info', 'замена, не из вашего списка') : '') + (x.inf ? tag('warn', 'артикул расчётный') : '') + flagTag(x);
 function summary(x) {   // только для EKF и КЭАЗ: у АКЭЛ всё уже есть в названии
   if (x.b === 'a') return '';
   const a = x.a || {}, p = [];
@@ -542,7 +550,7 @@ function cardHtml(c) {
 <div class="priceline">${x.p != null ? `<b>${rub(x.p)}</b><span class="muted small">${x.b === 'e' ? 'РРЦ с НДС' : 'с НДС, keaz.ru'}</span>` : `<span class="muted">${x.b === 'a' ? 'Цены АКЭЛ в источниках нет' : 'Цена по запросу'}</span>`}${statusTag(x.st)}${x.alt ? tag('info', 'замена, не из вашего списка') : ''}</div>`];
   const s = summary(x);
   if (s) h.push(`<div class="meta">${esc(s)}</div>`);
-  if (SKUCOUNT[x.s] > 1) h.push(`<div class="flag warn">Артикул ${esc(x.s)} есть у ${SKUCOUNT[x.s]} разных позиций — различайте по названию. <button class="linkbtn" data-find="${esc(x.s)}">Показать все</button></div>`);
+  if (SKUCOUNT[SKEY(x.b, x.s)] > 1) h.push(`<div class="flag warn">Артикул ${esc(x.s)} есть у ${SKUCOUNT[SKEY(x.b, x.s)]} разных позиций — различайте по названию. <button class="linkbtn" data-find="${esc(x.s)}">Показать все</button></div>`);
   if (x.inf) h.push('<div class="flag warn">Артикул расчётный: в каталоге напечатан другой код.</div>');
   for (const [lvl, t] of x.f || []) h.push(`<div class="flag ${lvl}">${esc(t)}</div>`);
   if (x.rep && x.rep.length) {
