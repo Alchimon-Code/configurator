@@ -1,0 +1,235 @@
+{
+ "items": [
+  {
+   "c": "hbsol_udt",
+   "s": "430573",
+   "poles": "2P",
+   "cur": 25,
+   "modules": 3,
+   "leak": 30,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430579",
+   "poles": "2P",
+   "cur": 25,
+   "modules": 3,
+   "leak": 100,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430522",
+   "poles": "2P",
+   "cur": 25,
+   "modules": 3,
+   "leak": 30,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430527",
+   "poles": "2P",
+   "cur": 25,
+   "modules": 3,
+   "leak": 100,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430571",
+   "poles": "2P",
+   "cur": 63,
+   "modules": 4,
+   "leak": 30,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430578",
+   "poles": "2P",
+   "cur": 63,
+   "modules": 4,
+   "leak": 100,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430521",
+   "poles": "2P",
+   "cur": 63,
+   "modules": 4,
+   "leak": 30,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430526",
+   "poles": "2P",
+   "cur": 63,
+   "modules": 4,
+   "leak": 100,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430564",
+   "poles": "3P",
+   "cur": 25,
+   "modules": 6,
+   "leak": 30,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430513",
+   "poles": "3P",
+   "cur": 25,
+   "modules": 6,
+   "leak": 30,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430517",
+   "poles": "3P",
+   "cur": 25,
+   "modules": 6,
+   "leak": 100,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430563",
+   "poles": "3P",
+   "cur": 63,
+   "modules": 7,
+   "leak": 30,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430512",
+   "poles": "3P",
+   "cur": 63,
+   "modules": 7,
+   "leak": 30,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430554",
+   "poles": "4P",
+   "cur": 25,
+   "modules": 6,
+   "leak": 30,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430559",
+   "poles": "4P",
+   "cur": 25,
+   "modules": 6,
+   "leak": 100,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430503",
+   "poles": "4P",
+   "cur": 25,
+   "modules": 6,
+   "leak": 30,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430508",
+   "poles": "4P",
+   "cur": 25,
+   "modules": 6,
+   "leak": 100,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430552",
+   "poles": "4P",
+   "cur": 63,
+   "modules": 7,
+   "leak": 30,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430558",
+   "poles": "4P",
+   "cur": 63,
+   "modules": 7,
+   "leak": 100,
+   "type": "AC",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430502",
+   "poles": "4P",
+   "cur": 63,
+   "modules": 7,
+   "leak": 30,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  },
+  {
+   "c": "hbsol_udt",
+   "s": "430507",
+   "poles": "4P",
+   "cur": 63,
+   "modules": 7,
+   "leak": 100,
+   "type": "A",
+   "pg": 12,
+   "src": "BA47_HBSOL-M_07.2026"
+  }
+ ]
+}

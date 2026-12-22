@@ -107,6 +107,15 @@ def build_new():
     eb = json.load(open(SRC + 'edm_bh_items.json', encoding='utf-8'))  # sources/akel/parse_extra_edm_bh.py
     for x in eb['items']:
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c=x['c'], n=x['name'], a=x))
+    v55a = json.load(open(SRC + 'va55_nrtr_acc_extra.json', encoding='utf-8'))  # sources/akel/parse_va55_nrtr_acc.py
+    for x in v55a['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    av = json.load(open(SRC + 'acc_verified.json', encoding='utf-8'))  # sources/akel/parse_acc_verified.py
+    for x in av['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    hu = json.load(open(SRC + 'hbsol_udt_items.json', encoding='utf-8'))  # sources/akel/parse_hbsol_udt.py
+    for x in hu['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c=x['c'], n=x['s'], a=x))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -312,6 +321,13 @@ def to_item(x):
         n = f"Выключатель нагрузки {a['name']}, {a['poles']}P, {a['cur']} А, стационарный, АКЭЛ"
         p = {'series': 'ВА47 ВН/ВНР (АКЭЛ)', 'poles': f"{a['poles']}P", 'cur': a['cur']}
         return 'vn', n, p, flags
+    if x['c'] == 'hbsol_udt':
+        a = x['a']
+        kind = 'УДТ' if a['type'] == 'AC' else 'УДТМ'
+        n = (f"Устройство дифференциального тока {kind} HBSOL-M {a['poles']} {a['cur']} А, {a['leak']} мА, "
+             f"тип {a['type']}, {a['modules']} мод., АКЭЛ")
+        p = {'series': f"HBSOL-M {kind} (АКЭЛ)", 'poles': a['poles'], 'cur': a['cur'], 'leak': a['leak'], 'type': a['type']}
+        return 'uzo', n, p, flags
     if x['c'] == 'mcb_sl':
         a = x['a']
         n = (f"Выключатель автоматический модульный ВА47 MCB-SL {a['poles']}P {a['cur']} А "
