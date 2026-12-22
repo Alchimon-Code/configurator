@@ -10,6 +10,9 @@ URLS = {  # файлы каталогов, как на ak-el.ru
     'BA47-MC_11.2026': 'https://ak-el.ru/upload/pdf/BA47-MC_11.2026.pdf',
     'BA47-MC-F_07.2026': 'https://ak-el.ru/upload/pdf/BA47-MC-F_07.2026.pdf',
     'ВА47_MC-E_07.2026': 'https://ak-el.ru/upload/pdf/ВА47_MC-E_07.2026.pdf',
+    'BA47-MCB-S': 'https://ak-el.ru/upload/pdf/BA47-MCB-S.pdf',
+    'ВА57_ЭДМ_РМП_ТМ_07.2026': 'https://ak-el.ru/upload/pdf/ВА57_ЭДМ_РМП_ТМ_07.2026.pdf',
+    'ВА47-BH': 'https://ak-el.ru/upload/pdf/ВА47-BH.pdf',
 }
 LAT = str.maketrans({'A': 'А', 'B': 'В', 'C': 'С', 'E': 'Е', 'H': 'Н', 'M': 'М', 'O': 'О', 'P': 'Р', 'T': 'Т', 'X': 'Х'})
 
@@ -98,6 +101,12 @@ def build_new():
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='va55_800', n=x['n'], a=x))
     for x in v8['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    mbs = json.load(open(SRC + 'mcbs_pages_items.json', encoding='utf-8'))  # sources/akel/parse_mcb_s_pages.py
+    for x in mbs['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src='BA47-MCB-S', c=x['c'], n=x['s'], a=x))
+    eb = json.load(open(SRC + 'edm_bh_items.json', encoding='utf-8'))  # sources/akel/parse_extra_edm_bh.py
+    for x in eb['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c=x['c'], n=x['name'], a=x))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -268,6 +277,41 @@ def to_item(x):
         p = {'series': 'HBSOL-M AC (АКЭЛ)', 'poles': a['poles'], 'curve': a['curve'], 'cur': a['cur'],
              'icu': f"{a['icu']} кА"}
         return 'mcb', n, p, flags
+    if x['c'] == 'mcbs_m120h':
+        a = x['a']
+        n = (f"Выключатель автоматический модульный MCB-M120H {a['poles']}P {a['cur']} А "
+             f"({a['curve']}) 10 кА АКЭЛ")
+        p = {'series': 'MCB-M120H (АКЭЛ)', 'poles': f"{a['poles']}P", 'curve': a['curve'], 'cur': a['cur'], 'icu': '10 кА'}
+        return 'mcb', n, p, flags
+    if x['c'] == 'mcbs_mcd':
+        a = x['a']
+        n = f"Выключатель нагрузки MCD {a['poles']}P {a['cur']} А, стационарный, АКЭЛ"
+        p = {'series': 'MCD (АКЭЛ)', 'poles': f"{a['poles']}P", 'cur': a['cur']}
+        return 'vn', n, p, flags
+    if x['c'] == 'mcbs_arp':
+        a = x['a']
+        n = f"АВДТ ARP-RCBO 1P+N {a['cur']} А ({a['curve']}) {a['leak']} мА тип AC, 4.5 кА, АКЭЛ"
+        p = {'series': 'ARP-RCBO (АКЭЛ)', 'poles': '1P+N', 'curve': a['curve'], 'cur': a['cur'],
+             'leak': a['leak'], 'type': 'AC', 'icu': '4.5 кА'}
+        return 'avdt', n, p, flags
+    if x['c'] == 'mcbs_vdn':
+        a = x['a']
+        n = f"УЗО VDN-RCCB {a['poles']}P {a['cur']} А {a['leak']} мА тип AC, 6 кА, АКЭЛ"
+        p = {'series': 'VDN-RCCB (АКЭЛ)', 'poles': f"{a['poles']}P", 'cur': a['cur'], 'leak': a['leak'],
+             'type': 'AC', 'icu': '6 кА'}
+        return 'uzo', n, p, flags
+    if x['c'] == 'ba57_edm_x':
+        a = x['a']
+        n = (f"Выключатель автоматический в литом корпусе {a['name']}, 3P, {a['cur']} А, {a['icu']} кА, "
+             f"расцепитель {a['trip']}, {a['frame']}AF, стационарный, АКЭЛ")
+        p = {'series': f"ВА57 AKSOL {a['trip']} {a['frame']}AF (АКЭЛ)", 'frame': f"{a['frame']}AF", 'poles': '3P',
+             'cur': a['cur'], 'trip': a['trip'], 'icu': f"{a['icu']} кА", 'mount': 'С'}
+        return 'mccb', n, p, flags
+    if x['c'] == 'ba47_bh':
+        a = x['a']
+        n = f"Выключатель нагрузки {a['name']}, {a['poles']}P, {a['cur']} А, стационарный, АКЭЛ"
+        p = {'series': 'ВА47 ВН/ВНР (АКЭЛ)', 'poles': f"{a['poles']}P", 'cur': a['cur']}
+        return 'vn', n, p, flags
     if x['c'] == 'mcb_sl':
         a = x['a']
         n = (f"Выключатель автоматический модульный ВА47 MCB-SL {a['poles']}P {a['cur']} А "
