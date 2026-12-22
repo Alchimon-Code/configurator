@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 
 import data_keaz as K
 
@@ -46,9 +47,28 @@ PARAMS_EXTRA = {
 }
 
 
-def section(cat_path):
+# карточки без раздела на сайте: раздел по началу названия (порядок важен, первое совпадение побеждает)
+BY_NAME = [
+    (r'^Выключатель автоматический.*(модульн|OptiDin|\bBM\d|\bBM\b|\bVD\d)', 'k_din'),
+    (r'^Выключатель автоматический', 'k_power'),
+    (r'^Выключатель нагрузки', 'k_switch'),
+    (r'^(Выключатель-разъединитель|Разъединитель|Переключатель|Предохранитель)', 'k_switch'),
+    (r'^(Выключатель вакуумный|Разъединитель высоковольтный|Изолятор высоковольтный)', 'k_hv'),
+    (r'^(Контактор|Мини-контактор|Пускатель|Катушка|Реле перегрузки|Сборка контакторов|Дроссель|'
+     r'Преобразователь частоты|Устройство плавного)', 'k_ctrl'),
+    (r'^Реле', 'k_auto'),
+    (r'^(Трансформатор|Измерительный трансформатор)', 'k_other'),
+]
+
+
+def section(cat_path, name=''):
     top = cat_path.split(' / ')[0] if cat_path else ''
-    return TOP.get(top, 'k_other') if top else 'k_nosec'
+    if top:
+        return TOP.get(top, 'k_other')
+    for pat, sec in BY_NAME:
+        if re.search(pat, name or ''):
+            return sec
+    return 'k_nosec'
 
 
 _SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'keaz', 'keaz_specs.json')
@@ -74,6 +94,6 @@ def items(out_items, add):
         if s in skip:
             continue
         cat_path = cats[r['c']]
-        add('k', section(cat_path), s, r['n'], dict(r.get('a') or {}), u=URL + s)
+        add('k', section(cat_path, r['n']), s, r['n'], dict(r.get('a') or {}), u=URL + s)
         n += 1
     return n
