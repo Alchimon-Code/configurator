@@ -78,6 +78,11 @@ def build_new():
     ak = json.load(open(SRC + 'aksol_acc_items.json', encoding='utf-8'))  # sources/akel/parse_aksol_acc.py
     for x in ak['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
+    mfa = json.load(open(SRC + 'mc_f_acc.json', encoding='utf-8'))  # sources/akel/parse_mc_f_acc.py
+    for x in mfa['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src='BA47-MC-F_07.2026', n=x['n']))
+    for x in mfa['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mt_f', n=x['n'], a=x))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -207,6 +212,10 @@ def to_item(x):
         n = f"{x['n']}, АКЭЛ"
         p = {'series': 'BA47 MC (АКЭЛ)', 'poles': f"{a['poles']}P", 'cur': a['cur'], 'coil': a['coil']}
         return 'km', n, p, flags
+    if x['c'] == 'mt_f':
+        a = x['a']
+        n = f"Реле тепловое {a['n']}, уставка {a['range']}, версия контакторов F AD, АКЭЛ"
+        return 'relay', n, {'series': 'MT-330 F (АКЭЛ)', 'range': a['range']}, flags
     if x['c'] == 'mc_f':
         a = x['a']
         fix = ' с электромагнитной фиксацией' if a['fix'] else ''
