@@ -83,6 +83,11 @@ def build_new():
         accs.append(dict(s=x['s'], pg=x['pg'], src='BA47-MC-F_07.2026', n=x['n']))
     for x in mfa['items']:
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mt_f', n=x['n'], a=x))
+    vn = json.load(open(SRC + 'va55_nreb_items.json', encoding='utf-8'))  # sources/akel/parse_va55_nreb.py
+    for x in vn['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='va55_nreb', n=x['n'], a=x))
+    for x in vn['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -212,6 +217,15 @@ def to_item(x):
         n = f"{x['n']}, АКЭЛ"
         p = {'series': 'BA47 MC (АКЭЛ)', 'poles': f"{a['poles']}P", 'cur': a['cur'], 'coil': a['coil']}
         return 'km', n, p, flags
+    if x['c'] == 'va55_nreb':
+        a = x['a']
+        icu = f", {a['icu']} кА" if a['icu'] else ''
+        n = (f"Выключатель автоматический в литом корпусе {a['n'].replace(' (EZC)', '')}, {a['poles']}P, "
+             f"{a['cur']} А{icu}, расцепитель {a['trip']}, стационарный, АКЭЛ")
+        p = {'series': f"ВА55 {a['trip']} {a['frame']}AF (АКЭЛ)", 'frame': f"{a['frame']}AF", 'poles': f"{a['poles']}P",
+             'cur': a['cur'], 'trip': a['trip'], 'mount': 'С'}
+        if a['icu']: p['icu'] = f"{a['icu']} кА"
+        return 'mccb', n, p, flags
     if x['c'] == 'mt_f':
         a = x['a']
         n = f"Реле тепловое {a['n']}, уставка {a['range']}, версия контакторов F AD, АКЭЛ"
