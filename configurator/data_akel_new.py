@@ -70,6 +70,11 @@ def build_new():
     mf = json.load(open(SRC + 'mc_f_items.json', encoding='utf-8'))  # sources/akel/parse_mc_f.py
     for x in mf['items']:
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mc_f', n=x['model'], a=x))
+    m11 = json.load(open(SRC + 'mc11_items.json', encoding='utf-8'))  # sources/akel/parse_mc11.py
+    for x in m11['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='mc11', n=x['n'], a=x))
+    for x in m11['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -194,6 +199,11 @@ def to_item(x):
         p = {'series': 'ВА55-30 НР 100AF (АКЭЛ)', 'frame': '100AF', 'poles': a['poles'], 'cur': a['cur'],
              'icu': f'{icu} кА', 'trip': 'НР', 'mount': 'С'}
         return 'mccb', n, p, flags
+    if x['c'] == 'mc11':
+        a = x['a']
+        n = f"{x['n']}, АКЭЛ"
+        p = {'series': 'BA47 MC (АКЭЛ)', 'poles': f"{a['poles']}P", 'cur': a['cur'], 'coil': a['coil']}
+        return 'km', n, p, flags
     if x['c'] == 'mc_f':
         a = x['a']
         fix = ' с электромагнитной фиксацией' if a['fix'] else ''
