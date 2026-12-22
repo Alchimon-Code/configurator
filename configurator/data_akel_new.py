@@ -47,6 +47,11 @@ def build_new():
     v55 = json.load(open(SRC + 'va55_nrtr_items.json', encoding='utf-8'))  # sources/akel/parse_va55_nrtr.py
     for x in v55['items']:
         items.append(dict(s=x['s'], pg=0, src=x['src'], c='va55_nrtr', n=x['n'], a=x))
+    b57 = json.load(open(SRC + 'ba57_04_items.json', encoding='utf-8'))  # sources/akel/parse_ba57_04.py
+    for x in b57['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='ba57_04', n=x['n'], a=x))
+    for x in b57['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['n']} {x['desc']}".strip()))
     for x in ed['acc']:
         accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
     for x in _load():
@@ -158,6 +163,25 @@ def to_item(x):
              f"{a['icu']} кА{', 690 В' if a['volt'] else ''}, расцепитель {a['trip']}, {a['mount']}, АКЭЛ")
         p = {'series': 'ВА57-AKSOL ЭДМ/РМП/ТМ (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': a['poles'],
              'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': a['trip'], 'mount': 'С'}
+        return 'mccb', n, p, flags
+    if x['c'] == 'ba57_04':
+        a = x['a']
+        cur_s = str(a['cur']).replace('.', ',')
+        desig = f"ВА57{a['kind']}{a['frame']}-" + (f"{a['icu']}" if a['icu'] else '') + f"{a['trip']}{cur_s}"
+        if a['trip'] == 'ВН':
+            n = (f"Выключатель нагрузки в литом корпусе {desig}, {a['poles']}, {cur_s} А, "
+                 f"стационарный, АКЭЛ")
+            p = {'series': f"ВА57 {a['kind']} (АКЭЛ)", 'frame': f"{a['frame']}AF",
+                 'poles': a['poles'], 'cur': a['cur']}
+            return 'vn', n, p, flags
+        n = (f"Выключатель автоматический в литом корпусе {desig}, {a['poles']}, {cur_s} А, "
+             f"{a['icu']} кА, расцепитель {a['trip']}, стационарный, АКЭЛ")
+        p = {'series': f"ВА57 {a['kind']} (АКЭЛ)", 'frame': f"{a['frame']}AF", 'poles': a['poles'],
+             'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': a['trip'], 'mount': 'С'}
+        if a['s'] == '109637':
+            flags = flags + [('warn', 'В каталоге BA57_04.2026 артикул 109637 указан дважды: '
+                                       'стр. 54 — ВА57ТС800-100НР800 3СТ, стр. 56 — ВА57ТС160-50ЭМ160 3СТ. '
+                                       'Здесь — вариант стр. 56 (блок 109635–109638). Уточните у поставщика.')]
         return 'mccb', n, p, flags
     if x['c'] == 'mt_new':
         n = x['n']
