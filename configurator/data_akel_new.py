@@ -36,6 +36,11 @@ def _load():
 def build_new():
     """Возвращает (items, accessories). items — dict(s,n,cat,pg,src,p,f). accessories — dict(code, n, pg, src)."""
     items, accs = [], []
+    nr = json.load(open(SRC + 'aksol_nr_items.json', encoding='utf-8'))  # sources/akel/parse_aksol_nr.py
+    for x in nr['items']:
+        items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c='aksol_nr', n=x['n'], a=x))
+    for x in nr['acc']:
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=x['n']))
     for x in _load():
         n = _fix_latin(x['name'])
         s = x['sku']
@@ -125,6 +130,13 @@ def to_item(x):
         if poles: a['poles'] = poles
         if cur: a['cur'] = cur
         return 'km', ', '.join(parts), a, flags
+    if x['c'] == 'aksol_nr':
+        a = x['a']
+        n = (f"Выключатель автоматический в литом корпусе {a['n']}, {a['poles']}, {a['cur']} А, "
+             f"{a['icu']} кА, расцепитель НР, стационарный, АКЭЛ")
+        p = {'series': 'ВА57-AKSOL НР (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': a['poles'],
+             'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': 'НР', 'mount': 'С'}
+        return 'mccb', n, p, flags
     if x['c'] == 'mt_new':
         n = x['n']
         d = re.match(r'^(ВА47-?РТ-\S+)', n)
