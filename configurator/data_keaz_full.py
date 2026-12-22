@@ -51,6 +51,14 @@ def section(cat_path):
     return TOP.get(top, 'k_other') if top else 'k_nosec'
 
 
+_SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'keaz', 'keaz_specs.json')
+
+
+def specs():
+    """Все характеристики карточек КЭАЗ: словари keys/vals и cards[артикул] = [ключ, значение, ...]."""
+    return json.load(open(_SPECS, encoding='utf-8'))
+
+
 def load():
     d = json.load(open(_PATH, encoding='utf-8'))
     return d['cats'], d['items']

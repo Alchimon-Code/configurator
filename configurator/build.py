@@ -400,7 +400,7 @@ def main():
     for i in ITEMS:
         if dup[(i['b'], i['s'])] < 2 and not i.get('pr'):
             i.pop('d', None)
-    data = dict(cats=CATS, items=ITEMS, acc=ACC, prof=PROF, date='22.12.2026')
+    data = dict(cats=CATS, items=ITEMS, acc=ACC, prof=PROF, date='22.12.2026', kspec=KF.specs())
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     js = js.replace('</', '<\\/').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     html = open(TPL, encoding='utf-8').read()

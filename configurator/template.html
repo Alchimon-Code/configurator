@@ -559,9 +559,21 @@ function cardHtml(c) {
       return `<div><button class="btn sm" data-goto="${indexOfItem.get(y)}">${esc(s2)}</button> ${esc(t)}. ${y.p != null ? rub(y.p) : ''} ${statusTag(y.st)}</div>`;
     }).join('') + '</div>');
   }
+  if (x.b === 'k') h.push(kspecHtml(x.s));
   if (usedCount(self)) h.push(`<div class="rep">Это аксессуар. <button class="linkbtn" data-used="${esc(self)}">Показать аппараты, к которым он подходит (${usedCount(self)})</button></div>`);
   h.push('</article>');
   return h.join('');
+}
+/* все характеристики карточки КЭАЗ с keaz.ru: расшифровка по словарям из data */
+const KSPEC = D.kspec || {keys: [], vals: [], cards: {}};
+function kspecHtml(sku) {
+  const f = KSPEC.cards[sku];
+  if (!f || !f.length) return '';
+  let rows = '';
+  for (let i = 0; i < f.length; i += 2) {
+    rows += `<tr><th>${esc(KSPEC.keys[f[i]])}</th><td>${esc(KSPEC.vals[f[i + 1]])}</td></tr>`;
+  }
+  return `<details class="kspec"><summary>Все характеристики с keaz.ru (${f.length / 2})</summary><table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px">${rows.replace(/<tr>/g, '<tr style="border-bottom:1px solid #e5e7eb">').replace(/<th>/g, '<th style="text-align:left;font-weight:500;padding:4px 8px 4px 0;color:#4b5563;vertical-align:top;width:45%">').replace(/<td>/g, '<td style="padding:4px 0;vertical-align:top">')}</table></details>`;
 }
 /* в разделе можно выбрать только один аксессуар */
 const isRadio = (pr, keys) => keys.length > 1 && (pr.l || []).some(l => l.h && l.max === 1 && !l.when && keys.every(k => l.k.includes(k)));
