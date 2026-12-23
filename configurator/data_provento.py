@@ -1,66 +1,78 @@
-"""Provento (Провенто): корпуса и шкафы — по артикулам технического каталога; аксессуары — с сайта provento-electro.ru.
+"""Provento (Провенто): вся номенклатура по прайс-листу provento-electro.ru (/upload/price.xlsx, цена с 01.12.2026, с НДС).
 
-Корпуса и шкафы: sources/brands/provento_el/catalog_codes.json (артикулы и размеры из каталога, см. catalog_codes.py).
-Каждая строка каталога (артикул с размерами) — отдельная позиция. Цены по размерам на сайте нет: «Цена по запросу».
-Аксессуары: sources/brands/provento_el/cards.jsonl (выгрузка crawl_provento.py). У них на сайте нет артикулов,
-поэтому поле артикула пока содержит адрес карточки — проверяйте по каталогу.
+Источник: sources/brands/provento_el/price_items.json (разбор price_parse.py).
+Разделы прайса: 3–7 — корпуса и шкафы; 1–2 — клеммы, реле, ИБП, микроклимат; 8–10 — крепёж, принадлежности, фурнитура.
+Габариты (высота, ширина, глубина) для серий M и S берутся из кода корпуса по техническому каталогу (catalog_codes.json):
+код 800×1000×250 мм — это MED 80.100.25. Для 19-дюймовых серий размеры — по странице каталога.
+Позиции, выведенные из ассортимента, показываются с предупреждением и артикулом замены из прайса.
 """
 import json
 import os
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_CARDS = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'cards.jsonl')
+_PRICE = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'price_items.json')
 _CODES = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'catalog_codes.json')
+PRICE_URL = 'https://www.provento-electro.ru/upload/price.xlsx'
 CATALOG_PDF = 'https://www.ros-electric.ru/upload/provento%20ros-electric.ru.pdf'
 
 CATS_EXTRA = [
     ('p_cab', 'Шкафы и корпуса Провенто'),
-    ('p_acc', 'Аксессуары и прочее Провенто'),
+    ('p_el', 'Клеммы, реле, ИБП и микроклимат Провенто'),
+    ('p_acc', 'Принадлежности и фурнитура Провенто'),
 ]
 
 PARAMS_EXTRA = {
     'p_cab': ['h', 'w', 'd'],
+    'p_el': ['group'],
     'p_acc': ['group'],
 }
 
+_SECTION_CAT = {
+    '1': 'p_el', '2': 'p_el',
+    '3': 'p_cab', '4': 'p_cab', '5': 'p_cab', '6': 'p_cab', '7': 'p_cab',
+    '8': 'p_acc', '9': 'p_acc', '10': 'p_acc',
+}
+_SECTION_NAME = {'p_cab': 'Корпуса и шкафы', 'p_el': 'Клеммы, реле, ИБП, микроклимат', 'p_acc': 'Принадлежности и фурнитура'}
 
-def _cabinets(add, seen):
-    if not os.path.exists(_CODES):
-        return 0
-    codes = json.load(open(_CODES, encoding='utf-8'))
-    n = 0
-    for code, r in codes.items():
-        if code in seen:
-            continue
-        seen.add(code)
-        fam = code.split()[0]
-        a = {'h': str(r['H']), 'w': str(r['W']), 'd': str(r['D']), 'family': fam}
-        name = f"Корпус электротехнический Провенто {code}, {r['H']}×{r['W']}×{r['D']} мм"
-        add('p', 'p_cab', code, name, a, u=f"{CATALOG_PDF}#page={r['page']}", p=None,
-            st='Цена по запросу',
-            f=[['info', f"Артикул и размеры — по техническому каталогу Провенто, стр. {r['page']}. Цену уточняйте у производителя."]])
-        n += 1
-    return n
+
+def _num(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
 
 
 def items(add):
     """add(b, c, s, n, a, **kw) — функция из build.py. Возвращает число добавленных позиций."""
+    if not os.path.exists(_PRICE):
+        return 0
+    codes = json.load(open(_CODES, encoding='utf-8')) if os.path.exists(_CODES) else {}
+    rows = json.load(open(_PRICE, encoding='utf-8'))
+    n = 0
     seen = set()
-    n = _cabinets(add, seen)
-    if not os.path.exists(_CARDS):
-        return n
-    for line in open(_CARDS, encoding='utf-8'):
-        card = json.loads(line)
-        slug = card['slug']
-        if 'shkaf' in slug or slug.startswith('korpus') or 'korpus' in slug:
-            continue  # корпуса и шкафы берём из каталога по артикулам
-        s = slug[:120]
-        if s in seen:
+    for r in rows:
+        art = r['art']
+        if art in seen:
             continue
-        seen.add(s)
-        name = card['name'] or slug
-        add('p', 'p_acc', s, name, {'group': 'Аксессуар / прочее'}, u=card['url'], p=card.get('price'),
-            st='Цена по запросу' if card.get('price') is None else None,
-            f=[['warn', 'Артикул на сайте не указан: в конфигураторе показан адрес карточки. Уточните артикул по каталогу.']])
+        seen.add(art)
+        sec = (r.get('sec') or '').split('.')[0].strip()
+        cat = _SECTION_CAT.get(sec, 'p_acc')
+        a = {'group': _SECTION_NAME[cat]}
+        flags = []
+        dims = codes.get(art)
+        # размеры из кода проверены по таблицам каталога только для серий M и S;
+        # для 19-дюймовых стоек и крейтов (IBS, IPV и др.) первое число — количество юнитов U
+        if dims and cat == 'p_cab' and art[:1] in ('M', 'S'):
+            a.update({'h': str(dims['H']), 'w': str(dims['W']), 'd': str(dims['D'])})
+        price = _num(r.get('new'))
+        note = (r.get('note') or '').strip()
+        st = None
+        if note:
+            flags.append(['warn', f'Прайс-лист: {note}.'])
+        if price is None:
+            st = 'Цена по запросу'
+        page = dims and dims.get('page')
+        url = f'{CATALOG_PDF}#page={page}' if page else PRICE_URL
+        add('p', cat, art, r['name'], a, u=url, p=price, st=st, f=flags or None)
         n += 1
     return n
