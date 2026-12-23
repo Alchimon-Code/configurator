@@ -64,6 +64,10 @@ def items(add):
         # для 19-дюймовых стоек и крейтов (IBS, IPV и др.) первое число — количество юнитов U
         if dims and cat == 'p_cab' and art[:1] in ('M', 'S'):
             a.update({'h': str(dims['H']), 'w': str(dims['W']), 'd': str(dims['D'])})
+        elif dims and cat == 'p_cab' and art.startswith('IBS '):
+            # 19-дюймовый крейт: первое число — высота в юнитах U (1U = 44,45 мм), ширина 482,6 мм (код 48), глубина — как в коде
+            u = int(art.split()[1].split('.')[0])
+            a.update({'h': str(round(u * 44.45)), 'w': '483', 'd': str(dims['D'])})
         price = _num(r.get('new'))
         note = (r.get('note') or '').strip()
         st = None
