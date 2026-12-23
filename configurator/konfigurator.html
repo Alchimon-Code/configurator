@@ -400,6 +400,15 @@ body.dark .sl .x:hover{background:#3a1d22}
 body.dark .res .btn.sm.on{background:#1f2a52;border-color:#4b5cc0}
 body.dark .abar{background:linear-gradient(180deg,#1b2540,#0f1628);border-color:rgba(255,255,255,.08)}
 body.dark .qty input{background:#fff;color:#111}
+body.dark .proj-row input,body.dark .proj-row select{background:var(--card2);color:var(--text);border-color:var(--line)}
+
+/* ===== Дизайн v5: именованные проекты ===== */
+.proj{padding:10px 0;border-bottom:1px solid var(--line2)}
+.proj-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.proj-row:last-child{margin-bottom:0}
+.proj-row input,.proj-row select{flex:1;min-width:0;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:#fff}
+.proj-row input:focus,.proj-row select:focus{outline:none;border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(99,102,241,.14)}
+.proj-row .btn.sm{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -549,6 +558,14 @@ const STORE = 'konfig-spec-v1';
 let spec = [];
 try { spec = JSON.parse(localStorage.getItem(STORE) || '[]'); if (!Array.isArray(spec)) spec = []; } catch (e) { spec = []; }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(spec)); } catch (e) { /* песочница */ } };
+/* именованные проекты спецификации: {название: спецификация} */
+const PROJ = 'konfig-projects';
+const projects = () => { try { return JSON.parse(localStorage.getItem(PROJ) || '{}') || {}; } catch (e) { return {}; } };
+const putProjects = o => { try { localStorage.setItem(PROJ, JSON.stringify(o)); } catch (e) { /* песочница */ } };
+function projectsHtml() {
+  const names = Object.keys(projects());
+  return `<div class="proj"><div class="proj-row"><input id="projName" maxlength="60" placeholder="Название проекта" aria-label="Название проекта"><button class="btn sm" data-proj="save">Сохранить</button></div>${names.length ? `<div class="proj-row"><select id="projSel" aria-label="Сохранённые проекты">${names.map(n => `<option>${esc(n)}</option>`).join('')}</select><button class="btn sm" data-proj="load">Открыть</button><button class="btn sm danger" data-proj="del">Удалить</button></div>` : ''}</div>`;
+}
 const findItem = (b, s, n) => ITEMS.find(x => x.b === b && x.s === s && (x.n === n || x.d === n))
   || ITEMS.find(x => x.b === b && (x.n === n || x.d === n)) || ITEMS.find(x => x.b === b && x.s === s);
 /* старые сохранённые строки: берём актуальные артикул и название */
@@ -1123,7 +1140,7 @@ function renderSpec() {
   $('#specCount').textContent = n;
   el.classList.toggle('open', state.drawer);
   el.innerHTML = `<div class="sh"><h2>Спецификация</h2><span class="muted small">${n || ''}${n ? ' поз.' : ''}</span><button class="linkbtn" data-paste>вставить артикулы</button><button class="x" data-closedrawer aria-label="Закрыть">×</button></div>
-<div class="sb">${pasteHtml()}${n ? groups.map(g => `<div class="grp">${specLine(g.head, true)}${g.lines.map(l => specLine(l, false)).join('')}</div>`).join('')
+<div class="sb">${pasteHtml()}${projectsHtml()}${n ? groups.map(g => `<div class="grp">${specLine(g.head, true)}${g.lines.map(l => specLine(l, false)).join('')}</div>`).join('')
     : '<div class="empty">Пока пусто.<br>Выберите аппарат и аксессуары, затем нажмите «Добавить в спецификацию».</div>'}</div>
 ${n ? `<div class="sf"><div class="totals">${Object.entries(t).map(([b, o]) => `<div><span>${BR[b]}${o.noPrice ? ` <span class="muted">(без цены: ${o.noPrice})</span>` : ''}</span><b>${o.sum ? rub(o.sum) : '—'}</b></div>`).join('')}
 <div class="all"><span>Итого${noPrice ? ' по позициям с ценой' : ''}</span><b>${all ? rub(all) : '—'}</b></div></div>
@@ -1192,6 +1209,18 @@ document.addEventListener('click', ev => {
   if ('find' in ds) { state.q = ds.find; $('#q').value = ds.find; state.view = 'cfg'; state.limit = PAGE; render(); window.scrollTo(0, 0); return; }
   if ('copy' in ds) { copyText(ds.copy, 'Артикул скопирован: ' + ds.copy); return; }
   if ('copyname' in ds) { copyText(ds.copyname, 'Название скопировано'); return; }
+  if ('proj' in ds) {
+    const all = projects();
+    if (ds.proj === 'save') {
+      if (!spec.length) { toast('Спецификация пуста — нечего сохранять'); return; }
+      const name = ($('#projName').value || '').trim() || ('Проект ' + new Date().toLocaleString('ru-RU', {dateStyle: 'short', timeStyle: 'short'}));
+      all[name] = spec; putProjects(all); renderSpec(); toast('Проект сохранён: ' + name); return;
+    }
+    const name = ($('#projSel') || {}).value;
+    if (!name || !(name in all)) { toast('Выберите сохранённый проект'); return; }
+    if (ds.proj === 'load') { spec = Array.isArray(all[name]) ? all[name] : []; save(); state.confirmClear = false; renderSpec(); toast('Открыт проект: ' + name); return; }
+    if (ds.proj === 'del') { delete all[name]; putProjects(all); renderSpec(); toast('Проект удалён: ' + name); return; }
+  }
   if ('cmp' in ds) { toggleCmp(+ds.cmp); return; }
   if ('cmpview' in ds) { state.view = 'cmp'; state.q = ''; $('#q').value = ''; render(); window.scrollTo(0, 0); return; }
   if ('flt' in ds) { state[ds.flt] = !state[ds.flt]; state.limit = PAGE; render(); return; }
