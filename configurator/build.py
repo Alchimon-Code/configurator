@@ -360,6 +360,8 @@ def akel_new():
         cat, name, a, flags = NW.to_item(x)
         add_item('a', cat, x['s'], name, a, d=x['n'], f=flags, k=None, note=None,
                  u=f"{NW.url_for(x['src'])}#page={x['pg']}", pg=x['pg'], inf=None)
+    import data_akel_gap as GP
+    print('АКЭЛ ВА57-AKSOL из сверки: добавлено', GP.items(add_item, {i['s'] for i in ITEMS}))
 
 
 # ============================================================ сборка
