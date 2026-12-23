@@ -11,6 +11,7 @@ import data_akel_acc as AA      # noqa: E402
 import data_ekf as E            # noqa: E402
 import data_keaz as K           # noqa: E402
 import data_keaz_full as KF     # noqa: E402
+import data_ekf_master as EM    # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -26,7 +27,7 @@ CATS = [
     ('relay', 'Тепловые реле'),
     ('acc', 'Аксессуары из вашего списка'),
 ]
-CATS[-1:-1] = KF.CATS_EXTRA  # разделы полного каталога КЭАЗ идут перед аксессуарами
+CATS[-1:-1] = KF.CATS_EXTRA + EM.CATS_EXTRA  # разделы полных каталогов КЭАЗ и EKF идут перед аксессуарами
 
 ITEMS = []
 ACC = {}
@@ -392,6 +393,7 @@ def main():
     ekf()
     keaz()
     print('КЭАЗ полный каталог: позиций', KF.items(ITEMS, add_item))
+    print('EKF мастер-каталог 2026: позиций', EM.items(add_item))
     akel()
     akel_new()
     check()
@@ -400,7 +402,7 @@ def main():
     for i in ITEMS:
         if dup[(i['b'], i['s'])] < 2 and not i.get('pr'):
             i.pop('d', None)
-    data = dict(cats=CATS, items=ITEMS, acc=ACC, prof=PROF, date='22.12.2026', kspec=KF.specs())
+    data = dict(cats=CATS, items=ITEMS, acc=ACC, prof=PROF, date='22.12.2026', kspec=KF.specs(), espec=EM.specs())
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     js = js.replace('</', '<\\/').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     html = open(TPL, encoding='utf-8').read()
