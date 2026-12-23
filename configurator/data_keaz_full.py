@@ -84,9 +84,18 @@ def load():
     return d['cats'], d['items']
 
 
+_PRICES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'keaz', 'keaz_prices.json')
+
+
+def prices():
+    """Цены и статусы карточек КЭАЗ: id -> [базовая цена, цена по запросу, снят, id замены]."""
+    return json.load(open(_PRICES, encoding='utf-8'))
+
+
 def items(out_items, add):
     """add(b, c, s, n, a, **kw) — функция из build.py."""
     cats, recs = load()
+    PR = prices()
     skip = set(K.USERS)
     n = 0
     for r in recs:
@@ -94,6 +103,10 @@ def items(out_items, add):
         if s in skip:
             continue
         cat_path = cats[r['c']]
-        add('k', section(cat_path, r['n']), s, r['n'], dict(r.get('a') or {}), u=URL + s)
+        base, close, deleted, repl = PR.get(s, [None, 0, 0, None])
+        st = 'Снят с сайта' if deleted else ('Цена по запросу' if (close or base is None) else None)
+        fl = [['info', f'На сайте заменён на артикул {repl}.']] if repl else []
+        add('k', section(cat_path, r['n']), s, r['n'], dict(r.get('a') or {}), u=URL + s,
+            p=None if (deleted or close) else base, st=st, f=fl or None)
         n += 1
     return n
