@@ -39,8 +39,18 @@ def num(x):
     return int(x) if isinstance(x, float) and x.is_integer() else x
 
 
+POLES_FIX = {'1': '1P', '2': '2P', '3': '3P', '4': '4P', 1: '1P', 2: '2P', 3: '3P', 4: '4P'}  # «1» и «1P» — одно и то же
+
+
 def clean(d):
-    return {k: num(v) for k, v in d.items() if v not in (None, '', [], {})}
+    out = {}
+    for k, v in d.items():
+        if v in (None, '', [], {}):
+            continue
+        if k == 'poles' and v in POLES_FIX:
+            v = POLES_FIX[v]
+        out[k] = num(v)
+    return out
 
 
 def add_item(b, c, s, n, a, **kw):
