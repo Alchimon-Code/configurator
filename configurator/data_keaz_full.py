@@ -95,12 +95,21 @@ def prices():
 _LAT = str.maketrans('АВЕКМНОРСТХаве', 'ABEKMHOPCTXabe')
 
 
+_NOUSE = re.compile(r'^не использовать\s+', re.I)
+
+
+def dif_name(name):
+    """Название без служебной пометки сайта «не использовать»."""
+    return _NOUSE.sub('', (name or '').strip())
+
+
 def dif_cat(name):
-    """Дифзащита КЭАЗ → общие разделы конфигуратора: АВДТ → avdt, ВДТ без защиты от сверхтоков (УЗО) → uzo."""
-    n = (name or '').strip()
-    if re.match(r'^АВДТ', n):
+    """Дифзащита КЭАЗ → общие разделы конфигуратора.
+    АВДТ и АВДТ с дуговой защитой (AFDD) → avdt; ВДТ без защиты от сверхтоков (УЗО) и моторприводы с ВДТ → uzo."""
+    n = dif_name(name)
+    if re.match(r'^(АВДТ|Устройство защиты от дугового пробоя с АВДТ)', n):
         return 'avdt'
-    if re.match(r'^ВДТ', n):
+    if re.match(r'^(ВДТ|Моторпривод .*\+ ВДТ)', n):
         return 'uzo'
     return None
 
@@ -113,7 +122,7 @@ def dif_params(cat, name, a):
     t = re.search(r'-(АС|AC|А|A)-', n)
     typ = (t.group(1).translate(_LAT) if t else None)
     if cat == 'avdt':
-        series = 'OptiDin VD63 (КЭАЗ)' if 'VD63' in n else 'АВДТ (КЭАЗ)'
+        series = 'OptiDin VD63 (КЭАЗ)' if 'VD63' in n else ('AFDD (КЭАЗ)' if 'AFDD' in n else 'АВДТ (КЭАЗ)')
     else:
         series = 'ВД1-63 (КЭАЗ)' if 'ВД1' in n else 'ВДТ (КЭАЗ)'
     p = {'series': series, 'poles': f"{a['poles']}P" if a.get('poles') else None,
@@ -137,14 +146,17 @@ def items(out_items, add):
         base, close, deleted, repl = PR.get(s, [None, 0, 0, None])
         st = 'Снят с сайта' if deleted else ('Цена по запросу' if (close or base is None) else None)
         fl = [['info', f'На сайте заменён на артикул {repl}.']] if repl else []
+        name = dif_name(r['n'])
+        if name != (r['n'] or '').strip():
+            fl.append(['warn', 'На сайте помечено «не использовать» (новых проектов не рекомендуется).'])
         a = dict(r.get('a') or {})
         dc = dif_cat(r['n'])
         if dc:
-            a = dif_params(dc, r['n'], a)
+            a = dif_params(dc, name, a)
             c = dc
         else:
-            c = section(cat_path, r['n'])
-        add('k', c, s, r['n'], a, u=URL + s,
+            c = section(cat_path, name)
+        add('k', c, s, name, a, u=URL + s,
             p=None if (deleted or close) else base, st=st, f=fl or None)
         n += 1
     return n
