@@ -216,6 +216,12 @@ summary u{text-decoration:none;font-weight:400;color:var(--muted);font-size:11.5
   .asum span{margin-left:6px}
   .arow .btn.primary{margin-left:auto}
 }
+/* узкий экран: типы — выпадающий список вместо восьми строк чипов */
+.cats-narrow { display: none; }
+@media (max-width: 700px) {
+  .cats-wide { display: none; }
+  .cats-narrow { display: block; width: 100%; min-height: 40px; padding: 8px 10px; font: inherit; border: 1px solid #c9d3e0; border-radius: 8px; background: #fff; }
+}
 </style>
 </head>
 <body>
@@ -491,7 +497,8 @@ function listPanel(list, head) {
 function stepsHtml(c) {
   const byBrand = state.brand ? ITEMS.filter(x => x.b === state.brand) : ITEMS;
   const count = {}; for (const x of byBrand) count[x.c] = (count[x.c] || 0) + 1;
-  const cats = CATS.map(([id, name]) => `<button class="chip${state.cat === id ? ' on' : ''}${count[id] ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}">${esc(CATSHORT[id] || name)}</button>`).join('');
+  const cats = CATS.map(([id, name]) => `<button class="chip${state.cat === id ? ' on' : ''}${count[id] ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}">${esc(CATSHORT[id] || name)}</button>`).join('')
+    + `<select class="cats-narrow" id="catSel" aria-label="Тип аппарата">${CATS.map(([id, name]) => `<option value="${id}"${state.cat === id ? ' selected' : ''}>${esc(CATSHORT[id] || name)}${count[id] ? ` (${count[id]})` : ''}</option>`).join('')}</select>`;
 
   const inCat = ITEMS.filter(x => x.c === state.cat);
   const brands = ['', 'e', 'k', 'a'].map(b => {
@@ -529,7 +536,7 @@ function stepsHtml(c) {
   const found = c.x ? 'выбрана 1 позиция' : `найдено: ${n} ${plural(n, 'вариант', 'варианта', 'вариантов')}`;
   const dirty = Object.keys(state.sel).length || state.item != null;
 
-  return `<section class="panel sel"><div class="row"><span class="lbl">Тип</span><div class="chips" id="cats">${cats}</div></div>
+  return `<section class="panel sel"><div class="row"><span class="lbl">Тип</span><div class="chips cats-wide" id="cats">${cats.split('<select')[0]}</div>${'<select' + cats.split('<select')[1]}</div>
 <div class="row"><span class="lbl">Бренд</span><div class="chips" id="brands">${brands}</div></div>
 ${series ? `<div class="row"><span class="lbl">Серия</span><div class="chips" id="series">${series}</div></div>` : ''}</section>` +
     (rows ? `<section class="panel"><div class="phead"><b>Параметры</b><button class="linkbtn" data-toresult>${found} ↓</button>${dirty ? '<button class="linkbtn" data-clear-params>сбросить</button>' : ''}</div><div class="params" id="params">${rows}</div></section>` : '');
@@ -897,6 +904,13 @@ function renderAbout(show) {
 function resetView() { state.q = ''; $('#q').value = ''; state.view = 'cfg'; state.used = null; state.limit = PAGE; }
 function resetParams() { state.sel = {}; state.item = null; state.limit = PAGE; state.qty = 1; }
 
+function setCat(id) {
+  if (state.cat !== id) {
+    state.cat = id; state.series = ''; resetParams(); state.acc = {}; accOwner = null; state.open = {};
+    if (state.brand && !ITEMS.some(x => x.c === id && x.b === state.brand)) state.brand = '';
+  }
+  render();
+}
 document.addEventListener('click', ev => {
   if (ev.target.id === 'backdrop') { renderAbout(false); setDrawer(false); return; }
   if (ev.target.closest('a')) return;
@@ -913,13 +927,7 @@ document.addEventListener('click', ev => {
   if ('used' in ds) { if (ds.used) { resetView(); state.view = 'used'; state.used = ds.used; render(); window.scrollTo(0, 0); } return; }
   if ('open' in ds) { openItem(+ds.open); return; }
   if ('goto' in ds) { openItem(+ds.goto); return; }
-  if ('cat' in ds) {
-    if (state.cat !== ds.cat) {
-      state.cat = ds.cat; state.series = ''; resetParams(); state.acc = {}; accOwner = null; state.open = {};
-      if (state.brand && !ITEMS.some(x => x.c === ds.cat && x.b === state.brand)) state.brand = '';
-    }
-    render(); return;
-  }
+  if ('cat' in ds) { setCat(ds.cat); return; }
   if ('brand' in ds) { state.brand = ds.brand; state.series = ''; state.item = null; state.limit = PAGE; render(); return; }
   if ('series' in ds) { state.series = state.series === ds.series ? '' : ds.series; state.item = null; state.limit = PAGE; render(); return; }
   if ('fk' in ds) { pick(ds.fk, ds.fv); return; }
@@ -978,7 +986,8 @@ document.addEventListener('toggle', ev => {
 document.addEventListener('input', ev => { if (ev.target.id === 'pasteText') state.pasteText = ev.target.value; });
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.id === 'devQty') { state.qty = Math.min(9999, Math.max(1, parseInt(t.value, 10) || 1)); render(); }
+  if (t.id === 'catSel') { setCat(t.value); }
+  else if (t.id === 'devQty') { state.qty = Math.min(9999, Math.max(1, parseInt(t.value, 10) || 1)); render(); }
   else if (t.dataset.specq != null) { spec[+t.dataset.specq].q = Math.min(9999, Math.max(1, parseInt(t.value, 10) || 1)); save(); renderSpec(); }
 });
 let qT;
