@@ -92,6 +92,37 @@ def prices():
     return json.load(open(_PRICES, encoding='utf-8'))
 
 
+_LAT = str.maketrans('АВЕКМНОРСТХаве', 'ABEKMHOPCTXabe')
+
+
+def dif_cat(name):
+    """Дифзащита КЭАЗ → общие разделы конфигуратора: АВДТ → avdt, ВДТ без защиты от сверхтоков (УЗО) → uzo."""
+    n = (name or '').strip()
+    if re.match(r'^АВДТ', n):
+        return 'avdt'
+    if re.match(r'^ВДТ', n):
+        return 'uzo'
+    return None
+
+
+def dif_params(cat, name, a):
+    """Параметры дифзащиты из названия (кривая, тип) и из характеристик карточки (ток, полюса, утечка)."""
+    n = (name or '').strip()
+    m = re.search(r'\b([BCDK])(\d+)\b', n)
+    curve = m.group(1) if (m and cat == 'avdt') else None
+    t = re.search(r'-(АС|AC|А|A)-', n)
+    typ = (t.group(1).translate(_LAT) if t else None)
+    if cat == 'avdt':
+        series = 'OptiDin VD63 (КЭАЗ)' if 'VD63' in n else 'АВДТ (КЭАЗ)'
+    else:
+        series = 'ВД1-63 (КЭАЗ)' if 'ВД1' in n else 'ВДТ (КЭАЗ)'
+    p = {'series': series, 'poles': f"{a['poles']}P" if a.get('poles') else None,
+         'cur': a.get('cur'), 'leak': a.get('leak'), 'type': typ, 'icu': a.get('icu')}
+    if cat == 'avdt':
+        p['curve'] = curve
+    return {k: v for k, v in p.items() if v is not None}
+
+
 def items(out_items, add):
     """add(b, c, s, n, a, **kw) — функция из build.py."""
     cats, recs = load()
@@ -106,7 +137,14 @@ def items(out_items, add):
         base, close, deleted, repl = PR.get(s, [None, 0, 0, None])
         st = 'Снят с сайта' if deleted else ('Цена по запросу' if (close or base is None) else None)
         fl = [['info', f'На сайте заменён на артикул {repl}.']] if repl else []
-        add('k', section(cat_path, r['n']), s, r['n'], dict(r.get('a') or {}), u=URL + s,
+        a = dict(r.get('a') or {})
+        dc = dif_cat(r['n'])
+        if dc:
+            a = dif_params(dc, r['n'], a)
+            c = dc
+        else:
+            c = section(cat_path, r['n'])
+        add('k', c, s, r['n'], a, u=URL + s,
             p=None if (deleted or close) else base, st=st, f=fl or None)
         n += 1
     return n
