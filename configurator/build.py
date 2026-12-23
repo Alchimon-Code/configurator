@@ -14,6 +14,7 @@ import data_keaz_full as KF     # noqa: E402
 import data_ekf_master as EM    # noqa: E402
 import data_provento as PV      # noqa: E402
 import data_iek as IK            # noqa: E402
+import data_systeme as SD        # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -29,7 +30,7 @@ CATS = [
     ('relay', 'Тепловые реле'),
     ('acc', 'Аксессуары из вашего списка'),
 ]
-CATS[-1:-1] = KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA  # разделы полных каталогов КЭАЗ и EKF идут перед аксессуарами
+CATS[-1:-1] = KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA + SD.CATS_EXTRA  # разделы полных каталогов КЭАЗ и EKF идут перед аксессуарами
 
 ITEMS = []
 ACC = {}
@@ -410,6 +411,7 @@ def main():
     print('EKF мастер-каталог 2026: позиций', EM.items(add_item))
     print('Provento: позиций', PV.items(add_item))
     print('IEK: позиций', IK.items(add_item))
+    print('Systeme/Dekraft: позиций', SD.items(add_item))
     akel()
     akel_new()
     check()
