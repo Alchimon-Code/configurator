@@ -409,6 +409,16 @@ body.dark .proj-row input,body.dark .proj-row select{background:var(--card2);col
 .proj-row input,.proj-row select{flex:1;min-width:0;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:#fff}
 .proj-row input:focus,.proj-row select:focus{outline:none;border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(99,102,241,.14)}
 .proj-row .btn.sm{white-space:nowrap}
+
+/* ===== Дизайн v6: диапазоны числовых параметров ===== */
+.param .ph{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.param .ph>span{display:block;font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:#9aa1ae}
+.rng-toggle{font-size:12.5px;font-weight:500}
+.rng{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px;font-size:13px;color:var(--muted)}
+.rng label{display:flex;align-items:center;gap:6px}
+.rng select{height:32px;min-width:120px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--text)}
+.rng select:focus{outline:none;border-color:#a5b4fc;box-shadow:0 0 0 3px rgba(99,102,241,.14)}
+body.dark .rng select{background:var(--card2);border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -552,7 +562,7 @@ const usedCount = key => USAGE[key] ? [...USAGE[key]].reduce((s, p) => s + (PCOU
 if (localStorage.getItem('konfig-theme') === 'dark') document.body.classList.add('dark');
 const state = {cat:'mccb', brand:'', series:'', sel:{}, item:null, view:'cfg', used:null, q:'', limit:PAGE,
   acc:{}, qty:1, open:{}, drawer:false, confirmClear:false, paste:false, pasteText:'', pasteReport:null,
-  cmp:[], hideGone:false, onlyPriced:false, fold:window.innerWidth > 640};
+  cmp:[], hideGone:false, onlyPriced:false, fold:window.innerWidth > 640, rng:{}, rngOpen:{}};
 
 const STORE = 'konfig-spec-v1';
 let spec = [];
@@ -594,7 +604,33 @@ function showManualCopy(text) {
 }
 
 /* ---------- подбор по параметрам ---------- */
-const match = (x, sel) => Object.entries(sel).every(([k, v]) => val(x, k) === v);
+/* диапазоны по числовым параметрам: дополнительно к кнопкам значений */
+const RANGE_KEYS = ['cur', 'icu', 'leak', 'frame', 'coil'];
+const numOf = v => parseFloat(String(v).replace(',', '.'));
+function rngOk(x) {
+  for (const [k, r] of Object.entries(state.rng)) {
+    if (!r || (r.lo == null && r.hi == null)) continue;
+    const n = numOf(val(x, k));
+    if (isNaN(n)) return false;
+    if (r.lo != null && n < numOf(r.lo)) return false;
+    if (r.hi != null && n > numOf(r.hi)) return false;
+  }
+  return true;
+}
+const match = (x, sel) => Object.entries(sel).every(([k, v]) => val(x, k) === v) && rngOk(x);
+function rangeHtml(k, values) {
+  const nums = values.filter(v => !isNaN(numOf(v))).sort((a, b) => numOf(a) - numOf(b));
+  const r = state.rng[k] || {};
+  const opts = which => '<option value="">любой</option>' + nums.map(v => `<option value="${esc(v)}"${r[which] === v ? ' selected' : ''}>${esc(vlabel(k, v))}</option>`).join('');
+  return `<div class="rng"><label>от <select data-rlo="${k}" aria-label="Минимум">${opts('lo')}</select></label><label>до <select data-rhi="${k}" aria-label="Максимум">${opts('hi')}</select></label></div>`;
+}
+function setRng(t) {
+  const k = t.dataset.rlo ?? t.dataset.rhi, which = t.hasAttribute('data-rlo') ? 'lo' : 'hi';
+  const r = {...(state.rng[k] || {})};
+  if (t.value) r[which] = t.value; else delete r[which];
+  if (r.lo == null && r.hi == null) delete state.rng[k]; else state.rng[k] = r;
+  state.item = null; state.limit = PAGE; render();
+}
 const scope = () => ITEMS.filter(x => x.c === state.cat && (!state.brand || x.b === state.brand) && (!state.series || val(x, 'series') === state.series));
 function greedy(pool, want, order) {
   const kept = {};
@@ -733,12 +769,12 @@ function stepsHtml(c) {
     }).join('');
     const trip = k === 'trip' ? (state.sel.trip || c.x && val(c.x, 'trip')) : null;
     const wide = values.length > 6 || values.join('').length > 34;
-    return `<div class="param${wide ? ' wide' : ''}" data-param="${k}"><span>${PLABEL[k]}</span><div class="chips">${chips}</div>${trip && TRIPHELP[trip] ? `<div class="help">${esc(trip)} — ${esc(TRIPHELP[trip])}</div>` : ''}</div>`;
+    return `<div class="param${wide ? ' wide' : ''}" data-param="${k}"><div class="ph"><span>${PLABEL[k]}</span>${RANGE_KEYS.includes(k) ? `<button class="linkbtn rng-toggle" data-rng="${k}">${state.rngOpen[k] ? 'скрыть диапазон' : 'диапазон'}</button>` : ''}</div><div class="chips">${chips}</div>${RANGE_KEYS.includes(k) && state.rngOpen[k] ? rangeHtml(k, values) : ''}${trip && TRIPHELP[trip] ? `<div class="help">${esc(trip)} — ${esc(TRIPHELP[trip])}</div>` : ''}</div>`;
   }).join('');
 
   const n = c.filtered.length;
   const found = c.x ? 'выбрана 1 позиция' : `найдено: ${n} ${plural(n, 'вариант', 'варианта', 'вариантов')}`;
-  const dirty = Object.keys(state.sel).length || state.item != null;
+  const dirty = Object.keys(state.sel).length || Object.keys(state.rng).length || state.item != null;
 
   return `<section class="panel sel"><div class="row"><span class="lbl">Тип</span><div class="chips cats-wide" id="cats">${cats.split('<select')[0]}</div>${'<select' + cats.split('<select')[1]}</div>
 <div class="row"><span class="lbl">Бренд</span><div class="chips" id="brands">${brands}</div></div>
@@ -1190,7 +1226,7 @@ function renderAbout(show) {
 
 /* ---------- события ---------- */
 function resetView() { state.q = ''; $('#q').value = ''; state.view = 'cfg'; state.used = null; state.limit = PAGE; }
-function resetParams() { state.sel = {}; state.item = null; state.limit = PAGE; state.qty = 1; }
+function resetParams() { state.sel = {}; state.rng = {}; state.item = null; state.limit = PAGE; state.qty = 1; }
 
 function setCat(id) {
   if (state.cat !== id) {
@@ -1221,6 +1257,7 @@ document.addEventListener('click', ev => {
     if (ds.proj === 'load') { spec = Array.isArray(all[name]) ? all[name] : []; save(); state.confirmClear = false; renderSpec(); toast('Открыт проект: ' + name); return; }
     if (ds.proj === 'del') { delete all[name]; putProjects(all); renderSpec(); toast('Проект удалён: ' + name); return; }
   }
+  if ('rng' in ds) { state.rngOpen[ds.rng] = !state.rngOpen[ds.rng]; render(); return; }
   if ('cmp' in ds) { toggleCmp(+ds.cmp); return; }
   if ('cmpview' in ds) { state.view = 'cmp'; state.q = ''; $('#q').value = ''; render(); window.scrollTo(0, 0); return; }
   if ('flt' in ds) { state[ds.flt] = !state[ds.flt]; state.limit = PAGE; render(); return; }
@@ -1292,7 +1329,8 @@ document.addEventListener('toggle', ev => {
 document.addEventListener('input', ev => { if (ev.target.id === 'pasteText') state.pasteText = ev.target.value; });
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.id === 'catSel') { setCat(t.value); }
+  if (t.hasAttribute('data-rlo') || t.hasAttribute('data-rhi')) { setRng(t); }
+  else if (t.id === 'catSel') { setCat(t.value); }
   else if (t.id === 'devQty') { state.qty = Math.min(9999, Math.max(1, parseInt(t.value, 10) || 1)); render(); }
   else if (t.dataset.specq != null) { spec[+t.dataset.specq].q = Math.min(9999, Math.max(1, parseInt(t.value, 10) || 1)); save(); renderSpec(); }
 });
