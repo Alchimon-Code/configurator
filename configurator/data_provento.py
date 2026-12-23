@@ -24,11 +24,12 @@ PARAMS_EXTRA = {
 
 
 def _nums(vals):
+    """Размеры на сайте в сантиметрах; в конфигураторе храним миллиметры (целые)."""
     out = []
     for v in vals:
         v = v.replace(',', '.')
         if re.fullmatch(r'\d+(\.\d+)?', v):
-            out.append(v)
+            out.append(str(round(float(v) * 10)))
     return out
 
 
@@ -67,7 +68,7 @@ def items(add):
                 a = {'h': h or None, 'w': w or None, 'd': d or None, 'ip': f'IP{ip}' if ip else None,
                      'ik': f'IK{ik}' if ik else None, 'color': ', '.join(colors) or None}
                 a = {k: v for k, v in a.items() if v is not None}
-                suffix = f' {h}×{w}×{d} см' if (h and w and d) else ''
+                suffix = f' {h}×{w}×{d} мм' if (h and w and d) else ''
                 add('p', 'p_cab', s, f'{name}{suffix}', a, u=card['url'], p=None, st='Цена по запросу',
                     f=[['info', note]])
                 n += 1
