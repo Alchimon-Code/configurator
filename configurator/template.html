@@ -328,6 +328,38 @@ details{border-top-color:var(--line)}
   .sel .row+.row{margin-top:10px}
   .abar{border-radius:14px;bottom:6px}
 }
+
+/* ===== Дизайн v3: спецификация, список результатов ===== */
+.res{padding:13px 10px}
+.res .full{font-size:14px;line-height:1.38}
+.res .price{font-size:14px}
+.lhead{margin-bottom:6px}
+.lhead b{font-size:16px;letter-spacing:-.01em}
+.sl{padding:10px 0;border-bottom:1px solid var(--line2)}
+.sl:last-child{border-bottom:0}
+.sl.sub{padding-top:6px;padding-bottom:6px}
+.sl>.no{font-weight:600;color:#9aa1ae;font-size:12px}
+.sl .x{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;line-height:1}
+.sl .x:hover{background:#fdecec}
+.scalc{margin-top:6px;gap:6px 8px}
+.scalc input{border-radius:7px;border-color:#dfe3ea;height:26px}
+.scalc .sum{font-size:13.5px}
+.totals{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;gap:4px}
+.totals div{font-size:13px;color:var(--muted)}
+.totals div b{color:var(--text)}
+.totals .all{font-size:16px;color:var(--text);font-weight:700}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns .btn{text-align:center;padding:9px 10px;border-radius:10px}
+.btns .btn.primary{grid-column:1 / -1}
+.btns .btn.danger{background:#fff}
+.hint{padding-top:2px}
+.sf{padding:14px 16px}
+.sh h2{font-size:15px}
+.sh .linkbtn{font-size:12.5px}
+.empty{font-size:13.5px;line-height:1.5}
+@media (max-width:640px){
+  .btns{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
