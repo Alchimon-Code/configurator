@@ -351,7 +351,7 @@ details{border-top-color:var(--line)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btns .btn{text-align:center;padding:9px 10px;border-radius:10px}
 .btns .btn.primary{grid-column:1 / -1}
-.btns .btn.danger{background:#fff}
+.btns .btn.danger{background:#fff;grid-column:1 / -1}
 .hint{padding-top:2px}
 .sf{padding:14px 16px}
 .sh h2{font-size:15px}
@@ -360,6 +360,46 @@ details{border-top-color:var(--line)}
 @media (max-width:640px){
   .btns{grid-template-columns:1fr}
 }
+
+/* ===== Дизайн v4: сравнение, фильтры, свёртка, тёмная тема ===== */
+.fold-btn{display:none}
+.res .btn.sm.on{background:var(--soft);border-color:#a5b4fc;color:var(--accent2)}
+.cmp-wrap{overflow:auto}
+table.cmp{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px}
+table.cmp th,table.cmp td{padding:10px 12px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+table.cmp thead th{font-weight:600;min-width:180px;max-width:260px}
+table.cmp thead th .full{font-size:13.5px;line-height:1.35;margin-bottom:4px}
+table.cmp tbody th{color:var(--muted);font-weight:500;white-space:nowrap;width:200px}
+table.cmp tbody tr:nth-child(even) td{background:#fafbfd}
+#cmpBtn b{min-width:14px;display:inline-block;color:var(--accent)}
+@media (max-width:640px){
+  .fold-btn{display:inline}
+  .fold-off .params,.fold-off .help{display:none}
+  .fold-off .phead{margin-bottom:0}
+  .fold-off .phead .linkbtn[data-toresult]{margin-left:0}
+}
+/* тёмная тема */
+body.dark{--bg:#0c1220;--card:#131b2e;--card2:#1a2440;--line:#26324e;--line2:#1d2741;--text:#e6eaf3;--muted:#98a2b6;--soft:#1f2a52;--accent:#818cf8;--accent2:#a5b4fc;--ok:#34d399;--shadow-s:0 1px 2px rgba(0,0,0,.35);--shadow-m:0 10px 28px -12px rgba(0,0,0,.6);--shadow-l:0 24px 60px -20px rgba(0,0,0,.7);--errbg:#2a1517;--warnbg:#2a200f;--infobg:#12203f;--errln:#5b2226;--warnln:#5c4515;--infoln:#24417a;--err:#fca5a5;--warn:#fcd34d;--info:#93c5fd}
+body.dark header{background:rgba(19,27,46,.85);border-bottom-color:var(--line)}
+body.dark .search input,body.dark .chip,body.dark .btn,body.dark .tgl,body.dark .stepper button,body.dark .qty input,body.dark .scalc input,body.dark .paste textarea,body.dark #copyArea,body.dark select.cats-narrow,body.dark .sku,body.dark .notes,body.dark .sf,body.dark .totals,body.dark #about,body.dark .rep,body.dark .msgs,body.dark .sb,body.dark .sh{background:var(--card2);color:var(--text);border-color:var(--line)}
+body.dark .search input:focus,body.dark .paste textarea:focus{background:var(--card2)}
+body.dark .btn.primary,body.dark .chip.on,body.dark .tgl.on,body.dark .ar.on .tgl{color:#fff}
+body.dark .btn.danger,body.dark .btns .btn.danger{background:var(--card2)}
+body.dark .panel,body.dark #spec,body.dark .chosen+*{background:var(--card);border-color:var(--line)}
+body.dark .card{background:linear-gradient(180deg,#161f35,#131b2e);border-color:#3b4a80}
+body.dark .chosen{background:#14271f;border-color:#1f4d3a}
+body.dark .res:hover,body.dark .ar:hover{background:#18213a}
+body.dark .res+.res{box-shadow:inset 0 1px 0 var(--line2)}
+body.dark .chip.cur{background:var(--soft)}
+body.dark .chip.off{background:#141c30}
+body.dark .sf{background:#111a2c}
+body.dark table.cmp tbody tr:nth-child(even) td{background:#111a2c}
+body.dark .sl.sub .full,body.dark .sl .full{color:var(--text)}
+body.dark #backdrop{background:rgba(2,6,16,.6)}
+body.dark .sl .x:hover{background:#3a1d22}
+body.dark .res .btn.sm.on{background:#1f2a52;border-color:#4b5cc0}
+body.dark .abar{background:linear-gradient(180deg,#1b2540,#0f1628);border-color:rgba(255,255,255,.08)}
+body.dark .qty input{background:#fff;color:#111}
 </style>
 </head>
 <body>
@@ -367,6 +407,8 @@ details{border-top-color:var(--line)}
   <div class="logo">Конфигуратор<span>EKF · КЭАЗ · АКЭЛ</span></div>
   <div class="search"><input id="q" type="search" placeholder="Артикул или название" autocomplete="off" aria-label="Поиск по артикулу или названию"></div>
   <div class="hbtns">
+    <button class="btn" id="cmpBtn" data-cmpview title="Сравнение аппаратов" aria-label="Сравнение аппаратов">⇄ <b id="cmpCount">0</b></button>
+    <button class="btn" data-theme title="Тёмная тема" aria-label="Тёмная тема">◐</button>
     <button class="btn" data-about title="О данных" aria-label="О данных"><span class="wide-only">О данных</span><span class="narrow-only">?</span></button>
     <button class="btn primary" id="specBtn" data-spec aria-label="Спецификация"><span class="wide-only">Спецификация</span><span class="narrow-only">Спец.</span><b id="specCount">0</b></button>
   </div>
@@ -498,8 +540,10 @@ for (const x of ITEMS) if (x.k) PCOUNT[x.k] = (PCOUNT[x.k] || 0) + 1;
 const usedCount = key => USAGE[key] ? [...USAGE[key]].reduce((s, p) => s + (PCOUNT[p] || 0), 0) : 0;
 
 /* ---------- состояние ---------- */
+if (localStorage.getItem('konfig-theme') === 'dark') document.body.classList.add('dark');
 const state = {cat:'mccb', brand:'', series:'', sel:{}, item:null, view:'cfg', used:null, q:'', limit:PAGE,
-  acc:{}, qty:1, open:{}, drawer:false, confirmClear:false, paste:false, pasteText:'', pasteReport:null};
+  acc:{}, qty:1, open:{}, drawer:false, confirmClear:false, paste:false, pasteText:'', pasteReport:null,
+  cmp:[], hideGone:false, onlyPriced:false, fold:window.innerWidth > 640};
 
 const STORE = 'konfig-spec-v1';
 let spec = [];
@@ -547,13 +591,18 @@ function greedy(pool, want, order) {
 const distinct = (list, k) => [...new Set(list.map(x => val(x, k)).filter(v => v !== null && v !== 'уточнить'))];
 
 /* всё, что нужно для отрисовки шага «параметры» и результата */
+const passFlt = x => (!state.hideGone || !/Снят/i.test(x.st || '')) && (!state.onlyPriced || x.p != null);
+function fltRow() {
+  const opts = [['hideGone', 'Скрыть снятые с производства'], ['onlyPriced', 'Только с ценой']];
+  return `<div class="row"><span class="lbl">Показ</span><div class="chips">${opts.map(([k, l]) => `<button class="chip${state[k] ? ' on' : ''}" data-flt="${k}" aria-pressed="${state[k]}">${l}</button>`).join('')}</div></div>`;
+}
 function context() {
   const sc = scope();
   let x = state.item != null ? ITEMS[state.item] : null;
   if (x && !sc.includes(x)) x = null;
   if (x && !match(x, state.sel)) x = null;
   if (!x) state.item = null;
-  const filtered = sc.filter(y => match(y, state.sel)).sort(cmpItems);
+  const filtered = sc.filter(y => match(y, state.sel) && passFlt(y)).sort(cmpItems);
   if (!x && filtered.length === 1) x = filtered[0];
   const series = state.series || (x ? val(x, 'series') : null) || (distinct(sc, 'series').length === 1 ? distinct(sc, 'series')[0] : null);
   const pscope = series ? sc.filter(y => val(y, 'series') === series) : sc;
@@ -623,7 +672,7 @@ function resRow(x) {
   const i = indexOfItem.get(x), s = summary(x);
   return `<div class="res" data-open="${i}" tabindex="0">
 <div><div class="full">${esc(x.n)}</div><div class="meta"><span class="br ${x.b}">${BR[x.b]}</span><button class="sku" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button>${s ? `<span>${esc(s)}</span>` : ''}${itemTags(x)}</div></div>
-<div class="rside">${priceHtml(x)}<button class="btn sm" data-add="${i}" title="Добавить без аксессуаров">＋ в спецификацию</button></div></div>`;
+<div class="rside">${priceHtml(x)}<button class="btn sm${state.cmp.includes(i) ? ' on' : ''}" data-cmp="${i}" title="Сравнить аппараты (до 3)">${state.cmp.includes(i) ? '✓ в сравнении' : '⇄ сравнить'}</button><button class="btn sm" data-add="${i}" title="Добавить без аксессуаров">＋ в спецификацию</button></div></div>`;
 }
 function listPanel(list, head) {
   return `<section class="panel"><div class="lhead">${head}</div>` +
@@ -662,7 +711,7 @@ function stepsHtml(c) {
     const chips = values.map(v => {
       const possible = c.pscope.some(x => val(x, k) === v && match(x, others));
       const cls = state.sel[k] === v ? ' on' : c.x && val(c.x, k) === v ? ' cur' : possible ? '' : ' off';
-      const title = k === 'trip' && TRIPHELP[v] ? TRIPHELP[v] : possible ? '' : 'Нажмите — остальные параметры подстроятся';
+      const title = k === 'trip' && TRIPHELP[v] ? TRIPHELP[v] : possible ? '' : 'Нет позиций с этим значением при текущем выборе. Нажмите, чтобы выбрать — остальные параметры подстроятся';
       return `<button class="chip${cls}" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${state.sel[k] === v}"${title ? ` title="${esc(title)}"` : ''}>${esc(vlabel(k, v))}</button>`;
     }).join('');
     const trip = k === 'trip' ? (state.sel.trip || c.x && val(c.x, 'trip')) : null;
@@ -676,8 +725,8 @@ function stepsHtml(c) {
 
   return `<section class="panel sel"><div class="row"><span class="lbl">Тип</span><div class="chips cats-wide" id="cats">${cats.split('<select')[0]}</div>${'<select' + cats.split('<select')[1]}</div>
 <div class="row"><span class="lbl">Бренд</span><div class="chips" id="brands">${brands}</div></div>
-${series ? `<div class="row"><span class="lbl">Серия</span><div class="chips" id="series">${series}</div></div>` : ''}</section>` +
-    (rows ? `<section class="panel"><div class="phead"><b>Параметры</b><button class="linkbtn" data-toresult>${found} ↓</button>${dirty ? '<button class="linkbtn" data-clear-params>сбросить</button>' : ''}</div><div class="params" id="params">${rows}</div></section>` : '');
+${series ? `<div class="row"><span class="lbl">Серия</span><div class="chips" id="series">${series}</div></div>` : ''}${fltRow()}</section>` +
+    (rows ? `<section class="panel${state.fold ? '' : ' fold-off'}"><div class="phead"><b>Параметры</b><button class="linkbtn" data-toresult>${found} ↓</button><button class="linkbtn fold-btn" data-fold>${state.fold ? 'скрыть' : 'показать параметры'}</button>${dirty ? '<button class="linkbtn" data-clear-params>сбросить</button>' : ''}</div><div class="params" id="params">${rows}</div></section>` : '');
 }
 function cmpVal(a, b) {
   const x = parseFloat(a.replace(',', '.')), y = parseFloat(b.replace(',', '.'));
@@ -835,7 +884,7 @@ function accHit(k) {
 }
 function searchView() {
   const t = tokens(state.q), exact = o => t.some(w => w.w === norm(o));
-  const items = ITEMS.filter(x => t.every(w => hit(x._h, w))).sort((a, b) => exact(b.s) - exact(a.s) || cmpItems(a, b));
+  const items = ITEMS.filter(x => t.every(w => hit(x._h, w)) && passFlt(x)).sort((a, b) => exact(b.s) - exact(a.s) || cmpItems(a, b));
   const accs = ACCKEYS.filter(k => t.every(w => hit(ACC[k]._h, w))).sort((a, b) => exact(codeOf(b)) - exact(codeOf(a)));
   const back = '<button class="linkbtn" data-reset>← вернуться к подбору</button>';
   if (!items.length && !accs.length) return `<section class="panel"><div class="lhead">${back}</div><div class="empty">Ничего не найдено. Проверьте артикул или сократите запрос.</div></section>`;
@@ -853,11 +902,95 @@ function issuesView() {
   const list = ITEMS.filter(hasIssue).sort(cmpItems);
   return `<div id="result">${listPanel(list, `<b>Позиции с замечаниями: ${list.length}</b><button class="linkbtn" data-reset>← вернуться к подбору</button>`)}</div>`;
 }
+const CMP_MAX = 3;
+function toggleCmp(i) {
+  const k = state.cmp.indexOf(i);
+  if (k >= 0) state.cmp.splice(k, 1);
+  else if (state.cmp.length >= CMP_MAX) { toast('Для сравнения можно выбрать до 3 позиций'); return; }
+  else state.cmp.push(i);
+  render();
+}
+function cmpView() {
+  const list = state.cmp.map(i => ITEMS[i]).filter(Boolean);
+  const back = '<button class="linkbtn" data-reset>← вернуться к подбору</button>';
+  if (!list.length) return `<section class="panel"><div class="lhead">${back}</div><div class="empty">Нет позиций для сравнения. Нажмите «⇄ сравнить» у аппарата в списке (до ${CMP_MAX}).</div></section>`;
+  const A = x => x.a || {};
+  const rows = [
+    ['Бренд', x => BR[x.b]],
+    ['Артикул', x => x.s],
+    ['Тип', x => CATNAME[x.c] || '—'],
+    ['Серия', x => (val(x, 'series') ? seriesName(val(x, 'series')) : '—')],
+    ['Полюса', x => A(x).poles || '—'],
+    ['Номинальный ток', x => A(x).cur != null ? dec(A(x).cur) + ' А' : '—'],
+    ['Характеристика', x => A(x).curve || '—'],
+    ['Отключающая способность', x => A(x).icu || '—'],
+    ['Ток утечки', x => A(x).leak ? A(x).leak + ' мА' : '—'],
+    ['Тип по утечке', x => A(x).type || '—'],
+    ['Статус', x => x.st || 'Регулярная'],
+    ['Цена с НДС', x => x.p != null ? rub(x.p) : 'без цены'],
+  ];
+  const head = list.map(x => `<th><div class="full">${esc(x.n)}</div><button class="linkbtn" data-cmp="${indexOfItem.get(x)}">убрать</button></th>`).join('');
+  const body = rows.map(([l, f]) => `<tr><th>${l}</th>${list.map(x => `<td>${esc(String(f(x)))}</td>`).join('')}</tr>`).join('');
+  const addRow = `<tr><th></th>${list.map(x => `<td><button class="btn sm" data-add="${indexOfItem.get(x)}">＋ в спецификацию</button></td>`).join('')}</tr>`;
+  return `<section class="panel"><div class="lhead">${back}<b>Сравнение: ${list.length} из ${CMP_MAX}</b></div><div class="cmp-wrap"><table class="cmp"><thead><tr><th></th>${head}</tr></thead><tbody>${body}${addRow}</tbody></table></div></section>`;
+}
+function setTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  try { localStorage.setItem('konfig-theme', dark ? 'dark' : 'light'); } catch (e) { /* песочница */ }
+}
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const chunks = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = new TextEncoder().encode(f.name), data = f.data, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true);
+    lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true);
+    ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsxBlob(rows) {
+  const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = i => { let s = '', n = i + 1; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const data = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+    if (v === '' || v == null) return '';
+    const ref = col(ci) + (ri + 1);
+    return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  }).join('') + '</row>').join('');
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const files = [
+    ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Спецификация" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml', X + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + data + '</sheetData></worksheet>'],
+  ];
+  return zipStore(files.map(([name, s]) => ({name, data: new TextEncoder().encode(s)})));
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function render() {
   const active = document.activeElement;
   const focus = active && $('#main').contains(active) ? ['fk', 'fv', 'cat', 'brand', 'series', 'toggle', 'inc', 'dec', 'q']
     .filter(a => active.dataset[a] != null).map(a => `[data-${a}="${CSS.escape(active.dataset[a])}"]`).join('') : '';
-  $('#main').innerHTML = state.q.trim() ? searchView() : state.view === 'used' ? usedView() : state.view === 'issues' ? issuesView() : cfgView();
+  $('#cmpCount').textContent = state.cmp.length;
+  $('#main').innerHTML = state.q.trim() ? searchView() : state.view === 'used' ? usedView() : state.view === 'issues' ? issuesView() : state.view === 'cmp' ? cmpView() : cfgView();
   if (focus) { const el = $('#main').querySelector(focus); if (el) el.focus({preventScroll: true}); }
 }
 function openItem(i) {
@@ -994,7 +1127,7 @@ function renderSpec() {
     : '<div class="empty">Пока пусто.<br>Выберите аппарат и аксессуары, затем нажмите «Добавить в спецификацию».</div>'}</div>
 ${n ? `<div class="sf"><div class="totals">${Object.entries(t).map(([b, o]) => `<div><span>${BR[b]}${o.noPrice ? ` <span class="muted">(без цены: ${o.noPrice})</span>` : ''}</span><b>${o.sum ? rub(o.sum) : '—'}</b></div>`).join('')}
 <div class="all"><span>Итого${noPrice ? ' по позициям с ценой' : ''}</span><b>${all ? rub(all) : '—'}</b></div></div>
-<div class="btns"><button class="btn primary" data-copyspec>Копировать для Excel</button><button class="btn" data-csv>Скачать CSV</button><button class="btn danger" data-clear>${state.confirmClear ? 'Точно очистить?' : 'Очистить'}</button></div>
+<div class="btns"><button class="btn primary" data-copyspec>Копировать для Excel</button><button class="btn" data-csv>Скачать CSV</button><button class="btn" data-xlsx>Скачать Excel</button><button class="btn danger" data-clear>${state.confirmClear ? 'Точно очистить?' : 'Очистить'}</button></div>
 <textarea id="copyArea" hidden readonly></textarea>
 <div class="hint">Цены с НДС на ${esc(D.date)}: EKF — РРЦ, КЭАЗ — keaz.ru. Цен АКЭЛ нет.</div></div>` : ''}`;
   el.querySelector('.sb').scrollTop = top;
@@ -1059,6 +1192,12 @@ document.addEventListener('click', ev => {
   if ('find' in ds) { state.q = ds.find; $('#q').value = ds.find; state.view = 'cfg'; state.limit = PAGE; render(); window.scrollTo(0, 0); return; }
   if ('copy' in ds) { copyText(ds.copy, 'Артикул скопирован: ' + ds.copy); return; }
   if ('copyname' in ds) { copyText(ds.copyname, 'Название скопировано'); return; }
+  if ('cmp' in ds) { toggleCmp(+ds.cmp); return; }
+  if ('cmpview' in ds) { state.view = 'cmp'; state.q = ''; $('#q').value = ''; render(); window.scrollTo(0, 0); return; }
+  if ('flt' in ds) { state[ds.flt] = !state[ds.flt]; state.limit = PAGE; render(); return; }
+  if ('fold' in ds) { state.fold = !state.fold; render(); return; }
+  if ('theme' in ds) { setTheme(!document.body.classList.contains('dark')); return; }
+  if ('xlsx' in ds) { downloadBlob(xlsxBlob(exportRows()), 'specifikaciya.xlsx'); return; }
   if ('add' in ds) { addConfig(ITEMS[+ds.add], {}, 1); return; }
   if ('addacc' in ds) { addAccOnly(ds.addacc); return; }
   if ('issues' in ds) { renderAbout(false); resetView(); state.view = 'issues'; render(); window.scrollTo(0, 0); return; }
