@@ -161,6 +161,19 @@ def _compat(rows):
                 to_part.setdefault(c['s'], [])
                 if not any(x['s'] == base for x in to_part[c['s']]):
                     to_part[c['s']].append({'r': 'Шкаф', 's': base, 'n': base})
+    # панели кабельного ввода MES Ex (стр. 255 каталога 2025): только однозначные строки
+    cpp = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'cable_panels.json')
+    if os.path.exists(cpp):
+        for base, e in json.load(open(cpp, encoding='utf-8')).items():
+            if e['status'] != 'ok':
+                continue
+            pn = e['panel']
+            lst = to_frame.setdefault(base, [])
+            lst.append({'r': 'Панель кабельного ввода', 's': pn,
+                        'n': f"{pn}, проём {e['opening']} мм, {e['qty']} шт. (каталог 2025, стр. 255)"})
+            to_part.setdefault(pn, [])
+            if not any(x['s'] == base for x in to_part[pn]):
+                to_part[pn].append({'r': 'Шкаф', 's': base, 'n': base})
     return to_frame, to_part
 
 
@@ -181,6 +194,14 @@ def _anchor_items(add, names_in_price, to_frame):
             cp=to_frame.get(base) or None)
         n += 1
     return n
+
+
+_CABLE_MANUAL = {}
+_cpp = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'cable_panels.json')
+if os.path.exists(_cpp):
+    for _k, _e in json.load(open(_cpp, encoding='utf-8')).items():
+        if _e['status'] != 'ok':
+            _CABLE_MANUAL[_k] = _e['note'] or 'строка таблицы не читается однозначно'
 
 
 def items(add):
@@ -220,6 +241,9 @@ def items(add):
         page = dims and dims.get('page')
         url = f'{CATALOG_PDF}#page={page}' if page else PRICE_URL
         cp = to_frame.get(art) or to_part.get(art)
+        cpe = _CABLE_MANUAL.get(art)
+        if cpe:
+            flags = (flags or []) + [['warn', 'Панели кабельного ввода: требуется ручная проверка по каталогу (2025, стр. 255). Причина: ' + cpe]]
         add('p', cat, art, r['name'], a, u=url, p=price, st=st, f=flags or None, cp=cp or None)
         n += 1
     n += _anchor_items(add, seen, to_frame)

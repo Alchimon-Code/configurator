@@ -1,0 +1,191 @@
+{
+ "MES 20.20.08 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 20.20.12 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 30.20.12 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 30.30.12 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 40.30.12 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 30.20.15 Ex": {
+  "status": "ok",
+  "panel": "РК 15.13",
+  "qty": 1,
+  "opening": "110×96",
+  "note": ""
+ },
+ "MES 30.30.15 Ex": {
+  "status": "manual",
+  "panel": "РК 25.13",
+  "qty": 1,
+  "opening": "210×96",
+  "note": "в строке не хватает размеров (читаются [300])"
+ },
+ "MES 30.40.15 Ex": {
+  "status": "manual",
+  "panel": "РК 35.13",
+  "qty": 1,
+  "opening": "310×96",
+  "note": "в строке не хватает размеров (читаются [400])"
+ },
+ "MES 40.30.15 Ex": {
+  "status": "manual",
+  "panel": "РК 25.13",
+  "qty": 1,
+  "opening": "210×96",
+  "note": "в строке не хватает размеров (читаются [400, 300])"
+ },
+ "MES 40.30.21 Ex": {
+  "status": "manual",
+  "panel": "РК 25.13",
+  "qty": 1,
+  "opening": "210×96",
+  "note": "в строке не хватает размеров (читаются [210])"
+ },
+ "MES 40.40.21 Ex": {
+  "status": "manual",
+  "panel": "РК 35.13",
+  "qty": 1,
+  "opening": "310×96",
+  "note": "в строке не хватает размеров (читаются [400])"
+ },
+ "MES 40.60.21 Ex": {
+  "status": "manual",
+  "panel": "РК 55.13",
+  "qty": 1,
+  "opening": "510×96",
+  "note": "в строке не хватает размеров (читаются [600])"
+ },
+ "MES 50.30.21 Ex": {
+  "status": "manual",
+  "panel": "РК 25.13",
+  "qty": 1,
+  "opening": "210×96",
+  "note": "в строке не хватает размеров (читаются [500, 300])"
+ },
+ "MES 50.40.21 Ex": {
+  "status": "manual",
+  "panel": "РК 35.13",
+  "qty": 1,
+  "opening": "310×96",
+  "note": "в строке не хватает размеров (читаются [400])"
+ },
+ "MES 50.40.25 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 50.50.21 Ex": {
+  "status": "manual",
+  "panel": "РК 45.13",
+  "qty": 1,
+  "opening": "410×96",
+  "note": "в строке не хватает размеров (читаются [500, 210])"
+ },
+ "MES 50.50.30 Ex": {
+  "status": "manual",
+  "panel": "РК 45.13",
+  "qty": 1,
+  "opening": "410×96",
+  "note": "в строке не хватает размеров (читаются [300])"
+ },
+ "MES 60.40.21 Ex": {
+  "status": "ok",
+  "panel": "РК 35.13",
+  "qty": 1,
+  "opening": "310×96",
+  "note": ""
+ },
+ "MES 60.40.25 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 60.60.21 Ex": {
+  "status": "manual",
+  "panel": "РК 55.13",
+  "qty": 1,
+  "opening": "510×96",
+  "note": "в строке не хватает размеров (читаются [600, 210])"
+ },
+ "MES 60.60.25 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 70.50.21 Ex": {
+  "status": "ok",
+  "panel": "РК 45.13",
+  "qty": 1,
+  "opening": "410×96",
+  "note": ""
+ },
+ "MES 70.50.25 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 80.60.21 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 80.60.25 Ex": {
+  "status": "manual",
+  "panel": "РК 55.13",
+  "qty": 1,
+  "opening": "510×96",
+  "note": "в строке не хватает размеров (читаются [250])"
+ },
+ "MES 80.60.30 Ex": {
+  "status": "manual",
+  "panel": null,
+  "qty": null,
+  "opening": null,
+  "note": "нет однозначной панели в строке"
+ },
+ "MES 80.80.30 Ex": {
+  "status": "manual",
+  "panel": "РК 35.13",
+  "qty": 2,
+  "opening": "310×96",
+  "note": "в строке не хватает размеров (читаются [800])"
+ }
+}
