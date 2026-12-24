@@ -8,7 +8,7 @@
 :root{
   --bg:#f2f3f7;--card:#fff;--line:#e1e4ea;--line2:#eef0f4;--text:#1a2030;--muted:#667085;
   --accent:#2456d6;--accent2:#1a43ab;--soft:#e9effd;--ok:#067647;
-  --e:#c2410c;--k:#155a96;--a:#a3133c;--p:#0f766e;--i:#00703c;--s:#7c3aed;--d:#b45309;--c:#be123c;--h:#0369a1;--n:#1d4ed8;
+  --e:#c2410c;--k:#155a96;--a:#a3133c;--p:#0f766e;--i:#00703c;--s:#7c3aed;--d:#b45309;--c:#be123c;--h:#0369a1;--n:#1d4ed8;--x:#0e7490;
   --err:#b42318;--errbg:#fef3f2;--errln:#fecdca;
   --warn:#8a5300;--warnbg:#fff8eb;--warnln:#fddc8a;
   --info:#1849a9;--infobg:#eff6ff;--infoln:#c7d7fe;
@@ -465,9 +465,9 @@ body.dark .rng select{background:var(--card2);border-color:var(--line)}
 'use strict';
 const D = JSON.parse(document.getElementById('data').textContent);
 const ITEMS = D.items, ACC = D.acc, PROF = D.prof, CATS = D.cats;
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint'};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX'};
 const CATNAME = Object.fromEntries(CATS);
-const CATSHORT = {e_ctl:'EKF: кнопки и автоматика', n_other:'Chint: прочее', n_ctl:'Chint: арматура', meas:'Приборы и трансформаторы', psu:'ИБП и источники', surge:'УЗИП', swacc:'Аксессуары автоматов', enc:'Корпуса и комплектующие',p_el:'Провенто: клеммы, реле, ИБП', i_modul:'IEK: модульное', i_switch:'IEK: коммутация', i_auto:'IEK: автоматика', i_mount:'IEK: монтаж', i_elec:'IEK: электроустановка', i_cable:'IEK: кабельные муфты', i_light:'IEK: освещение', i_tele:'IEK: телеком', i_other:'IEK: прочее', p_cab:'Шкафы Провенто', p_acc:'Прочее Провенто', acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
+const CATSHORT = {e_ctl:'EKF: кнопки и автоматика', x_frame:'IPEX: каркасы и цоколи', x_panel:'IPEX: панели', x_door:'IPEX: двери', x_acc:'IPEX: комплектующие', n_other:'Chint: прочее', n_ctl:'Chint: арматура', meas:'Приборы и трансформаторы', psu:'ИБП и источники', surge:'УЗИП', swacc:'Аксессуары автоматов', enc:'Корпуса и комплектующие',p_el:'Провенто: клеммы, реле, ИБП', i_modul:'IEK: модульное', i_switch:'IEK: коммутация', i_auto:'IEK: автоматика', i_mount:'IEK: монтаж', i_elec:'IEK: электроустановка', i_cable:'IEK: кабельные муфты', i_light:'IEK: освещение', i_tele:'IEK: телеком', i_other:'IEK: прочее', p_cab:'Шкафы Провенто', p_acc:'Прочее Провенто', acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
   k_power:'КЭАЗ: силовые автоматы', k_din:'КЭАЗ: на DIN-рейку', k_switch:'КЭАЗ: разъединители, предохранители',
   k_ctrl:'КЭАЗ: контакторы, пускатели', k_auto:'КЭАЗ: автоматика', k_rel:'КЭАЗ: реле', k_hv:'КЭАЗ: до 35 кВ',
   k_other:'КЭАЗ: прочее', k_nosec:'КЭАЗ: без раздела', e_other:'EKF: прочее'};
@@ -477,7 +477,7 @@ const PARAMS = {
   mccb:['cur','poles','icu','trip','mak','mount','frame'], acb:['cur','poles','icu','frame'],
   mcb:['poles','curve','cur','icu'], avdt:['poles','curve','cur','leak','type','icu'],
   uzo:['poles','cur','leak','type'], vn:['cur','poles','frame'], km:['cur','coil','poles'],
-  relay:['kind','cnt','cur','coil','range'], meas:['group'], psu:['group'], surge:['cur','poles'], swacc:['group'], enc:['h','w','d'], acc:['group'], p_el:['group'], sh_rel:['cnt','cur','coil'], sh_acc:['group'],
+  relay:['kind','cnt','cur','coil','range'], meas:['group'], psu:['group'], surge:['cur','poles'], swacc:['group'], enc:['h','w','d'], x_frame:['h','w','d'], x_panel:['h','w','d'], x_door:['h','w','d'], x_acc:['group'], acc:['group'], p_el:['group'], sh_rel:['cnt','cur','coil'], sh_acc:['group'],
   k_power:['cur','poles','icu'], k_din:['poles','curve','cur','leak','type','icu'], k_switch:['cur','poles'],
   k_ctrl:['cur','poles'], k_hv:['cur'], k_nosec:['cur','poles','icu'], k_rel:['kind','cnt','cur','coil'],
   i_modul:['h','w','d','ip'], i_switch:['h','w','d','ip'], i_auto:['h','w','d','ip'], i_mount:['h','w','d','ip'],
@@ -765,7 +765,7 @@ function stepsHtml(c) {
     + `<select class="cats-narrow" id="catSel" aria-label="Тип аппарата">${famCats(state.family).map(([id, name]) => `<option value="${id}"${state.cat === id ? ' selected' : ''}>${esc(CATSHORT[id] || name)}${count[id] ? ` (${count[id]})` : ''}</option>`).join('')}</select>`;
 
   const inCat = ITEMS.filter(x => x.c === state.cat);
-  const brands = ['', 'e', 'k', 'a', 'p', 'i', 's', 'd', 'c', 'h', 'n'].map(b => {
+  const brands = ['', 'e', 'k', 'a', 'p', 'i', 's', 'd', 'c', 'h', 'n', 'x'].map(b => {
     const n = b ? inCat.filter(x => x.b === b).length : inCat.length;
     return `<button class="chip${state.brand === b ? ' on' : ''}${n ? '' : ' zero'}" data-brand="${b}"${n ? '' : ' disabled'}>${b ? `<span class="dot ${b}"></span>${BR[b]}` : 'Все'}<i>${n}</i></button>`;
   }).join('');
@@ -815,6 +815,7 @@ function cmpVal(a, b) {
 /* контакты производителей: показываются в карточке позиции; для EKF, КЭАЗ и АКЭЛ пока не собраны */
 const CONTACTS = {
   n: {site: 'https://chint.ru', phones: ['+7 (495) 558-26-49', '+7 (800) 222-61-41'], emails: []},
+  x: {site: 'https://ipex.pro', phones: ['+7 (347) 222-84-22', '+7 (347) 222-85-22'], emails: ['sale@ipex.pro', 'info@elkom.group']},
   h: {site: 'https://www.shenler.pro', phones: ['+7 (495) 135-135-5'], emails: []},
   p: {site: 'https://provento.ru', phones: ['8 (831) 437-44-44', '8-800-555-68-78'], emails: ['info@provento.ru']},
   i: {site: 'https://www.iek.ru', phones: ['+7 (495) 542-22-22', '+7 (495) 542-22-27'], emails: ['info@iek.ru']},
@@ -1091,11 +1092,11 @@ const FAMILIES = [
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
   ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
   ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto']],
-  ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc']],
+  ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_frame', 'x_panel', 'x_door']],
   ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
   ['ctl', 'Автоматика, ИБП и приборы', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu', 'n_ctl', 'e_ctl']],
   ['mount', 'Монтаж, кабель и заземление', ['i_mount', 'i_cable', 'i_light', 'sd_mount', 'dk_wire', 'dk_fire', 'dk_ground', 'dk_work']],
-  ['other', 'Прочее и НКУ', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other']],
+  ['other', 'Прочее и НКУ', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc']],
 ];
 const FAM_OF = {};
 for (const [f, , ids] of FAMILIES) for (const c of ids) FAM_OF[c] = f;
