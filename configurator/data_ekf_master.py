@@ -14,6 +14,10 @@ import data_ekf as E
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources')
 _MASTER = os.path.join(_ROOT, 'ekf', 'ekf_master_items.json')
 _PRICE = os.path.join(_ROOT, 'ekf', 'ekf_price.json')
+# карточки сайта EKF (выгрузка crawl_ekf_site.py): копия в репозитории, либо рабочая папка выгрузки
+_SITE_CANDIDATES = [os.path.join(_ROOT, 'ekf', 'site', 'catalog_specs.jsonl'),
+                    '/home/user/sources/ekf/site/catalog_all.jsonl']
+_SITE = next((p for p in _SITE_CANDIDATES if os.path.exists(p)), _SITE_CANDIDATES[0])
 
 # разделы конфигуратора, добавляемые к CATS: (id, название)
 CATS_EXTRA = [
@@ -98,6 +102,47 @@ def _price_attrs(name, cat):
     return a
 
 
+def _site_specs():
+    """Характеристики карточек сайта EKF: sku -> список [название, значение] (выгрузка crawl_ekf_site.py)."""
+    out = {}
+    if not os.path.exists(_SITE):
+        return out
+    for line in open(_SITE, encoding='utf-8'):
+        try:
+            r = json.loads(line)
+        except Exception:
+            continue
+        sku = str(r.get('sku') or '').strip()
+        if sku and r.get('specs') and sku not in out:
+            out[sku] = r['specs']
+    return out
+
+
+def _site_attrs(specs):
+    """Параметры фильтров из характеристик сайта: полюса, ток, кривая, размеры (мм)."""
+    a = {}
+    d = {k: v for k, v in specs if k}
+    p = d.get('Общее количество полюсов')
+    if p and re.match(r'^\d', str(p)):
+        a['poles'] = f"{re.match(r'^(\d)', str(p)).group(1)}P"
+    c = d.get('Номинальный ток, А')
+    if c:
+        m = re.match(r'^\s*(\d+(?:[.,]\d+)?)', str(c))
+        if m:
+            v = float(m.group(1).replace(',', '.'))
+            a['cur'] = int(v) if v.is_integer() else v
+    cu = d.get('Характеристика срабатывания (кривая тока)')
+    if cu and len(str(cu)) <= 3:
+        a['curve'] = str(cu).strip()
+    for key, lab in (('Ширина, мм', 'w'), ('Высота, мм', 'h'), ('Глубина, мм', 'd')):
+        v = d.get(key)
+        if v and re.match(r'^\s*\d', str(v)):
+            num = int(round(float(re.match(r'^\s*(\d+(?:[.,]\d+)?)', str(v)).group(1).replace(',', '.'))))
+            if num > 0:
+                a[lab] = str(num)
+    return a
+
+
 def _norm_poles(v):
     m = re.match(r'^(\d)', v)
     return f'{m.group(1)}P' if m else None
@@ -136,6 +181,7 @@ def items(add):
         n += 1
     # позиции прайса сайта, которых нет в мастер-каталоге: раздел по h1, цена РРЦ, параметры из названия
     master_ids = {x['sku'] for x in master}
+    site_sp = _site_specs()
     for sku, pr in price.items():
         if sku in master_ids or sku in skip:
             continue
@@ -148,7 +194,10 @@ def items(add):
         st = st if st and st != 'Регулярная' else None
         if not rrc and not st:
             st = 'Цена по запросу'
-        add('e', cat, sku, E_brand(name), _price_attrs(name, cat),
+        attrs = _price_attrs(name, cat)
+        if sku in site_sp:
+            attrs.update(_site_attrs(site_sp[sku]))
+        add('e', cat, sku, E_brand(name), attrs,
             p=rrc if rrc else None, st=st, u=pr.get('link') or None, d=name)
         n += 1
     return n
@@ -181,4 +230,13 @@ def specs():
             flat += [ki(k), vi(v)]
         if flat:
             cards[x['sku']] = flat
+    msku = {x['sku'] for x in master}
+    for sku, specs_ in _site_specs().items():
+        if sku in msku:
+            continue
+        flat = []
+        for k, v in specs_:
+            flat += [ki(k), vi(v)]
+        if flat:
+            cards[sku] = flat
     return dict(keys=keys, vals=vals, cards=cards)
