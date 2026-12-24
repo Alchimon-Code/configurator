@@ -416,6 +416,7 @@ def main():
     print('Systeme/Dekraft: позиций', SD.items(add_item))
     print('DKC: позиций', DK.items(add_item))
     print('Shenler: позиций', SH.items(add_item))
+    print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
     check()
