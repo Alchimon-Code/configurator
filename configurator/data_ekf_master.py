@@ -16,7 +16,10 @@ _MASTER = os.path.join(_ROOT, 'ekf', 'ekf_master_items.json')
 _PRICE = os.path.join(_ROOT, 'ekf', 'ekf_price.json')
 
 # разделы конфигуратора, добавляемые к CATS: (id, название)
-CATS_EXTRA = [('e_other', 'Прочая продукция EKF (мастер-каталог)')]
+CATS_EXTRA = [
+    ('e_other', 'Прочая продукция EKF (мастер-каталог)'),
+    ('e_ctl', 'EKF: кнопки, автоматизация и сигнальная арматура'),
+]
 
 # раздел на сайте (начало заголовка h1 в прайсе) -> раздел конфигуратора
 H1 = [
@@ -45,6 +48,54 @@ def _cat(sku, name, h1):
                 return 'relay'
             return cat
     return 'e_other'
+
+
+# разделы сайта EKF (начало заголовка h1 в прайсе) -> раздел конфигуратора; для позиций, которых нет в мастер-каталоге
+H1_PRICE = {
+    '01': 'mcb', '02': 'uzo', '03': 'surge', '04': 'mccb', '05': 'acb', '06': 'km', '08': 'vn',
+    '07': 'e_ctl', '09': 'e_ctl', '25': 'e_ctl', '32': 'e_ctl', '33': 'e_ctl', '37': 'e_ctl',
+    '10': 'enc', '11': 'enc', '12': 'enc', '13': 'enc', '14': 'enc', '16': 'enc',
+    '17': 'i_elec', '22': 'acc', '23': 'acc', '24': 'i_elec',
+    '19': 'meas', '20': 'meas', '21': 'meas',
+    '26': 'i_mount', '27': 'i_mount', '28': 'i_mount', '30': 'i_mount', '31': 'i_mount',
+    '34': 'psu', '35': 'i_light', '36': 'i_tele', '38': 'i_tele',
+}
+_POLES = re.compile(r'\b([1-4])P(?:\+N)?\b')
+_CURR = re.compile(r'\b(\d+(?:[.,]\d+)?)\s?A\b')
+_CURVE = re.compile(r'\((B|C|D|K|Z)\)')
+_ICU = re.compile(r'\b(\d+(?:[.,]\d+)?)\s?kA\b')
+
+
+def _price_cat(name, h1):
+    code = (h1 or '')[:2]
+    cat = H1_PRICE.get(code, 'e_other')
+    if cat == 'uzo' and re.search(r'дифференциальн|АВДТ|дифавтомат', name or '', re.I) and re.search(r'автомат', name or '', re.I):
+        return 'avdt'
+    if cat == 'km' and re.match(r'Реле', name or ''):
+        return 'relay'
+    return cat
+
+
+def _price_attrs(name, cat):
+    """Параметры из названия (полюса, ток, кривая, отключающая способность) для позиций без карточки."""
+    a = {}
+    m = _POLES.search(name)
+    if m:
+        a['poles'] = f'{m.group(1)}P'
+    m = _CURR.search(name)
+    if m:
+        v = float(m.group(1).replace(',', '.'))
+        a['cur'] = int(v) if v.is_integer() else v
+    m = _CURVE.search(name)
+    if m and cat in ('mcb', 'avdt', 'mccb'):
+        a['curve'] = m.group(1)
+    m = _ICU.search(name)
+    if m and cat in ('mcb', 'avdt', 'mccb', 'acb'):
+        a['icu'] = m.group(1).replace('.', ',') + ' кА'
+    if cat == 'relay':
+        from route import _from_name
+        a = _from_name(name, a)
+    return a
 
 
 def _norm_poles(v):
@@ -82,6 +133,23 @@ def items(add):
         add('e', _cat(sku, name, pr.get('h1')), sku, E_brand(name), a,
             p=rrc if rrc else None, st=st if st and st != 'Регулярная' else None,
             u=pr.get('link') or None, d=name)
+        n += 1
+    # позиции прайса сайта, которых нет в мастер-каталоге: раздел по h1, цена РРЦ, параметры из названия
+    master_ids = {x['sku'] for x in master}
+    for sku, pr in price.items():
+        if sku in master_ids or sku in skip:
+            continue
+        name = (pr.get('name') or '').strip()
+        if not name:
+            continue
+        cat = _price_cat(name, pr.get('h1'))
+        rrc = pr.get('rrc')
+        st = pr.get('status')
+        st = st if st and st != 'Регулярная' else None
+        if not rrc and not st:
+            st = 'Цена по запросу'
+        add('e', cat, sku, E_brand(name), _price_attrs(name, cat),
+            p=rrc if rrc else None, st=st, u=pr.get('link') or None, d=name)
         n += 1
     return n
 
