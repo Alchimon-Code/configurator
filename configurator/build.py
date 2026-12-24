@@ -419,6 +419,9 @@ def main():
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
+    import route
+    CATS.extend(route.CATS_EXTRA)
+    print('перенесено позиций по типам изделий:', route.route(ITEMS))
     check()
     # исходное обозначение нужно только там, где артикул повторяется (старые сохранённые спецификации)
     dup = collections.Counter((i['b'], i['s']) for i in ITEMS)
