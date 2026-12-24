@@ -848,6 +848,14 @@ function cardHtml(c) {
   if (SKUCOUNT[SKEY(x.b, x.s)] > 1) h.push(`<div class="flag warn">Артикул ${esc(x.s)} есть у ${SKUCOUNT[SKEY(x.b, x.s)]} разных позиций — различайте по названию. <button class="linkbtn" data-find="${esc(x.s)}">Показать все</button></div>`);
   if (x.inf) h.push('<div class="flag warn">Артикул расчётный: в каталоге напечатан другой код.</div>');
   for (const [lvl, t] of x.f || []) h.push(`<div class="flag ${lvl}">${esc(t)}</div>`);
+  if (x.cp && x.cp.length) {
+    const title = x.b === 'p' && x.c === 'p_cab' && /^MF /.test(x.s) ? 'Комплектующие, подходящие к этой раме (по каталогу Провенто)' : 'Подходит к (по каталогу Провенто)';
+    const groups = {};
+    for (const y of x.cp) (groups[y.r] = groups[y.r] || []).push(y);
+    const rows = Object.entries(groups).map(([r, list]) => `<div><span class="muted small">${esc(r)}:</span> ` +
+      list.map(y => { const z = ITEMS.find(q => q.b === x.b && q.s === y.s); return z ? `<button class="btn sm" data-goto="${indexOfItem.get(z)}">${esc(y.s)}</button>` : esc(y.s); }).join(' ') + '</div>').join('');
+    h.push(`<div class="rep"><b>${title}</b>${rows}</div>`);
+  }
   if (x.rep && x.rep.length) {
     h.push('<div class="rep"><b>Замена / альтернатива</b>' + x.rep.map(([s2, t]) => {
       const y = ITEMS.find(z => z.b === x.b && z.s === s2);
