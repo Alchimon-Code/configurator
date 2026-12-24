@@ -196,6 +196,10 @@ def _anchor_items(add, names_in_price, to_frame):
     return n
 
 
+_ACC_MATCH = {}
+_accm = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'accessory_match.json')
+if os.path.exists(_accm):
+    _ACC_MATCH = json.load(open(_accm, encoding='utf-8'))
 _CABLE_MANUAL = {}
 _cpp = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'cable_panels.json')
 if os.path.exists(_cpp):
@@ -241,6 +245,12 @@ def items(add):
         page = dims and dims.get('page')
         url = f'{CATALOG_PDF}#page={page}' if page else PRICE_URL
         cp = to_frame.get(art) or to_part.get(art)
+        am = _ACC_MATCH.get(art)
+        if am:
+            if am['status'] == 'ok':
+                flags = (flags or []) + [['info', f"Тип по каталогу 2025: {am['code']} (стр. {am['page']}; {am['how']})."]]
+            else:
+                flags = (flags or []) + [['warn', 'Принадлежность: требуется ручная проверка по каталогу 2025 (стр. 304–306). ' + am['note']]]
         cpe = _CABLE_MANUAL.get(art)
         if cpe:
             flags = (flags or []) + [['warn', 'Панели кабельного ввода: требуется ручная проверка по каталогу (2025, стр. 255). Причина: ' + cpe]]
