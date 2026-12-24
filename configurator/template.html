@@ -8,7 +8,7 @@
 :root{
   --bg:#f2f3f7;--card:#fff;--line:#e1e4ea;--line2:#eef0f4;--text:#1a2030;--muted:#667085;
   --accent:#2456d6;--accent2:#1a43ab;--soft:#e9effd;--ok:#067647;
-  --e:#c2410c;--k:#155a96;--a:#a3133c;--p:#0f766e;--i:#00703c;--s:#7c3aed;--d:#b45309;--c:#be123c;--h:#0369a1;
+  --e:#c2410c;--k:#155a96;--a:#a3133c;--p:#0f766e;--i:#00703c;--s:#7c3aed;--d:#b45309;--c:#be123c;--h:#0369a1;--n:#1d4ed8;
   --err:#b42318;--errbg:#fef3f2;--errln:#fecdca;
   --warn:#8a5300;--warnbg:#fff8eb;--warnln:#fddc8a;
   --info:#1849a9;--infobg:#eff6ff;--infoln:#c7d7fe;
@@ -61,7 +61,7 @@ main{min-width:0}
 .chip.off{color:#a6adbb;background:#f7f8fa;border-style:dashed}
 .chip.zero{opacity:.4}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
-.dot.e{background:var(--e)}.dot.k{background:var(--k)}.dot.a{background:var(--a)}.dot.p{background:var(--p)}.dot.i{background:var(--i)}.dot.s{background:var(--s)}.dot.d{background:var(--d)}.dot.c{background:var(--c)}.dot.h{background:var(--h)}
+.dot.e{background:var(--e)}.dot.k{background:var(--k)}.dot.a{background:var(--a)}.dot.p{background:var(--p)}.dot.i{background:var(--i)}.dot.s{background:var(--s)}.dot.d{background:var(--d)}.dot.c{background:var(--c)}.dot.h{background:var(--h)}.dot.n{background:var(--n)}
 .phead{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-bottom:8px}
 .phead b{font-size:13.5px}
 .phead [data-clear-params]{margin-left:auto}
@@ -73,7 +73,7 @@ main{min-width:0}
 .help{font-size:12px;color:var(--muted);margin-top:4px}
 
 .br{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:4px;color:#fff;white-space:nowrap}
-.br.e{background:var(--e)}.br.k{background:var(--k)}.br.a{background:var(--a)}.br.p{background:var(--p)}.br.i{background:var(--i)}.br.s{background:var(--s)}.br.d{background:var(--d)}.br.c{background:var(--c)}.br.h{background:var(--h)}
+.br.e{background:var(--e)}.br.k{background:var(--k)}.br.a{background:var(--a)}.br.p{background:var(--p)}.br.i{background:var(--i)}.br.s{background:var(--s)}.br.d{background:var(--d)}.br.c{background:var(--c)}.br.h{background:var(--h)}.br.n{background:var(--n)}
 .sku{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--text);background:var(--line2);border:1px solid transparent;border-radius:4px;padding:0 6px;cursor:copy;overflow-wrap:anywhere;text-align:left}
 .sku:hover{border-color:var(--accent)}
 .sku.big{font-size:16px;font-weight:700;padding:3px 10px}
@@ -465,9 +465,9 @@ body.dark .rng select{background:var(--card2);border-color:var(--line)}
 'use strict';
 const D = JSON.parse(document.getElementById('data').textContent);
 const ITEMS = D.items, ACC = D.acc, PROF = D.prof, CATS = D.cats;
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler'};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint'};
 const CATNAME = Object.fromEntries(CATS);
-const CATSHORT = {meas:'Приборы и трансформаторы', psu:'ИБП и источники', surge:'УЗИП', swacc:'Аксессуары автоматов', enc:'Корпуса и комплектующие',p_el:'Провенто: клеммы, реле, ИБП', i_modul:'IEK: модульное', i_switch:'IEK: коммутация', i_auto:'IEK: автоматика', i_mount:'IEK: монтаж', i_elec:'IEK: электроустановка', i_cable:'IEK: кабельные муфты', i_light:'IEK: освещение', i_tele:'IEK: телеком', i_other:'IEK: прочее', p_cab:'Шкафы Провенто', p_acc:'Прочее Провенто', acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
+const CATSHORT = {n_other:'Chint: прочее', n_ctl:'Chint: арматура', meas:'Приборы и трансформаторы', psu:'ИБП и источники', surge:'УЗИП', swacc:'Аксессуары автоматов', enc:'Корпуса и комплектующие',p_el:'Провенто: клеммы, реле, ИБП', i_modul:'IEK: модульное', i_switch:'IEK: коммутация', i_auto:'IEK: автоматика', i_mount:'IEK: монтаж', i_elec:'IEK: электроустановка', i_cable:'IEK: кабельные муфты', i_light:'IEK: освещение', i_tele:'IEK: телеком', i_other:'IEK: прочее', p_cab:'Шкафы Провенто', p_acc:'Прочее Провенто', acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
   k_power:'КЭАЗ: силовые автоматы', k_din:'КЭАЗ: на DIN-рейку', k_switch:'КЭАЗ: разъединители, предохранители',
   k_ctrl:'КЭАЗ: контакторы, пускатели', k_auto:'КЭАЗ: автоматика', k_rel:'КЭАЗ: реле', k_hv:'КЭАЗ: до 35 кВ',
   k_other:'КЭАЗ: прочее', k_nosec:'КЭАЗ: без раздела', e_other:'EKF: прочее'};
@@ -765,7 +765,7 @@ function stepsHtml(c) {
     + `<select class="cats-narrow" id="catSel" aria-label="Тип аппарата">${famCats(state.family).map(([id, name]) => `<option value="${id}"${state.cat === id ? ' selected' : ''}>${esc(CATSHORT[id] || name)}${count[id] ? ` (${count[id]})` : ''}</option>`).join('')}</select>`;
 
   const inCat = ITEMS.filter(x => x.c === state.cat);
-  const brands = ['', 'e', 'k', 'a', 'p', 'i', 's', 'd', 'c', 'h'].map(b => {
+  const brands = ['', 'e', 'k', 'a', 'p', 'i', 's', 'd', 'c', 'h', 'n'].map(b => {
     const n = b ? inCat.filter(x => x.b === b).length : inCat.length;
     return `<button class="chip${state.brand === b ? ' on' : ''}${n ? '' : ' zero'}" data-brand="${b}"${n ? '' : ' disabled'}>${b ? `<span class="dot ${b}"></span>${BR[b]}` : 'Все'}<i>${n}</i></button>`;
   }).join('');
@@ -814,6 +814,7 @@ function cmpVal(a, b) {
 /* ---------- результат: карточка и аксессуары ---------- */
 /* контакты производителей: показываются в карточке позиции; для EKF, КЭАЗ и АКЭЛ пока не собраны */
 const CONTACTS = {
+  n: {site: 'https://chint.ru', phones: ['+7 (495) 558-26-49', '+7 (800) 222-61-41'], emails: []},
   h: {site: 'https://www.shenler.pro', phones: ['+7 (495) 135-135-5'], emails: []},
   p: {site: 'https://provento.ru', phones: ['8 (831) 437-44-44', '8-800-555-68-78'], emails: ['info@provento.ru']},
   i: {site: 'https://www.iek.ru', phones: ['+7 (495) 542-22-22', '+7 (495) 542-22-27'], emails: ['info@iek.ru']},
@@ -840,7 +841,7 @@ function cardHtml(c) {
   const h = [`<article class="panel card" id="card"><div class="ctop"><span class="br ${x.b}">${BR[x.b]}</span><span>${esc(CATNAME[x.c])}${val(x, 'series') ? ' · ' + esc(seriesName(val(x, 'series'))) : ''}</span>${c.filtered.length > 1 ? `<button class="linkbtn" data-back>← все варианты (${c.filtered.length})</button>` : ''}</div>
 <h2 class="full">${esc(x.n)}</h2>
 <div class="idline"><span>Артикул <button class="sku big" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button></span><button class="btn sm" data-copyname="${esc(x.n)}">Копировать название</button>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${x.pg ? 'каталог, стр. PDF ' + x.pg : 'карточка на сайте'} ↗</a>` : ''}</div>
-<div class="priceline">${x.p != null ? `<b>${rub(x.p)}</b><span class="muted small">${x.b === 'e' ? 'РРЦ с НДС' : x.b === 'p' ? 'с НДС, прайс Провенто (с 01.12.2026)' : x.b === 's' ? 'цена на systeme.ru' : x.b === 'd' ? 'цена на dek.ru' : x.b === 'h' ? 'цена на shenler.pro' : 'с НДС, keaz.ru'}</span>` : `<span class="muted">${x.b === 'a' ? 'Цены АКЭЛ в источниках нет' : 'Цена по запросу'}</span>`}${statusTag(x.st)}${x.alt ? tag('info', 'замена, не из вашего списка') : ''}</div>`];
+<div class="priceline">${x.p != null ? `<b>${rub(x.p)}</b><span class="muted small">${x.b === 'e' ? 'РРЦ с НДС' : x.b === 'p' ? 'с НДС, прайс Провенто (с 01.12.2026)' : x.b === 'n' ? 'цена на сайте CHINT' : x.b === 's' ? 'цена на systeme.ru' : x.b === 'd' ? 'цена на dek.ru' : x.b === 'h' ? 'цена на shenler.pro' : 'с НДС, keaz.ru'}</span>` : `<span class="muted">${x.b === 'a' ? 'Цены АКЭЛ в источниках нет' : 'Цена по запросу'}</span>`}${statusTag(x.st)}${x.alt ? tag('info', 'замена, не из вашего списка') : ''}</div>`];
   const s = summary(x);
   if (s) h.push(`<div class="meta">${esc(s)}</div>`);
   if (SKUCOUNT[SKEY(x.b, x.s)] > 1) h.push(`<div class="flag warn">Артикул ${esc(x.s)} есть у ${SKUCOUNT[SKEY(x.b, x.s)]} разных позиций — различайте по названию. <button class="linkbtn" data-find="${esc(x.s)}">Показать все</button></div>`);
@@ -1092,9 +1093,9 @@ const FAMILIES = [
   ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto']],
   ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc']],
   ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
-  ['ctl', 'Автоматика, ИБП и приборы', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu']],
+  ['ctl', 'Автоматика, ИБП и приборы', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu', 'n_ctl']],
   ['mount', 'Монтаж, кабель и заземление', ['i_mount', 'i_cable', 'i_light', 'sd_mount', 'dk_wire', 'dk_fire', 'dk_ground', 'dk_work']],
-  ['other', 'Прочее и НКУ', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other']],
+  ['other', 'Прочее и НКУ', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other']],
 ];
 const FAM_OF = {};
 for (const [f, , ids] of FAMILIES) for (const c of ids) FAM_OF[c] = f;
