@@ -467,7 +467,7 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const ITEMS = D.items, ACC = D.acc, PROF = D.prof, CATS = D.cats;
 const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX'};
 const CATNAME = Object.fromEntries(CATS);
-const CATSHORT = {e_ctl:'EKF: кнопки и автоматика', x_frame:'IPEX: каркасы и цоколи', x_panel:'IPEX: панели', x_door:'IPEX: двери', x_acc:'IPEX: комплектующие', n_other:'Chint: прочее', n_ctl:'Chint: арматура', meas:'Приборы и трансформаторы', psu:'ИБП и источники', surge:'УЗИП', swacc:'Аксессуары автоматов', enc:'Корпуса и комплектующие',p_el:'Провенто: клеммы, реле, ИБП', i_modul:'IEK: модульное', i_switch:'IEK: коммутация', i_auto:'IEK: автоматика', i_mount:'IEK: монтаж', i_elec:'IEK: электроустановка', i_cable:'IEK: кабельные муфты', i_light:'IEK: освещение', i_tele:'IEK: телеком', i_other:'IEK: прочее', p_cab:'Шкафы Провенто', p_acc:'Прочее Провенто', acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
+const CATSHORT = {e_ctl:'EKF: кнопки и автоматика', x_cab:'IPEX: готовые шкафы', x_frame:'IPEX: каркасы и цоколи', x_panel:'IPEX: панели', x_door:'IPEX: двери', x_acc:'IPEX: комплектующие', n_other:'Chint: прочее', n_ctl:'Chint: арматура', meas:'Приборы и трансформаторы', psu:'ИБП и источники', surge:'УЗИП', swacc:'Аксессуары автоматов', enc:'Корпуса и комплектующие',p_el:'Провенто: клеммы, реле, ИБП', i_modul:'IEK: модульное', i_switch:'IEK: коммутация', i_auto:'IEK: автоматика', i_mount:'IEK: монтаж', i_elec:'IEK: электроустановка', i_cable:'IEK: кабельные муфты', i_light:'IEK: освещение', i_tele:'IEK: телеком', i_other:'IEK: прочее', p_cab:'Шкафы Провенто', p_acc:'Прочее Провенто', acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
   k_power:'КЭАЗ: силовые автоматы', k_din:'КЭАЗ: на DIN-рейку', k_switch:'КЭАЗ: разъединители, предохранители',
   k_ctrl:'КЭАЗ: контакторы, пускатели', k_auto:'КЭАЗ: автоматика', k_rel:'КЭАЗ: реле', k_hv:'КЭАЗ: до 35 кВ',
   k_other:'КЭАЗ: прочее', k_nosec:'КЭАЗ: без раздела', e_other:'EKF: прочее'};
@@ -477,14 +477,14 @@ const PARAMS = {
   mccb:['cur','poles','icu','trip','mak','mount','frame'], acb:['cur','poles','icu','frame'],
   mcb:['poles','curve','cur','icu'], avdt:['poles','curve','cur','leak','type','icu'],
   uzo:['poles','cur','leak','type'], vn:['cur','poles','frame'], km:['cur','coil','poles'],
-  relay:['kind','cnt','cur','coil','range'], meas:['group'], psu:['group'], surge:['cur','poles'], swacc:['group'], enc:['h','w','d'], x_frame:['h','w','d'], x_panel:['h','w','d'], x_door:['h','w','d'], x_acc:['group'], acc:['group'], p_el:['group'], sh_rel:['cnt','cur','coil'], sh_acc:['group'],
+  relay:['kind','cnt','cur','coil','range'], meas:['group'], psu:['group'], surge:['cur','poles'], swacc:['group'], enc:['h','w','d'], x_cab:['h','w','d','door'], x_frame:['h','w','d'], x_panel:['h','w','d'], x_door:['h','w','d'], x_acc:['group'], acc:['group'], p_el:['group'], sh_rel:['cnt','cur','coil'], sh_acc:['group'],
   k_power:['cur','poles','icu'], k_din:['poles','curve','cur','leak','type','icu'], k_switch:['cur','poles'],
   k_ctrl:['cur','poles'], k_hv:['cur'], k_nosec:['cur','poles','icu'], k_rel:['kind','cnt','cur','coil'],
   i_modul:['h','w','d','ip'], i_switch:['h','w','d','ip'], i_auto:['h','w','d','ip'], i_mount:['h','w','d','ip'],
   i_elec:['h','w','d','ip'], i_cable:['h','w','d'], i_light:['h','w','d'], i_tele:['h','w','d','ip'], i_other:['h','w','d','ip']};
 /* эти параметры имеют смысл и без выбранной серии */
 const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','cnt','kind']);
-const PLABEL = {h:'Высота, мм', w:'Ширина, мм', d:'Глубина, мм', ip:'Степень защиты', ik:'Ударостойкость IK', color:'Цвет (RAL)', group:'Группа', cur:'Номинальный ток, А', poles:'Полюса', icu:'Откл. способность', trip:'Расцепитель', mak:'Сигнал аварии (МАК)',
+const PLABEL = {door:'Тип двери', h:'Высота, мм', w:'Ширина, мм', d:'Глубина, мм', ip:'Степень защиты', ik:'Ударостойкость IK', color:'Цвет (RAL)', group:'Группа', cur:'Номинальный ток, А', poles:'Полюса', icu:'Откл. способность', trip:'Расцепитель', mak:'Сигнал аварии (МАК)',
   mount:'Исполнение', frame:'Габарит', curve:'Характеристика', leak:'Ток утечки, мА', type:'Тип по утечке',
   coil:'Катушка', range:'Уставка реле', group:'Группа', cnt:'Контакты', kind:'Вид реле'};
 const VLABEL = {mak:{'МАК':'с МАК','без МАК':'без МАК'},
@@ -1092,7 +1092,7 @@ const FAMILIES = [
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
   ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
   ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto']],
-  ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_frame', 'x_panel', 'x_door']],
+  ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_cab', 'x_frame', 'x_panel', 'x_door']],
   ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
   ['ctl', 'Автоматика, ИБП и приборы', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu', 'n_ctl', 'e_ctl']],
   ['mount', 'Монтаж, кабель и заземление', ['i_mount', 'i_cable', 'i_light', 'sd_mount', 'dk_wire', 'dk_fire', 'dk_ground', 'dk_work']],

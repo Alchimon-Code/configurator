@@ -419,7 +419,7 @@ def main():
     print('DKC: позиций', DK.items(add_item))
     print('Shenler: позиций', SH.items(add_item))
     print('Chint: позиций', CH.items(add_item))
-    print('IPEX: позиций', IX.items(add_item))
+    print('IPEX: позиций', IX.items(add_item), 'готовых шкафов', IX.cabinets(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()

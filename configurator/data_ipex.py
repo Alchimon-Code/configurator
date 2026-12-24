@@ -14,6 +14,7 @@ BRAND = 'x'
 SITE = 'https://ipex.pro'
 
 CATS_EXTRA = [
+    ('x_cab', 'IPEX: готовые шкафы автоматизации'),
     ('x_frame', 'IPEX: каркасы, цоколи и шасси'),
     ('x_panel', 'IPEX: монтажные, боковые, задние и потолочные панели'),
     ('x_door', 'IPEX: двери'),
@@ -60,6 +61,23 @@ def _attrs(r, section):
     if m:
         a['material'] = m.group(1).strip()
     return a
+
+
+_CAB = os.path.join(os.path.dirname(_PATH), 'cabinets.json')
+
+
+def cabinets(add):
+    """Готовые шкафы из страниц /autoit/ сайта IPEX; код проверен по составу шкафа."""
+    if not os.path.exists(_CAB):
+        return 0
+    n = 0
+    for c in json.load(open(_CAB, encoding='utf-8')):
+        add(BRAND, 'x_cab', c['sku'], c['name'],
+            {'group': 'Шкафы автоматизации', 'w': str(c['w']), 'h': str(c['h']), 'd': str(c['d']),
+             'color': 'RAL7035', 'material': 'Сталь', 'door': c['door']},
+            u=c['page'], p=None, st='Цена по запросу', f=None)
+        n += 1
+    return n
 
 
 def items(add):
