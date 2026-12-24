@@ -150,6 +150,17 @@ def _compat(rows):
                 to_part.setdefault(c['s'], [])
                 if not any(x['s'] == base for x in to_part[c['s']]):
                     to_part[c['s']].append({'r': 'Шкаф', 's': base, 'n': base})
+    # серия IF: таблица строк Технического каталога 2025 (стр. 122–124)
+    ifc = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'if_compat.json')
+    if os.path.exists(ifc):
+        for base, comps in json.load(open(ifc, encoding='utf-8'))['frames'].items():
+            for c in comps:
+                lst = to_frame.setdefault(base, [])
+                if not any(x['s'] == c['s'] for x in lst):
+                    lst.append({'r': c['r'], 's': c['s'], 'n': c['n']})
+                to_part.setdefault(c['s'], [])
+                if not any(x['s'] == base for x in to_part[c['s']]):
+                    to_part[c['s']].append({'r': 'Шкаф', 's': base, 'n': base})
     return to_frame, to_part
 
 
