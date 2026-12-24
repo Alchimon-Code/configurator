@@ -44,7 +44,7 @@ header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 12px
 .x{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);padding:0 4px}
 .x:hover{color:var(--err)}
 
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;padding:14px;align-items:start;max-width:1560px;margin:0 auto}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 420px;gap:14px;padding:14px;align-items:start;max-width:1560px;margin:0 auto}
 main{min-width:0}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .sel .row{display:flex;gap:10px;align-items:flex-start}
@@ -147,6 +147,17 @@ summary u{text-decoration:none;font-weight:400;color:var(--muted);font-size:11.5
 .qty input{width:58px;height:30px;text-align:center;border:0;border-radius:7px;background:#fff;color:var(--text)}
 .abar .btn.primary{font-weight:700;padding:8px 16px}
 
+#side{position:sticky;top:calc(var(--hh) + 14px);max-height:calc(100vh - var(--hh) - 28px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+#side input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13.5px;background:#fff;color:inherit;margin-bottom:8px}
+#side .famhead{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:0;padding:7px 6px;font:inherit;font-size:13.5px;font-weight:600;color:inherit;cursor:pointer;border-radius:8px}
+#side .famhead:hover,#side .sidecat:hover{background:var(--line2)}
+#side .fam.on>.famhead{color:var(--accent)}
+#side .famcats{display:flex;flex-direction:column;gap:1px;padding:2px 0 8px 6px}
+#side .sidecat{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;background:none;border:0;padding:5px 8px;font:inherit;font-size:13px;color:inherit;cursor:pointer;border-radius:6px}
+#side .sidecat.on{background:var(--soft);color:var(--accent2);font-weight:700}
+#side .sidecat.zero{opacity:.45}
+#side .famhead i,#side .sidecat i{font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap}
+@media (max-width:1139px){#side{position:static;max-height:260px;margin-bottom:10px}}
 #spec{position:sticky;top:calc(var(--hh) + 14px);max-height:calc(100vh - var(--hh) - 28px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .sh h2{margin:0;font-size:16px}
@@ -191,6 +202,7 @@ summary u{text-decoration:none;font-weight:400;color:var(--muted);font-size:11.5
 @media (max-width:1139px){
   #specBtn{display:inline-block}
   .wrap{grid-template-columns:minmax(0,1fr)}
+  #side{position:static;max-height:260px}
   #spec{display:none;position:fixed;top:0;right:0;bottom:0;max-height:none;width:min(520px,100%);z-index:41;border-radius:0;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
   #spec.open{display:flex}
   .sh .x{display:block}
@@ -441,6 +453,7 @@ body.dark .rng select{background:var(--card2);border-color:var(--line)}
   </div>
 </header>
 <div class="wrap">
+  <nav id="side" aria-label="Категории"><input id="sideQ" type="search" placeholder="Поиск по категориям" autocomplete="off"><div id="sideList"></div></nav>
   <main id="main"></main>
   <aside id="spec" aria-label="Спецификация"></aside>
 </div>
@@ -748,8 +761,8 @@ function listPanel(list, head) {
 function stepsHtml(c) {
   const byBrand = state.brand ? ITEMS.filter(x => x.b === state.brand) : ITEMS;
   const count = {}; for (const x of byBrand) count[x.c] = (count[x.c] || 0) + 1;
-  const cats = CATS.map(([id, name]) => `<button class="chip${state.cat === id ? ' on' : ''}${count[id] ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}">${esc(CATSHORT[id] || name)}</button>`).join('')
-    + `<select class="cats-narrow" id="catSel" aria-label="Тип аппарата">${CATS.map(([id, name]) => `<option value="${id}"${state.cat === id ? ' selected' : ''}>${esc(CATSHORT[id] || name)}${count[id] ? ` (${count[id]})` : ''}</option>`).join('')}</select>`;
+  const cats = famCats(state.family).map(([id, name]) => `<button class="chip${state.cat === id ? ' on' : ''}${count[id] ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}">${esc(CATSHORT[id] || name)}</button>`).join('')
+    + `<select class="cats-narrow" id="catSel" aria-label="Тип аппарата">${famCats(state.family).map(([id, name]) => `<option value="${id}"${state.cat === id ? ' selected' : ''}>${esc(CATSHORT[id] || name)}${count[id] ? ` (${count[id]})` : ''}</option>`).join('')}</select>`;
 
   const inCat = ITEMS.filter(x => x.c === state.cat);
   const brands = ['', 'e', 'k', 'a', 'p', 'i', 's', 'd', 'c', 'h'].map(b => {
@@ -1071,11 +1084,58 @@ function downloadBlob(blob, name) {
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+/* ---------- группы категорий (боковая панель) ---------- */
+const FAMILIES = [
+  ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul']],
+  ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo']],
+  ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
+  ['relay', 'Реле', ['relay', 'sh_rel', 'k_auto']],
+  ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab']],
+  ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc']],
+  ['ctl', 'Автоматика, ИБП и приборы', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele']],
+  ['mount', 'Монтаж, кабель и заземление', ['i_mount', 'i_cable', 'i_light', 'sd_mount', 'dk_wire', 'dk_fire', 'dk_ground', 'dk_work']],
+  ['other', 'Прочее и НКУ', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other']],
+];
+const FAM_OF = {};
+for (const [f, , ids] of FAMILIES) for (const c of ids) FAM_OF[c] = f;
+const famOf = c => FAM_OF[c] || 'other';
+const famTitle = f => (FAMILIES.find(x => x[0] === f) || [])[1] || '';
+const famCats = f => CATS.filter(([id]) => famOf(id) === f);
+state.family = famOf(state.cat);
+function setFamily(f) {
+  state.family = f;
+  if (famOf(state.cat) !== f) {
+    const cs = famCats(f);
+    const first = (cs.find(([id]) => ITEMS.some(x => x.c === id)) || cs[0] || [])[0];
+    if (first) { setCat(first); return; }
+  }
+  render();
+}
+function renderSide() {
+  const el = $('#sideList');
+  if (!el) return;
+  const countAll = {};
+  for (const x of ITEMS) countAll[x.c] = (countAll[x.c] || 0) + 1;
+  const btn = ([id, name]) => `<button class="sidecat${state.cat === id ? ' on' : ''}${countAll[id] ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}"><span>${esc(CATSHORT[id] || name)}</span><i>${countAll[id] || 0}</i></button>`;
+  const q = norm((state.sideQ || '').trim());
+  if (q) {
+    const hits = CATS.filter(([id, name]) => norm(`${CATSHORT[id] || ''} ${name} ${famTitle(famOf(id))}`).includes(q));
+    el.innerHTML = hits.length ? hits.map(btn).join('') : '<div class="muted small">Ничего не найдено</div>';
+    return;
+  }
+  el.innerHTML = FAMILIES.map(([f, title]) => {
+    const cs = famCats(f);
+    const total = cs.reduce((s, [id]) => s + (countAll[id] || 0), 0);
+    const open = state.family === f;
+    return `<div class="fam${open ? ' on' : ''}"><button class="famhead" data-fam="${f}"><span>${esc(title)}</span><i>${total}</i></button>${open ? `<div class="famcats">${cs.map(btn).join('')}</div>` : ''}</div>`;
+  }).join('');
+}
 function render() {
   const active = document.activeElement;
   const focus = active && $('#main').contains(active) ? ['fk', 'fv', 'cat', 'brand', 'series', 'toggle', 'inc', 'dec', 'q']
     .filter(a => active.dataset[a] != null).map(a => `[data-${a}="${CSS.escape(active.dataset[a])}"]`).join('') : '';
   $('#cmpCount').textContent = state.cmp.length;
+  renderSide();
   $('#main').innerHTML = state.q.trim() ? searchView() : state.view === 'used' ? usedView() : state.view === 'issues' ? issuesView() : state.view === 'cmp' ? cmpView() : cfgView();
   if (focus) { const el = $('#main').querySelector(focus); if (el) el.focus({preventScroll: true}); }
 }
@@ -1262,6 +1322,7 @@ function resetView() { state.q = ''; $('#q').value = ''; state.view = 'cfg'; sta
 function resetParams() { state.sel = {}; state.rng = {}; state.item = null; state.limit = PAGE; state.qty = 1; }
 
 function setCat(id) {
+  state.family = famOf(id);
   if (state.cat !== id) {
     state.cat = id; state.series = ''; resetParams(); state.acc = {}; accOwner = null; state.open = {};
     if (state.brand && !ITEMS.some(x => x.c === id && x.b === state.brand)) state.brand = '';
@@ -1303,6 +1364,7 @@ document.addEventListener('click', ev => {
   if ('used' in ds) { if (ds.used) { resetView(); state.view = 'used'; state.used = ds.used; render(); window.scrollTo(0, 0); } return; }
   if ('open' in ds) { openItem(+ds.open); return; }
   if ('goto' in ds) { openItem(+ds.goto); return; }
+  if ('fam' in ds) { setFamily(ds.fam); return; }
   if ('cat' in ds) { setCat(ds.cat); return; }
   if ('brand' in ds) { state.brand = ds.brand; state.series = ''; state.item = null; state.limit = PAGE; render(); return; }
   if ('series' in ds) { state.series = state.series === ds.series ? '' : ds.series; state.item = null; state.limit = PAGE; render(); return; }
@@ -1359,7 +1421,7 @@ document.addEventListener('toggle', ev => {
   const d = ev.target;
   if (d.matches && d.matches('details[data-sec]')) state.open[d.dataset.sec] = d.open;
 }, true);
-document.addEventListener('input', ev => { if (ev.target.id === 'pasteText') state.pasteText = ev.target.value; });
+document.addEventListener('input', ev => { if (ev.target.id === 'sideQ') { state.sideQ = ev.target.value; renderSide(); return; } if (ev.target.id === 'pasteText') state.pasteText = ev.target.value; });
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.hasAttribute('data-rlo') || t.hasAttribute('data-rhi')) { setRng(t); }
