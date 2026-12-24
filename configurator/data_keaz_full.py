@@ -31,6 +31,7 @@ CATS_EXTRA = [
     ('k_switch', 'Выключатели-разъединители и предохранители КЭАЗ'),
     ('k_ctrl', 'Пускорегулирующая аппаратура КЭАЗ'),
     ('k_auto', 'Реле и автоматизация КЭАЗ'),
+    ('k_rel', 'Реле КЭАЗ: промежуточные, контроля, времени и др.'),
     ('k_hv', 'Высоковольтное оборудование до 35 кВ КЭАЗ'),
     ('k_other', 'Прочая продукция КЭАЗ'),
     ('k_nosec', 'КЭАЗ: позиции без раздела на сайте'),
@@ -132,10 +133,62 @@ def dif_params(cat, name, a):
     return {k: v for k, v in p.items() if v is not None}
 
 
+# реле (кроме тепловых реле перегрузки, которые остаются у контакторов в разделе «Пускорегулирующая аппаратура»)
+RELAY_NAME = re.compile(r'^Реле\s+(\S+)')
+THERMAL = re.compile(r'перегрузк|тепловое|электротепловое', re.I)
+CUR_KEYS = ['Номинальный ток главной цепи категории AC, In (А)', 'Номинальный ток, А', 'Номинальный ток In (А)']
+COIL_KEYS = ['Напряжение катушки управления (В)', 'Номинальное напряжение питания цепи управления Us АС 50 Гц (В)',
+             'Номинальное напряжение питания цепи управления Us DC (В)', 'Номинальное напряжение питания цепи управления Us (В)',
+             'Номинальное напряжение питания цепи управления Un (В)']
+
+
+def is_relay(name):
+    return bool(RELAY_NAME.match(name or '')) and not THERMAL.search(name or '')
+
+
+def relay_attrs(name, sp):
+    """Атрибуты реле КЭАЗ: вид (из названия), контакты, ток, катушка (из характеристик карточки)."""
+    a = {}
+    m = RELAY_NAME.match(name)
+    if m:
+        a['kind'] = m.group(1).lower()
+    n_co = sp.get('Количество переключающих контактов')
+    if n_co and str(n_co).isdigit():
+        a['cnt'] = f'{n_co}CO'
+    for k in CUR_KEYS:
+        v = sp.get(k)
+        if v:
+            try:
+                a['cur'] = float(str(v).replace(',', '.'))
+            except ValueError:
+                pass
+            break
+    for k in COIL_KEYS:
+        v = sp.get(k)
+        if v:
+            rod = 'AC' if 'АС' in k else ('DC' if 'DC' in k else (sp.get('Род тока катушки управления') or sp.get('Род тока питания цепи управления') or sp.get('Род тока')))
+            v = str(v).replace('-', '–')
+            a['coil'] = f'{v} В' + (f' {rod}' if rod else '')
+            break
+    return a
+
+
+def spec_of(S, sku):
+    """Характеристики карточки КЭАЗ: {название: значение} из словаря keys/vals/cards."""
+    c = S['cards'].get(str(sku)) or []
+    out = {}
+    for i in range(0, len(c) - 1, 2):
+        k = S['keys'][c[i]] if isinstance(c[i], int) else c[i]
+        v = S['vals'][c[i + 1]] if isinstance(c[i + 1], int) else c[i + 1]
+        out[k] = v
+    return out
+
+
 def items(out_items, add):
     """add(b, c, s, n, a, **kw) — функция из build.py."""
     cats, recs = load()
     PR = prices()
+    SPC = specs()
     skip = set(K.USERS)
     n = 0
     for r in recs:
@@ -156,6 +209,12 @@ def items(out_items, add):
             c = dc
         else:
             c = section(cat_path, name)
+        if not dc and is_relay(name):
+            a2 = relay_attrs(name, spec_of(SPC, s))
+            if 'cur' not in a2 and a.get('cur') is not None:
+                a2['cur'] = a['cur']
+            a = a2
+            c = 'k_rel'
         add('k', c, s, name, a, u=URL + s,
             p=None if (deleted or close) else base, st=st, f=fl or None)
         n += 1
