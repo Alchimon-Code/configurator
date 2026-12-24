@@ -43,71 +43,103 @@ def _num(v):
         return None
 
 
-# ---- совместимость шкафов MF (серия MPx) с комплектующими ----
-# Правило из технического каталога 2026 (состав комплектаций, напр. AMFP 200.80.40):
-# в коде размеры в десятках мм: H.W.D, например MF 200.80.40 = высота 2000, ширина 800, глубина 400 мм.
-# Дверь D H.W, задняя панель BP H.W, монтажная панель MP H.W — по высоте и ширине;
-# боковая панель SP H.D — по высоте и глубине; цоколь: передние/задние ZA W.00 — по ширине, боковые ZA 00.D — по глубине.
-# Телекоммуникационные (IT, IPx) и цветные (RAL) исполнения в подборе не участвуют.
-_COMPAT_ROLES = [
-    # (роль, признак по названию, регэксп кода, правило)
-    ('Дверь', 'Дверь для шкафа MPx', r'^D (\d{3})\.(\d{2,3})( D)?$', 'HW'),
-    ('Панель задняя', 'Панель задняя', r'^BP (\d{3})\.(\d{2,3})$', 'HW'),
-    ('Панель задняя из нержавеющей стали', 'Панель задняя из нержавеющей стали', r'^BP (\d{3})\.(\d{2,3})(?: S)?$', 'HW'),
-    ('Монтажная панель', 'Панель монтажная для шкафов MPx', r'^MP (\d{3})\.(\d{2,3})$', 'HW'),
-    ('Монтажная панель микроперфорированная', 'Панель монтажная микроперфорированная для шкафов MPx', r'^MP (\d{3})\.(\d{2,3}) P$', 'HW'),
-    ('Боковая панель', 'Панель боковая, 2шт.', r'^SP (\d{3})\.(\d{2,3})$', 'HD'),
-    ('Боковая панель из нержавеющей стали', 'Панель боковая из нержавеющей стали, 2шт.', r'^SP (\d{3})\.(\d{2,3}) S$', 'HD'),
-    ('Цоколь: передние и задние элементы', 'Передние и задние элементы цоколя', r'^ZA (\d{2})\.00( v\.2| H v\.2)$', 'W'),
-    ('Цоколь: боковые элементы', 'Боковые элементы цоколя, 2 шт.', r'^ZA 00\.(\d{2})( v\.2| H v\.2)$', 'D'),
+# ---- совместимость шкафов и комплектующих Провенто ----
+# Размеры в коде артикула: каждое число × 10 = мм (проверено по 168 корпусам таблиц каталога: MF, MES, MBS, SBS, AMF*, LMFI…).
+# Для 19-дюймовых серий первое число — не высота в мм, поэтому по размерам их не сравниваем.
+# Правила размеров (роль детали по названию):
+#   дверь «Дверь…», задняя «Панель задняя», монтажная «Панель монтажная…»: H.W (высота, ширина);
+#   боковая «Панель боковая…»: H.D (высота, глубина);
+#   цоколь передний/задний «Передние и задние элементы цоколя»: W.00 (ширина);
+#   цоколь боковой «Боковые элементы цоколя…»: 00.D (глубина).
+# Серия в названии (каталог: «для шкафов MPx», «для шкафа MPV»…) сужает подбор до семейства шкафов.
+# Точные комплектации из таблиц каталога (kits.json) добавляются поверх правил.
+_NO_DIMS = {'IPV', 'IPP', 'IBS', 'MC', 'IG', 'MB', 'MG'}
+_SERIES = {  # токен в названии детали -> семейства шкафов (по артикулу)
+    'для шкафов MPx': ['MF'], 'для шкафа MPx': ['MF'],
+    'для шкафа MPV': ['MPV'], 'для шкафа MPP': ['MPP'], 'для шкафа MPD': ['MPD'],
+    'для шкафов MEx': ['MES', 'MEV'], 'для шкафа MEV': ['MEV'],
+    'для шкафов IPx': ['IPV', 'IPP'], 'для шкафа SPx': ['SPS'], 'для шкафа SPS': ['SPS'],
+    'для шкафов SES': ['SES'], 'для шкафа SES': ['SES'],
+    'для коробок MBS': ['MBS', 'LMBS'],
+}
+_ROLE_RULES = [  # (признак в названии, роль, правило размеров)
+    (lambda n: n.startswith('Дверь'), 'Дверь', 'HW'),
+    (lambda n: n.startswith('Панель задняя'), 'Панель задняя', 'HW'),
+    (lambda n: n.startswith('Панель монтажная'), 'Монтажная панель', 'HW'),
+    (lambda n: n.startswith('Панель боковая') or n.startswith('Панель телекоммуникационная боковая'), 'Боковая панель', 'HD'),
+    (lambda n: n.startswith('Передние и задние элементы цоколя'), 'Цоколь: передние и задние элементы', 'W'),
+    (lambda n: n.startswith('Боковые элементы цоколя'), 'Цоколь: боковые элементы', 'D'),
 ]
-_FRAME_RE = re.compile(r'^MF (\d{3})\.(\d{2,3})\.(\d{2,3})$')
+_FRAME_NAMES = ('Рама MF', 'Шкаф компактный распределительный', 'Шкаф распределительный', 'Коробка распределительная')
+_CODE3 = re.compile(r'^([A-ZА-Я]+) (\d{2,3})\.(\d{2,3})\.(\d{2,3})$')
+_CODE2 = re.compile(r'^(?:[A-ZА-Я]+ )?(\d{1,3})\.(\d{1,3})(?: [A-ZА-Я]+)?(?: [vV]\.\d)?$')
 
 
-def _dims_match(rule, fr, m):
-    H, W, D = fr
-    if rule == 'HW':
-        return int(m.group(1)) * 10 == H and int(m.group(2)) * 10 == W
-    if rule == 'HD':
-        return int(m.group(1)) * 10 == H and int(m.group(2)) * 10 == D
-    if rule == 'W':
-        return int(m.group(1)) * 10 == W
-    if rule == 'D':
-        return int(m.group(1)) * 10 == D
-    return False
+def _mm(t):
+    return int(t) * 10
+
+
+def _role(name):
+    for test, role, rule in _ROLE_RULES:
+        if test(name):
+            return role, rule
+    return None, None
+
+
+def _series_ok(name, fam):
+    for token, fams in _SERIES.items():
+        if token in name:
+            return fam in fams
+    return True
 
 
 def _compat(rows):
-    """art -> список совместимых позиций: для рам — комплектующие, для комплектующих — рамы."""
-    parts = []  # (art, name, role, rule, match)
+    """art -> список совместимых позиций: для шкафов — комплектующие, для комплектующих — шкафы."""
+    frames, parts = [], []
     for r in rows:
         art, name = r['art'], (r.get('name') or '').strip()
-        if 'RAL' in art or ' IT' in art or 'IPx' in name or 'телекоммуник' in name.lower():
+        if 'RAL' in art or ' IT' in art or 'телекоммуник' in name.lower() and not name.startswith('Панель телекоммуникационная боковая'):
             continue
-        for role, nm, rx, rule in _COMPAT_ROLES:
-            if name == nm:
-                m = re.match(rx, art)
-                if m:
-                    if role == 'Дверь':
-                        role = 'Дверь двухстворчатая' if m.group(3) else 'Дверь одностворчатая'
-                    elif role.startswith('Цоколь'):
-                        role = role.replace('Цоколь:', 'Цоколь ' + ('200 мм:' if 'H v.2' in art else '100 мм:'))
-                    parts.append((art, name, role, rule, m))
-                break
-    frames = []
-    for r in rows:
-        art = r['art']
-        m = _FRAME_RE.match(art)
-        if not m or 'RAL' in art or ' IT' in art or (r.get('name') or '').strip() != 'Рама MF':
+        m3 = _CODE3.match(art)
+        if m3 and name.startswith(_FRAME_NAMES) and m3.group(1) not in _NO_DIMS:
+            frames.append((art, m3.group(1), (_mm(m3.group(2)), _mm(m3.group(3)), _mm(m3.group(4)))))
             continue
-        fr = (int(m.group(1)) * 10, int(m.group(2)) * 10, int(m.group(3)) * 10)
-        frames.append((art, fr))
+        role, rule = _role(name)
+        if not role:
+            continue
+        m2 = _CODE2.match(art)
+        if not m2:
+            continue
+        parts.append((art, name, role, rule, (int(m2.group(1)), int(m2.group(2)))))
     to_frame, to_part = {}, {}
-    for fart, fr in frames:
-        for art, name, role, rule, m in parts:
-            if _dims_match(rule, fr, m):
+    for fart, fam, (fH, fW, fD) in frames:
+        for art, name, role, rule, (a, b) in parts:
+            if not _series_ok(name, fam):
+                continue
+            if rule == 'HW':
+                ok = (a * 10 == fH and b * 10 == fW)
+            elif rule == 'HD':
+                ok = (a * 10 == fH and b * 10 == fD)
+            elif rule == 'W':
+                ok = (a * 10 == fW and b == 0)
+            elif rule == 'D':
+                ok = (a == 0 and b * 10 == fD)
+            else:
+                ok = False
+            if ok:
                 to_frame.setdefault(fart, []).append({'r': role, 's': art, 'n': name})
-                to_part.setdefault(art, []).append({'r': 'Рама MF', 's': fart, 'n': 'Рама MF'})
+                to_part.setdefault(art, []).append({'r': 'Шкаф', 's': fart, 'n': name})
+    # точные комплектации из таблиц каталога
+    kits_path = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'kits.json')
+    if os.path.exists(kits_path):
+        for fart, comps in json.load(open(kits_path, encoding='utf-8'))['kits'].items():
+            for c in comps:
+                lst = to_frame.setdefault(fart, [])
+                if not any(x['s'] == c['s'] for x in lst):
+                    lst.append({'r': 'По таблице каталога', 's': c['s'], 'n': c['n']})
+                to_part.setdefault(c['s'], [])
+                if not any(x['s'] == fart for x in to_part[c['s']]):
+                    to_part[c['s']].append({'r': 'Шкаф', 's': fart, 'n': fart})
     return to_frame, to_part
 
 

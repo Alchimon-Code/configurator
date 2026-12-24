@@ -849,7 +849,8 @@ function cardHtml(c) {
   if (x.inf) h.push('<div class="flag warn">Артикул расчётный: в каталоге напечатан другой код.</div>');
   for (const [lvl, t] of x.f || []) h.push(`<div class="flag ${lvl}">${esc(t)}</div>`);
   if (x.cp && x.cp.length) {
-    const title = x.b === 'p' && x.c === 'p_cab' && /^MF /.test(x.s) ? 'Комплектующие, подходящие к этой раме (по каталогу Провенто)' : 'Подходит к (по каталогу Провенто)';
+    const isPart = x.cp.every(y => y.r === 'Шкаф');
+    const title = isPart ? 'Подходит к шкафам (по каталогу Провенто)' : 'Комплектующие, подходящие к этому шкафу (по каталогу Провенто)';
     const groups = {};
     for (const y of x.cp) (groups[y.r] = groups[y.r] || []).push(y);
     const rows = Object.entries(groups).map(([r, list]) => `<div><span class="muted small">${esc(r)}:</span> ` +
