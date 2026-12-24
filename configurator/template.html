@@ -568,7 +568,10 @@ const hit = (hay, t) => t.re ? t.re.test(hay) : hay.includes(t.w);
 for (const x of ITEMS) {
   const a = x.a || {};
   x._h = norm([x.n, x.d, x.s, x.pr, a.series, a.curve && a.cur != null ? a.curve + a.cur : '', a.cur != null ? a.cur + 'а' : '',
-    a.leak ? a.leak + 'ма' : '', a.frame, a.poles, a.trip, a.coil, a.group, BR[x.b], CATWORDS[x.c]].filter(Boolean).join(' '));
+    a.leak ? a.leak + 'ма' : '', a.frame, a.poles, a.trip, a.coil, a.group, BR[x.b], CATWORDS[x.c],
+    a.icu, a.ip, a.color, a.material, a.mount, a.kind, a.cnt, a.mak, a.type,
+    a.w && a.h && a.d ? `${a.w}x${a.h}x${a.d} ${a.w}x${a.h} ${a.h}x${a.d} ${a.w}x${a.d}` : '']
+    .filter(Boolean).join(' '));
 }
 const ACCKEYS = Object.keys(ACC);
 for (const k of ACCKEYS) ACC[k]._h = norm(ACC[k].n + ' ' + codeOf(k) + ' ' + BR[k[0]]);
