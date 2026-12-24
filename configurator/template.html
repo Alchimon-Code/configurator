@@ -465,7 +465,7 @@ body.dark .rng select{background:var(--card2);border-color:var(--line)}
 'use strict';
 const D = JSON.parse(document.getElementById('data').textContent);
 const ITEMS = D.items, ACC = D.acc, PROF = D.prof, CATS = D.cats;
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX'};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric'};
 const CATNAME = Object.fromEntries(CATS);
 const CATSHORT = {e_ctl:'EKF: кнопки и автоматика', x_cab:'IPEX: готовые шкафы', x_frame:'IPEX: каркасы и цоколи', x_panel:'IPEX: панели', x_door:'IPEX: двери', x_acc:'IPEX: комплектующие', n_other:'Chint: прочее', n_ctl:'Chint: арматура', meas:'Приборы и трансформаторы', psu:'ИБП и источники', surge:'УЗИП', swacc:'Аксессуары автоматов', enc:'Корпуса и комплектующие',p_el:'Провенто: клеммы, реле, ИБП', i_modul:'IEK: модульное', i_switch:'IEK: коммутация', i_auto:'IEK: автоматика', i_mount:'IEK: монтаж', i_elec:'IEK: электроустановка', i_cable:'IEK: кабельные муфты', i_light:'IEK: освещение', i_tele:'IEK: телеком', i_other:'IEK: прочее', p_cab:'Шкафы Провенто', p_acc:'Прочее Провенто', acb:'Воздушные', mcb:'Модульные', uzo:'УЗО и дифблоки', vn:'Нагрузка и рубильники', acc:'Аксессуары',
   k_power:'КЭАЗ: силовые автоматы', k_din:'КЭАЗ: на DIN-рейку', k_switch:'КЭАЗ: разъединители, предохранители',
@@ -842,7 +842,7 @@ function cardHtml(c) {
   const h = [`<article class="panel card" id="card"><div class="ctop"><span class="br ${x.b}">${BR[x.b]}</span><span>${esc(CATNAME[x.c])}${val(x, 'series') ? ' · ' + esc(seriesName(val(x, 'series'))) : ''}</span>${c.filtered.length > 1 ? `<button class="linkbtn" data-back>← все варианты (${c.filtered.length})</button>` : ''}</div>
 <h2 class="full">${esc(x.n)}</h2>
 <div class="idline"><span>Артикул <button class="sku big" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button></span><button class="btn sm" data-copyname="${esc(x.n)}">Копировать название</button>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${x.pg ? 'каталог, стр. PDF ' + x.pg : 'карточка на сайте'} ↗</a>` : ''}</div>
-<div class="priceline">${x.p != null ? `<b>${rub(x.p)}</b><span class="muted small">${x.b === 'e' ? 'РРЦ с НДС' : x.b === 'p' ? 'с НДС, прайс Провенто (с 01.12.2026)' : x.b === 'n' ? 'цена на сайте CHINT' : x.b === 's' ? 'цена на systeme.ru' : x.b === 'd' ? 'цена на dek.ru' : x.b === 'h' ? 'цена на shenler.pro' : 'с НДС, keaz.ru'}</span>` : `<span class="muted">${x.b === 'a' ? 'Цены АКЭЛ в источниках нет' : 'Цена по запросу'}</span>`}${statusTag(x.st)}${x.alt ? tag('info', 'замена, не из вашего списка') : ''}</div>`];
+<div class="priceline">${x.p != null ? `<b>${rub(x.p)}</b><span class="muted small">${x.b === 'e' ? 'РРЦ с НДС' : x.b === 'p' ? 'с НДС, прайс Провенто (с 01.12.2026)' : x.b === 'n' ? 'цена на сайте CHINT' : x.b === 's' ? 'цена на systeme.ru' : x.b === 'd' ? 'цена на dek.ru' : x.b === 'h' ? 'цена на shenler.pro' : x.b === 'l' ? 'цена на selectric.ru' : 'с НДС, keaz.ru'}</span>` : `<span class="muted">${x.b === 'a' ? 'Цены АКЭЛ в источниках нет' : 'Цена по запросу'}</span>`}${statusTag(x.st)}${x.alt ? tag('info', 'замена, не из вашего списка') : ''}</div>`];
   const s = summary(x);
   if (s) h.push(`<div class="meta">${esc(s)}</div>`);
   if (SKUCOUNT[SKEY(x.b, x.s)] > 1) h.push(`<div class="flag warn">Артикул ${esc(x.s)} есть у ${SKUCOUNT[SKEY(x.b, x.s)]} разных позиций — различайте по названию. <button class="linkbtn" data-find="${esc(x.s)}">Показать все</button></div>`);
@@ -1103,9 +1103,9 @@ const FAMILIES = [
   ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto']],
   ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_cab', 'x_frame', 'x_panel', 'x_door']],
   ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
-  ['ctl', 'Автоматика, ИБП и приборы', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu', 'n_ctl', 'e_ctl']],
+  ['ctl', 'Автоматика, ИБП и приборы', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu', 'n_ctl', 'e_ctl', 'l_motor', 'l_rp']],
   ['mount', 'Монтаж, кабель и заземление', ['i_mount', 'i_cable', 'i_light', 'sd_mount', 'dk_wire', 'dk_fire', 'dk_ground', 'dk_work']],
-  ['other', 'Прочее и НКУ', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc']],
+  ['other', 'Прочее и НКУ', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc', 'l_other']],
 ];
 const FAM_OF = {};
 for (const [f, , ids] of FAMILIES) for (const c of ids) FAM_OF[c] = f;

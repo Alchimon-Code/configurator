@@ -19,6 +19,7 @@ import data_dkc as DK            # noqa: E402
 import data_shenler as SH        # noqa: E402
 import data_chint as CH          # noqa: E402
 import data_ipex as IX           # noqa: E402
+import data_selectric as SL      # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -34,7 +35,7 @@ CATS = [
     ('relay', 'Тепловые реле'),
     ('acc', 'Аксессуары из вашего списка'),
 ]
-CATS[-1:-1] = KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA + SD.CATS_EXTRA + DK.CATS_EXTRA + SH.CATS_EXTRA + CH.CATS_EXTRA + IX.CATS_EXTRA  # разделы полных каталогов КЭАЗ и EKF идут перед аксессуарами
+CATS[-1:-1] = KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA + SD.CATS_EXTRA + DK.CATS_EXTRA + SH.CATS_EXTRA + CH.CATS_EXTRA + IX.CATS_EXTRA + SL.CATS_EXTRA  # разделы полных каталогов КЭАЗ и EKF идут перед аксессуарами
 
 ITEMS = []
 ACC = {}
@@ -420,6 +421,7 @@ def main():
     print('Shenler: позиций', SH.items(add_item))
     print('Chint: позиций', CH.items(add_item))
     print('IPEX: позиций', IX.items(add_item), 'готовых шкафов', IX.cabinets(add_item))
+    print('Selectric: позиций', SL.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
