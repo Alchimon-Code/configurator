@@ -473,18 +473,18 @@ const CATSHORT = {e_ctl:'EKF: кнопки и автоматика', x_cab:'IPEX
   k_other:'КЭАЗ: прочее', k_nosec:'КЭАЗ: без раздела', e_other:'EKF: прочее'};
 /* порядок параметров = приоритет: при конфликте сохраняются те, что левее */
 const PARAMS = {
-  p_cab:['h','w','d','ip','ik','color'], p_acc:['group'],
+  p_cab:['h','w','d','ip','ik','color','material'], p_acc:['group'],
   mccb:['cur','poles','icu','trip','mak','mount','frame'], acb:['cur','poles','icu','frame'],
   mcb:['poles','curve','cur','icu'], avdt:['poles','curve','cur','leak','type','icu'],
   uzo:['poles','cur','leak','type'], vn:['cur','poles','frame'], km:['cur','coil','poles'],
-  relay:['kind','cnt','cur','coil','range'], meas:['group'], psu:['group'], surge:['cur','poles'], swacc:['group'], enc:['h','w','d'], x_cab:['h','w','d','door'], x_frame:['h','w','d'], x_panel:['h','w','d'], x_door:['h','w','d'], x_acc:['group'], acc:['group'], p_el:['group'], sh_rel:['cnt','cur','coil'], sh_acc:['group'],
+  relay:['kind','cnt','cur','coil','range'], meas:['group'], psu:['group'], surge:['cur','poles'], swacc:['group'], enc:['h','w','d','ip','color','material'], x_cab:['h','w','d','door'], x_frame:['h','w','d'], x_panel:['h','w','d'], x_door:['h','w','d'], x_acc:['group'], acc:['group'], p_el:['group'], sh_rel:['cnt','cur','coil'], sh_acc:['group'],
   k_power:['cur','poles','icu'], k_din:['poles','curve','cur','leak','type','icu'], k_switch:['cur','poles'],
   k_ctrl:['cur','poles'], k_hv:['cur'], k_nosec:['cur','poles','icu'], k_rel:['kind','cnt','cur','coil'],
   i_modul:['h','w','d','ip'], i_switch:['h','w','d','ip'], i_auto:['h','w','d','ip'], i_mount:['h','w','d','ip'],
   i_elec:['h','w','d','ip'], i_cable:['h','w','d'], i_light:['h','w','d'], i_tele:['h','w','d','ip'], i_other:['h','w','d','ip']};
 /* эти параметры имеют смысл и без выбранной серии */
-const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','cnt','kind']);
-const PLABEL = {door:'Тип двери', h:'Высота, мм', w:'Ширина, мм', d:'Глубина, мм', ip:'Степень защиты', ik:'Ударостойкость IK', color:'Цвет (RAL)', group:'Группа', cur:'Номинальный ток, А', poles:'Полюса', icu:'Откл. способность', trip:'Расцепитель', mak:'Сигнал аварии (МАК)',
+const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind']);
+const PLABEL = {material:'Материал', door:'Тип двери', h:'Высота, мм', w:'Ширина, мм', d:'Глубина, мм', ip:'Степень защиты', ik:'Ударостойкость IK', color:'Цвет (RAL)', group:'Группа', cur:'Номинальный ток, А', poles:'Полюса', icu:'Откл. способность', trip:'Расцепитель', mak:'Сигнал аварии (МАК)',
   mount:'Исполнение', frame:'Габарит', curve:'Характеристика', leak:'Ток утечки, мА', type:'Тип по утечке',
   coil:'Катушка', range:'Уставка реле', group:'Группа', cnt:'Контакты', kind:'Вид реле'};
 const VLABEL = {mak:{'МАК':'с МАК','без МАК':'без МАК'},
@@ -748,10 +748,26 @@ function summary(x) {   // только для EKF и КЭАЗ: у АКЭЛ вс
   return p.join(' · ');
 }
 const priceHtml = o => o.p != null ? `<span class="price">${rub(o.p)}</span>` : '<span class="muted small">без цены</span>';
+/* по каким полям найдено: артикул, название, бренд, характеристики */
+function matchInfo(x, t) {
+  const a = x.a || {};
+  const dims = a.w && a.h && a.d ? `${a.w}x${a.h}x${a.d}` : '';
+  const fields = [['артикул', x.s], ['название', x.n], ['бренд', BR[x.b]], ['категория', CATWORDS[x.c]],
+    ['серия', a.series], ['габариты', dims], ['Icu', a.icu], ['IP', a.ip], ['цвет', a.color], ['материал', a.material],
+    ['ток', a.cur != null ? a.cur + ' А' : ''], ['полюсы', a.poles], ['монтаж', a.mount], ['тип', a.type], ['исполнение', a.mak || a.cnt || a.kind]];
+  const out = [];
+  for (const w of t) {
+    const f = fields.find(([, v]) => v && hit(norm(v), w));
+    if (f && !out.includes(f[0])) out.push(f[0]);
+  }
+  return out;
+}
 function resRow(x) {
   const i = indexOfItem.get(x), s = summary(x);
+  const qt = state.q.trim() ? tokens(state.q) : null;
+  const why = qt ? matchInfo(x, qt) : [];
   return `<div class="res" data-open="${i}" tabindex="0">
-<div><div class="full">${esc(x.n)}</div><div class="meta"><span class="br ${x.b}">${BR[x.b]}</span><button class="sku" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button>${s ? `<span>${esc(s)}</span>` : ''}${itemTags(x)}</div></div>
+<div><div class="full">${esc(x.n)}</div><div class="meta"><span class="br ${x.b}">${BR[x.b]}</span><button class="sku" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button>${s ? `<span>${esc(s)}</span>` : ''}${itemTags(x)}</div>${why.length ? `<div class="muted small">совпало: ${esc(why.join(', '))}</div>` : ''}</div>
 <div class="rside">${priceHtml(x)}<button class="btn sm${state.cmp.includes(i) ? ' on' : ''}" data-cmp="${i}" title="Сравнить аппараты (до 3)">${state.cmp.includes(i) ? '✓ в сравнении' : '⇄ сравнить'}</button><button class="btn sm" data-add="${i}" title="Добавить без аксессуаров">＋ в спецификацию</button></div></div>`;
 }
 function listPanel(list, head) {

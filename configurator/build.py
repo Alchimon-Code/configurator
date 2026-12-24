@@ -429,6 +429,16 @@ def main():
     CATS.extend(route.CATS_EXTRA)
     print('перенесено позиций по типам изделий:', route.route(ITEMS))
     check()
+    # степень защиты для корпусов и шкафов: если в данных не указана, берём из названия (IP54 и т.п.)
+    ipre = re.compile(r'\bIP ?(\d{2})\b', re.I)
+    n_ip = 0
+    for i in ITEMS:
+        if i['c'] in ('enc', 'sd_cab', 'dk_enc', 'p_cab') and not (i.get('a') or {}).get('ip'):
+            m = ipre.search(i['n'])
+            if m:
+                i.setdefault('a', {})['ip'] = 'IP' + m.group(1)
+                n_ip += 1
+    print('степень защиты дополнена из названий:', n_ip)
     # исходное обозначение нужно только там, где артикул повторяется (старые сохранённые спецификации)
     dup = collections.Counter((i['b'], i['s']) for i in ITEMS)
     for i in ITEMS:
