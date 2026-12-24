@@ -132,7 +132,8 @@ def _compat(rows):
     # точные комплектации из таблиц каталога
     kits_path = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'kits.json')
     if os.path.exists(kits_path):
-        for fart, comps in json.load(open(kits_path, encoding='utf-8'))['kits'].items():
+        kd = json.load(open(kits_path, encoding='utf-8'))
+        for fart, comps in kd.get('kits', {}).items():
             for c in comps:
                 lst = to_frame.setdefault(fart, [])
                 if not any(x['s'] == c['s'] for x in lst):
@@ -140,7 +141,35 @@ def _compat(rows):
                 to_part.setdefault(c['s'], [])
                 if not any(x['s'] == fart for x in to_part[c['s']]):
                     to_part[c['s']].append({'r': 'Шкаф', 's': fart, 'n': fart})
+        # готовые исполнения каталога, которых нет в прайсе
+        for base, info in kd.get('anchors', {}).items():
+            for c in info.get('comps', []):
+                lst = to_frame.setdefault(base, [])
+                if not any(x['s'] == c['s'] for x in lst):
+                    lst.append({'r': 'По таблице каталога', 's': c['s'], 'n': c['n']})
+                to_part.setdefault(c['s'], [])
+                if not any(x['s'] == base for x in to_part[c['s']]):
+                    to_part[c['s']].append({'r': 'Шкаф', 's': base, 'n': base})
     return to_frame, to_part
+
+
+def _anchor_items(add, names_in_price, to_frame):
+    kits_path = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'kits.json')
+    if not os.path.exists(kits_path):
+        return 0
+    kd = json.load(open(kits_path, encoding='utf-8'))
+    n = 0
+    for base, info in kd.get('anchors', {}).items():
+        if base in names_in_price:
+            continue
+        page = info.get('page')
+        flags = [['info', 'Готовое исполнение из каталога 2026 (стр. %s). В прайсе этого артикула нет — цена по запросу.' % page]]
+        add('p', 'p_cab', base, f"Комплектное решение {base}: {info['h']}×{info['w']}×{info['d']} мм",
+            {'group': 'Готовые исполнения по каталогу', 'h': str(info['h']), 'w': str(info['w']), 'd': str(info['d'])},
+            u=f'{CATALOG_PDF}#page={page}' if page else CATALOG_PDF, pg=page, p=None, st='Цена по запросу', f=flags,
+            cp=to_frame.get(base) or None)
+        n += 1
+    return n
 
 
 def items(add):
@@ -182,4 +211,5 @@ def items(add):
         cp = to_frame.get(art) or to_part.get(art)
         add('p', cat, art, r['name'], a, u=url, p=price, st=st, f=flags or None, cp=cp or None)
         n += 1
+    n += _anchor_items(add, seen, to_frame)
     return n
