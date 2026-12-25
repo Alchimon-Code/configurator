@@ -7,16 +7,30 @@ use serde::{Deserialize, Serialize};
 pub struct EuiReq {
     #[serde(default = "d_led")]
     pub tab: String,
+    #[serde(default = "d_in")]
+    pub mount: String,
     #[serde(default = "d_12")]
     pub sock: u32,
+    #[serde(default)]
+    pub sock_usb: u32,
     #[serde(default = "d_4")]
     pub sw1: u32,
     #[serde(default = "d_2")]
     pub sw2: u32,
+    #[serde(default)]
+    pub sw_pass: u32,
+    #[serde(default)]
+    pub dim: u32,
+    #[serde(default)]
+    pub therm: u32,
     #[serde(default = "d_6")]
     pub f1: u32,
     #[serde(default = "d_4")]
     pub f2: u32,
+    #[serde(default)]
+    pub f3: u32,
+    #[serde(default)]
+    pub f4: u32,
     #[serde(default = "d_white")]
     pub color: String,
     #[serde(default = "d_15")]
@@ -33,6 +47,7 @@ pub struct EuiReq {
     pub led_dim: String,
 }
 fn d_led() -> String { "led".into() }
+fn d_in() -> String { "in".into() }
 fn d_12() -> u32 { 12 }
 fn d_6() -> u32 { 6 }
 fn d_4() -> u32 { 4 }
@@ -157,27 +172,52 @@ pub fn calc_eui(cat: &Catalog, req: &EuiReq) -> EuiResp {
         }
     } else {
         let color_kw = match req.color.as_str() {
-            "black" => "черн", "beige" => "шампан", "silver" => "серебр", _ => "бел",
+            "black" => "черн", "beige" => "шампан", "silver" => "серебр", "graphite" => "графит", _ => "бел",
         };
-        for (b, cats) in [("wk", vec!["wk_mech", "wk_frame"]), ("ar", vec!["ar_eui"]), ("i", vec!["i_elec"]), ("e", vec!["sd_socket", "i_elec"])] {
+        let is_out = req.mount == "out";
+        let mount_kw = if is_out { "накладн" } else { "скрыт" };
+        for (b, cats) in [
+            ("wk", vec!["wk_mech", "wk_frame"]),
+            ("s", vec!["sd_socket"]),
+            ("se", vec!["se_eui"]),
+            ("ar", vec!["ar_eui"]),
+            ("i", vec!["i_elec"]),
+            ("e", vec!["sd_socket", "i_elec"]),
+        ] {
             let pool: Vec<&Item> = cats.iter().flat_map(|c| cat.cat_slice(c).iter().map(|&i| &cat.items[i])).filter(|x| x.b == b).collect();
-            let pick = |kw: &str| -> Option<&Item> {
+            if pool.is_empty() { continue; }
+            let pick = |kws: &[&str]| -> Option<&Item> {
+                let score_opt = |x: &Item| {
+                    let nl = x.n.to_lowercase();
+                    let color_miss = !nl.contains(color_kw);
+                    let mount_miss = if is_out { !nl.contains(mount_kw) && !nl.contains("открыт") } else { nl.contains("накладн") || nl.contains("открыт") };
+                    (color_miss, mount_miss, x.p.is_none(), x.p.unwrap_or(1e12) as u64)
+                };
                 pool.iter().copied()
-                    .filter(|x| x.n.to_lowercase().contains(kw) && x.n.to_lowercase().contains(color_kw))
-                    .min_by(|a, c| a.p.is_none().cmp(&c.p.is_none()).then_with(|| a.p.unwrap_or(1e12).total_cmp(&c.p.unwrap_or(1e12))))
-                    .or_else(|| pool.iter().copied().filter(|x| x.n.to_lowercase().contains(kw)).min_by(|a, c| a.p.is_none().cmp(&c.p.is_none()).then_with(|| a.p.unwrap_or(1e12).total_cmp(&c.p.unwrap_or(1e12)))))
+                    .filter(|x| {
+                        let nl = x.n.to_lowercase();
+                        kws.iter().any(|k| nl.contains(k))
+                    })
+                    .min_by_key(|x| score_opt(x))
             };
             let mut bom = Vec::new();
-            if req.sock > 0 { if let Some(x) = pick("розетк") { push_item(&mut bom, x, req.sock, "Розетки 16А"); } }
-            if req.sw1 > 0 { if let Some(x) = pick("выключатель") { push_item(&mut bom, x, req.sw1, "Выкл. 1-кл."); } }
-            if req.sw2 > 0 { if let Some(x) = pick("2-кл") { push_item(&mut bom, x, req.sw2, "Выкл. 2-кл."); } }
-            if req.f1 > 0 { if let Some(x) = pick("рамка 1") { push_item(&mut bom, x, req.f1, "Рамка 1 пост"); } }
-            if req.f2 > 0 { if let Some(x) = pick("рамка 2") { push_item(&mut bom, x, req.f2, "Рамка 2 поста"); } }
+            if req.sock > 0 { if let Some(x) = pick(&["розетк"]) { push_item(&mut bom, x, req.sock, "Розетки 16А"); } }
+            if req.sock_usb > 0 { if let Some(x) = pick(&["usb", "type-c"]) { push_item(&mut bom, x, req.sock_usb, "Розетки USB / Type-C"); } }
+            if req.sw1 > 0 { if let Some(x) = pick(&["выключатель 1", "1-кл"]) { push_item(&mut bom, x, req.sw1, "Выкл. 1-кл."); } else if let Some(x) = pick(&["выключатель"]) { push_item(&mut bom, x, req.sw1, "Выкл. 1-кл."); } }
+            if req.sw2 > 0 { if let Some(x) = pick(&["2-кл", "двухкл"]) { push_item(&mut bom, x, req.sw2, "Выкл. 2-кл."); } }
+            if req.sw_pass > 0 { if let Some(x) = pick(&["переключател", "проходн"]) { push_item(&mut bom, x, req.sw_pass, "Переключатель проходной"); } }
+            if req.dim > 0 { if let Some(x) = pick(&["диммер", "светорегул"]) { push_item(&mut bom, x, req.dim, "Диммер / светорегулятор"); } }
+            if req.therm > 0 { if let Some(x) = pick(&["терморегул"]) { push_item(&mut bom, x, req.therm, "Терморегулятор тёплого пола"); } }
+            if req.f1 > 0 { if let Some(x) = pick(&["рамка 1", "1-пост", "1 пост"]) { push_item(&mut bom, x, req.f1, "Рамка 1 пост"); } }
+            if req.f2 > 0 { if let Some(x) = pick(&["рамка 2", "2-пост", "2 поста"]) { push_item(&mut bom, x, req.f2, "Рамка 2 поста"); } }
+            if req.f3 > 0 { if let Some(x) = pick(&["рамка 3", "3-пост", "3 поста"]) { push_item(&mut bom, x, req.f3, "Рамка 3 поста"); } }
+            if req.f4 > 0 { if let Some(x) = pick(&["рамка 4", "4-пост", "4 поста"]) { push_item(&mut bom, x, req.f4, "Рамка 4 поста"); } }
             if !bom.is_empty() {
                 kits.push(finalize_kit(
                     format!("eui_{b}"), b, "eui",
                     format!("{} · Комплект ЭУИ", crate::meta::brand_name(b)),
-                    format!("Цвет: {}", req.color), bom, Vec::new(), None,
+                    format!("{} · цвет: {}", if is_out { "Накладной" } else { "Скрытый" }, req.color),
+                    bom, Vec::new(), None,
                 ));
             }
         }

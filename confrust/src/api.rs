@@ -1,5 +1,8 @@
 use crate::catalog::Catalog;
-use crate::meta::{ru_aggregators_json, ru_suppliers_json, BRANDS, FAMILIES};
+use crate::meta::{
+    param_labels_json, ru_aggregators_json, ru_suppliers_json, trip_help_json, BRANDS, FAMILIES,
+    RANGE_KEYS,
+};
 use crate::models::{BulkLookupRequest, ExportXlsxRequest, SearchParams};
 use crate::wizards::{board, cable_bus, calcs, drive, led_eui, meter_cab, sec_net, signals};
 use crate::xlsx::build_xlsx;
@@ -103,10 +106,14 @@ async fn meta(State(cat): State<AppState>) -> Json<Value> {
             "cats": cat.cats.len(),
             "acc": cat.acc.len(),
             "prof": cat.prof.len(),
+            "issues": cat.issues_count,
         },
         "brands": brands,
         "families": FAMILIES,
         "cats": cats,
+        "param_labels": param_labels_json(),
+        "range_keys": RANGE_KEYS,
+        "trip_help": trip_help_json(),
         "ru_suppliers": ru_suppliers_json(),
         "ru_aggregators": ru_aggregators_json(),
     }))
@@ -200,7 +207,7 @@ async fn wiz_meter(State(cat): State<AppState>, Json(req): Json<meter_cab::Meter
 
 async fn wiz_cabinet(State(cat): State<AppState>, Json(req): Json<meter_cab::CabinetReq>) -> Json<Value> {
     let t0 = Instant::now();
-    Json(json!({"kits": meter_cab::calc_cabinet(&cat, &req), "took_us": t0.elapsed().as_micros()}))
+    timed(t0, meter_cab::calc_cabinet(&cat, &req))
 }
 
 async fn wiz_calcs(Json(req): Json<calcs::CalcsReq>) -> Json<Value> {

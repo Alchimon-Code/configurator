@@ -257,10 +257,44 @@ mod tests {
             page: 1,
             limit: 10,
             filters: String::new(),
+            ranges: String::new(),
+            used_acc: String::new(),
         });
         assert!(res.total >= 1);
         assert_eq!(res.items[0].s, "6ES7214-1AG40-0XB0");
         assert!(res.items[0].p.is_some());
+
+        // Lookalike Cyrillic search: "С16 3Р" -> matches "C16 3P"
+        let res_la = cat.search(&models::SearchParams {
+            q: "С16 3Р".into(),
+            cat: "mcb".into(),
+            brand: String::new(),
+            series: String::new(),
+            only_priced: false,
+            hide_gone: false,
+            issues_only: false,
+            sort: "cur_asc".into(),
+            page: 1,
+            limit: 10,
+            filters: String::new(),
+            ranges: r#"{"cur":{"lo":16,"hi":16}}"#.into(),
+            used_acc: String::new(),
+        });
+        assert!(res_la.total > 5, "lookalike mcb C16 3P should match >5 items, got {}", res_la.total);
+        assert!(!res_la.facets.params.is_empty());
+
+        // Interactive accessory profile & rules check
+        let with_prof = cat.items.iter().find(|x| x.k.as_ref().map(|pk| cat.prof.contains_key(pk)).unwrap_or(false)).expect("item with profile");
+        let det = cat.item_detail(&with_prof.b, &with_prof.s).expect("detail ok");
+        assert!(det.prof_raw.is_some());
+        assert!(!det.prof_acc.is_empty());
+
+        // Provento cp_groups check
+        let with_cp = cat.items.iter().find(|x| !x.cp.is_empty());
+        if let Some(cp_it) = with_cp {
+            let det_cp = cat.item_detail(&cp_it.b, &cp_it.s).expect("cp detail ok");
+            assert!(!det_cp.cp_groups.is_empty());
+        }
     }
 
     #[test]
@@ -269,7 +303,7 @@ mod tests {
         let sig = wizards::signals::calc_signals(
             &cat,
             &wizards::signals::SignalsReq {
-                di: 60, d_o: 0, ai: 0, ait: 0, ao: 0, fdi: 0, res: 0,
+                di: 60, d_o: 16, ai: 8, ait: 4, ao: 2, fdi: 2, res: 20,
                 out: "trans".into(), max16: false, onboard: true,
                 owen_arch: "eth".into(), regul_mode: "r500".into(),
                 si_mode: "s1200".into(), red: false, paz: false,
@@ -279,27 +313,86 @@ mod tests {
         let si = sig.kits.iter().find(|k| k.id == "siemens").expect("siemens kit");
         assert!(si.bom.iter().any(|r| r.s.starts_with("6ES7214")));
         assert!(si.bom.iter().any(|r| r.s.starts_with("6ES7221")));
+        let owen = sig.kits.iter().find(|k| k.id == "owen").expect("owen kit");
+        assert!(owen.sum > 0.0 && owen.prov.is_some());
+
+        let oplc = wizards::signals::calc_owen_plc(
+            &cat,
+            &wizards::signals::OwenPlcReq {
+                kind: "all".into(), env: "all".into(), pwr: "all".into(),
+                scr: "all".into(), out: "all".into(),
+                di: 20, d_o: 8, ai: 2, ao: 0, fdi: 0,
+                eth: true, rs485: true, rs2: false, web: false,
+                expand: true, add_psu: true, add_pm: true,
+            },
+        );
+        assert!(!oplc.is_empty(), "owen_plc should return matches with auto-expansion");
 
         let drv = wizards::drive::calc_drive(
             &cat,
             &wizards::drive::DriveReq {
                 kw: 4.0, phs: "3Ф 380В".into(), duty: "norm".into(),
-                mode: "vfd".into(), add_cb: true, add_motor: false,
+                mode: "vfd".into(), coil: "230".into(), rpm: 1500,
+                add_cb: true, add_motor: false,
             },
         );
         assert!(drv.kits.iter().any(|k| k.brand == "si"));
         assert!(drv.kits.iter().any(|k| k.brand == "dl"));
 
+        let cab = wizards::meter_cab::calc_cabinet(
+            &cat,
+            &wizards::meter_cab::CabinetReq {
+                src: "fill".into(), h: 600.0, w: 400.0, d: 200.0,
+                mod18: 36, plc_mods: 8, drives: 1, mccb: 1, spare: 25,
+                tol: "any".into(), mat: "all".into(), ip: "all".into(), brand: String::new(),
+            },
+        );
+        assert!(cab.rec_h >= 600.0 && cab.est_mods > 50);
+
+        let bus = wizards::cable_bus::calc_busbar(
+            &cat,
+            &wizards::cable_bus::BusbarReq {
+                cur: 630.0, mat: "both".into(), strips: 1, len: 3.0,
+                kind: "ac".into(), orient: "edge".into(), paint: "painted".into(),
+                temp: 35.0, phases: 4, ik_ka: 25.0,
+            },
+        );
+        assert_eq!(bus.options.len(), 2);
+        assert!(bus.s_therm_cu_mm2 > 100.0);
+
+        let cab_ctrl = wizards::cable_bus::calc_cable(
+            &cat,
+            &wizards::cable_bus::CableReq {
+                purpose: "rs485".into(), mode: "kw".into(), phs: "3p".into(), kw: 1.0,
+                amp: 1.0, u: 24.0, cosphi: 0.9, len: 120.0, du_max: 3.0, mat: "cu".into(),
+                lay: "air".into(), temp: 25.0, grp: 1, fire: "ls".into(), armor: false,
+                flex: false, ctrl_cores: 4, ctrl_s: 0.75, screen: true,
+            },
+        );
+        assert!(cab_ctrl.mark.contains("КИПэВ"));
+
         let eui = wizards::led_eui::calc_eui(
             &cat,
             &wizards::led_eui::EuiReq {
-                tab: "led".into(), sock: 12, sw1: 4, sw2: 2, f1: 6, f2: 4,
+                tab: "led".into(), mount: "in".into(),
+                sock: 12, sock_usb: 0, sw1: 4, sw2: 2, sw_pass: 0, dim: 0, therm: 0,
+                f1: 6, f2: 4, f3: 0, f4: 0,
                 color: "white".into(), led_len: 15.0, led_wpm: 14.4,
                 led_v: 24, led_res: 25.0, psu_type: "din".into(), led_dim: "none".into(),
             },
         );
         let mw = eui.kits.iter().find(|k| k.brand == "mw").expect("mw kit");
         assert!(mw.bom.iter().any(|r| r.s == "NDR-480-24"));
+
+        let sec = wizards::sec_net::calc_sec(
+            &cat,
+            &wizards::sec_net::SecReq {
+                smoke: 40, mcp: 4, os_zones: 8, doors: 4, turnstiles: 1,
+                sounders: 6, pwr_v: 24, add_cable: true,
+            },
+        );
+        assert_eq!(sec.pwr_v, 24);
+        assert!(sec.kits.len() >= 2);
 
         let net = wizards::sec_net::calc_net(
             &cat,
@@ -312,6 +405,16 @@ mod tests {
             },
         );
         assert!(net[0].bom.iter().any(|r| r.s == "HDR-60-24"));
+
+        let c_out = wizards::calcs::calc_engineering(&wizards::calcs::CalcsReq {
+            p_mode: "kw_to_i".into(), p_phs: "3p".into(), kw: 15.0, amp: 32.0,
+            u: 400.0, cos: 0.85, eta: 0.92, du_phs: "3p".into(), du_mat: "cu".into(),
+            du_i: 32.0, du_u: 400.0, len: 50.0, s: 6.0, uk_kw: 100.0, cos2: 0.95,
+            h: 1800.0, w: 800.0, d: 500.0, cab_mount: "free".into(), p_loss: 350.0,
+            dt: 10.0, kva: 630.0, uk_pct: 4.5, sc_len: 50.0, sc_s: 50.0, sc_mat: "cu".into(),
+            cab_n: 4.0, d_cab: 12.0, d_pipe: 40.0, tray_w: 200.0, tray_h: 50.0,
+        });
+        assert!(c_out.rec_cb_a >= 25 && c_out.ukrm_std_kvar >= 25 && c_out.rec_icu_ka >= 6);
 
         let xbytes = xlsx::build_xlsx(&models::ExportXlsxRequest {
             title: "Test".into(),

@@ -217,6 +217,12 @@ pub struct SearchParams {
     /// JSON-объект фильтров параметров {"poles":"3P","cur":"16"}
     #[serde(default)]
     pub filters: String,
+    /// JSON-объект числовых диапазонов {"cur":{"lo":16,"hi":100}}
+    #[serde(default)]
+    pub ranges: String,
+    /// Фильтр аппаратов, совместимых с аксессуаром "brand:sku"
+    #[serde(default)]
+    pub used_acc: String,
 }
 
 fn default_sort() -> String {
@@ -227,6 +233,21 @@ fn default_page() -> usize {
 }
 fn default_limit() -> usize {
     40
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RangeFilter {
+    #[serde(default)]
+    pub lo: Option<f64>,
+    #[serde(default)]
+    pub hi: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AccessoryWithUsage {
+    #[serde(flatten)]
+    pub acc: Accessory,
+    pub used_count: usize,
 }
 
 #[derive(Debug, Serialize)]
@@ -258,12 +279,41 @@ pub struct SearchResponse {
     pub limit: usize,
     pub took_us: u128,
     pub facets: SearchFacets,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub acc_hits: Vec<AccessoryWithUsage>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct SpecPair {
     pub k: String,
     pub v: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ItemBrief {
+    pub id: usize,
+    pub b: String,
+    pub c: String,
+    pub s: String,
+    pub n: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub p: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub st: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CpItemResolved {
+    pub s: String,
+    pub n: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub item: Option<ItemBrief>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CpGroupResolved {
+    pub r: String,
+    pub items: Vec<CpItemResolved>,
 }
 
 #[derive(Debug, Serialize)]
@@ -290,6 +340,13 @@ pub struct ItemDetailResponse {
     pub specs_src: String,
     pub prof_sections: Vec<ProfSection>,
     pub prof_notes: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prof_raw: Option<Value>,
+    pub prof_acc: HashMap<String, Accessory>,
+    pub cp_groups: Vec<CpGroupResolved>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub used_as_acc_key: Option<String>,
+    pub used_in_count: usize,
     pub replacements: Vec<RepResolved>,
     pub contact: Option<Value>,
     pub ru_supplier: Option<Value>,
@@ -309,6 +366,8 @@ pub struct BulkLookupRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub item: Option<Item>,
     pub candidates: usize,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub alternatives: Vec<Item>,
 }
 
 #[derive(Debug, Serialize)]

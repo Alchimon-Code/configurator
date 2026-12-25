@@ -89,6 +89,15 @@ pub fn brand_name(id: &str) -> &str {
     brand_info(id).map(|b| b.name).unwrap_or(id)
 }
 
+pub const RANGE_KEYS: &[&str] = &["cur", "kw", "leak", "h", "w", "d"];
+
+pub const ALL_PARAM_KEYS: &[&str] = &[
+    "series", "group", "cur", "poles", "icu", "trip", "curve", "leak", "type", "coil", "range",
+    "cnt", "kind", "frame", "mount", "mak", "ip", "ik", "color", "material", "door", "h", "w",
+    "d", "env", "bus", "pwr", "io_type", "ch", "di", "do", "out_t", "ai", "ao", "scr", "kw",
+    "phs", "rpm", "cores", "cs", "fire", "bolt", "rmin", "rmax", "watts",
+];
+
 pub fn param_label(k: &str) -> &'static str {
     match k {
         "series" => "Серия",
@@ -105,10 +114,13 @@ pub fn param_label(k: &str) -> &'static str {
         "cnt" => "Контакты",
         "kind" => "Вид реле",
         "frame" => "Габарит",
+        "mount" => "Монтаж",
+        "mak" => "Исполнение",
         "ip" => "Степень защиты",
         "ik" => "Ударостойкость IK",
         "color" => "Цвет",
         "material" => "Материал",
+        "door" => "Дверь",
         "h" => "Высота, мм",
         "w" => "Ширина, мм",
         "d" => "Глубина, мм",
@@ -119,8 +131,10 @@ pub fn param_label(k: &str) -> &'static str {
         "ch" => "Каналов",
         "di" => "DI",
         "do" => "DO",
+        "out_t" => "Тип выхода",
         "ai" => "AI",
         "ao" => "AO",
+        "scr" => "Дисплей",
         "kw" => "Мощность, кВт",
         "phs" => "Сеть питания",
         "rpm" => "Обороты",
@@ -128,8 +142,72 @@ pub fn param_label(k: &str) -> &'static str {
         "cs" => "Сечение, мм²",
         "fire" => "Пожарная защита",
         "bolt" => "Отверстие / болт",
+        "rmin" => "Уставка мин., А",
+        "rmax" => "Уставка макс., А",
+        "watts" => "Мощность, Вт",
         _ => "Параметр",
     }
+}
+
+pub fn param_labels_json() -> Value {
+    let mut map = serde_json::Map::new();
+    for &k in ALL_PARAM_KEYS {
+        map.insert(k.to_string(), json!(param_label(k)));
+    }
+    Value::Object(map)
+}
+
+pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
+    match cat {
+        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "x_frame" | "x_panel" | "x_door" => {
+            &["h", "w", "d", "ip", "material", "door", "color", "ik", "mount", "group"]
+        }
+        "mccb" | "acb" | "k_power" => {
+            &["cur", "poles", "icu", "trip", "frame", "mount", "mak", "group"]
+        }
+        "mcb" | "avdt" | "uzo" | "sd_break" | "sd_uzo" | "k_din" | "i_modul" | "wk_mod"
+        | "se_mod" | "surge" => {
+            &["poles", "cur", "curve", "icu", "leak", "type", "group"]
+        }
+        "vn" | "km" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
+            &["cur", "poles", "coil", "mount", "mak", "group"]
+        }
+        "relay" | "sh_rel" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" => {
+            &["kind", "cur", "coil", "cnt", "range", "poles", "group"]
+        }
+        "o_plc" | "o_pr" | "o_io" | "o_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
+        | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
+        | "o_kip" | "o_comm" | "m_kip" | "o_term" | "o_sens" | "el_kip" | "rs_kip" => {
+            &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr"]
+        }
+        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "si_drv" | "dl_drv"
+        | "m_motor" | "l_motor" => {
+            &["kw", "phs", "cur", "rpm", "ip", "group"]
+        }
+        "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "u_box" | "i_cable"
+        | "i_mount" | "dk_wire" => {
+            &["group", "cores", "cs", "fire", "material", "bolt", "w", "h", "d", "ip"]
+        }
+        _ => &[
+            "group", "poles", "cur", "curve", "icu", "trip", "frame", "leak", "type", "coil",
+            "kw", "phs", "ip", "h", "w", "d", "material", "color", "env", "bus", "pwr", "cores",
+            "cs", "fire",
+        ],
+    }
+}
+
+pub fn trip_help_json() -> Value {
+    json!({
+        "ТМ": "Термомагнитный расцепитель (тепловая защита от перегрузки + электромагнитная от КЗ)",
+        "TM": "Термомагнитный расцепитель (фиксированная или регулируемая тепловая уставка)",
+        "TMD": "Термомагнитный с регулируемым тепловым и фиксированным магнитным расцепителем",
+        "МП": "Микропроцессорный (электронный) расцепитель с широкой регулировкой уставок L/S/I/G",
+        "ЭР": "Электронный расцепитель с точной настройкой времятоковой характеристики",
+        "М": "Электромагнитный расцепитель (только защита от КЗ, для цепей двигателей)",
+        "MA": "Магнитный расцепитель для защиты электродвигателей (совместно с тепловым реле)",
+        "Micrologic 2": "Электронный расцепитель с базовой защитой LSOI (перегрузка и КЗ)",
+        "Micrologic 5": "Электронный расцепитель с защитой LSI и измерением параметров сети"
+    })
 }
 
 pub fn ru_suppliers_json() -> Value {

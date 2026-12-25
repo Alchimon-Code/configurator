@@ -1,14 +1,15 @@
-use crate::meta::{brand_info, brand_name, param_label, ru_supplier_for};
+use crate::meta::{brand_info, brand_name, param_label, params_for_cat, ru_supplier_for};
 use crate::models::{
-    Accessory, BulkLookupResponse, BulkLookupRow, FacetCount, Item, ItemDetailResponse, OwenPlcDb,
-    ParamFacet, ProfSection, RawCore, RawSpecTable, RawSpecs, RepResolved, SearchFacets,
+    Accessory, AccessoryWithUsage, BulkLookupResponse, BulkLookupRow, CpGroupResolved,
+    CpItemResolved, FacetCount, Item, ItemBrief, ItemDetailResponse, OwenPlcDb, ParamFacet,
+    ProfSection, RangeFilter, RawCore, RawSpecTable, RawSpecs, RepResolved, SearchFacets,
     SearchParams, SearchResponse, SpecPair,
 };
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
 use flate2::read::GzDecoder;
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -37,7 +38,12 @@ pub struct Catalog {
     pub by_brand: HashMap<String, Vec<usize>>,
     pub by_bsku: HashMap<(String, String), usize>,
     pub by_sku_lower: HashMap<String, Vec<usize>>,
+    pub by_sku_norm: HashMap<String, Vec<usize>>,
     pub sku_dupes: HashMap<(String, String), usize>,
+    pub acc_usage: HashMap<String, HashSet<String>>,
+    pub acc_used_counts: HashMap<String, usize>,
+    pub issues_count: usize,
+    acc_index: Vec<(String, String, String)>,
     haystack: Vec<String>,
     sku_lc: Vec<String>,
     pub load_ms: u128,
@@ -97,6 +103,34 @@ fn unpack_flags(raw: Vec<(String, Value)>, fmsgs: &[String]) -> Vec<(String, Str
 
 pub fn norm_ru(s: &str) -> String {
     s.to_lowercase().replace('ё', "е")
+}
+
+/// Нормализация с приведением визуально похожих кириллических букв к латинице
+/// (например: «С16 3Р» == «C16 3P», «АК-50» == «AK-50»).
+pub fn norm_lookalike(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        for lc in c.to_lowercase() {
+            let mapped = match lc {
+                'а' => 'a',
+                'в' => 'b',
+                'е' | 'ё' => 'e',
+                'к' => 'k',
+                'м' => 'm',
+                'н' => 'h',
+                'о' => 'o',
+                'р' => 'p',
+                'с' => 'c',
+                'т' => 't',
+                'х' => 'x',
+                'у' => 'y',
+                '×' => 'x',
+                other => other,
+            };
+            out.push(mapped);
+        }
+    }
+    out
 }
 
 #[allow(dead_code)]
@@ -223,12 +257,15 @@ impl Catalog {
         let mut by_brand: HashMap<String, Vec<usize>> = HashMap::new();
         let mut by_bsku: HashMap<(String, String), usize> = HashMap::with_capacity(n_items);
         let mut by_sku_lower: HashMap<String, Vec<usize>> = HashMap::with_capacity(n_items);
+        let mut by_sku_norm: HashMap<String, Vec<usize>> = HashMap::with_capacity(n_items);
         let mut sku_dupes: HashMap<(String, String), usize> = HashMap::new();
         let mut cat_counts: HashMap<String, usize> = HashMap::new();
         let mut brand_counts: HashMap<String, usize> = HashMap::new();
+        let mut prof_item_counts: HashMap<String, usize> = HashMap::new();
         let mut haystack = Vec::with_capacity(n_items);
         let mut sku_lc = Vec::with_capacity(n_items);
         let mut priced_count = 0usize;
+        let mut issues_count = 0usize;
 
         for (id, ri) in raw.items.into_iter().enumerate() {
             if ri.p.is_some() {
@@ -237,8 +274,67 @@ impl Catalog {
             let u = unpack_url(ri.u, &raw.urls);
             let f = unpack_flags(ri.f, &raw.fmsgs);
             let b_str = brand_name(&ri.b);
-            let hay = norm_ru(&format!("{} {} {} {}", ri.s, ri.n, b_str, ri.d.as_deref().unwrap_or("")));
-            let slc = norm_ru(&ri.s);
+            let c_str = cat_names.get(&ri.c).map(|s| s.as_str()).unwrap_or("");
+            let is_inf = ri.inf.as_ref().map(|v| match v {
+                Value::Bool(b) => *b,
+                Value::Number(n) => n.as_f64().unwrap_or(0.0) != 0.0,
+                Value::String(s) => !s.is_empty() && s != "0" && s != "false",
+                _ => false,
+            }).unwrap_or(false);
+            if is_inf || f.iter().any(|(lvl, _)| lvl != "info") {
+                issues_count += 1;
+            }
+            if let Some(pk) = &ri.k {
+                *prof_item_counts.entry(pk.clone()).or_insert(0) += 1;
+            }
+
+            let mut attr_extra = String::new();
+            let get_a = |k: &str| ri.a.get(k).and_then(|v| match v {
+                Value::String(s) => Some(s.clone()),
+                Value::Number(n) => Some(n.to_string()),
+                _ => None,
+            });
+            for k in ["series", "group", "poles", "trip", "coil", "frame", "icu", "ip", "color", "material", "mount", "kind", "cnt", "mak", "type", "door", "env", "bus"] {
+                if let Some(v) = get_a(k) {
+                    attr_extra.push(' ');
+                    attr_extra.push_str(&v);
+                }
+            }
+            if let Some(cur) = get_a("cur") {
+                attr_extra.push(' ');
+                attr_extra.push_str(&cur);
+                attr_extra.push('a');
+                if let Some(crv) = get_a("curve") {
+                    attr_extra.push(' ');
+                    attr_extra.push_str(&crv);
+                    attr_extra.push_str(&cur);
+                }
+            }
+            if let Some(leak) = get_a("leak") {
+                attr_extra.push(' ');
+                attr_extra.push_str(&leak);
+                attr_extra.push_str("ma");
+            }
+            if let (Some(w), Some(h)) = (get_a("w"), get_a("h")) {
+                if let Some(d) = get_a("d") {
+                    attr_extra.push_str(&format!(" {w}x{h}x{d} {h}x{w}x{d}"));
+                } else {
+                    attr_extra.push_str(&format!(" {h}x{w} {w}x{h}"));
+                }
+            }
+
+            let hay = norm_lookalike(&format!(
+                "{} {} {} {} {} {} {}",
+                ri.s,
+                ri.n,
+                b_str,
+                c_str,
+                ri.d.as_deref().unwrap_or(""),
+                ri.pr.as_deref().unwrap_or(""),
+                attr_extra
+            ));
+            let slc = norm_lookalike(&ri.s);
+            let slc_raw = norm_ru(&ri.s);
 
             by_cat.entry(ri.c.clone()).or_default().push(id);
             by_brand.entry(ri.b.clone()).or_default().push(id);
@@ -246,7 +342,8 @@ impl Catalog {
             *brand_counts.entry(ri.b.clone()).or_insert(0) += 1;
             *sku_dupes.entry((ri.b.clone(), ri.s.clone())).or_insert(0) += 1;
             by_bsku.entry((ri.b.clone(), ri.s.clone())).or_insert(id);
-            by_sku_lower.entry(slc.clone()).or_default().push(id);
+            by_sku_lower.entry(slc_raw).or_default().push(id);
+            by_sku_norm.entry(slc.clone()).or_default().push(id);
 
             haystack.push(hay);
             sku_lc.push(slc);
@@ -271,17 +368,49 @@ impl Catalog {
                     Value::String(s) => !s.is_empty() && s != "0" && s != "false",
                     _ => false,
                 }).unwrap_or(false),
-                inf: ri.inf.as_ref().map(|v| match v {
-                    Value::Bool(b) => *b,
-                    Value::Number(n) => n.as_f64().unwrap_or(0.0) != 0.0,
-                    Value::String(s) => !s.is_empty() && s != "0" && s != "false",
-                    _ => false,
-                }).unwrap_or(false),
+                inf: is_inf,
                 rep: ri.rep,
                 cp: ri.cp,
                 d: ri.d,
                 pr: ri.pr,
             });
+        }
+
+        // Индекс использования аксессуаров (prof -> acc keys)
+        let mut acc_usage: HashMap<String, HashSet<String>> = HashMap::new();
+        for (pk, pv) in &raw.prof {
+            if let Some(secs) = pv.get("s").and_then(|v| v.as_array()) {
+                for sec in secs {
+                    if let Some(pair) = sec.as_array() {
+                        if pair.len() == 2 {
+                            if let Some(arr) = pair[1].as_array() {
+                                for k_val in arr {
+                                    if let Some(ak) = k_val.as_str() {
+                                        acc_usage
+                                            .entry(ak.to_string())
+                                            .or_default()
+                                            .insert(pk.clone());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut acc_used_counts: HashMap<String, usize> = HashMap::with_capacity(acc_usage.len());
+        for (ak, pset) in &acc_usage {
+            let cnt: usize = pset
+                .iter()
+                .map(|pk| prof_item_counts.get(pk).copied().unwrap_or(0))
+                .sum();
+            acc_used_counts.insert(ak.clone(), cnt);
+        }
+
+        let mut acc_index: Vec<(String, String, String)> = Vec::with_capacity(acc.len());
+        for (key, a) in &acc {
+            let hay = norm_lookalike(&format!("{} {} {}", a.s, a.n, brand_name(&a.b)));
+            acc_index.push((key.clone(), norm_lookalike(&a.s), hay));
         }
 
         let version = raw
@@ -312,7 +441,12 @@ impl Catalog {
             by_brand,
             by_bsku,
             by_sku_lower,
+            by_sku_norm,
             sku_dupes,
+            acc_usage,
+            acc_used_counts,
+            issues_count,
+            acc_index,
             haystack,
             sku_lc,
             load_ms: t0.elapsed().as_millis(),
@@ -332,7 +466,7 @@ impl Catalog {
 
     pub fn search(&self, p: &SearchParams) -> SearchResponse {
         let t0 = Instant::now();
-        let q_norm = norm_ru(p.q.trim());
+        let q_norm = norm_lookalike(p.q.trim());
         let tokens: Vec<&str> = q_norm.split_whitespace().filter(|t| !t.is_empty()).collect();
         let limit = p.limit.clamp(1, 200);
         let page = p.page.max(1);
@@ -343,8 +477,31 @@ impl Catalog {
             serde_json::from_str(&p.filters).unwrap_or_default()
         };
 
+        let ranges: HashMap<String, RangeFilter> = if p.ranges.trim().is_empty() {
+            HashMap::new()
+        } else {
+            serde_json::from_str(&p.ranges).unwrap_or_default()
+        };
+
+        let used_pset = if !p.used_acc.trim().is_empty() {
+            self.acc_usage.get(p.used_acc.trim())
+        } else {
+            None
+        };
+
         // Pick smallest candidate slice
-        let pool: Vec<usize> = if !p.cat.is_empty() && p.cat != "all" {
+        let pool: Vec<usize> = if !p.used_acc.trim().is_empty() {
+            if let Some(pset) = used_pset {
+                self.items
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, it)| it.k.as_ref().map(|k| pset.contains(k)).unwrap_or(false))
+                    .map(|(i, _)| i)
+                    .collect()
+            } else {
+                Vec::new()
+            }
+        } else if !p.cat.is_empty() && p.cat != "all" {
             self.cat_slice(&p.cat).to_vec()
         } else if !p.brand.is_empty() {
             self.by_brand.get(&p.brand).cloned().unwrap_or_default()
@@ -355,16 +512,13 @@ impl Catalog {
         let mut brand_facets: HashMap<&str, usize> = HashMap::new();
         let mut series_facets: HashMap<String, usize> = HashMap::new();
         let mut param_facets: HashMap<&'static str, HashMap<String, usize>> = HashMap::new();
-        let facet_keys = [
-            "group", "poles", "cur", "curve", "icu", "leak", "ip", "pwr", "kw", "phs", "env",
-            "bus",
-        ];
+        let facet_keys = params_for_cat(&p.cat);
 
         // Scored matches: (rank, idx)
         let mut hits: Vec<(u8, usize)> = Vec::new();
         for idx in pool {
             let it = &self.items[idx];
-            if p.issues_only && it.f.is_empty() {
+            if p.issues_only && !it.inf && it.f.is_empty() {
                 continue;
             }
             if p.hide_gone {
@@ -388,9 +542,7 @@ impl Catalog {
                 let slc = &self.sku_lc[idx];
                 if slc == &q_norm {
                     rank = 0;
-                } else if slc.starts_with(&q_norm) {
-                    rank = 1;
-                } else if slc.contains(&q_norm) {
+                } else if slc.starts_with(&q_norm) || slc.contains(&q_norm) {
                     rank = 1;
                 }
             }
@@ -410,7 +562,7 @@ impl Catalog {
                 continue;
             }
 
-            // Param filters
+            // Param exact filters
             let mut ok_params = true;
             for (fk, fv) in &filters {
                 if fv.is_empty() {
@@ -425,9 +577,36 @@ impl Catalog {
                 continue;
             }
 
+            // Numeric range filters
+            let mut ok_ranges = true;
+            for (rk, rv) in &ranges {
+                if rv.lo.is_none() && rv.hi.is_none() {
+                    continue;
+                }
+                let Some(num) = it.attr_f64(rk) else {
+                    ok_ranges = false;
+                    break;
+                };
+                if let Some(lo) = rv.lo {
+                    if num < lo {
+                        ok_ranges = false;
+                        break;
+                    }
+                }
+                if let Some(hi) = rv.hi {
+                    if num > hi {
+                        ok_ranges = false;
+                        break;
+                    }
+                }
+            }
+            if !ok_ranges {
+                continue;
+            }
+
             // Gather param facets from matching subset (cap work when viewing all 310k)
-            if !p.cat.is_empty() || !p.brand.is_empty() || hits.len() < 4000 {
-                for &fk in &facet_keys {
+            if (!p.cat.is_empty() && p.cat != "all") || !p.brand.is_empty() || !tokens.is_empty() || hits.len() < 4000 {
+                for &fk in facet_keys {
                     if let Some(v) = it.attr_str(fk) {
                         if !v.is_empty() {
                             *param_facets
@@ -455,6 +634,17 @@ impl Catalog {
                 let pb = self.items[b.1].p.unwrap_or(-1.0);
                 pb.total_cmp(&pa)
             }),
+            "cur_asc" => hits.sort_by(|a, b| {
+                let ca = self.items[a.1].attr_f64("cur").unwrap_or(f64::MAX);
+                let cb = self.items[b.1].attr_f64("cur").unwrap_or(f64::MAX);
+                ca.total_cmp(&cb)
+            }),
+            "cur_desc" => hits.sort_by(|a, b| {
+                let ca = self.items[a.1].attr_f64("cur").unwrap_or(-1.0);
+                let cb = self.items[b.1].attr_f64("cur").unwrap_or(-1.0);
+                cb.total_cmp(&ca)
+            }),
+            "sku" => hits.sort_by(|a, b| self.items[a.1].s.cmp(&self.items[b.1].s)),
             "name" => hits.sort_by(|a, b| self.items[a.1].n.cmp(&self.items[b.1].n)),
             _ => {
                 if !tokens.is_empty() {
@@ -487,12 +677,12 @@ impl Catalog {
             .map(|(k, c)| FacetCount { value: k, count: c })
             .collect();
         series.sort_by(|a, b| b.count.cmp(&a.count));
-        series.truncate(24);
+        series.truncate(80);
 
         let mut params: Vec<ParamFacet> = Vec::new();
-        for &fk in &facet_keys {
+        for &fk in facet_keys {
             if let Some(map) = param_facets.remove(fk) {
-                if map.len() < 2 {
+                if map.len() < 2 && !filters.contains_key(fk) && !ranges.contains_key(fk) {
                     continue;
                 }
                 let mut vals: Vec<FacetCount> = map
@@ -507,12 +697,41 @@ impl Catalog {
                         _ => b.count.cmp(&a.count),
                     }
                 });
-                vals.truncate(28);
+                vals.truncate(120);
                 params.push(ParamFacet {
                     key: fk.to_string(),
                     label: param_label(fk).to_string(),
                     values: vals,
                 });
+            }
+        }
+
+        // Accessory search hits when searching globally
+        let mut acc_hits = Vec::new();
+        if !tokens.is_empty() && (p.cat.is_empty() || p.cat == "all") && p.used_acc.trim().is_empty() {
+            let mut ah: Vec<(u8, &str)> = Vec::new();
+            for (ak, asku, ahay) in &self.acc_index {
+                if !p.brand.is_empty() {
+                    if let Some(acc) = self.acc.get(ak) {
+                        if acc.b != p.brand {
+                            continue;
+                        }
+                    }
+                }
+                if tokens.iter().all(|t| ahay.contains(t)) {
+                    let r = if asku == &q_norm { 0 } else if asku.contains(&q_norm) { 1 } else { 2 };
+                    ah.push((r, ak.as_str()));
+                }
+            }
+            ah.sort_by_key(|(r, k)| (*r, *k));
+            for (_, ak) in ah.into_iter().take(30) {
+                if let Some(acc) = self.acc.get(ak) {
+                    let used_count = self.acc_used_counts.get(ak).copied().unwrap_or(0);
+                    acc_hits.push(AccessoryWithUsage {
+                        acc: acc.clone(),
+                        used_count,
+                    });
+                }
             }
         }
 
@@ -528,6 +747,7 @@ impl Catalog {
                 series,
                 params,
             },
+            acc_hits,
         }
     }
 
@@ -543,11 +763,14 @@ impl Catalog {
             _ => (Vec::new(), ""),
         };
 
-        // Accessories profile
+        // Accessories profile (both resolved sections & full interactive raw rules)
         let mut prof_sections = Vec::new();
         let mut prof_notes = Vec::new();
+        let mut prof_raw = None;
+        let mut prof_acc: HashMap<String, Accessory> = HashMap::new();
         if let Some(pk) = &item.k {
             if let Some(pv) = self.prof.get(pk) {
+                prof_raw = Some(pv.clone());
                 if let Some(secs) = pv.get("s").and_then(|v| v.as_array()) {
                     for sec in secs {
                         if let Some(pair) = sec.as_array() {
@@ -558,7 +781,11 @@ impl Catalog {
                                     .map(|arr| {
                                         arr.iter()
                                             .filter_map(|x| x.as_str())
-                                            .filter_map(|k| self.acc.get(k).cloned())
+                                            .filter_map(|k| {
+                                                let a = self.acc.get(k)?.clone();
+                                                prof_acc.entry(k.to_string()).or_insert_with(|| a.clone());
+                                                Some(a)
+                                            })
                                             .collect::<Vec<_>>()
                                     })
                                     .unwrap_or_default();
@@ -578,6 +805,40 @@ impl Catalog {
                 }
             }
         }
+
+        // Provento cross-compatibility groups (cp)
+        let mut cp_order: Vec<String> = Vec::new();
+        let mut cp_map: HashMap<String, Vec<CpItemResolved>> = HashMap::new();
+        for cref in &item.cp {
+            if !cp_map.contains_key(&cref.r) {
+                cp_order.push(cref.r.clone());
+            }
+            let brief = self.find_bs(brand, &cref.s).map(|x| ItemBrief {
+                id: x.id,
+                b: x.b.clone(),
+                c: x.c.clone(),
+                s: x.s.clone(),
+                n: x.n.clone(),
+                p: x.p,
+                st: x.st.clone(),
+            });
+            cp_map.entry(cref.r.clone()).or_default().push(CpItemResolved {
+                s: cref.s.clone(),
+                n: cref.n.clone(),
+                item: brief,
+            });
+        }
+        let cp_groups: Vec<CpGroupResolved> = cp_order
+            .into_iter()
+            .map(|r| CpGroupResolved {
+                items: cp_map.remove(&r).unwrap_or_default(),
+                r,
+            })
+            .collect();
+
+        let self_key = format!("{}:{}", item.b, item.s);
+        let used_in_count = self.acc_used_counts.get(&self_key).copied().unwrap_or(0);
+        let used_as_acc_key = if used_in_count > 0 { Some(self_key) } else { None };
 
         let replacements = item
             .rep
@@ -614,6 +875,11 @@ impl Catalog {
             specs_src: specs_src.to_string(),
             prof_sections,
             prof_notes,
+            prof_raw,
+            prof_acc,
+            cp_groups,
+            used_as_acc_key,
+            used_in_count,
             replacements,
             contact,
             ru_supplier: ru_supplier_for(brand),
@@ -669,25 +935,76 @@ impl Catalog {
                 }
             };
 
-            let ql = norm_ru(&query);
-            if let Some(ids) = self.by_sku_lower.get(&ql) {
+            let ql_raw = norm_ru(&query);
+            let ql_norm = norm_lookalike(&query);
+            let exact_ids = self
+                .by_sku_lower
+                .get(&ql_raw)
+                .or_else(|| self.by_sku_norm.get(&ql_norm));
+            if let Some(ids) = exact_ids {
                 matched += 1;
+                let alts: Vec<Item> = ids
+                    .iter()
+                    .skip(1)
+                    .take(5)
+                    .map(|&i| self.items[i].clone())
+                    .collect();
                 rows.push(BulkLookupRow {
                     query,
                     qty,
                     status: if ids.len() == 1 { "ok" } else { "multi" }.into(),
                     item: Some(self.items[ids[0]].clone()),
                     candidates: ids.len(),
+                    alternatives: alts,
                 });
             } else {
+                // Нечёткий поиск: сначала префикс/подстрока артикула, затем все токены в haystack
+                let mut cands: Vec<usize> = Vec::new();
+                if ql_norm.len() >= 3 {
+                    for (idx, slc) in self.sku_lc.iter().enumerate() {
+                        if slc.starts_with(&ql_norm) {
+                            cands.push(idx);
+                            if cands.len() >= 5 {
+                                break;
+                            }
+                        }
+                    }
+                    if cands.len() < 5 {
+                        let toks: Vec<&str> = ql_norm.split_whitespace().filter(|t| !t.is_empty()).collect();
+                        if !toks.is_empty() {
+                            for (idx, hay) in self.haystack.iter().enumerate() {
+                                if !cands.contains(&idx) && toks.iter().all(|t| hay.contains(t)) {
+                                    cands.push(idx);
+                                    if cands.len() >= 5 {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 missing += 1;
-                rows.push(BulkLookupRow {
-                    query,
-                    qty,
-                    status: "missing".into(),
-                    item: None,
-                    candidates: 0,
-                });
+                if !cands.is_empty() {
+                    let alternatives: Vec<Item> = cands.iter().map(|&i| self.items[i].clone()).collect();
+                    let n_alt = alternatives.len();
+                    rows.push(BulkLookupRow {
+                        query,
+                        qty,
+                        status: "fuzzy".into(),
+                        item: None,
+                        candidates: n_alt,
+                        alternatives,
+                    });
+                } else {
+                    rows.push(BulkLookupRow {
+                        query,
+                        qty,
+                        status: "missing".into(),
+                        item: None,
+                        candidates: 0,
+                        alternatives: Vec::new(),
+                    });
+                }
             }
         }
 

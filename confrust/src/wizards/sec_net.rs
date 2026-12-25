@@ -9,33 +9,42 @@ pub struct SecReq {
     pub smoke: u32,
     #[serde(default = "d4")]
     pub mcp: u32,
+    #[serde(default = "d8")]
+    pub os_zones: u32,
     #[serde(default = "d4")]
     pub doors: u32,
     #[serde(default = "d1")]
     pub turnstiles: u32,
     #[serde(default = "d6")]
     pub sounders: u32,
+    #[serde(default = "d12")]
+    pub pwr_v: u32,
     #[serde(default = "d_true")]
     pub add_cable: bool,
 }
 fn d40() -> u32 { 40 }
 fn d4() -> u32 { 4 }
+fn d8() -> u32 { 8 }
 fn d1() -> u32 { 1 }
 fn d6() -> u32 { 6 }
+fn d12() -> u32 { 12 }
 fn d_true() -> bool { true }
 
 #[derive(Debug, Serialize)]
 pub struct SecResp {
     pub akb_ah: f64,
     pub cable_m: u32,
+    pub pwr_v: u32,
     pub kits: Vec<Kit>,
 }
 
 pub fn calc_sec(cat: &Catalog, req: &SecReq) -> SecResp {
-    let i_standby = (req.smoke as f64) * 0.0005 + (req.doors as f64) * 0.15 + 0.25;
-    let i_alarm = i_standby + (req.sounders as f64) * 0.08 + 0.15;
-    let akb_ah = ((i_standby * 24.0 + i_alarm * 1.0) * 1.25).max(7.0);
-    let cable_m = ((req.smoke + req.mcp + req.sounders) * 8).max(50);
+    let pwr_v = if req.pwr_v == 24 { 24 } else { 12 };
+    let v_scale = if pwr_v == 24 { 0.5 } else { 1.0 };
+    let i_standby = ((req.smoke + req.os_zones) as f64) * 0.0006 + (req.doors as f64) * 0.15 * v_scale + 0.25 * v_scale;
+    let i_alarm = i_standby + (req.sounders as f64) * 0.08 * v_scale + 0.15 * v_scale;
+    let akb_ah = ((i_standby * 24.0 + i_alarm * 1.0) * 1.25).max(if pwr_v == 24 { 4.5 } else { 7.0 });
+    let cable_m = ((req.smoke + req.mcp + req.sounders + req.os_zones) * 8).max(50);
 
     let frls = cat.cat_slice("c_ctrl").iter().map(|&i| &cat.items[i])
         .find(|x| x.n.to_lowercase().contains("кпс") && x.n.to_lowercase().contains("frls"));
@@ -46,13 +55,25 @@ pub fn calc_sec(cat: &Catalog, req: &SecReq) -> SecResp {
         let p: Vec<&Item> = ["bl_orion", "bl_rip"].iter().flat_map(|c| cat.cat_slice(c).iter().map(|&i| &cat.items[i])).collect();
         let find = |kw: &str| p.iter().copied().find(|x| x.n.to_lowercase().contains(kw) || x.s.to_lowercase().contains(kw));
         let mut bom = Vec::new();
-        if let Some(x) = find("с2000-кдл") { push_item(&mut bom, x, (req.smoke + req.mcp).div_ceil(120).max(1), "Контроллер ДПЛС"); }
-        if req.smoke > 0 { if let Some(x) = find("дип-34а") { push_item(&mut bom, x, req.smoke, "Дымовые извещатели"); } }
-        if req.mcp > 0 { if let Some(x) = find("ипр 513") { push_item(&mut bom, x, req.mcp, "Ручные извещатели"); } }
+        if let Some(x) = find("с2000-кдл") { push_item(&mut bom, x, (req.smoke + req.mcp + req.os_zones).div_ceil(120).max(1), "Контроллер ДПЛС"); }
+        if req.smoke > 0 { if let Some(x) = find("дип-34а") { push_item(&mut bom, x, req.smoke, "Дымовые извещатели АПС"); } }
+        if req.mcp > 0 { if let Some(x) = find("ипр 513") { push_item(&mut bom, x, req.mcp, "Ручные извещатели ИПР"); } }
+        if req.os_zones > 0 {
+            if let Some(x) = find("с2000-4") { push_item(&mut bom, x, req.os_zones.div_ceil(4), "Прибор охранный (4 шлейфа ОС)"); }
+            if let Some(x) = find("с2000-смк").or_else(|| find("фотон")).or_else(|| find("ио 102")) {
+                push_item(&mut bom, x, req.os_zones, "Извещатели охранные ОС");
+            }
+        }
         if req.doors > 0 { if let Some(x) = find("с2000-2") { push_item(&mut bom, x, req.doors.div_ceil(2), "Контроллер СКУД (2 двери)"); } }
-        if let Some(x) = find("рип-12") { push_item(&mut bom, x, 1, "ИБП РИП-12"); }
+        if req.sounders > 0 {
+            if let Some(x) = find("оповещ").or_else(|| find("с2000-опз")).or_else(|| find("маяк")) {
+                push_item(&mut bom, x, req.sounders, "Оповещатели СОУЭ");
+            }
+        }
+        let rip_kw = if pwr_v == 24 { "рип-24" } else { "рип-12" };
+        if let Some(x) = find(rip_kw).or_else(|| find("рип-12")) { push_item(&mut bom, x, 1, format!("ИБП {pwr_v} В ({})", rip_kw.to_uppercase())); }
         if req.add_cable { if let Some(c) = frls { push_item(&mut bom, c, cable_m, "Кабель КПС FRLS"); } }
-        kits.push(finalize_kit("sec_bl", "bl", "sec", "НВП «Болид» (Орион)", format!("АКБ ≥ {akb_ah:.1} А·ч (СП 484)"), bom, vec!["Цены с НДС из прайса bolid.ru.".into()], None));
+        kits.push(finalize_kit("sec_bl", "bl", "sec", "НВП «Болид» (Орион)", format!("Питание {pwr_v} В · АКБ ≥ {akb_ah:.1} А·ч (СП 484)"), bom, vec!["Цены с НДС из прайса bolid.ru.".into()], None));
     }
     // 2. Рубеж
     {
@@ -60,11 +81,22 @@ pub fn calc_sec(cat: &Catalog, req: &SecReq) -> SecResp {
         let find = |kw: &str| p.iter().copied().find(|x| x.n.to_lowercase().contains(kw) || x.s.to_lowercase().contains(kw));
         let mut bom = Vec::new();
         if let Some(x) = find("рубеж-2оп") { push_item(&mut bom, x, 1, "ППКП R3-Рубеж-2ОП"); }
-        if req.smoke > 0 { if let Some(x) = find("ип 212") { push_item(&mut bom, x, req.smoke, "Дымовые извещатели"); } }
-        if req.mcp > 0 { if let Some(x) = find("ипр 513") { push_item(&mut bom, x, req.mcp, "Ручные извещатели"); } }
-        if let Some(x) = find("ивэпр") { push_item(&mut bom, x, 1, "ИБП ИВЭПР"); }
+        if req.smoke > 0 { if let Some(x) = find("ип 212") { push_item(&mut bom, x, req.smoke, "Дымовые извещатели АПС"); } }
+        if req.mcp > 0 { if let Some(x) = find("ипр 513") { push_item(&mut bom, x, req.mcp, "Ручные извещатели ИПР"); } }
+        if req.os_zones > 0 {
+            if let Some(x) = find("ам-1").or_else(|| find("ам-4")) {
+                push_item(&mut bom, x, req.os_zones.div_ceil(4).max(1), "Адресная метка ОС (АМ)");
+            }
+        }
+        if req.sounders > 0 {
+            if let Some(x) = find("оповещ").or_else(|| find("оп-")) {
+                push_item(&mut bom, x, req.sounders, "Оповещатели СОУЭ");
+            }
+        }
+        let iv_kw = if pwr_v == 24 { "ивэпр 24" } else { "ивэпр 12" };
+        if let Some(x) = find(iv_kw).or_else(|| find("ивэпр")) { push_item(&mut bom, x, 1, format!("ИБП ИВЭПР {pwr_v} В")); }
         if req.add_cable { if let Some(c) = frls { push_item(&mut bom, c, cable_m, "Кабель КПС FRLS"); } }
-        kits.push(finalize_kit("sec_rb", "rb", "sec", "Рубеж (R3 / Strazh)", format!("АКБ ≥ {akb_ah:.1} А·ч (СП 484)"), bom, vec!["РРЦ с НДС (products.rubezh.ru).".into()], None));
+        kits.push(finalize_kit("sec_rb", "rb", "sec", "Рубеж (R3 / Strazh)", format!("Питание {pwr_v} В · АКБ ≥ {akb_ah:.1} А·ч (СП 484)"), bom, vec!["РРЦ с НДС (products.rubezh.ru).".into()], None));
     }
     // 3. PERCo
     if req.doors > 0 || req.turnstiles > 0 {
@@ -78,7 +110,7 @@ pub fn calc_sec(cat: &Catalog, req: &SecReq) -> SecResp {
         }
         kits.push(finalize_kit("sec_pc", "pc", "sec", "PERCo (СКУД и турникеты)", format!("{} дверей · {} турн.", req.doors, req.turnstiles), bom, vec!["Цены с НДС perco.ru.".into()], None));
     }
-    SecResp { akb_ah: (akb_ah * 10.0).round() / 10.0, cable_m, kits }
+    SecResp { akb_ah: (akb_ah * 10.0).round() / 10.0, cable_m, pwr_v, kits }
 }
 
 #[derive(Debug, Deserialize)]
@@ -117,7 +149,6 @@ pub struct NetReq {
     pub tm_switch: String,
 }
 fn d_eth() -> String { "eth".into() }
-fn d8() -> u32 { 8 }
 fn d2() -> u32 { 2 }
 fn d16() -> u32 { 16 }
 fn d32() -> u32 { 32 }
@@ -144,13 +175,26 @@ pub fn calc_net(cat: &Catalog, req: &NetReq) -> Vec<Kit> {
         let p: Vec<&Item> = cat.cat_slice("es_tm").iter().map(|&i| &cat.items[i]).collect();
         let find = |kw: &str| p.iter().copied().find(|x| x.n.to_lowercase().contains(kw));
         let mut bom = Vec::new();
+        let proto_lbl = match req.proto.as_str() {
+            "61850" => "МЭК 61850",
+            "modbus" => "Modbus TCP",
+            _ => "МЭК 60870-5-104",
+        };
         if let Some(x) = find("энип-2") { push_item(&mut bom, x, req.feeders.max(1), "Преобразователь ЭНИП-2"); }
         if req.tm_di > 0 || req.tm_do > 0 {
             if let Some(x) = find("энмв-1") {
                 push_item(&mut bom, x, req.tm_di.max(req.tm_do * 2).div_ceil(16).max(1), "Модуль ТС/ТУ ЭНМВ-1");
             }
         }
-        if let Some(x) = find("энкс-3").or_else(|| find("энкм-3")) { push_item(&mut bom, x, 1, format!("УСПД МЭК {}", req.proto)); }
+        if req.proto == "modbus" {
+            if let Some(gw) = cat.cat_slice("mx_com").iter().map(|&i| &cat.items[i]).find(|x| format!("{} {}", x.n, x.s).to_lowercase().contains("mgate")) {
+                push_item(&mut bom, gw, 1, "Шлюз Modbus RTU → Modbus TCP");
+            } else if let Some(x) = find("энкс-3").or_else(|| find("энкм-3")) {
+                push_item(&mut bom, x, 1, format!("УСПД {proto_lbl}"));
+            }
+        } else if let Some(x) = find("энкс-3").or_else(|| find("энкм-3")) {
+            push_item(&mut bom, x, 1, format!("УСПД {proto_lbl}"));
+        }
         if req.add_enmi { if let Some(x) = find("энми") { push_item(&mut bom, x, 1, "Панельный индикатор ЭНМИ"); } }
         let sw_b = if req.tm_switch == "ky" { "ky" } else { "mx" };
         let sw_c = if sw_b == "ky" { "ky_eth" } else { "mx_eth" };
@@ -166,7 +210,7 @@ pub fn calc_net(cat: &Catalog, req: &NetReq) -> Vec<Kit> {
         return vec![finalize_kit(
             "tm_es", "es", "tm",
             format!("Энергосервис + {} (шкаф ТМ)", crate::meta::brand_name(sw_b)),
-            format!("{} фид. · {} DI / {} DO · МЭК {}", req.feeders, req.tm_di, req.tm_do, req.proto),
+            format!("{} фид. · {} DI / {} DO · {proto_lbl}", req.feeders, req.tm_di, req.tm_do),
             bom, vec!["Оборудование ИЦ «Энергосервис» (enip2.ru), цены по запросу.".into()], None,
         )];
     }
@@ -198,7 +242,7 @@ pub fn calc_net(cat: &Catalog, req: &NetReq) -> Vec<Kit> {
         if req.ser_mode != "none" && req.ser_ports > 0 {
             let kw = if b == "mx" { if req.ser_mode == "mgate" { "mgate" } else { "nport" } } else { "kps" };
             if let Some(sr) = com.iter().copied().find(|x| format!("{} {}", x.n, x.s).to_lowercase().contains(kw)) {
-                push_item(&mut bom, sr, 1, "Шлюз RS-485 → Ethernet");
+                push_item(&mut bom, sr, 1, format!("Шлюз RS-485 → Ethernet ({} порт.)", req.ser_ports));
             }
         }
         if req.add_psu {

@@ -16,6 +16,10 @@ pub struct DriveReq {
     pub duty: String,
     #[serde(default = "d_vfd")]
     pub mode: String,
+    #[serde(default = "d_230")]
+    pub coil: String,
+    #[serde(default = "d_1500")]
+    pub rpm: u32,
     #[serde(default = "d_true")]
     pub add_cb: bool,
     #[serde(default)]
@@ -25,6 +29,8 @@ fn d_kw() -> f64 { 4.0 }
 fn d_phs() -> String { "3Ф 380В".into() }
 fn d_norm() -> String { "norm".into() }
 fn d_vfd() -> String { "vfd".into() }
+fn d_230() -> String { "230".into() }
+fn d_1500() -> u32 { 1500 }
 fn d_true() -> bool { true }
 
 #[derive(Debug, Serialize)]
@@ -58,6 +64,15 @@ fn is_bad_drive_accessory(name: &str) -> bool {
     ["опци", "дроссел", "фильтр", "резистор", "пульт", "плата", "кабел", "модуль управлен", "рамк", "крышк", "тормозн", "реле"]
         .iter()
         .any(|w| s.contains(w))
+}
+
+fn coil_matches(x: &Item, want_coil: &str) -> bool {
+    let c = format!("{} {}", x.attr_str("coil").unwrap_or_default(), x.n).to_lowercase();
+    if want_coil == "24" {
+        c.contains("24в") || c.contains("24v") || c.contains("dc24") || c.contains("24 dc") || c.contains("=24")
+    } else {
+        c.contains("230") || c.contains("220") || c.contains("~230") || c.contains("230в")
+    }
 }
 
 fn find_breaker<'a>(cat: &'a Catalog, brand: &str, min_a: f64) -> Option<&'a Item> {
@@ -108,6 +123,7 @@ pub fn calc_drive(cat: &Catalog, req: &DriveReq) -> DriveResp {
     let in_target = motor_current(kw_target, &req.phs);
     let cb_min_a = (in_target * 1.25).ceil() as u32;
 
+    let want_rpm = if req.rpm == 3000 || req.rpm == 1000 { req.rpm } else { 1500 };
     let motor = if req.add_motor {
         ["m_motor", "l_motor", "i_auto"]
             .iter()
@@ -117,7 +133,10 @@ pub fn calc_drive(cat: &Catalog, req: &DriveReq) -> DriveResp {
                 kw >= kw_req && kw <= kw_req * 1.35 && x.n.to_lowercase().contains("двигат")
             })
             .min_by(|a, b| {
-                a.attr_f64("kw").unwrap_or(999.0).total_cmp(&b.attr_f64("kw").unwrap_or(999.0))
+                let a_rpm_miss = a.attr_f64("rpm").map(|r| (r as u32).abs_diff(want_rpm) > 150).unwrap_or(true);
+                let b_rpm_miss = b.attr_f64("rpm").map(|r| (r as u32).abs_diff(want_rpm) > 150).unwrap_or(true);
+                a_rpm_miss.cmp(&b_rpm_miss)
+                    .then_with(|| a.attr_f64("kw").unwrap_or(999.0).total_cmp(&b.attr_f64("kw").unwrap_or(999.0)))
                     .then_with(|| a.p.is_none().cmp(&b.p.is_none()))
                     .then_with(|| a.p.unwrap_or(1e12).total_cmp(&b.p.unwrap_or(1e12)))
             })
@@ -133,18 +152,26 @@ pub fn calc_drive(cat: &Catalog, req: &DriveReq) -> DriveResp {
                 x.b == b && x.attr_f64("cur").map(|c| c >= in_target && c <= in_target * 2.4).unwrap_or(false)
                     && !x.st.as_deref().unwrap_or("").to_lowercase().contains("снят")
             }).min_by(|a, b2| {
-                a.attr_f64("cur").unwrap_or(999.0).total_cmp(&b2.attr_f64("cur").unwrap_or(999.0))
+                let a_coil_miss = !coil_matches(a, &req.coil);
+                let b_coil_miss = !coil_matches(b2, &req.coil);
+                a_coil_miss.cmp(&b_coil_miss)
+                    .then_with(|| a.attr_f64("cur").unwrap_or(999.0).total_cmp(&b2.attr_f64("cur").unwrap_or(999.0)))
                     .then_with(|| a.p.is_none().cmp(&b2.p.is_none()))
                     .then_with(|| a.p.unwrap_or(1e12).total_cmp(&b2.p.unwrap_or(1e12)))
             });
             let Some(km) = km else { continue };
             let mut bom = Vec::new();
+            let mut notes = Vec::new();
             if req.add_cb {
                 if let Some(cb) = find_breaker(cat, b, cb_min_a as f64) {
                     push_item(&mut bom, cb, 1, format!("Автомат защиты {} А", cb.attr_f64("cur").unwrap_or(cb_min_a as f64)));
                 }
             }
-            push_item(&mut bom, km, 1, format!("Контактор {} А", km.attr_f64("cur").unwrap_or(0.0)));
+            let coil_lbl = if req.coil == "24" { "=24 В" } else { "~230 В" };
+            push_item(&mut bom, km, 1, format!("Контактор {} А (катушка {coil_lbl})", km.attr_f64("cur").unwrap_or(0.0)));
+            if !coil_matches(km, &req.coil) {
+                notes.push(format!("Катушка {coil_lbl} не найдена точно в серии — проверьте исполнение в карточке."));
+            }
             if let Some(tr) = ["relay", "k_rel"].iter().flat_map(|c| cat.cat_slice(c).iter().map(|&i| &cat.items[i])).find(|x| {
                 x.b == b
                     && x.attr_f64("rmin").map(|v| v <= in_motor).unwrap_or(false)
@@ -153,11 +180,11 @@ pub fn calc_drive(cat: &Catalog, req: &DriveReq) -> DriveResp {
                 push_item(&mut bom, tr, 1, "Тепловое реле");
             }
             if let Some(m) = motor {
-                push_item(&mut bom, m, 1, "Электродвигатель АИР/АИС");
+                push_item(&mut bom, m, 1, format!("Электродвигатель {want_rpm} об/мин"));
             }
             kits.push(finalize_kit(
                 format!("dol_{b}"), b, "dol", format!("{} · Прямой пуск", crate::meta::brand_name(b)),
-                format!("{kw_req:.1} кВт · ~{in_motor:.1} А"), bom, Vec::new(), None,
+                format!("{kw_req:.1} кВт · ~{in_motor:.1} А · катушка {coil_lbl}"), bom, notes, None,
             ));
         }
     } else {
@@ -200,7 +227,7 @@ pub fn calc_drive(cat: &Catalog, req: &DriveReq) -> DriveResp {
                 }
             }
             if let Some(m) = motor {
-                push_item(&mut bom, m, 1, "Электродвигатель");
+                push_item(&mut bom, m, 1, format!("Электродвигатель {want_rpm} об/мин"));
             }
             let ser = x.attr_str("series").unwrap_or_else(|| if is_ss { "УПП".into() } else { "ПЧ".into() });
             kits.push(finalize_kit(

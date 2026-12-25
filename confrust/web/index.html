@@ -15,7 +15,7 @@
     <button type="button" class="icon-btn mobile-only" id="sideToggle" aria-label="Меню разделов">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
-    <a class="brand" href="#catalog" id="brandHome">
+    <a class="brand" href="#view=catalog" id="brandHome">
       <span class="brand-mark" aria-hidden="true">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       </span>
@@ -29,13 +29,13 @@
 
   <div class="search-wrap">
     <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="globalSearch" type="search" placeholder="Артикул, название, серия, MLFB (например, 6ES7214 или HDR-60-24)" autocomplete="off" aria-label="Поиск по каталогу">
+    <input id="globalSearch" type="search" placeholder="Артикул, название, С16 3Р, 800x600x300, 6ES7214, HDR-60-24…" autocomplete="off" aria-label="Поиск по каталогу">
     <button type="button" class="kbd-btn" id="cmdBtn" title="Быстрый переход (Ctrl+K)">Ctrl+K</button>
     <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>×</button>
   </div>
 
   <div class="topbar-r">
-    <button type="button" class="btn ghost" id="favNavBtn" title="Избранное (Alt+F)">
+    <button type="button" class="btn ghost" id="favNavBtn" title="Избранное и недавние (Alt+F)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
       <span class="desktop-only">Избранное</span>
       <span class="count-pill" id="favCount">0</span>
@@ -49,7 +49,7 @@
       <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
-    <button type="button" class="btn ghost" id="infoBtn" title="Поставщики РФ, бренды, профиль и сервер">
+    <button type="button" class="btn ghost" id="infoBtn" title="Поставщики РФ, бренды, цены, профиль и версия">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
       <span class="desktop-only">Справка</span>
     </button>
@@ -65,8 +65,8 @@
   <aside class="sidebar" id="sidebar" aria-label="Навигация">
     <div class="side-scroll">
       <div class="side-sec">
-        <div class="side-label">Инструменты (12)</div>
-        <div class="wiz-list" id="wizNav"></div>
+        <div class="side-label">Конфигураторы (12)</div>
+        <div class="wiz-grid-nav" id="wizNav"></div>
       </div>
       <div class="side-sec">
         <div class="side-label">Каталог оборудования</div>
@@ -91,19 +91,42 @@
 
   <aside class="spec-panel" id="specPanel" aria-label="Спецификация">
     <div class="spec-head">
-      <div>
+      <div style="min-width:0">
         <h2>Спецификация</h2>
         <span class="muted small" id="specMeta">0 позиций</span>
       </div>
       <div class="spec-head-acts">
+        <button type="button" class="btn sm" id="projToggleBtn" title="Сохранённые проекты и импорт JSON">Проекты <span id="projCount" class="small muted">(0)</span></button>
         <button type="button" class="btn sm" id="bulkOpenBtn" title="Вставить список артикулов">Вставить</button>
         <button type="button" class="icon-btn mobile-only" id="specClose" aria-label="Закрыть спецификацию">×</button>
       </div>
     </div>
+    <div class="proj-drawer" id="projDrawer" hidden>
+      <div class="proj-save-row">
+        <input type="text" id="projNameInput" placeholder="Название проекта…" maxlength="48">
+        <button type="button" class="btn sm primary" id="projSaveBtn">Сохранить</button>
+      </div>
+      <div id="projList" class="proj-list"></div>
+      <div class="row-gap" style="margin-top:6px">
+        <button type="button" class="btn sm" id="projExportBtn">Экспорт .json</button>
+        <button type="button" class="btn sm" id="projImportBtn">Импорт .json</button>
+        <input type="file" id="projImportFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div class="spec-filter-wrap" id="specFilterWrap" hidden>
+      <input type="search" id="specQ" class="spec-filter" placeholder="Фильтр в спецификации…" aria-label="Фильтр в спецификации">
+    </div>
     <div class="spec-body" id="specBody"></div>
     <div class="spec-foot">
       <div class="spec-mult">
-        <label for="specMult">Коэффициент</label>
+        <label for="specMult">Коэф.</label>
+        <div class="coef-presets">
+          <button type="button" class="coef-chip" data-mult="0.85">-15%</button>
+          <button type="button" class="coef-chip" data-mult="0.9">-10%</button>
+          <button type="button" class="coef-chip" data-mult="1">РРЦ</button>
+          <button type="button" class="coef-chip" data-mult="1.1">+10%</button>
+          <button type="button" class="coef-chip" data-mult="1.2">+20%</button>
+        </div>
         <input id="specMult" type="number" step="0.01" min="0.1" max="10" value="1">
       </div>
       <div class="spec-total">
@@ -112,21 +135,27 @@
       </div>
       <div class="spec-actions">
         <button type="button" class="btn sm primary" id="exportXlsxBtn">Скачать .xlsx</button>
-        <button type="button" class="btn sm" id="copyTsvBtn">Копировать</button>
-        <button type="button" class="btn sm" id="clearSpecBtn" title="Очистить спецификацию">Очистить</button>
+        <button type="button" class="btn sm" id="exportCsvBtn" title="Скачать CSV (UTF-8 для Excel)">.csv</button>
+        <button type="button" class="btn sm" id="copyTsvBtn" title="Копировать TSV для вставки в Excel">TSV</button>
+      </div>
+      <div class="spec-actions">
+        <button type="button" class="btn sm" id="specToCabBtn" style="flex:1" title="Пересчитать габариты шкафа НКУ по составу спецификации">Подобрать шкаф</button>
+        <button type="button" class="btn sm danger" id="clearSpecBtn" title="Очистить спецификацию">Очистить</button>
       </div>
     </div>
   </aside>
 </div>
 
+<button type="button" class="to-top" id="backToTop" aria-label="Наверх" hidden>↑ Наверх</button>
 <div class="backdrop" id="backdrop" hidden></div>
 
-<dialog class="modal" id="detailDlg" aria-label="Карточка товара">
+<dialog class="modal wide" id="detailDlg" aria-label="Карточка товара">
   <div class="modal-head">
     <h3 id="detailTitle">Карточка товара</h3>
     <button type="button" class="icon-btn" data-close="detailDlg" aria-label="Закрыть">×</button>
   </div>
   <div class="modal-body" id="detailBody"></div>
+  <div class="detail-foot" id="detailFoot" hidden></div>
 </dialog>
 
 <dialog class="modal wide" id="infoDlg" aria-label="Информация и поставщики">
@@ -137,31 +166,33 @@
   <div class="modal-tabs" id="infoTabs">
     <button type="button" class="tab on" data-itab="suppliers">Поставщики РФ</button>
     <button type="button" class="tab" data-itab="brands">Бренды (42)</button>
-    <button type="button" class="tab" data-itab="profile">Профиль и данные</button>
+    <button type="button" class="tab" data-itab="prices">Цены CSV/JSON</button>
+    <button type="button" class="tab" data-itab="profile">Профиль</button>
     <button type="button" class="tab" data-itab="server">Сервер Rust</button>
+    <button type="button" class="tab" data-itab="changelog">О версии</button>
     <button type="button" class="tab" data-itab="keys">Клавиши</button>
   </div>
   <div class="modal-body" id="infoBody"></div>
 </dialog>
 
-<dialog class="modal" id="bulkDlg" aria-label="Массовая вставка артикулов">
+<dialog class="modal wide" id="bulkDlg" aria-label="Массовая вставка артикулов">
   <div class="modal-head">
     <h3>Массовая вставка артикулов</h3>
     <button type="button" class="icon-btn" data-close="bulkDlg" aria-label="Закрыть">×</button>
   </div>
   <div class="modal-body">
-    <p class="muted small">Вставьте строки вида <code>артикул количество</code> или из Excel (через табуляцию / точку с запятой). Поиск выполняется на Rust по всем 310 909 позициям.</p>
-    <textarea id="bulkText" class="textarea" rows="7" placeholder="6ES7214-1AG40-0XB0;1&#10;HDR-60-24&#9;2&#10;A9F73101 4"></textarea>
-    <div class="row-gap" style="margin-top:12px">
+    <p class="muted small" style="margin-top:0">Вставьте строки вида <code>артикул количество</code> или из Excel (через табуляцию / точку с запятой). Точный и нечёткий поиск по всем 310 909 позициям выполняется на Rust.</p>
+    <textarea id="bulkText" class="textarea" rows="6" placeholder="6ES7214-1AG40-0XB0;1&#10;HDR-60-24&#9;2&#10;A9F73101 4"></textarea>
+    <div class="row-gap" style="margin-top:10px">
       <button type="button" class="btn primary" id="bulkRunBtn">Найти на сервере</button>
-      <button type="button" class="btn" id="bulkAddBtn" hidden>Добавить найденные</button>
+      <button type="button" class="btn" id="bulkAddBtn" hidden>Добавить выбранные</button>
     </div>
     <div id="bulkResult" style="margin-top:12px"></div>
   </div>
 </dialog>
 
 <dialog class="modal cmd-modal" id="cmdDlg" aria-label="Быстрый переход">
-  <input id="cmdInput" class="cmd-input" type="search" placeholder="Перейти к инструменту, разделу, бренду или артикулу…" autocomplete="off">
+  <input id="cmdInput" class="cmd-input" type="search" placeholder="Перейти к инструменту, разделу, бренду…" autocomplete="off">
   <div class="cmd-list" id="cmdList"></div>
 </dialog>
 
