@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конфигуратор электрооборудования и ПЛК — 19 брендов</title>
+<title>Конфигуратор электрооборудования и ПЛК — 22 бренда</title>
 <style>
 /* ===== Единая система дизайн-токенов (App Mode) ===== */
 :root{
@@ -11,20 +11,21 @@
   --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 
   --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;
-  --r-sm:4px;--r-md:6px;--r-lg:10px;--r-pill:999px;
-  --hh:58px;
+  --r-sm:5px;--r-md:7px;--r-lg:11px;--r-pill:999px;
+  --hh:56px;
 
   /* Светлая палитра */
-  --bg:#f2f4f7;
+  --bg:#f1f4f9;
+  --hdr-bg:rgba(255,255,255,.88);
   --surface:#ffffff;
-  --surface-2:#f7f8fa;
-  --surface-hover:#eff3fa;
-  --surface-inset:#eef1f6;
-  --ink:#141c28;
-  --ink-2:#475467;
-  --ink-3:#667085;
-  --line:#d9e0ea;
-  --line-2:#e9edf3;
+  --surface-2:#f6f8fb;
+  --surface-hover:#edf2fa;
+  --surface-inset:#e9eef5;
+  --ink:#121a26;
+  --ink-2:#445268;
+  --ink-3:#657286;
+  --line:#d6dde8;
+  --line-2:#e7ecf4;
 
   --accent:#1d4ed8;
   --accent-hover:#1e40af;
@@ -39,9 +40,10 @@
   --info:#175cd3;--info-bg:#eff8ff;--info-ln:#b2ddff;
 
   --diff-bg:#fff9e6;
-  --bar-bg:#162032;--bar-ink:#f8fafc;--bar-muted:#b0bccf;--bar-line:#334155;
-  --backdrop:rgba(15,23,42,.42);
-  --shadow-overlay:0 12px 32px -8px rgba(16,24,40,.28),0 2px 6px rgba(16,24,40,.08);
+  --bar-bg:#141e30;--bar-ink:#f8fafc;--bar-muted:#b0bccf;--bar-line:#334155;
+  --backdrop:rgba(15,23,42,.44);
+  --shadow-card:0 1px 2px rgba(15,23,42,.04);
+  --shadow-overlay:0 14px 36px -8px rgba(15,23,42,.26),0 2px 6px rgba(15,23,42,.08);
 
   /* Цвета брендов */
   --e:#c2410c;--k:#155a96;--a:#a3133c;--p:#0f766e;--i:#047857;--s:#6d28d9;
@@ -51,16 +53,17 @@
 }
 
 body.dark{
-  --bg:#0d131f;
-  --surface:#151d2e;
-  --surface-2:#1b253a;
-  --surface-hover:#202c44;
-  --surface-inset:#1e2940;
+  --bg:#0b111d;
+  --hdr-bg:rgba(19,27,44,.88);
+  --surface:#131b2c;
+  --surface-2:#192338;
+  --surface-hover:#1f2b44;
+  --surface-inset:#1c263d;
   --ink:#eef2f7;
   --ink-2:#b7c2d4;
   --ink-3:#8e9cb2;
-  --line:#28344c;
-  --line-2:#1f2a40;
+  --line:#27334b;
+  --line-2:#1e293f;
 
   --accent:#3b82f6;
   --accent-hover:#2563eb;
@@ -75,9 +78,10 @@ body.dark{
   --info:#93c5fd;--info-bg:#122242;--info-ln:#264785;
 
   --diff-bg:#29230f;
-  --bar-bg:#0f172a;--bar-ink:#f8fafc;--bar-muted:#9fb0c8;--bar-line:#334155;
-  --backdrop:rgba(2,6,18,.64);
-  --shadow-overlay:0 16px 40px -10px rgba(0,0,0,.65),0 0 0 1px var(--line);
+  --bar-bg:#0d1424;--bar-ink:#f8fafc;--bar-muted:#9fb0c8;--bar-line:#334155;
+  --backdrop:rgba(2,6,18,.68);
+  --shadow-card:0 1px 2px rgba(0,0,0,.22);
+  --shadow-overlay:0 18px 44px -10px rgba(0,0,0,.7),0 0 0 1px var(--line);
 
   --e:#fb923c;--k:#60a5fa;--a:#f472b6;--p:#2dd4bf;--i:#34d399;--s:#a78bfa;
   --d:#fbbf24;--c:#fb7185;--h:#38bdf8;--n:#60a5fa;--x:#22d3ee;--l:#fdba74;
@@ -120,7 +124,8 @@ header#hdr{
   display:flex;align-items:center;gap:var(--sp-3);
   padding:var(--sp-2) var(--sp-4);
   min-height:var(--hh);
-  background:var(--surface);
+  background:var(--hdr-bg);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);
 }
 .logo{display:flex;align-items:center;gap:var(--sp-2);flex:none;min-width:0}
@@ -131,18 +136,22 @@ header#hdr{
 .search{position:relative;flex:1 1 240px;min-width:0;max-width:600px}
 .search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-3);pointer-events:none}
 .search input{
-  width:100%;height:36px;padding:0 54px 0 32px;
+  width:100%;height:36px;padding:0 66px 0 32px;
   border:1px solid var(--line);border-radius:var(--r-md);
   background:var(--surface-2);color:var(--ink);
   transition:border-color .12s,background .12s;
 }
 .search input::placeholder{color:var(--ink-3)}
 .search input:focus{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring);outline:none}
-.search-kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:500 11px/1 var(--font-mono);color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px 6px;background:var(--surface);pointer-events:none}
+.search-cmd{position:absolute;right:7px;top:50%;transform:translateY(-50%);font:600 10.5px/1 var(--font-mono);color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 6px;background:var(--surface);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
+.search-cmd:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
 .search-clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ink-3);display:grid;place-items:center;font-size:17px;line-height:1;padding:0}
 .search-clr:hover{background:var(--surface-hover);color:var(--ink)}
-.search input:not(:placeholder-shown) ~ .search-kbd{display:none}
+.search input:not(:placeholder-shown) ~ .search-cmd{display:none}
 .search input:placeholder-shown ~ .search-clr{display:none}
+body.dark #themeBtn .ico-moon,body:not(.dark) #themeBtn .ico-sun{display:none}
+@keyframes badgePop{0%{transform:scale(1)}45%{transform:scale(1.32)}100%{transform:scale(1)}}
+.badge.pop{animation:badgePop .26s cubic-bezier(.2,.8,.3,1)}
 
 .hbtns{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2);flex:none}
 .btn{
@@ -194,7 +203,15 @@ main{min-width:0}
   border-radius:var(--r-lg);
   padding:var(--sp-3) var(--sp-4);
   margin-bottom:var(--sp-3);
+  box-shadow:var(--shadow-card);
 }
+#sideList,.sb,.bus-tbl-wrap,.cmp-wrap,.cmd-list,.tbl-wrap{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#sideList::-webkit-scrollbar,.sb::-webkit-scrollbar,.bus-tbl-wrap::-webkit-scrollbar,.cmp-wrap::-webkit-scrollbar,.cmd-list::-webkit-scrollbar,.tbl-wrap::-webkit-scrollbar{width:6px;height:6px}
+#sideList::-webkit-scrollbar-thumb,.sb::-webkit-scrollbar-thumb,.bus-tbl-wrap::-webkit-scrollbar-thumb,.cmp-wrap::-webkit-scrollbar-thumb,.cmd-list::-webkit-scrollbar-thumb,.tbl-wrap::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+#sideList::-webkit-scrollbar-track,.sb::-webkit-scrollbar-track,.bus-tbl-wrap::-webkit-scrollbar-track,.cmp-wrap::-webkit-scrollbar-track,.cmd-list::-webkit-scrollbar-track,.tbl-wrap::-webkit-scrollbar-track{background:transparent}
+.fav-nav{margin:0 var(--sp-1) var(--sp-1);justify-content:space-between;background:transparent;border-style:dashed}
+.fav-nav i{font-style:normal;font:600 10.5px/1 var(--font-mono);padding:2px 5px;border-radius:var(--r-pill);background:var(--surface-inset);color:var(--ink-2)}
+.fav-nav.on i{background:var(--accent);color:var(--accent-on)}
 
 /* ===== Левое меню категорий ===== */
 #side{
@@ -256,7 +273,7 @@ table.sig-matrix thead th{background:var(--surface-2);font-size:11.5px;font-weig
 table.sig-matrix td.num,table.sig-matrix th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 table.sig-matrix tr:last-child td{border-bottom:0}
 .kit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);margin-top:var(--sp-3)}
-.kit-card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--br-c,var(--line));border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .14s,box-shadow .14s}
+.kit-card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--br-c,var(--line));border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;box-shadow:var(--shadow-card);transition:border-color .14s,box-shadow .14s;content-visibility:auto;contain-intrinsic-size:auto 240px}
 .kit-card:hover{box-shadow:0 6px 18px -8px rgba(15,23,42,.14)}
 .kit-card.best{border-color:var(--soft-border);border-top-color:var(--br-c,var(--accent));box-shadow:0 0 0 1px var(--soft-border),0 4px 14px -6px rgba(37,99,235,.18)}
 .bom-ext{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;color:var(--ink-3);font-size:11px;margin-left:3px;vertical-align:baseline;text-decoration:none}
@@ -321,8 +338,8 @@ table.sig-matrix tr:last-child td{border-bottom:0}
 .wiz-mobile-bar{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:var(--sp-2)}
 .wiz-mobile-bar .btn{height:34px;font-size:12px;padding:0 6px}
 .wiz-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--sp-3)}
-.wiz-tabs .chip{font-weight:600;padding:4px 8px;font-size:11.5px;gap:5px;white-space:nowrap}
-.wiz-tabs .chip .dot{width:7px;height:7px;border-radius:999px;display:inline-block}
+.wiz-tabs .chip{font-weight:600;padding:4px 7px;font-size:11.5px;gap:4px;white-space:nowrap}
+.wiz-tabs .chip .dot{width:6px;height:6px;border-radius:999px;display:inline-block}
 .calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
 .calc-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:8px;min-width:0}
 .calc-card h3{margin:0;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -497,6 +514,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-3);
   align-items:center;padding:10px var(--sp-2);margin:0 calc(var(--sp-2) * -1);
   border-radius:var(--r-md);cursor:pointer;transition:background .1s;
+  content-visibility:auto;contain-intrinsic-size:auto 66px;
 }
 .res+.res{border-top:1px solid var(--line-2);border-top-left-radius:0;border-top-right-radius:0}
 .res:hover{background:var(--surface-hover)}
@@ -507,7 +525,22 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .res:hover .res-link,.res-link:hover{color:var(--accent)}
 .meta{display:flex;flex-wrap:wrap;gap:4px var(--sp-2);align-items:center;margin-top:4px;font-size:12px;color:var(--ink-2)}
 .rside{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:none}
-.rbtns{display:flex;gap:5px;align-items:center}
+.rbtns{display:flex;gap:4px;align-items:center}
+.star-btn{min-width:28px;padding:0 6px;color:var(--ink-3);font-size:14px;line-height:1}
+.star-btn:hover{color:#d97706;border-color:#f59e0b}
+.star-btn.on{color:#d97706;border-color:#f59e0b;background:var(--warn-bg)}
+.view-seg button{padding:4px 8px;font-size:11.5px;font-weight:600;height:26px}
+.tbl-wrap{overflow:auto;margin-top:4px}
+table.tbl-res{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+table.tbl-res th,table.tbl-res td{padding:6px 8px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:middle}
+table.tbl-res thead th{background:var(--surface-2);color:var(--ink-3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+table.tbl-res tbody tr:hover td{background:var(--surface-hover)}
+table.tbl-res td.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tbl-res td.acts{white-space:nowrap;text-align:right}
+table.tbl-res td.acts .rbtns{justify-content:flex-end}
+table.tbl-res .t-name{border:0;background:transparent;padding:0;text-align:left;color:var(--ink);font-weight:600;line-height:1.3;cursor:pointer;overflow-wrap:anywhere}
+table.tbl-res .t-name:hover{color:var(--accent);text-decoration:underline}
+table.tbl-res .t-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
 .price{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;color:var(--ink)}
 .more{width:100%;margin-top:var(--sp-3)}
 .empty{padding:36px var(--sp-4);text-align:center;color:var(--ink-3);font-size:13.5px;line-height:1.5}
@@ -648,7 +681,13 @@ table.cmp tbody tr.diff th,table.cmp tbody tr.diff td{background:var(--diff-bg)}
 .sl-open:hover{color:var(--accent);text-decoration:underline}
 .sl-edit-badge{font-size:11px;color:var(--accent);font-weight:600;margin-left:4px}
 .scalc{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:4px;font-size:12px;color:var(--ink-3)}
-.scalc input{width:50px;height:24px;text-align:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink);font-variant-numeric:tabular-nums}
+.scalc input{width:46px;height:24px;text-align:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink);font-variant-numeric:tabular-nums}
+.spec-qty{display:inline-flex;align-items:center;gap:2px}
+.spec-qty button{width:22px;height:24px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-2);font-size:13px;line-height:1;padding:0;display:grid;place-items:center}
+.spec-qty button:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.spec-search{padding:var(--sp-2) 0 4px;position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:1px solid var(--line-2)}
+.spec-search input{width:100%;height:30px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);color:var(--ink);font-size:12.5px}
+.spec-search input:focus{background:var(--surface);border-color:var(--accent);outline:none}
 .scalc .sum{margin-left:auto;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 
 .wiz-mobile-bar .btn.span2{grid-column:1 / -1}
@@ -679,6 +718,35 @@ dialog#about{
   box-shadow:var(--shadow-overlay);
 }
 dialog#about::backdrop{background:var(--backdrop)}
+dialog#cmdk{
+  padding:0;width:min(580px,94vw);max-height:78dvh;overflow:hidden;
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  background:var(--surface);color:var(--ink);
+  box-shadow:var(--shadow-overlay);
+}
+dialog#cmdk[open]{display:flex;flex-direction:column}
+dialog#cmdk::backdrop{background:var(--backdrop);backdrop-filter:blur(2px)}
+.cmd-top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cmd-top input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-size:14.5px;outline:none}
+.cmd-top input::-webkit-search-cancel-button{display:none}
+.cmd-hint{font:500 10.5px/1 var(--font-mono);color:var(--ink-3);white-space:nowrap}
+.cmd-list{overflow:auto;flex:1;padding:6px;max-height:58dvh}
+.cmd-grp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:8px 8px 3px}
+.cmd-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:var(--r-md);background:transparent;color:var(--ink);padding:7px 9px;font-size:13px;cursor:pointer}
+.cmd-item:hover,.cmd-item.act{background:var(--soft);color:var(--accent)}
+.cmd-item .cmd-meta{margin-left:auto;font:500 11px var(--font-mono);color:var(--ink-3);white-space:nowrap}
+.cmd-item.act .cmd-meta{color:var(--accent)}
+.cmd-empty{padding:24px;text-align:center;color:var(--ink-3);font-size:13px}
+#toTopBtn{
+  position:fixed;left:20px;bottom:20px;z-index:25;
+  height:34px;padding:0 11px;border-radius:var(--r-pill);
+  border:1px solid var(--line);background:var(--surface);color:var(--ink-2);
+  font-size:12.5px;font-weight:600;box-shadow:var(--shadow-overlay);
+  display:inline-flex;align-items:center;gap:4px;
+  transition:border-color .12s,color .12s,background .12s;
+}
+#toTopBtn:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+@media (max-width:1199px){#toTopBtn{left:auto;right:18px;bottom:18px}}
 dialog#about h2{margin:0 0 var(--sp-2);font-size:17px}
 dialog#about h3{font-size:13.5px;margin:var(--sp-4) 0 var(--sp-1)}
 dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
@@ -731,7 +799,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 }
 @media (max-width:639px){
   header#hdr{padding:var(--sp-2);gap:6px}
-  .logo,.wide-only,.search-kbd,#sigBtn,#oplcBtn{display:none}
+  .logo,.wide-only,.search-cmd,#sigBtn,#oplcBtn{display:none}
   .narrow-only{display:inline}
   .search{flex:1 1 0;min-width:0}
   .search input{padding:0 30px 0 30px;font-size:13.5px}
@@ -757,7 +825,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 #printHeader{display:none}
 @media print{
   body{background:#fff!important;color:#000!important;font-size:11pt}
-  header#hdr,#side,#main,#toast,#backdrop,dialog#about,.sh,.sf .btns,.sf .hint,#copyArea,.paste,.proj-det,.icon-x{display:none!important}
+  header#hdr,#side,#main,#toast,#backdrop,dialog#about,dialog#cmdk,#toTopBtn,.sh,.sf .btns,.sf .hint,#copyArea,.paste,.proj-det,.icon-x{display:none!important}
   .wrap{display:block!important;padding:0!important;margin:0!important;max-width:none!important}
   #spec{display:block!important;position:static!important;max-height:none!important;width:100%!important;border:0!important;box-shadow:none!important;overflow:visible!important}
   .sb{overflow:visible!important;padding:0!important}
@@ -775,19 +843,22 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub">v2.7.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов">○ Цены</button></div><span>22 бренда · ПЛК, привод, кабель, шины, ЩР</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub">v2.8.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов">○ Цены</button></div><span>22 бренда · ПЛК, привод, кабель, шины, ЩР</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Артикул, название, ток (16A), габариты" autocomplete="off" aria-label="Поиск по артикулу или названию">
-    <span class="search-kbd" aria-hidden="true">/</span>
+    <button type="button" class="search-cmd" id="cmdBtn" data-cmdopen title="Быстрый переход (Ctrl+K)">Ctrl+K</button>
     <button type="button" class="search-clr" id="qClr" aria-label="Очистить поиск">×</button>
   </div>
   <div class="hbtns">
     <button type="button" class="btn" id="sigBtn" data-navview="signals" title="Калькулятор сигналов ПЛК (7 платформ: ОВЕН, Regul, АБАК К2/К3, ONI, Wiren Board, Segnetics)" aria-label="Сигналы и ПЛК"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg><span class="wide-only">Сигналы и ПЛК</span></button>
     <button type="button" class="btn" id="oplcBtn" data-navview="drive" title="Подбор привода (ПЧ, УПП, прямой пуск) и шкафов НКУ" aria-label="Привод и шкафы"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg><span class="wide-only">Привод и шкафы</span></button>
     <button type="button" class="btn" id="cmpBtn" data-cmpview title="Сравнение аппаратов (до 4)" aria-label="Сравнение аппаратов"><span aria-hidden="true">⇄</span><span class="wide-only">Сравнение</span><span class="badge" id="cmpCount">0</span></button>
-    <button type="button" class="btn ico" id="themeBtn" data-theme title="Сменить тему" aria-label="Сменить тему">◐</button>
+    <button type="button" class="btn ico" id="themeBtn" data-theme title="Сменить тему" aria-label="Сменить тему">
+      <svg class="ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
     <button type="button" class="btn" id="aboutBtn" data-about="data" title="О данных и каталоге" aria-label="О данных"><span class="wide-only">О данных</span><span class="narrow-only">?</span></button>
     <button type="button" class="btn primary" id="specBtn" data-spec aria-label="Спецификация"><span class="wide-only">Спецификация</span><span class="narrow-only">Спец.</span><span class="badge" id="specCount">0</span></button>
   </div>
@@ -805,6 +876,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
       <button type="button" class="wiz-navbtn" data-navview="cabinet" title="Подбор шкафа НКУ / ЩА"><span class="dot p"></span>Шкаф НКУ</button>
       <button type="button" class="wiz-navbtn" data-navview="calcs" title="Инженерные калькуляторы"><span class="dot f"></span>Калькуляторы</button>
     </div>
+    <button type="button" class="wiz-navbtn fav-nav" data-navview="favs" title="Избранные и недавно просмотренные позиции"><span>★ Избранное</span><i id="favSideCnt">0</i></button>
     <div class="side-top"><input id="sideQ" type="search" placeholder="Фильтр разделов…" autocomplete="off" aria-label="Фильтр разделов"></div>
     <div id="sideList"></div>
   </nav>
@@ -822,6 +894,16 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 
 <div id="backdrop" hidden></div>
 <dialog id="about" aria-labelledby="aboutTitle"></dialog>
+<dialog id="cmdk" aria-label="Быстрый переход">
+  <div class="cmd-top">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--ink-3);flex:none" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="cmdQ" type="search" placeholder="Быстрый переход: инструмент, раздел, бренд или поиск артикула…" autocomplete="off" aria-label="Поиск команды">
+    <span class="cmd-hint">↑↓ · Enter · Esc</span>
+    <button type="button" class="icon-x" data-cmdclose aria-label="Закрыть">×</button>
+  </div>
+  <div class="cmd-list" id="cmdList" role="listbox"></div>
+</dialog>
+<button type="button" id="toTopBtn" data-totop hidden aria-label="Наверх">↑ Наверх</button>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="srStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
@@ -1145,6 +1227,7 @@ let SPECS = {k: null, e: null};
 let specsPromise = null;
 let searchIdxReady = false;
 let searchIdxPos = 0;
+let BRAND_STATS = null;
 
 /* ---------- утилиты ---------- */
 const $ = s => document.querySelector(s);
@@ -1179,7 +1262,7 @@ const state = {
   cmp:[], cmpDiffOnly:false, hideGone:false, onlyPriced:false,
   fold:window.innerWidth > 639, rng:{}, rngOpen:{},
   showZeroBrands:false, expParam:{}, pFilter:{}, kspecQ:'', moreParams:false,
-  editingSpecIdx:null, sideQ:'',
+  editingSpecIdx:null, sideQ:'', specQ:'', listMode:'list',
   sig:{di:60, do:0, ai:0, ait:0, ao:0, fdi:0, res:0, out:'trans', max16:false, onboard:true, owenArch:'eth', regulMode:'r500', red:false, paz:false, group:'all'},
   oplc:{type:'all', env:'all', pwr:'all', scr:'all', out:'all', eth:false, rs485:false, rs2:false, web:false, di:0, do:0, ai:0, ao:0, fdi:0, expand:true, addPsu:true, addPm:false},
   drv:{kw:11, phs:'3Ф 380В', duty:'norm', mode:'vfd', coil:'230AC', addCb:true, addMotor:false, rpm:1500},
@@ -1201,10 +1284,62 @@ const state = {
 const STORE = 'konfig-spec-v1';
 const PROJ = 'konfig-projects';
 const COEF_KEY = 'konfig-coef-v1';
+const FAV_STORE = 'konfig-favs-v1';
+const RECENT_STORE = 'konfig-recent-v1';
+const VMODE_KEY = 'konfig-viewmode-v1';
 try {
   const _c = parseFloat(localStorage.getItem(COEF_KEY) || '0');
   if (!isNaN(_c) && _c >= -90 && _c <= 200) state.coef = _c;
+  const _vm = localStorage.getItem(VMODE_KEY);
+  if (_vm === 'table' || _vm === 'list') state.listMode = _vm;
 } catch (e) {}
+let favsList = [];
+try { favsList = JSON.parse(localStorage.getItem(FAV_STORE) || '[]'); if (!Array.isArray(favsList)) favsList = []; } catch (e) { favsList = []; }
+let favsSet = new Set(favsList);
+let recentList = [];
+try { recentList = JSON.parse(localStorage.getItem(RECENT_STORE) || '[]'); if (!Array.isArray(recentList)) recentList = []; } catch (e) { recentList = []; }
+const saveFavs = () => { try { localStorage.setItem(FAV_STORE, JSON.stringify(favsList)); } catch (e) {} };
+const saveRecent = () => { try { localStorage.setItem(RECENT_STORE, JSON.stringify(recentList)); } catch (e) {} };
+const isFav = x => !!(x && favsSet.has(SKEY(x.b, x.s)));
+function updateFavSideCnt() { const el = $('#favSideCnt'); if (el) el.textContent = favsList.length; }
+function toggleFav(i) {
+  const x = ITEMS[i];
+  if (!x) return;
+  const key = SKEY(x.b, x.s);
+  if (favsSet.has(key)) {
+    favsSet.delete(key);
+    favsList = favsList.filter(k => k !== key);
+    toast(`Убрано из избранного: ${x.s}`);
+  } else {
+    if (favsList.length >= 100) { const old = favsList.pop(); favsSet.delete(old); }
+    favsSet.add(key);
+    favsList.unshift(key);
+    toast(`Добавлено в избранное: ${x.s}`);
+  }
+  saveFavs(); updateFavSideCnt(); render();
+}
+function pushRecent(x) {
+  if (!x) return;
+  const key = SKEY(x.b, x.s);
+  recentList = [key, ...recentList.filter(k => k !== key)].slice(0, 16);
+  saveRecent();
+}
+function getBrandStats() {
+  if (BRAND_STATS) return BRAND_STATS;
+  const byBrand = {};
+  let issues = 0;
+  for (const b of BRAND_ORDER) byBrand[b] = {total: 0, priced: 0, prof: 0};
+  for (let i = 0; i < ITEMS.length; i++) {
+    const x = ITEMS[i];
+    const s = byBrand[x.b] || (byBrand[x.b] = {total: 0, priced: 0, prof: 0});
+    s.total += 1;
+    if (x.p != null) s.priced += 1;
+    if (x.k) s.prof += 1;
+    if (hasIssue(x)) issues += 1;
+  }
+  BRAND_STATS = {byBrand, issues};
+  return BRAND_STATS;
+}
 const coefMult = () => 1 + (Number(state.coef) || 0) / 100;
 const saveCoef = () => { try { localStorage.setItem(COEF_KEY, String(state.coef || 0)); } catch (e) {} };
 let spec = [];
@@ -1438,7 +1573,7 @@ function readHash() {
       if (k.startsWith('f_')) state.sel[k.slice(2)] = v;
     }
     const view = p.get('view');
-    if (view && ['cfg','cmp','issues','signals','plc_owen','drive','board','cable','busbar','cabinet','calcs'].includes(view)) state.view = view;
+    if (view && ['cfg','cmp','issues','favs','signals','plc_owen','drive','board','cable','busbar','cabinet','calcs'].includes(view)) state.view = view;
     if (view === 'signals') {
       const intOr = (k, def) => { const v = p.get(k); return v != null && !isNaN(parseInt(v, 10)) ? Math.max(0, parseInt(v, 10)) : def; };
       state.sig.di = intOr('di', state.sig.di);
@@ -1506,15 +1641,37 @@ function context() {
   const sc = scope();
   let x = state.item != null ? ITEMS[state.item] : null;
   if (x && (x.c !== state.cat || (state.brand && x.b !== state.brand) || (state.series && val(x, 'series') !== state.series))) x = null;
-  if (x && !match(x, state.sel)) x = null;
+  const selEntries = Object.entries(state.sel);
+  const hasSel = selEntries.length > 0;
+  const hasRng = Object.keys(state.rng).some(k => state.rng[k] && (state.rng[k].lo != null || state.rng[k].hi != null));
+  if (x && hasSel && !match(x, state.sel)) x = null;
   if (!x) state.item = null;
-  const filtered = sc.filter(y => match(y, state.sel) && passFlt(y)).sort(getSorter());
-  if (!x && filtered.length === 1 && Object.keys(state.sel).length > 0) x = filtered[0];
+  const filtered = (hasSel || hasRng
+    ? sc.filter(y => { for (let j = 0; j < selEntries.length; j++) if (val(y, selEntries[j][0]) !== selEntries[j][1]) return false; return (!hasRng || rngOk(y)) && passFlt(y); })
+    : sc.filter(passFlt)).sort(getSorter());
+  if (!x && filtered.length === 1 && hasSel) x = filtered[0];
   const sers = distinct(sc, 'series');
   const series = state.series || (x ? val(x, 'series') : null) || (sers.length === 1 ? sers[0] : null);
   const pscope = series ? sc.filter(y => val(y, 'series') === series) : sc;
   const params = (PARAMS[state.cat] || []).filter(k => (series || COMMON.has(k) || k in state.sel) && distinct(pscope, k).length > 1);
   return {sc, x, filtered, series, pscope, params};
+}
+function buildPossibleSet(pscope, k, others, hasRng) {
+  const oe = Object.entries(others);
+  if (!oe.length && !hasRng) return null;
+  const s = new Set();
+  for (let i = 0; i < pscope.length; i++) {
+    const x = pscope[i];
+    let ok = true;
+    for (let j = 0; j < oe.length; j++) {
+      if (val(x, oe[j][0]) !== oe[j][1]) { ok = false; break; }
+    }
+    if (ok && (!hasRng || rngOk(x))) {
+      const v = val(x, k);
+      if (v !== null) s.add(v);
+    }
+  }
+  return s;
 }
 function cleanSel() {
   const sc = scope(), order = PARAMS[state.cat] || [];
@@ -1615,13 +1772,14 @@ function resRow(x) {
   const i = indexOfItem.get(x), s = summary(x);
   const qt = state.q.trim() ? tokens(state.q) : null;
   const why = qt ? matchInfo(x, qt) : [];
-  const inCmp = state.cmp.includes(i);
+  const inCmp = state.cmp.includes(i), fav = isFav(x);
+  const ext = x.u ? `<a class="bom-ext" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" title="Открыть на сайте производителя">↗</a>` : '';
   return `<div class="res" data-open="${i}">
   <div style="min-width:0">
     <button type="button" class="res-link" data-open="${i}">${esc(x.n)}</button>
     <div class="meta">
       <span class="br ${x.b}">${BR[x.b]}</span>
-      <button type="button" class="sku" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button>
+      <button type="button" class="sku" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button>${ext}
       ${s ? `<span>${esc(s)}</span>` : ''}
       ${itemTags(x)}
     </div>
@@ -1630,11 +1788,32 @@ function resRow(x) {
   <div class="rside">
     ${priceHtml(x)}
     <div class="rbtns">
+      <button type="button" class="btn sm star-btn${fav ? ' on' : ''}" data-fav="${i}" title="${fav ? 'Убрать из избранного' : 'В избранное'}" aria-pressed="${fav}">${fav ? '★' : '☆'}</button>
       <button type="button" class="btn sm${inCmp ? ' on' : ''}" data-cmp="${i}" title="Сравнить (до ${CMP_MAX})" aria-pressed="${inCmp}">${inCmp ? '✓ в сравн.' : '⇄'}</button>
       <button type="button" class="btn sm" data-add="${i}" title="Добавить в спецификацию">＋ в спец.</button>
     </div>
   </div>
 </div>`;
+}
+
+function resTableHtml(rows) {
+  const trs = rows.map(x => {
+    const i = indexOfItem.get(x), s = summary(x);
+    const inCmp = state.cmp.includes(i), fav = isFav(x);
+    const ext = x.u ? `<a class="bom-ext" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer" title="Открыть на сайте производителя">↗</a>` : '';
+    return `<tr>
+      <td><span class="br ${x.b}">${BR[x.b]}</span></td>
+      <td style="white-space:nowrap"><button type="button" class="sku" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button>${ext}</td>
+      <td style="min-width:200px"><button type="button" class="t-name" data-open="${i}">${esc(x.n)}</button>${s ? `<div class="t-sub">${esc(s)}</div>` : ''}${itemTags(x) ? `<div style="margin-top:2px;display:flex;gap:3px;flex-wrap:wrap">${itemTags(x)}</div>` : ''}</td>
+      <td class="num">${x.p != null ? `<b>${rub(x.p)}</b>` : '<span class="muted small">по запросу</span>'}</td>
+      <td class="acts"><div class="rbtns">
+        <button type="button" class="btn sm star-btn${fav ? ' on' : ''}" data-fav="${i}" title="${fav ? 'Убрать из избранного' : 'В избранное'}" aria-pressed="${fav}">${fav ? '★' : '☆'}</button>
+        <button type="button" class="btn sm${inCmp ? ' on' : ''}" data-cmp="${i}" title="Сравнить" aria-pressed="${inCmp}">${inCmp ? '✓' : '⇄'}</button>
+        <button type="button" class="btn sm" data-add="${i}" title="Добавить в спецификацию">＋</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  return `<div class="tbl-wrap"><table class="tbl-res"><thead><tr><th>Бренд</th><th>Артикул</th><th>Наименование и параметры</th><th style="text-align:right">Цена</th><th style="text-align:right">Действия</th></tr></thead><tbody>${trs}</tbody></table></div>`;
 }
 
 function sortSelectHtml() {
@@ -1649,13 +1828,21 @@ function sortSelectHtml() {
   return `<select id="sortSel" class="sort-sel" aria-label="Сортировка">${opts.map(([v, l]) => `<option value="${v}"${state.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 }
 
+function viewModeHtml() {
+  return `<div class="seg view-seg" role="group" aria-label="Вид списка">
+    <button type="button" class="${state.listMode === 'list' ? 'on' : ''}" data-vmode="list" title="Карточный список">Список</button>
+    <button type="button" class="${state.listMode === 'table' ? 'on' : ''}" data-vmode="table" title="Компактная таблица">Таблица</button>
+  </div>`;
+}
+
 function listPanel(list, head, opts) {
   const showSort = !(opts && opts.noSort);
+  const shown = list.slice(0, state.limit);
   const body = list.length
-    ? list.slice(0, state.limit).map(resRow).join('') +
+    ? (state.listMode === 'table' ? resTableHtml(shown) : shown.map(resRow).join('')) +
       (list.length > state.limit ? `<button type="button" class="btn more" data-more>Показать ещё (${list.length - state.limit} из ${list.length})</button>` : '')
     : `<div class="empty">Нет позиций по заданным условиям.${Object.keys(state.sel).length || Object.keys(state.rng).length || state.hideGone || state.onlyPriced ? '<br><button type="button" class="btn sm" data-clear-all>Сбросить фильтры</button>' : ''}</div>`;
-  return `<section class="panel"><div class="lhead"><div class="lhead-l">${head}</div>${showSort ? `<div class="lhead-r">${sortSelectHtml()}</div>` : ''}</div>${body}</section>`;
+  return `<section class="panel"><div class="lhead"><div class="lhead-l">${head}</div>${showSort ? `<div class="lhead-r">${viewModeHtml()}${sortSelectHtml()}</div>` : ''}</div>${body}</section>`;
 }
 
 /* ---------- панель фильтров ---------- */
@@ -1723,9 +1910,11 @@ function stepsHtml(c) {
   }
 
   // Параметры (первичные всегда видны, габариты/второстепенные — по кнопке «Ещё параметры», чтобы результаты были видны сразу)
+  const hasRng = Object.keys(state.rng).some(rk => state.rng[rk] && (state.rng[rk].lo != null || state.rng[rk].hi != null));
   const renderParam = k => {
     const allValues = distinct(c.pscope, k).sort(cmpVal);
     const others = {...state.sel}; delete others[k];
+    const poss = buildPossibleSet(c.pscope, k, others, hasRng);
     const exp = !!state.expParam[k];
     const pf = (state.pFilter[k] || '').trim().toLowerCase();
     const matchVals = pf ? allValues.filter(v => norm(vlabel(k, v)).includes(norm(pf))) : allValues;
@@ -1734,7 +1923,7 @@ function stepsHtml(c) {
     const shown = (exp || pf) ? matchVals : matchVals.filter((v, idx) => idx < CHIP_LIMIT || v === activeVal || v === curVal);
     const hiddenN = matchVals.length - shown.length;
     const chips = shown.map(v => {
-      const possible = c.pscope.some(x => val(x, k) === v && match(x, others));
+      const possible = poss === null || poss.has(v);
       const cls = activeVal === v ? ' on' : curVal === v ? ' cur' : possible ? '' : ' off';
       const title = k === 'trip' ? tripHelpFor(v, c.series) : (possible ? '' : 'Нет позиций при текущем выборе — нажмите, чтобы перестроить остальные фильтры');
       return `<button type="button" class="chip${cls}" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${activeVal === v}"${title ? ` title="${esc(title)}"` : ''}>${esc(vlabel(k, v))}</button>`;
@@ -1853,6 +2042,7 @@ function cardHtml(c) {
     <div class="idline">
       <span>Артикул <button type="button" class="sku big" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button></span>
       <button type="button" class="btn sm" data-copyname="${esc(x.n)}">Копировать название</button>
+      <button type="button" class="btn sm star-btn${isFav(x) ? ' on' : ''}" data-fav="${indexOfItem.get(x)}" aria-pressed="${isFav(x)}">${isFav(x) ? '★ в избранном' : '☆ в избранное'}</button>
       <button type="button" class="btn sm${state.cmp.includes(indexOfItem.get(x)) ? ' on' : ''}" data-cmp="${indexOfItem.get(x)}">${state.cmp.includes(indexOfItem.get(x)) ? '✓ в сравнении' : '⇄ сравнить'}</button>
       ${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${x.pg ? 'каталог, стр. PDF ' + x.pg : 'карточка на сайте'} ↗</a>` : ''}
     </div>
@@ -2014,7 +2204,7 @@ function cfgView() {
   if (c.x) result = cardHtml(c) + accHtml(c.x) + barHtml(c.x);
   else {
     const n = c.filtered.length;
-    result = activeFiltersHtml() + listPanel(c.filtered, `<b>${n} ${plural(n, 'позиция', 'позиции', 'позиций')}</b><span class="muted small">нажмите на позицию для аксессуаров и подробностей</span>`);
+    result = activeFiltersHtml() + listPanel(c.filtered, `<b>${n} ${plural(n, 'позиция', 'позиции', 'позиций')}</b>`);
   }
   return stepsHtml(c) + `<div id="result">${result}</div>`;
 }
@@ -2071,6 +2261,23 @@ const hasIssue = x => !!x.inf || (x.f || []).some(f => f[0] !== 'info');
 function issuesView() {
   const list = ITEMS.filter(hasIssue).sort(getSorter());
   return `<div id="result">${listPanel(list, `<b>Позиции с замечаниями: ${list.length}</b> <button type="button" class="linkbtn" data-reset>← к подбору</button>`)}</div>`;
+}
+
+function favsView() {
+  const resolveList = keys => keys.map(bs => {
+    const sep = bs.indexOf(':');
+    return sep > 0 ? findByBS(bs.slice(0, sep), bs.slice(sep + 1)) : null;
+  }).filter(Boolean);
+  const favItems = resolveList(favsList);
+  const recItems = resolveList(recentList);
+  const back = '<button type="button" class="linkbtn" data-reset>← к каталогу</button>';
+  const favBlock = favItems.length
+    ? listPanel(favItems, `${back}<b>★ Избранное: ${favItems.length}</b> <button type="button" class="linkbtn" data-favclear style="margin-left:8px;color:var(--err)">очистить</button>`)
+    : `<section class="panel"><div class="lhead"><div class="lhead-l">${back}<b>★ Избранное</b></div></div><div class="empty">В избранном пока пусто. Нажимайте <b>☆</b> в списке, таблице или карточке товара, чтобы быстро возвращаться к часто используемым позициям.</div></section>`;
+  const recBlock = recItems.length
+    ? listPanel(recItems, `<b>Недавно просмотренные: ${recItems.length}</b>`, {noSort: true})
+    : '';
+  return `<div id="result">${favBlock}${recBlock}</div>`;
 }
 
 function toggleCmp(i) {
@@ -2861,7 +3068,7 @@ function sparePct(prov, tgt) {
 
 function wizTabsHtml(active) {
   const tabs = [
-    ['signals', 'Сигналы ПЛК', 'r'],
+    ['signals', 'Сигналы', 'r'],
     ['plc_owen', 'ПЛК ОВЕН', 'o'],
     ['drive', 'Привод', 'v'],
     ['board', 'Щит ЩР', 'i'],
@@ -4535,6 +4742,7 @@ function render() {
   }
   const selStart = active && active.selectionStart, selEnd = active && active.selectionEnd;
   $('#cmpCount').textContent = state.cmp.length;
+  updateFavSideCnt();
   const sigBtn = $('#sigBtn'), oplcBtn = $('#oplcBtn');
   if (sigBtn) sigBtn.classList.toggle('on', state.view === 'signals' || state.view === 'plc_owen');
   if (oplcBtn) oplcBtn.classList.toggle('on', ['drive','board','cable','busbar','cabinet','calcs'].includes(state.view));
@@ -4549,6 +4757,7 @@ function render() {
     : state.view === 'busbar' ? busbarView()
     : state.view === 'cabinet' ? cabinetView()
     : state.view === 'calcs' ? calcsView()
+    : state.view === 'favs' ? favsView()
     : state.view === 'used' ? usedView()
     : state.view === 'issues' ? issuesView()
     : state.view === 'cmp' ? cmpView()
@@ -4565,6 +4774,7 @@ function render() {
 function openItem(i, fromSpecIdx) {
   const x = ITEMS[i];
   if (!x) return;
+  pushRecent(x);
   if (fromSpecIdx != null && spec[fromSpecIdx]) {
     const row = spec[fromSpecIdx];
     state.q = ''; $('#q').value = ''; state.view = 'cfg'; state.cat = x.c; state.family = famOf(x.c);
@@ -4597,16 +4807,23 @@ function openItem(i, fromSpecIdx) {
 }
 
 /* ---------- спецификация и проекты ---------- */
+function pulseSpecBadge() {
+  const b = $('#specCount');
+  if (!b) return;
+  b.classList.remove('pop');
+  void b.offsetWidth;
+  b.classList.add('pop');
+}
 function addConfig(x, sel, qty, quiet) {
   const acc = Object.entries(sel).sort();
   const same = spec.find(c => !c.acc_only && c.b === x.b && c.s === x.s && (c.n === x.n || c.n === x.d) && JSON.stringify(c.acc) === JSON.stringify(acc));
   if (same) same.q += qty; else spec.push({b: x.b, s: x.s, n: x.n, q: qty, acc});
-  save(); if (quiet) return; renderSpec(); toast(`Добавлено: ${x.s}${qty > 1 ? ' × ' + qty : ''}`);
+  save(); if (quiet) return; renderSpec(); pulseSpecBadge(); toast(`Добавлено: ${x.s}${qty > 1 ? ' × ' + qty : ''}`);
 }
 function addAccOnly(key, qty = 1, quiet) {
   const same = spec.find(c => c.acc_only === key);
   if (same) same.q += qty; else spec.push({acc_only: key, b: brandOfKey(key), s: codeOf(key), n: ACC[key].n, q: qty, acc: []});
-  save(); if (quiet) return; renderSpec(); toast('Добавлено: ' + codeOf(key));
+  save(); if (quiet) return; renderSpec(); pulseSpecBadge(); toast('Добавлено: ' + codeOf(key));
 }
 
 function parseLine(line) {
@@ -4663,16 +4880,16 @@ function specLines() {
     const src = x || A || {};
     const flags = (src.f || []).filter(f => f[0] !== 'info').map(f => f[1]);
     if (x && x.inf) flags.push('артикул расчётный');
-    if (src.st && src.st !== 'Регулярная') flags.push('статус: ' + src.st);
+    if (src.st && src.st !== 'Регулярная' && !flags.some(fl => /снят|производств|выводим|заказн/i.test(fl))) flags.push('статус: ' + src.st);
     const pr = x && x.k ? PROF[x.k] : null;
     const msgs = evaluate(pr, Object.fromEntries(c.acc || [])).filter(m => m[0] !== 'info');
-    const head = {idx, itemIdx: x ? indexOfItem.get(x) : null, no: String(idx + 1), b: c.b, s: c.s, n: src.n || c.n, q: c.q, p: src.p, notes: flags.concat(msgs.map(m => m[1]))};
+    const head = {idx, itemIdx: x ? indexOfItem.get(x) : null, no: String(idx + 1), b: c.b, s: c.s, n: src.n || c.n, q: c.q, p: src.p, u: src.u || null, notes: flags.concat(msgs.map(m => m[1]))};
     const lines = (c.acc || []).map(([k, q], j) => {
       const a = ACC[k] || {n: '(нет в данных)'};
       const notes = (a.f || []).filter(f => f[0] !== 'info').map(f => f[1]);
       if (pr && pr.o && pr.o[k]) notes.push(pr.o[k]);
       if (a.st && a.st !== 'Регулярная') notes.push('статус: ' + a.st);
-      return {idx, key: k, no: `${idx + 1}.${j + 1}`, b: brandOfKey(k), s: codeOf(k), n: a.n, per: q, q: q * c.q, p: a.p, notes};
+      return {idx, key: k, no: `${idx + 1}.${j + 1}`, b: brandOfKey(k), s: codeOf(k), n: a.n, per: q, q: q * c.q, p: a.p, u: a.u || null, notes};
     });
     return {head, lines};
   });
@@ -4716,14 +4933,15 @@ function specLine(l, head) {
   const titleHtml = canEdit
     ? `<button type="button" class="sl-open" data-specedit="${l.idx}" title="Открыть и изменить комплект">${esc(l.n)}</button>${state.editingSpecIdx === l.idx ? '<span class="sl-edit-badge">редактируется</span>' : ''}`
     : esc(l.n);
+  const ext = l.u ? `<a class="bom-ext" href="${esc(l.u)}" target="_blank" rel="noopener noreferrer" title="Открыть на сайте производителя">↗</a>` : '';
   return `<div class="sl${head ? '' : ' sub'}">
     <span class="no">${l.no}</span>
     <div style="min-width:0">
       <div class="sl-title">${titleHtml}</div>
       <div class="scalc">
         <span class="br ${l.b}">${BR[l.b]}</span>
-        <button type="button" class="sku" data-copy="${esc(l.s)}">${esc(l.s)}</button>
-        ${head ? `<input type="number" min="1" max="9999" value="${l.q}" data-specq="${l.idx}" aria-label="Количество позиции ${l.no}">` : `<span>${l.q} шт.</span>`}
+        <button type="button" class="sku" data-copy="${esc(l.s)}">${esc(l.s)}</button>${ext}
+        ${head ? `<span class="spec-qty"><button type="button" data-specstep="${l.idx}|-1" aria-label="Меньше">−</button><input type="number" min="1" max="9999" value="${l.q}" data-specq="${l.idx}" aria-label="Количество позиции ${l.no}"><button type="button" data-specstep="${l.idx}|1" aria-label="Больше">+</button></span>` : `<span>${l.q} шт.</span>`}
         ${up != null ? `<span>× ${rub(up)}</span>` : ''}
         <span class="sum">${up != null ? rub(up * l.q) : 'по запросу'}</span>
       </div>
@@ -4731,6 +4949,13 @@ function specLine(l, head) {
     </div>
     <button type="button" class="icon-x" ${head ? `data-del="${l.idx}" title="Удалить строку"` : `data-delacc="${l.idx}|${esc(l.key)}" title="Убрать аксессуар"`} aria-label="Удалить">×</button>
   </div>`;
+}
+
+function renderSpecGroupsHtml(groups) {
+  const q = norm((state.specQ || '').trim());
+  const list = q ? groups.filter(g => [g.head, ...g.lines].some(l => norm(`${l.s} ${l.n} ${BR[l.b]}`).includes(q))) : groups;
+  if (!list.length) return q ? `<div class="empty" style="padding:20px">Совпадений по «${esc(state.specQ)}» нет.</div>` : '';
+  return list.map(g => `<div class="grp">${specLine(g.head, true)}${g.lines.map(l => specLine(l, false)).join('')}</div>`).join('');
 }
 
 function renderSpec() {
@@ -4758,8 +4983,9 @@ function renderSpec() {
   </div>
   <div class="sb">
     ${pasteHtml()}${projectsHtml()}
-    ${n ? groups.map(g => `<div class="grp">${specLine(g.head, true)}${g.lines.map(l => specLine(l, false)).join('')}</div>`).join('')
-        : '<div class="empty">Спецификация пуста.<br>Выберите аппарат и аксессуары, затем нажмите «В спецификацию», либо вставьте список артикулов.</div>'}
+    ${n >= 5 ? `<div class="spec-search"><input id="specQ" type="search" value="${esc(state.specQ || '')}" placeholder="Поиск в спецификации (${n} поз.)…" aria-label="Фильтр позиций спецификации"></div>` : ''}
+    <div id="specItems">${n ? renderSpecGroupsHtml(groups)
+        : '<div class="empty">Спецификация пуста.<br>Выберите аппарат и аксессуары, затем нажмите «В спецификацию», либо вставьте список артикулов.</div>'}</div>
   </div>
   ${n ? `<div class="sf">
     <div class="coef-row">
@@ -4833,6 +5059,7 @@ function applyPriceMap(priceMap, meta) {
     }
   }
   if (meta) livePriceMeta = meta;
+  if (updated > 0) BRAND_STATS = null;
   return {checked, updated};
 }
 function setPriceStatus(msg, cls) {
@@ -4877,7 +5104,7 @@ async function syncPricesOnline(silent) {
 }
 
 function verInfo() {
-  return (D && D.ver) || {version:'2.6.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+  return (D && D.ver) || {version:'2.8.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
 }
 function compareSemver(a, b) {
   const pa = String(a || '0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
@@ -4951,8 +5178,9 @@ function renderAboutContent() {
     const cached = getLivePriceCache();
     const autoOn = (() => { try { return localStorage.getItem(AUTO_PRICE_STORE) === '1'; } catch (e) { return false; } })();
     const priceBrands = ['o','i','e','k','m','w','v','p','n','s','d','l'];
+    const st = getBrandStats();
     const pRows = priceBrands.map(b => {
-      const cnt = ITEMS.filter(x => x.b === b && x.p != null).length;
+      const cnt = (st.byBrand[b] && st.byBrand[b].priced) || 0;
       const site = (CONTACTS[b] && CONTACTS[b].site) || '';
       return `<tr><td><span class="br ${b}">${BR[b]}</span></td><td class="num">${nf.format(cnt)}</td><td class="small">${esc(PRICE_SRC[b] || '')}</td><td>${site ? `<a href="${esc(site)}" target="_blank" rel="noopener noreferrer">сайт ↗</a>` : '—'}</td></tr>`;
     }).join('');
@@ -4974,15 +5202,14 @@ function renderAboutContent() {
     <table class="about-tbl"><thead><tr><th>Бренд</th><th style="text-align:right">С ценой</th><th>Источник</th><th></th></tr></thead><tbody>${pRows}</tbody></table>
     <p class="muted small" style="margin:8px 0 0">Примечание: прямые запросы браузера к большинству сайтов производителей ограничены политикой CORS, поэтому автоматическое обновление официальных прайсов выполняется через скрипт <code>configurator/update_prices.py --refresh</code> (локально или по расписанию в GitHub Actions), после чего цены подтягиваются сюда в 1 клик.</p>`;
   } else if (aboutTab === 'data') {
+    const st = getBrandStats();
     const rows = BRAND_ORDER.map(b => {
-      const total = ITEMS.filter(x => x.b === b).length;
-      const priced = ITEMS.filter(x => x.b === b && x.p != null).length;
-      const prof = ITEMS.filter(x => x.b === b && x.k).length;
-      return `<tr><td><span class="br ${b}">${BR[b]}</span></td><td class="num">${nf.format(total)}</td><td class="num">${nf.format(priced)}</td><td class="num">${prof ? nf.format(prof) : '—'}</td></tr>`;
+      const bs = st.byBrand[b] || {total: 0, priced: 0, prof: 0};
+      return `<tr><td><span class="br ${b}">${BR[b]}</span></td><td class="num">${nf.format(bs.total)}</td><td class="num">${nf.format(bs.priced)}</td><td class="num">${bs.prof ? nf.format(bs.prof) : '—'}</td></tr>`;
     }).join('');
     body = `<p class="muted small" style="margin-top:0">Самодостаточный офлайн-файл (${esc(D.date)}). Позиций: <b>${nf.format(ITEMS.length)}</b>, аксессуаров: <b>${nf.format(ACCKEYS.length)}</b>, профилей совместимости: <b>${nf.format(Object.keys(PROF).length)}</b>.</p>
     <table class="about-tbl"><thead><tr><th>Бренд</th><th style="text-align:right">Позиций</th><th style="text-align:right">С ценой</th><th style="text-align:right">С подбором аксесс.</th></tr></thead><tbody>${rows}</tbody></table>
-    <p><button type="button" class="btn sm" data-issues>Показать позиции с замечаниями (${nf.format(ITEMS.filter(hasIssue).length)})</button></p>`;
+    <p><button type="button" class="btn sm" data-issues>Показать позиции с замечаниями (${nf.format(st.issues)})</button></p>`;
   } else {
     body = `<h3>Пометки в каталоге</h3>
     <ul>
@@ -4992,10 +5219,13 @@ function renderAboutContent() {
     </ul>
     <h3>Управление и горячие клавиши</h3>
     <ul>
+      <li><kbd class="mono">Ctrl+K</kbd> — быстрый переход (инструменты, 99 разделов, 22 бренда, избранное и поиск).</li>
       <li><kbd class="mono">/</kbd> — фокус в поиск, <kbd class="mono">Esc</kbd> — закрыть окно или сбросить поиск, <kbd class="mono">Ctrl+Z</kbd> — отменить удаление в спецификации.</li>
+      <li><kbd class="mono">★</kbd> — добавить позицию в Избранное (быстрый доступ слева и через <kbd class="mono">Ctrl+K</kbd>).</li>
+      <li><kbd class="mono">Список / Таблица</kbd> — компактный табличный режим для быстрого сравнения цен и артикулов.</li>
       <li><kbd class="mono">↑</kbd>/<kbd class="mono">↓</kbd> (+ <kbd class="mono">Shift</kbd>) в числовых полях конфигураторов меняют значение без прыжка курсора; <kbd class="mono">Enter</kbd> фиксирует ввод.</li>
       <li>Клик по названию строки в спецификации открывает аппарат с его аксессуарами для редактирования комплекта.</li>
-      <li>Иконка <b>↗</b> рядом с позицией в комплекте открывает карточку на официальном сайте производителя.</li>
+      <li>Иконка <b>↗</b> рядом с позицией в комплекте или каталоге открывает карточку на официальном сайте производителя.</li>
     </ul>`;
   }
 
@@ -5119,6 +5349,132 @@ async function ghDownloadUpdate() {
   }
 }
 
+/* ---------- палитра быстрого перехода (Ctrl+K) ---------- */
+let cmdItems = [];
+let cmdIdx = 0;
+let lastCmdTrigger = null;
+function buildCmdEntries(rawQ) {
+  const q = norm(String(rawQ || '').trim());
+  const qWords = q ? q.split(/\s+/).filter(Boolean).map(w => w.length >= 5 ? w.replace(/[аеёийоуыьэюя]{1,2}$/, '') : w) : [];
+  const cmdHit = hay => {
+    const nh = norm(hay);
+    return !qWords.length || qWords.every(w => nh.includes(w));
+  };
+  const out = [];
+  const push = (grp, icon, label, meta, act) => out.push({grp, icon, label, meta, act});
+  const tools = [
+    ['signals', 'r', 'Сигналы ПЛК (7 платформ)', 'Конфигуратор', 'сигналы плк овен regul абак oni wiren segnetics di do ai ao'],
+    ['plc_owen', 'o', 'ПЛК ОВЕН и ПР', 'Конфигуратор', 'плк овен пр спк codesys owen logic'],
+    ['drive', 'v', 'Привод и пуск двигателя (ПЧ/УПП)', 'Конфигуратор', 'привод частотник пч упп двигатель пуск veda oni'],
+    ['board', 'i', 'Щит распределения (ЩР / ВРУ)', 'Конфигуратор', 'щит щр вру автоматы узо узип авдт распределительный'],
+    ['cable', 'y', 'Подбор кабеля (ПУЭ-7)', 'Конфигуратор', 'кабель провод ввг ппг пуэ сечение кВт наконечники квт паритет'],
+    ['busbar', 't', 'Медная и алюминиевая шина', 'Конфигуратор', 'шина медная алюминиевая м1т ад31т пуэ 1.3.31 ток изолятор'],
+    ['cabinet', 'p', 'Подбор шкафа НКУ / ЩА', 'Конфигуратор', 'шкаф корпус нку ща провенто dkc ipex'],
+    ['calcs', 'f', 'Инженерные калькуляторы', '6 расчётов', 'калькулятор мощность ток cos падение напряжения укрм тепловой кз труба лоток'],
+    ['favs', 'y', `Избранное и недавние (${favsList.length})`, 'Закладки', 'избранное закладки недавние звезда'],
+    ['cmp', 'n', `Сравнение аппаратов (${state.cmp.length})`, 'До 4 поз.', 'сравнение таблица'],
+  ];
+  if (q) {
+    push('Поиск по каталогу', '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>', `Найти «${String(rawQ).trim()}» по всему каталогу`, `${nf.format(ITEMS.length)} поз.`, () => {
+      const valQ = String(rawQ).trim();
+      state.q = valQ; $('#q').value = valQ; state.qInCat = false; state.qBrand = ''; state.view = 'cfg'; state.limit = PAGE;
+      writeHash(false); render(); window.scrollTo(0, 0);
+    });
+  }
+  for (const [id, dot, lbl, meta, kw] of tools) {
+    if (cmdHit(`${lbl} ${meta} ${id} ${kw}`)) {
+      push('Инструменты', `<span class="dot ${dot}"></span>`, lbl, meta, () => {
+        state.q = ''; $('#q').value = ''; state.view = id; writeHash(true); render(); window.scrollTo(0, 0);
+      });
+    }
+  }
+  if (cmdHit('обновление цен прайс онлайн версия github')) {
+    push('Инструменты', '<span class="dot o"></span>', 'Обновление цен онлайн', 'Цены', () => openAbout('prices'));
+    push('Инструменты', '<span class="dot n"></span>', 'Версия и обновление с GitHub', `v${verInfo().version}`, () => openAbout('ver'));
+  }
+  const catHits = [];
+  for (const [id, name] of CATS) {
+    const shortN = CATSHORT[id] || name;
+    if (q && cmdHit(`${shortN} ${name} ${famTitle(famOf(id))}`)) catHits.push([id, shortN, CAT_COUNT[id] || 0]);
+  }
+  catHits.slice(0, 12).forEach(([id, shortN, cnt]) => {
+    push('Разделы каталога', '<span class="dot k"></span>', shortN, `${nf.format(cnt)} поз.`, () => {
+      state.view = 'cfg'; state.q = ''; $('#q').value = ''; setCat(id); window.scrollTo(0, 0);
+    });
+  });
+  if (q) {
+    for (const b of BRAND_ORDER) {
+      if (norm(BR[b]).includes(q)) {
+        push('Бренды', `<span class="dot ${b}"></span>`, BR[b], 'Поиск по бренду', () => {
+          state.q = BR[b]; $('#q').value = BR[b]; state.qInCat = false; state.qBrand = b; state.view = 'cfg'; state.limit = PAGE;
+          writeHash(false); render(); window.scrollTo(0, 0);
+        });
+      }
+    }
+  }
+  const seenKeys = new Set();
+  const quickKeys = [...favsList.slice(0, 6), ...recentList.slice(0, 6)];
+  let addedQuick = 0;
+  for (const bs of quickKeys) {
+    if (seenKeys.has(bs)) continue;
+    seenKeys.add(bs);
+    const sep = bs.indexOf(':');
+    const it = sep > 0 ? findByBS(bs.slice(0, sep), bs.slice(sep + 1)) : null;
+    if (!it) continue;
+    if (!q || norm(`${it.s} ${it.n} ${BR[it.b]}`).includes(q)) {
+      const idx = indexOfItem.get(it);
+      push(favsSet.has(bs) ? 'Избранное' : 'Недавние', `<span class="dot ${it.b}"></span>`, `${it.s} — ${it.n.slice(0, 56)}`, BR[it.b], () => openItem(idx));
+      if (++addedQuick >= (q ? 6 : 4)) break;
+    }
+  }
+  return out;
+}
+function renderCmdList() {
+  const inp = $('#cmdQ'), listEl = $('#cmdList');
+  if (!inp || !listEl) return;
+  cmdItems = buildCmdEntries(inp.value);
+  if (cmdIdx >= cmdItems.length) cmdIdx = 0;
+  if (cmdIdx < 0) cmdIdx = Math.max(0, cmdItems.length - 1);
+  if (!cmdItems.length) {
+    listEl.innerHTML = '<div class="cmd-empty">Ничего не найдено</div>';
+    return;
+  }
+  let html = '', curGrp = '';
+  cmdItems.forEach((it, idx) => {
+    if (it.grp !== curGrp) { curGrp = it.grp; html += `<div class="cmd-grp">${esc(curGrp)}</div>`; }
+    html += `<button type="button" class="cmd-item${idx === cmdIdx ? ' act' : ''}" role="option" aria-selected="${idx === cmdIdx}" data-cmdexec="${idx}">${it.icon}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.label)}</span><span class="cmd-meta">${esc(it.meta)}</span></button>`;
+  });
+  listEl.innerHTML = html;
+  const actEl = listEl.querySelector('.cmd-item.act');
+  if (actEl) actEl.scrollIntoView({block: 'nearest'});
+}
+function openCmd() {
+  const dlg = $('#cmdk');
+  if (!dlg) return;
+  if (dlg.open) { closeCmd(); return; }
+  lastCmdTrigger = document.activeElement;
+  const inp = $('#cmdQ');
+  if (inp) inp.value = '';
+  cmdIdx = 0;
+  renderCmdList();
+  if (dlg.showModal) dlg.showModal();
+  else dlg.setAttribute('open', '');
+  if (inp) inp.focus();
+}
+function closeCmd() {
+  const dlg = $('#cmdk');
+  if (!dlg) return;
+  if (dlg.close) dlg.close();
+  else dlg.removeAttribute('open');
+  if (lastCmdTrigger && lastCmdTrigger.focus) try { lastCmdTrigger.focus(); } catch (e) {}
+}
+function execCmd(idx) {
+  const it = cmdItems[idx];
+  if (!it) return;
+  closeCmd();
+  it.act();
+}
+
 /* ---------- навигация и события ---------- */
 function resetView() { state.q = ''; $('#q').value = ''; state.qBrand = ''; state.view = 'cfg'; state.used = null; state.limit = PAGE; }
 function resetParams() { state.sel = {}; state.rng = {}; state.item = null; state.editingSpecIdx = null; state.limit = PAGE; state.qty = 1; state.pFilter = {}; }
@@ -5142,6 +5498,30 @@ document.addEventListener('click', ev => {
   const ds = t.dataset;
 
   if ('undo' in ds) { doUndo(); return; }
+  if ('cmdopen' in ds) { openCmd(); return; }
+  if ('cmdclose' in ds) { closeCmd(); return; }
+  if ('cmdexec' in ds) { execCmd(+ds.cmdexec); return; }
+  if ('totop' in ds) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  if ('vmode' in ds) {
+    state.listMode = ds.vmode === 'table' ? 'table' : 'list';
+    try { localStorage.setItem(VMODE_KEY, state.listMode); } catch (e) {}
+    render(); return;
+  }
+  if ('fav' in ds) { toggleFav(+ds.fav); return; }
+  if ('favclear' in ds) {
+    const prev = [...favsList];
+    favsList = []; favsSet = new Set(); saveFavs(); updateFavSideCnt(); render();
+    toast('Избранное очищено', {undo: () => { favsList = prev; favsSet = new Set(prev); saveFavs(); updateFavSideCnt(); render(); }});
+    return;
+  }
+  if ('specstep' in ds) {
+    const [i, d] = ds.specstep.split('|').map(Number);
+    if (spec[i]) {
+      spec[i].q = Math.min(9999, Math.max(1, (spec[i].q || 1) + d));
+      save(); renderSpec();
+    }
+    return;
+  }
   if ('navview' in ds) { state.q = ''; $('#q').value = ''; state.view = ds.navview; writeHash(true); render(); window.scrollTo(0, 0); return; }
   if ('sigpreset' in ds) {
     const p = SIG_PRESETS.find(x => x.id === ds.sigpreset);
@@ -5418,7 +5798,7 @@ document.addEventListener('click', ev => {
   if ('csv' in ds) { downloadBlob(new Blob([csv()], {type: 'text/csv;charset=utf-8'}), 'specifikaciya.csv'); return; }
   if ('clear' in ds) {
     const prev = JSON.parse(JSON.stringify(spec)), cnt = spec.length;
-    spec = []; state.editingSpecIdx = null; save(); renderSpec();
+    spec = []; state.editingSpecIdx = null; state.specQ = ''; save(); renderSpec();
     toast(`Спецификация очищена (${cnt} поз.)`, {undo: () => { spec = prev; save(); renderSpec(); }});
     return;
   }
@@ -5431,6 +5811,9 @@ document.addEventListener('click', ev => {
 
 $('#qClr').addEventListener('click', () => { $('#q').value = ''; state.q = ''; state.qBrand = ''; state.view = 'cfg'; writeHash(false); render(); $('#q').focus(); });
 $('#about').addEventListener('click', ev => { if (ev.target === ev.currentTarget) closeAbout(); });
+if ($('#cmdk')) $('#cmdk').addEventListener('click', ev => { if (ev.target === ev.currentTarget) closeCmd(); });
+const _topBtn = $('#toTopBtn');
+if (_topBtn) window.addEventListener('scroll', () => { _topBtn.hidden = window.scrollY < 420; }, {passive: true});
 document.addEventListener('toggle', ev => { const d = ev.target; if (d.matches && d.matches('details[data-sec]')) state.open[d.dataset.sec] = d.open; }, true);
 let justSelInput = null;
 function isWizNumInput(t) {
@@ -5521,6 +5904,13 @@ document.addEventListener('focusout', ev => {
 document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.id === 'sideQ') { state.sideQ = t.value; renderSide(); return; }
+  if (t.id === 'cmdQ') { cmdIdx = 0; renderCmdList(); return; }
+  if (t.id === 'specQ') {
+    state.specQ = t.value;
+    const box = $('#specItems');
+    if (box) box.innerHTML = renderSpecGroupsHtml(specLines());
+    return;
+  }
   if (t.id === 'pasteText') { state.pasteText = t.value; return; }
   if (t.id === 'kspecQ') { state.kspecQ = t.value; render(); return; }
   if (t.dataset && t.dataset.pfilter) { state.pFilter[t.dataset.pfilter] = t.value; render(); return; }
@@ -5660,6 +6050,16 @@ window.addEventListener('hashchange', () => { if (!D) return; readHash(); render
 document.addEventListener('keydown', ev => {
   const active = document.activeElement;
   const tagName = active ? active.tagName : '';
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+    ev.preventDefault(); openCmd(); return;
+  }
+  if ($('#cmdk') && $('#cmdk').open) {
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); cmdIdx = (cmdIdx + 1) % Math.max(1, cmdItems.length); renderCmdList(); return; }
+    if (ev.key === 'ArrowUp') { ev.preventDefault(); cmdIdx = (cmdIdx - 1 + Math.max(1, cmdItems.length)) % Math.max(1, cmdItems.length); renderCmdList(); return; }
+    if (ev.key === 'Enter') { ev.preventDefault(); execCmd(cmdIdx); return; }
+    if (ev.key === 'Escape') { ev.preventDefault(); closeCmd(); return; }
+    return;
+  }
   if (active && active.id === 'specCoef' && ev.key === 'Enter') { active.blur(); return; }
   if (active && isWizNumInput(active)) {
     if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
@@ -5704,7 +6104,8 @@ document.addEventListener('keydown', ev => {
     ev.preventDefault(); doUndo(); return;
   }
   if (ev.key === 'Escape') {
-    if ($('#about').open) closeAbout();
+    if ($('#cmdk') && $('#cmdk').open) closeCmd();
+    else if ($('#about').open) closeAbout();
     else if (state.drawer) setDrawer(false);
     else if (state.q || state.view !== 'cfg') { resetView(); writeHash(false); render(); }
   } else if (ev.key === '/' && tagName !== 'INPUT' && tagName !== 'TEXTAREA') {
@@ -5785,6 +6186,7 @@ async function boot() {
   window.addEventListener('online', () => updateOnlinePill());
   window.addEventListener('offline', () => updateOnlinePill());
   readHash();
+  updateFavSideCnt();
   render();
   renderSpec();
   warmSearchIndex();
