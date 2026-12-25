@@ -1436,6 +1436,82 @@ dialog.modal[open] { animation: modalPop 160ms var(--ease); }
 .tkp-comment { padding: 7px 10px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line-2); font-size: 12.5px; }
 .tkp-comment strong { font-size: 12px; color: var(--accent); }
 
+/* ConfRust v0.5.0: AutoCAD DXF accent button, TKP readiness & inline search, Dark mode SVG framing */
+.btn.dxf-btn {
+  background: var(--ok-bg);
+  border-color: var(--ok-ln);
+  color: var(--ok);
+  font-weight: 600;
+}
+.btn.dxf-btn:hover { background: var(--ok); color: #fff; border-color: var(--ok); }
+.tkp-prog-wrap {
+  margin-bottom: var(--sp-3);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: var(--ink-2);
+}
+.tkp-prog-bar {
+  flex: 1; height: 8px; border-radius: var(--r-pill);
+  background: var(--line-2); border: 1px solid var(--line); overflow: hidden;
+}
+.tkp-prog-bar > div {
+  height: 100%; border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--accent), var(--ok));
+  transition: width 260ms var(--ease);
+}
+.tkp-inline-search {
+  position: relative;
+  margin-bottom: 10px;
+}
+.tkp-inline-search input {
+  width: 100%; height: 32px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface-2); font-size: 12.5px;
+}
+.tkp-inline-search input:focus { border-color: var(--accent); box-shadow: var(--focus-ring); background: var(--surface); outline: none; }
+.tkp-inline-hits {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  max-height: 210px;
+  overflow-y: auto;
+}
+.tkp-hit-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border-bottom: 1px solid var(--line-2); font-size: 12px;
+}
+.tkp-hit-row:last-child { border-bottom: 0; }
+.tkp-hit-row:hover { background: var(--surface-hover); }
+.tkp-qty-ctrl {
+  display: inline-flex; align-items: center; gap: 2px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2);
+}
+.tkp-qty-ctrl button {
+  width: 22px; height: 22px; border: 0; background: transparent;
+  color: var(--ink-2); font-size: 13px; line-height: 1;
+}
+.tkp-qty-ctrl button:hover { background: var(--surface-hover); color: var(--ink); }
+.tkp-qty-ctrl span { min-width: 24px; text-align: center; font: 600 12px var(--font-mono); }
+.sld-phase-bar {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-bottom: var(--sp-3);
+}
+.sld-ph-pill {
+  padding: 6px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--line); background: var(--surface-2);
+  display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+}
+html.dark .layout-svg-wrap {
+  background: #0f172a;
+  border-color: var(--line);
+}
+html.dark .layout-svg-wrap svg {
+  border: 1px solid var(--line);
+}
+.spec-tools-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.spec-tools-bar .btn.sm { padding: 0 6px; font-size: 11.5px; width: 100%; }
+.spec-tools-bar .btn.sm.span2 { grid-column: span 2; }
+
 @media (max-width: 960px) {
   .tkp-grid { grid-template-columns: minmax(0, 1fr); }
 }

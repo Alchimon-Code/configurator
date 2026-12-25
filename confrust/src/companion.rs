@@ -201,7 +201,7 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
     }
 
     // 6. ПЧ и УПП
-    if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv") {
+    if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") {
         let mut list = Vec::new();
         let kw = item.attr_f64("kw").unwrap_or(2.2);
         let in_a = kw * 1000.0 / (3.0_f64.sqrt() * 380.0 * 0.85 * 0.88);
@@ -273,7 +273,7 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
     }
 
     // 9. Реле промежуточные / интерфейсные
-    if matches!(c, "relay" | "sh_rel" | "st_rel" | "k_rel" | "z_relay" | "j_auto" | "nv_rel")
+    if matches!(c, "relay" | "sh_rel" | "st_rel" | "fn_rel" | "k_rel" | "z_relay" | "j_auto" | "nv_rel")
         || (c == "td_auto" && nl.contains("реле rl"))
     {
         let mut list = Vec::new();
@@ -281,6 +281,10 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
             let sock = if nl.contains("rl-4") { "RL-S4" } else if nl.contains("rl-1") { "RL-S1" } else { "RL-S2" };
             push_opt(&mut list, cat.find_bs("td", sock), 1, "Колодка DIN");
             push_opt(&mut list, cat.find_bs("td", "RL-M24"), 1, "Модуль защиты катушки");
+        } else if c == "fn_rel" {
+            let sock = if item.s.starts_with("55.") { "94.04" } else { "95.05" };
+            push_opt(&mut list, cat.find_bs("fn", sock), 1, "Колодка Finder DIN");
+            push_opt(&mut list, cat.find_bs("fn", "99.02.9.024.99"), 1, "Модуль LED + диод");
         } else if c == "sh_rel" {
             push_opt(&mut list, cat.cat_slice("sh_acc").first().map(|&i| &cat.items[i]), 1, "Колодка / модуль индикации");
         }
@@ -294,9 +298,14 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
         return groups;
     }
 
-    // 10. Датчики КИПиА
-    if matches!(c, "o_sens" | "el_kip" | "rs_kip" | "m_kip") {
+    // 10. Датчики КИПиА и НПК ТЕКО
+    if matches!(c, "o_sens" | "el_kip" | "rs_kip" | "m_kip" | "tk_sens" | "eh_kip") {
         let mut list = Vec::new();
+        if c == "tk_sens" && nl.contains("namur") {
+            push_opt(&mut list, cat.find_bs("tk", "БСД-01"), 1, "Барьер искрозащиты NAMUR");
+        } else if c == "tk_sens" && (nl.contains("s4") || nl.contains("m12")) {
+            push_opt(&mut list, cat.find_bs("tk", "CS S42-31-2"), 1, "Кабель-разъём M12 2 м");
+        }
         push_opt(&mut list, cat.find_bs("cw", "CSFL4U"), 1, "Питание датчика (предохр. + LED)");
         push_opt(&mut list, cat.find_bs("cw", "CDTTU"), 1, "Размыкатель петли 4–20 мА");
         push_opt(&mut list, cat.find_bs("mw", "HDR-60-24"), 1, "БП =24 В DIN");
@@ -304,19 +313,38 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
         push_group(
             &mut groups,
             "Подключение датчика КИПиА",
-            "Для обслуживания токовой петли 4–20 мА рекомендуется клемма с предохранителем и размыкателем.",
+            "Для обслуживания цепей датчиков рекомендуется клемма с предохранителем и размыкателем (для NAMUR — барьер БСД-01).",
             list,
         );
         return groups;
     }
 
-    // 11. Шкафы и корпуса НКУ
+    // 11. Шкафы, корпуса НКУ и микроклимат
+    if c == "fn_clim" {
+        let mut list = Vec::new();
+        if nl.contains("вентилятор") {
+            let gr = if item.s.contains("2055") { "7F.02.0.000.2000" } else { "7F.02.0.000.3000" };
+            push_opt(&mut list, cat.find_bs("fn", gr), 1, "Выходная решётка IP54");
+            push_opt(&mut list, cat.find_bs("fn", "7T.81.0.000.2303"), 1, "Термостат вентиляции NO");
+        } else if nl.contains("нагреватель") {
+            push_opt(&mut list, cat.find_bs("fn", "7T.81.0.000.2403"), 1, "Термостат обогрева NC");
+        }
+        push_opt(&mut list, cat.find_bs("cw", "CTS2.5UN"), 4, "Клеммы питания ~230В");
+        push_group(
+            &mut groups,
+            "Обвязка системы микроклимата шкафа",
+            "Вентилятору нужна выходная решётка IP54 и термостат NO; нагревателю — термостат NC.",
+            list,
+        );
+        return groups;
+    }
     if matches!(c, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab") {
         let mut list = Vec::new();
         push_opt(&mut list, cat.find_bs("mt", "MG20"), 4, "Кабельные вводы IP68");
         push_opt(&mut list, find_kw(cat, &["u_chan"], &["перфор"]), 2, "Перфокороб (2 м)");
         push_opt(&mut list, cat.find_bs("cw", "CA702"), 4, "Концевые стопоры DIN");
-        push_opt(&mut list, find_kw(cat, &["p_acc", "dk_ram"], &["вентил"]), 1, "Вентилятор с фильтром");
+        push_opt(&mut list, cat.find_bs("fn", "7F.50.8.230.2055"), 1, "Фильтр-вентилятор IP54");
+        push_opt(&mut list, cat.find_bs("fn", "7T.81.0.000.2303"), 1, "Термостат вентиляции NO");
         push_group(
             &mut groups,
             "Оснащение шкафа НКУ",
@@ -401,8 +429,17 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
     let mut cab_skus: Vec<String> = Vec::new();
     let mut has_gland = false;
     let mut has_duct = false;
+    let mut has_fan = false;
+    let mut est_heat_w = 0.0_f64;
+    let mut load_24v_w = 0.0_f64;
+    let mut psu_24v_cap_w = 0.0_f64;
+    let mut max_cb_a = 0.0_f64;
+    let mut has_small_power_cable = false;
+    let mut relay_fn: Vec<String> = Vec::new();
+    let mut has_fn_sock = false;
 
     for r in rows {
+        let q_f = r.q.max(1.0);
         let nl = r.n.to_lowercase();
         let sl = r.s.to_lowercase();
         let db = cat.find_bs(&r.b, &r.s);
@@ -412,23 +449,23 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
         // Определяем аксессуары клемм
         if nl.contains("торцевая крышка") || nl.contains("торцевая заглушка") || nl.contains("концевая крышка")
             || sl.starts_with("ep") || sl.starts_with("mtu-p") || sl.starts_with("d-ds") || sl.starts_with("d-ws")
-            || matches!(r.s.as_str(), "444120" | "444160" | "446109" | "446110" | "445000" | "11000015" | "11000065" | "11000085" | "11100005" | "12000015" | "13000015")
+            || matches!(r.s.as_str(), "444120" | "444160" | "446109" | "446110" | "445000" | "11000015" | "11000065" | "11000085" | "11100005" | "12000015" | "13000015" | "3047028" | "3030417" | "2002-1291" | "2004-1291" | "1050000000")
         {
             has_endplate = true;
         }
         if nl.contains("концевой стопор") || nl.contains("концевой фиксатор") || nl.contains("ограничитель на din")
-            || matches!(r.s.as_str(), "CA702" | "CA802" | "CA103" | "15100000" | "495049" | "495089" | "11060000127" | "MTU-BS")
+            || matches!(r.s.as_str(), "CA702" | "CA802" | "CA103" | "15100000" | "495049" | "495089" | "11060000127" | "MTU-BS" | "3022276" | "249-116" | "0383560000")
         {
             has_endstop = true;
         }
 
         // Сами клеммные блоки
-        let is_term_acc = grp.contains("крыш") || grp.contains("стопор") || grp.contains("перемыч") || grp.contains("маркир") || grp.contains("ввод") || grp.contains("кнопк");
-        if (matches!(c, "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "o_term") && !is_term_acc)
-            || (nl.contains("клемма ") && !nl.contains("крышка") && !nl.contains("стопор") && !nl.contains("заглушка"))
+        let is_term_acc = grp.contains("крыш") || grp.contains("стопор") || grp.contains("перемыч") || grp.contains("маркир") || grp.contains("ввод") || grp.contains("кнопк") || grp.contains("строител");
+        if (matches!(c, "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term") && !is_term_acc)
+            || (nl.contains("клемма ") && !nl.contains("крышка") && !nl.contains("стопор") && !nl.contains("заглушка") && !nl.contains("рычажков"))
         {
             term_triggers.push((r.b.clone(), r.s.clone()));
-            if nl.contains("предохранител") || matches!(r.s.as_str(), "CF4U" | "CSFL4U" | "CSFL4U220" | "MTU-4F" | "MTU-4F24" | "MTU-4F220" | "354100" | "354120" | "КНВ 4-П" | "КНВ 4-П24" | "DS4-F" | "DS4-F24") {
+            if nl.contains("предохранител") || matches!(r.s.as_str(), "CF4U" | "CSFL4U" | "CSFL4U220" | "MTU-4F" | "MTU-4F24" | "MTU-4F220" | "354100" | "354120" | "КНВ 4-П" | "КНВ 4-П24" | "DS4-F" | "DS4-F24" | "3046032" | "2002-1611" | "1011000000") {
                 fuse_terms.push(r.s.clone());
             }
         }
@@ -441,12 +478,13 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
             let cur = db.and_then(|x| x.attr_f64("cur")).unwrap_or(25.0);
             let is_3p = nl.contains("3ф") || sl.starts_with("ht-");
             ssr_triggers.push((r.s.clone(), cur, is_3p));
+            est_heat_w += cur * (if is_3p { 2.4 } else { 1.1 }) * q_f;
         }
         if nl.contains("радиатор") || sl.starts_with("ртр") { has_heatsink = true; }
         if nl.contains("термопаст") || sl.contains("кпт-8") { has_paste = true; }
         if nl.contains("варистор") || sl.starts_with("вр-") { has_varistor = true; }
 
-        // Колодки реле
+        // Колодки реле (ТДС, KIPPRIBOR, Finder)
         if r.b == "td" && sl.starts_with("rl-") && !sl.starts_with("rl-s") && !sl.starts_with("rl-m") {
             relay_td.push(r.s.clone());
         }
@@ -455,47 +493,87 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
             relay_kp.push(r.s.clone());
         }
         if sl == "pyf-04be" { has_pyf_sock = true; }
+        if r.b == "fn" && (r.s.starts_with("40.") || r.s.starts_with("55.")) {
+            relay_fn.push(r.s.clone());
+        }
+        if r.b == "fn" && (r.s == "95.05" || r.s == "94.04") { has_fn_sock = true; }
+        if matches!(c, "relay" | "sh_rel" | "st_rel" | "fn_rel") && (nl.contains("24v dc") || nl.contains("24в dc")) {
+            load_24v_w += 1.2 * q_f;
+        }
 
         // БУЭП
         if sl == "буэп-1" { has_buep1 = true; }
         if sl.contains("буэп-бкк") || sl.contains("amb-l") { has_buep_ext = true; }
 
         // ПЧ / УПП
-        if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
+        if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
             vfd_skus.push(r.s.clone());
+            let kw = db.and_then(|x| x.attr_f64("kw")).unwrap_or(2.2);
+            est_heat_w += kw * 35.0 * q_f;
         }
         if sl.contains("рнл-1") { has_rnl = true; }
-        if matches!(c, "mcb" | "mccb" | "k_din" | "k_power" | "sd_break") && db.and_then(|x| x.attr_str("poles")).as_deref() == Some("3P") {
-            has_cb3p = true;
+        if matches!(c, "mcb" | "mccb" | "k_din" | "k_power" | "sd_break") {
+            let cur = db.and_then(|x| x.attr_f64("cur")).unwrap_or(0.0);
+            if cur > max_cb_a { max_cb_a = cur; }
+            if db.and_then(|x| x.attr_str("poles")).as_deref() == Some("3P") {
+                has_cb3p = true;
+            }
+        }
+        if matches!(c, "c_power" | "i_cable") && db.and_then(|x| x.attr_f64("cs")).map(|v| v <= 1.51).unwrap_or(false) {
+            has_small_power_cable = true;
         }
 
         // Контакторы
         if c == "km" || nl.contains("контактор") {
             km_skus.push(r.s.clone());
+            est_heat_w += 4.0 * q_f;
         }
         if nl.contains("тепловое реле") || nl.contains("ртл") || nl.contains("ртн") {
             has_thermal = true;
         }
 
-        // ПЛК / I/O
-        if matches!(c, "o_plc" | "o_io" | "o_pr" | "o_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc" | "w_plc" | "w_io" | "g_plc" | "si_plc" | "dl_plc")
+        // ПЛК / I/O / HMI / Датчики
+        if matches!(c, "o_plc" | "o_io" | "o_pr" | "o_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc" | "m_hmi" | "w_plc" | "w_io" | "g_plc" | "si_plc" | "dl_plc")
             || nl.contains("плк") || nl.contains("cpu 12") || nl.contains("мв210") || nl.contains("му210")
         {
             plc_skus.push(r.s.clone());
+            let unit_w = if matches!(c, "o_hmi" | "m_hmi") { 12.0 } else if matches!(c, "o_io" | "r_io" | "b_io" | "w_io") { 4.5 } else { 10.0 };
+            load_24v_w += unit_w * q_f;
+            est_heat_w += unit_w * 0.8 * q_f;
             if nl.contains("210") || nl.contains("eth") || nl.contains("profinet") || nl.contains("s7-") || nl.contains("r500") || nl.contains("k3.") {
                 eth_plc_count += 1;
             }
+        }
+        if matches!(c, "tk_sens" | "o_sens" | "eh_kip") && !nl.contains("блок питания") {
+            load_24v_w += 1.2 * q_f;
         }
         if (matches!(c, "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu") || nl.contains("блок питания") || nl.contains("hdr-") || nl.contains("ndr-") || nl.contains("qdr-"))
             && (nl.contains("24") || sl.contains("-24"))
         {
             has_psu24 = true;
+            let w = db
+                .and_then(|x| x.attr_f64("watts"))
+                .or_else(|| crate::wizards::parse_num_before_units(&r.n, &["Вт", "W"]))
+                .or_else(|| {
+                    if sl.contains("30-") { Some(30.0) }
+                    else if sl.contains("60-") { Some(60.0) }
+                    else if sl.contains("100-") { Some(100.0) }
+                    else if sl.contains("120-") { Some(120.0) }
+                    else if sl.contains("240-") { Some(240.0) }
+                    else if sl.contains("480-") { Some(480.0) }
+                    else { Some(60.0) }
+                })
+                .unwrap_or(60.0);
+            psu_24v_cap_w += w * q_f;
+            est_heat_w += w * 0.14 * q_f;
         }
 
         // Коммутаторы и SFP
         if matches!(c, "mx_eth" | "ky_eth" | "qt_eth") || nl.contains("коммутатор") || sl.starts_with("qsw-") {
             if !nl.contains("sfp-модуль") && !sl.starts_with("qfp-") && !sl.starts_with("qdr-") {
                 has_switch = true;
+                load_24v_w += 8.0 * q_f;
+                est_heat_w += 7.5 * q_f;
                 if nl.contains("sfp") {
                     sfp_switches.push(r.s.clone());
                 }
@@ -505,9 +583,12 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
             has_sfp = true;
         }
 
-        // Шкафы
+        // Шкафы и микроклимат
         if matches!(c, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab") || nl.contains("шкаф ") || nl.contains("корпус щр") {
             cab_skus.push(r.s.clone());
+        }
+        if c == "fn_clim" && nl.contains("вентилятор") || nl.contains("вентилятор с фильтром") || nl.contains("фильтр-вентилятор") {
+            has_fan = true;
         }
         if nl.contains("сальник") || nl.contains("кабельный ввод") || sl.starts_with("mg") {
             has_gland = true;
@@ -525,6 +606,9 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
             "st" => ("st", "11000015", "st", "15100000"),
             "kl" => ("kl", "444120", "kl", "495049"),
             "dg" => ("dg", "D-DS2.5", "dg", "11060000127"),
+            "px" => ("px", "3047028", "px", "3022276"),
+            "wg" => ("wg", "2002-1291", "wg", "249-116"),
+            "wm" => ("wm", "1050000000", "wm", "0383560000"),
             _ => ("mt", "MTU-P", "mt", "MTU-BS"),
         };
         let mut fixes = Vec::new();
@@ -630,6 +714,19 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
                 title: "Добавьте колодку PYF-04BE для реле RP-403".into(),
                 why: "Без колодки PYF-04BE реле невозможно закрепить на DIN-рейке TH35.".into(),
                 fixes: vec![HintFix { item: it.clone(), qty: relay_kp.len() as u32, label: format!("Колодка {} × {}", it.s, relay_kp.len()) }],
+            });
+        }
+    }
+    if !relay_fn.is_empty() && !has_fn_sock {
+        let is_55 = relay_fn.iter().any(|s| s.starts_with("55."));
+        if let Some(it) = cat.find_bs("fn", if is_55 { "94.04" } else { "95.05" }) {
+            hints.push(SmartHint {
+                id: "RELAY_FN_SOCKET".into(),
+                severity: "warn",
+                trigger_skus: relay_fn.iter().take(3).cloned().collect(),
+                title: format!("Добавьте DIN-колодку Finder {} для реле", it.s),
+                why: "Миниатюрные реле Finder 40/55 устанавливаются на DIN-рейку через колодку 95.05 / 94.04.".into(),
+                fixes: vec![HintFix { item: it.clone(), qty: relay_fn.len() as u32, label: format!("Колодка {} × {}", it.s, relay_fn.len()) }],
             });
         }
     }
@@ -761,6 +858,61 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
                 fixes,
             });
         }
+    }
+
+    // 11. Баланс мощности БП =24 В DC (перегрузка или отсутствие запаса 25%)
+    if has_psu24 && load_24v_w > 0.0 && load_24v_w * 1.25 > psu_24v_cap_w {
+        let req_w = (load_24v_w * 1.25).ceil();
+        let rec_sku = if req_w <= 60.0 { "HDR-60-24" } else if req_w <= 100.0 { "HDR-100-24" } else if req_w <= 120.0 { "NDR-120-24" } else { "NDR-240-24" };
+        let mut fixes = Vec::new();
+        if let Some(it) = cat.find_bs("mw", rec_sku) {
+            fixes.push(HintFix { item: it.clone(), qty: 1, label: format!("Добавить {}", it.s) });
+        }
+        hints.push(SmartHint {
+            id: "PSU_24V_BUDGET".into(),
+            severity: "err",
+            trigger_skus: vec![format!("{psu_24v_cap_w:.0} Вт")],
+            title: format!("Недостаточная мощность БП =24 В ({psu_24v_cap_w:.0} Вт < {req_w:.0} Вт)"),
+            why: format!("Суммарная нагрузка ПЛК/I/O/коммутаторов/реле ~{load_24v_w:.0} Вт; с запасом 25% требуется ≥ {req_w:.0} Вт."),
+            fixes,
+        });
+    }
+
+    // 12. Тепловой баланс шкафа (> 120 Вт тепловыделения без вентиляции)
+    if est_heat_w >= 120.0 && !has_fan {
+        let high = est_heat_w >= 240.0;
+        let mut fixes = Vec::new();
+        if let Some(it) = cat.find_bs("fn", if high { "7F.50.8.230.3100" } else { "7F.50.8.230.2055" }) {
+            fixes.push(HintFix { item: it.clone(), qty: 1, label: format!("Вентилятор {}", it.s) });
+        }
+        if let Some(it) = cat.find_bs("fn", if high { "7F.02.0.000.3000" } else { "7F.02.0.000.2000" }) {
+            fixes.push(HintFix { item: it.clone(), qty: 1, label: format!("Решётка {}", it.s) });
+        }
+        if let Some(it) = cat.find_bs("fn", "7T.81.0.000.2303") {
+            fixes.push(HintFix { item: it.clone(), qty: 1, label: format!("Термостат NO {}", it.s) });
+        }
+        if !fixes.is_empty() {
+            hints.push(SmartHint {
+                id: "CAB_THERMAL_CLIMATE".into(),
+                severity: "warn",
+                trigger_skus: vec![format!("{est_heat_w:.0} Вт")],
+                title: format!("Высокое тепловыделение (~{est_heat_w:.0} Вт) — нужен обдув шкафа"),
+                why: "При тепловыделении ≥ 120 Вт (ПЧ, ТТР, мощные БП) внутри закрытого шкафа НКУ нужен фильтр-вентилятор IP54, выходная решётка и термостат NO (+35 °C).".into(),
+                fixes,
+            });
+        }
+    }
+
+    // 13. Проверка согласования автомата и кабеля 1.5 мм² (ПУЭ-7 Табл. 1.3.4)
+    if max_cb_a >= 25.0 && has_small_power_cable {
+        hints.push(SmartHint {
+            id: "CB_CABLE_COORD".into(),
+            severity: "warn",
+            trigger_skus: vec![format!("QF {max_cb_a:.0} А")],
+            title: "Проверьте согласование автомата ≥25 А с кабелем 1.5 мм²".into(),
+            why: "По ПУЭ-7 Табл. 1.3.4 для меди 1.5 мм² максимальный номинал автомата — 10 А (макс. 16 А). Убедитесь, что кабель 1.5 мм² защищён отдельным автоматом 10 А.".into(),
+            fixes: Vec::new(),
+        });
     }
 
     hints

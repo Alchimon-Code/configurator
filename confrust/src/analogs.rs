@@ -4,7 +4,7 @@ use crate::wizards::{has_voltage_token, parse_num_before_units};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx"];
+const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx", "px", "wg", "wm", "fn"];
 
 pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
     match cat_id {
@@ -16,14 +16,14 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "km" | "vn" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["km", "vn", "k_switch", "k_ctrl", "sd_ctrl", "i_switch"]
         }
-        "relay" | "sh_rel" | "st_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "td_auto" => {
-            &["relay", "sh_rel", "st_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel", "td_auto"]
+        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "td_auto" => {
+            &["relay", "sh_rel", "st_rel", "fn_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel", "td_auto"]
         }
-        "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "o_term" | "dk_wire" => {
-            &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "o_term", "dk_wire"]
+        "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire" => {
+            &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire"]
         }
-        "v_vfd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv" => {
-            &["v_vfd", "o_drive", "m_drive", "si_drv", "dl_drv"]
+        "v_vfd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv" => {
+            &["v_vfd", "o_drive", "m_drive", "eh_drv", "si_drv", "dl_drv"]
         }
         "v_mcd" => &["v_mcd"],
         "m_motor" | "l_motor" => &["m_motor", "l_motor"],
@@ -33,6 +33,7 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" => {
             &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab"]
         }
+        "fn_clim" => &["fn_clim", "p_acc", "dk_ram"],
         "mx_eth" | "ky_eth" | "qt_eth" => &["mx_eth", "ky_eth", "qt_eth"],
         "mx_com" => &["mx_com", "ky_eth", "qt_eth"],
         "o_plc" | "r_plc" | "b_plc" | "m_plc" | "w_plc" | "g_plc" | "si_plc" | "dl_plc" => {
@@ -41,8 +42,10 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "o_pr" => &["o_pr", "m_plc", "si_plc"],
         "o_hmi" | "m_hmi" => &["o_hmi", "m_hmi"],
         "o_io" | "r_io" | "b_io" | "w_io" => &["o_io", "r_io", "b_io", "w_io", "si_plc"],
-        "o_sens" | "el_kip" | "rs_kip" | "m_kip" => &["o_sens", "el_kip", "rs_kip", "m_kip"],
-        "o_kip" => &["o_kip", "rs_kip", "el_kip", "td_auto"],
+        "o_sens" | "el_kip" | "rs_kip" | "m_kip" | "tk_sens" | "eh_kip" => {
+            &["o_sens", "el_kip", "rs_kip", "m_kip", "tk_sens", "eh_kip"]
+        }
+        "o_kip" => &["o_kip", "eh_kip", "rs_kip", "el_kip", "td_auto"],
         "q_meter" | "mr_meter" | "meas" | "w_meas" => &["q_meter", "mr_meter", "meas", "w_meas"],
         "wk_mech" | "ar_eui" | "se_eui" | "sd_socket" | "i_elec" => {
             &["wk_mech", "ar_eui", "se_eui", "sd_socket", "i_elec"]
@@ -151,11 +154,11 @@ fn is_cab_like(cat_id: &str) -> bool {
 }
 
 fn is_drive_like(cat_id: &str) -> bool {
-    matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv" | "m_motor" | "l_motor")
+    matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv" | "m_motor" | "l_motor")
 }
 
 fn is_term_cat(cat_id: &str) -> bool {
-    matches!(cat_id, "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "o_term" | "dk_wire")
+    matches!(cat_id, "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire")
 }
 
 fn term_func(x: &Item) -> &'static str {
@@ -811,6 +814,22 @@ pub fn western_guide_json() -> Value {
             "replacements": ["СТЭЗ КНЗ / PTU", "Connectwell CP Push-in", "DEGSON DS Push-in", "Klemsan PYK"],
             "view": "terminals",
             "note": "В конфигураторе клемм автоматически добавляются крышки, стопоры и перемычки."
+        },
+        {
+            "western": "Finder 40 / 55 / 38 (реле и колодки)",
+            "type": "Промежуточные и интерфейсные реле",
+            "replacements": ["Shenler RKE / RKL", "СТЭЗ РПМ (РФ)", "KIPPRIBOR RP", "Меандр / EKF"],
+            "cat": "fn_rel",
+            "q": "24",
+            "note": "Все артикулы Finder 40/55/38 есть в базе и переводятся на Shenler/СТЭЗ в 1 клик."
+        },
+        {
+            "western": "Sick / Omron / IFM (индуктивные датчики)",
+            "type": "Бесконтактные выключатели M12/M18/M30 и NAMUR",
+            "replacements": ["НПК ТЕКО ISB / ВБ (РФ)", "ОВЕН ВБ / датчики", "ONI"],
+            "cat": "tk_sens",
+            "q": "ISB",
+            "note": "НПК ТЕКО (Челябинск) выпускает полную линейку PNP/NPN и искробезопасных датчиков NAMUR."
         }
     ])
 }

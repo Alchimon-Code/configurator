@@ -98,6 +98,30 @@ pub struct CalcsReq {
     pub t_alm_h: f64,
     #[serde(default = "d_k_aging")]
     pub k_aging: f64,
+    // 9. Бюджет БП =24 В DC (АСУ ТП / НКУ)
+    #[serde(default = "d_psu_plc")]
+    pub psu_plc_n: u32,
+    #[serde(default = "d_psu_io")]
+    pub psu_io_n: u32,
+    #[serde(default = "d_psu_hmi")]
+    pub psu_hmi_n: u32,
+    #[serde(default = "d_psu_sw")]
+    pub psu_sw_n: u32,
+    #[serde(default = "d_psu_rel")]
+    pub psu_rel_n: u32,
+    #[serde(default = "d_psu_sens")]
+    pub psu_sens_n: u32,
+    #[serde(default = "d_psu_res")]
+    pub psu_reserve_pct: f64,
+    // 10. Сечение PE (ПУЭ-7 Табл. 1.7.5) и уставки L-S-I
+    #[serde(default = "d_pe_s")]
+    pub pe_phase_cs: f64,
+    #[serde(default = "d_lsi_in")]
+    pub lsi_in_a: f64,
+    #[serde(default = "d_lsi_load")]
+    pub lsi_load_a: f64,
+    #[serde(default = "d_lsi_down")]
+    pub lsi_down_a: f64,
 }
 fn d_kw_to_i() -> String { "kw_to_i".into() }
 fn d_3p() -> String { "3p".into() }
@@ -137,6 +161,17 @@ fn d_t_stby() -> f64 { 24.0 }
 fn d_i_alm() -> f64 { 1.2 }
 fn d_t_alm() -> f64 { 1.0 }
 fn d_k_aging() -> f64 { 1.25 }
+fn d_psu_plc() -> u32 { 1 }
+fn d_psu_io() -> u32 { 4 }
+fn d_psu_hmi() -> u32 { 1 }
+fn d_psu_sw() -> u32 { 1 }
+fn d_psu_rel() -> u32 { 8 }
+fn d_psu_sens() -> u32 { 12 }
+fn d_psu_res() -> f64 { 25.0 }
+fn d_pe_s() -> f64 { 50.0 }
+fn d_lsi_in() -> f64 { 250.0 }
+fn d_lsi_load() -> f64 { 185.0 }
+fn d_lsi_down() -> f64 { 63.0 }
 
 #[derive(Debug, Serialize)]
 pub struct CalcsResp {
@@ -190,6 +225,19 @@ pub struct CalcsResp {
     pub bat_req_ah: f64,
     pub bat_std_ah: u32,
     pub bat_12v_qty: u32,
+    // 9. Бюджет БП =24 В DC
+    pub psu_load_w: f64,
+    pub psu_req_w: f64,
+    pub psu_std_w: u32,
+    pub psu_i_a: f64,
+    pub psu_load_pct: f64,
+    // 10. PE (ПУЭ-7 Табл. 1.7.5) и уставки L-S-I
+    pub pe_min_cs: f64,
+    pub pe_rule: String,
+    pub lsi_ir_a: f64,
+    pub lsi_ir_ratio: f64,
+    pub lsi_isd_a: f64,
+    pub lsi_ii_a: f64,
 }
 
 const STD_CB: &[u32] = &[6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200];
@@ -198,6 +246,7 @@ const STD_UKRM: &[u32] = &[5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150,
 const STD_PIPE: &[u32] = &[16, 20, 25, 32, 40, 50, 63, 75, 90, 110];
 const STD_TRAY_W: &[u32] = &[50, 100, 150, 200, 300, 400, 500, 600];
 const STD_BAT_AH: &[u32] = &[7, 9, 12, 17, 26, 40, 65, 100, 120, 200];
+const STD_PSU_W: &[u32] = &[15, 30, 60, 100, 120, 240, 480, 960];
 
 pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
     let rnd = |v: f64| (v * 100.0).round() / 100.0;
@@ -355,6 +404,35 @@ pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
     let bat_std_ah = STD_BAT_AH.iter().copied().find(|&a| (a as f64) >= bat_req_ah).unwrap_or(200);
     let bat_12v_qty = if bat_v == 24 { 2 } else { 1 };
 
+    // 9. Бюджет мощности БП =24 В DC (ПЛК 10Вт, I/O 4Вт, HMI 12Вт, Switch 8Вт, реле 1.2Вт, датчик 1Вт)
+    let psu_load_w = (r.psu_plc_n as f64) * 10.0
+        + (r.psu_io_n as f64) * 4.0
+        + (r.psu_hmi_n as f64) * 12.0
+        + (r.psu_sw_n as f64) * 8.0
+        + (r.psu_rel_n as f64) * 1.2
+        + (r.psu_sens_n as f64) * 1.0;
+    let psu_req_w = psu_load_w * (1.0 + r.psu_reserve_pct.clamp(0.0, 100.0) / 100.0);
+    let psu_std_w = STD_PSU_W.iter().copied().find(|&w| (w as f64) >= psu_req_w).unwrap_or(960);
+    let psu_i_a = psu_req_w / 24.0;
+    let psu_load_pct = if psu_std_w > 0 { psu_load_w / (psu_std_w as f64) * 100.0 } else { 0.0 };
+
+    // 10. Сечение PE (ПУЭ-7 Табл. 1.7.5) и уставки L-S-I
+    let ph_s = r.pe_phase_cs.max(1.5);
+    let (pe_raw, pe_rule) = if ph_s <= 16.0 {
+        (ph_s, "Sф ≤ 16 мм² → S_PE = Sф (ПУЭ 1.7.5)".to_string())
+    } else if ph_s <= 35.0 {
+        (16.0, "16 < Sф ≤ 35 мм² → S_PE = 16 мм² (ПУЭ 1.7.5)".to_string())
+    } else {
+        (ph_s / 2.0, "Sф > 35 мм² → S_PE ≥ Sф / 2 (ПУЭ 1.7.5)".to_string())
+    };
+    let pe_min_cs = STD_S.iter().copied().find(|&s| s >= pe_raw - 0.01).unwrap_or(pe_raw.ceil());
+    let lsi_in = r.lsi_in_a.max(16.0);
+    let lsi_ir_a = (r.lsi_load_a.max(1.0) * 1.1).clamp(lsi_in * 0.4, lsi_in);
+    let lsi_ir_ratio = lsi_ir_a / lsi_in;
+    // Селективность по отсечке S: ≥ 6·Ir и ≥ 1.35 · (10·I_down) для кривой C нижестоящего автомата
+    let lsi_isd_a = (lsi_ir_a * 6.0).max(r.lsi_down_a.max(0.0) * 10.0 * 1.35).min(lsi_in * 10.0);
+    let lsi_ii_a = (lsi_in * 10.0).max(lsi_isd_a * 1.25);
+
     CalcsResp {
         current_3p_a: rnd(i3),
         current_1p_a: rnd(i1),
@@ -398,5 +476,16 @@ pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
         bat_req_ah: rnd(bat_req_ah),
         bat_std_ah,
         bat_12v_qty,
+        psu_load_w: rnd(psu_load_w),
+        psu_req_w: rnd(psu_req_w),
+        psu_std_w,
+        psu_i_a: rnd(psu_i_a),
+        psu_load_pct: rnd(psu_load_pct),
+        pe_min_cs,
+        pe_rule,
+        lsi_ir_a: rnd(lsi_ir_a),
+        lsi_ir_ratio: rnd(lsi_ir_ratio),
+        lsi_isd_a: rnd(lsi_isd_a),
+        lsi_ii_a: rnd(lsi_ii_a),
     }
 }

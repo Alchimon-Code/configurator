@@ -4,6 +4,7 @@ mod audit;
 mod catalog;
 mod companion;
 mod docx;
+mod dxf;
 mod meta;
 mod models;
 mod storage;
@@ -262,7 +263,7 @@ mod tests {
     fn loads_full_catalog_and_searches_fast() {
         let cat = load_test_catalog();
         assert!(cat.items.len() >= 310_000, "items={}", cat.items.len());
-        assert_eq!(meta::BRANDS.len(), 50);
+        assert_eq!(meta::BRANDS.len(), 56);
 
         let res = cat.search(&models::SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),
@@ -434,6 +435,8 @@ mod tests {
             cab_n: 4.0, d_cab: 12.0, d_pipe: 40.0, tray_w: 200.0, tray_h: 50.0,
             sig_ma: 20.0, scale_lo: 0.0, scale_hi: 100.0, psu_v: 24.0, u_drop_dev: 10.0, r_shunt: 250.0,
             bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
+            psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25.0,
+            pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
         });
         assert!(c_out.rec_cb_a >= 25 && c_out.ukrm_std_kvar >= 25 && c_out.rec_icu_ka >= 6);
 
@@ -529,7 +532,7 @@ mod tests {
     #[test]
     fn v040_brands_terminals_companions_tkp_and_exact_math() {
         let cat = load_test_catalog();
-        assert_eq!(meta::BRANDS.len(), 50, "expected 50 brands");
+        assert!(meta::BRANDS.len() >= 50, "expected >=50 brands");
 
         // 1. Every item in the 8 new brands has an official http URL
         for b in ["cw", "st", "td", "kl", "dg", "mt", "kp", "qt"] {
@@ -582,6 +585,8 @@ mod tests {
             cab_n: 4.0, d_cab: 12.0, d_pipe: 40.0, tray_w: 200.0, tray_h: 50.0,
             sig_ma: 20.0, scale_lo: 0.0, scale_hi: 100.0, psu_v: 24.0, u_drop_dev: 10.0, r_shunt: 250.0,
             bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
+            psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25.0,
+            pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
         });
         let s_check = (c.p_elec_kw * c.p_elec_kw + c.q_kvar * c.q_kvar).sqrt();
         assert!((c.s_kva - s_check).abs() < 0.15, "S^2 != P^2 + Q^2: {} vs {}", c.s_kva, s_check);
@@ -602,5 +607,80 @@ mod tests {
         let det = tkp::build_detail(&cat, p2, vec![]);
         assert!(det.financials.grand_total > det.financials.equip_sum);
         let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn v050_six_brands_sld_dxf_climate_and_calcs10() {
+        let cat = load_test_catalog();
+        // 1. 6 new brands (total 56) with direct SKU URLs
+        for b in ["px", "wg", "wm", "fn", "tk", "eh"] {
+            let cnt = cat.brand_counts.get(b).copied().unwrap_or(0);
+            assert!(cnt >= 10, "expected >=10 items for brand {b}, got {cnt}");
+        }
+        for c_id in ["px_term", "wg_term", "wm_term", "fn_rel", "fn_clim", "tk_sens", "eh_drv", "eh_kip"] {
+            assert!(!cat.cat_slice(c_id).is_empty(), "empty category {c_id}");
+            for &i in cat.cat_slice(c_id) {
+                let u = cat.items[i].u.as_deref().unwrap_or("");
+                assert!(u.starts_with("http"), "missing URL for {c_id}:{}", cat.items[i].s);
+            }
+        }
+
+        // 2. Phoenix Contact PT 2,5 (3209510) -> RF Push-in analog (СТЭЗ/Connectwell/Klemsan/DEGSON)
+        let px_an = analogs::find_item_analogs(&cat, "px", "3209510", Some("rf_domestic"), 10);
+        assert!(px_an.iter().any(|h| matches!(h.item.b.as_str(), "st" | "cw" | "kl" | "dg")), "expected RF analog for Phoenix PT 2,5: {px_an:?}");
+        // Finder 40.52.9.024.0000 -> Shenler / СТЭЗ analog
+        let fn_an = analogs::find_item_analogs(&cat, "fn", "40.52.9.024.0000", Some("rf_domestic"), 10);
+        assert!(!fn_an.is_empty(), "expected RF analog for Finder 40.52");
+
+        // 3. Single-Line Diagram ГОСТ 2.702 + phase balancing
+        let sld = wizards::sld::calc_sld(&cat, &wizards::sld::SldReq {
+            rows: vec![
+                models::ExportRow { b: "eh".into(), s: "EMD-MINI-040 T".into(), n: "Преобразователь частоты ELHART EMD-MINI-040 T".into(), role: "Насос 1".into(), q: 1.0, p: Some(23400.0), u: String::new() },
+                models::ExportRow { b: "mw".into(), s: "HDR-60-24".into(), n: "Блок питания Mean Well HDR-60-24".into(), role: "Питание 24В".into(), q: 1.0, p: Some(3200.0), u: String::new() },
+            ],
+            title: "ШУН-1".into(),
+            supply: "3P400".into(),
+            earthing: "TN-S".into(),
+            ks: 0.8,
+            cos_phi: 0.9,
+        });
+        assert!(!sld.is_demo && sld.feeders.len() == 2 && sld.svg.contains("<svg") && sld.rec_incomer_a >= 10);
+
+        // 4. AutoCAD R2010 DXF generation (layout, sld, terminals)
+        let meta = models::ProjectMeta { project: "ШУН-01".into(), object: "ЦТП".into(), customer: "ООО Тест".into(), author: "Иванов".into() };
+        let dxf_sld = dxf::build_sld_dxf(&cat, &wizards::sld::SldReq { rows: vec![], title: "ЩР-1".into(), supply: "3P400".into(), earthing: "TN-S".into(), ks: 0.75, cos_phi: 0.9 }, &meta);
+        assert!(dxf_sld.contains("AC1024") && dxf_sld.contains("GOST_TEXT") && dxf_sld.contains("WIRES_POWER") && dxf_sld.trim_end().ends_with("EOF"));
+        let dxf_lay = dxf::build_layout_dxf(&cat, &wizards::layout::LayoutReq { rows: vec![], cab_h: 800.0, cab_w: 600.0, cab_d: 250.0, auto_size: true, ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true }, &meta);
+        assert!(dxf_lay.contains("AC1024") && dxf_lay.contains("DIN_RAILS") && dxf_lay.contains("DEVICES"));
+
+        // 5. Smart Co-Pilot v0.5.0: PSU_24V_BUDGET & CAB_THERMAL_CLIMATE & RELAY_FN_SOCKET
+        let hints = companion::analyze_spec_hints(
+            &cat,
+            &[
+                models::ExportRow { b: "mw".into(), s: "HDR-30-24".into(), n: "Блок питания HDR-30-24 30Вт 24В".into(), role: String::new(), q: 1.0, p: Some(2100.0), u: String::new() },
+                models::ExportRow { b: "si".into(), s: "6ES7214-1AG40-0XB0".into(), n: "CPU 1214C DC/DC/DC".into(), role: String::new(), q: 3.0, p: Some(51219.0), u: String::new() },
+                models::ExportRow { b: "eh".into(), s: "EMD-MINI-055 T".into(), n: "Преобразователь частоты ELHART EMD-MINI-055 T".into(), role: String::new(), q: 1.0, p: Some(29800.0), u: String::new() },
+                models::ExportRow { b: "fn".into(), s: "40.52.9.024.0000".into(), n: "Промежуточное реле Finder 40.52.9.024.0000".into(), role: String::new(), q: 2.0, p: Some(890.0), u: String::new() },
+            ],
+        );
+        assert!(hints.iter().any(|h| h.id == "PSU_24V_BUDGET"), "expected PSU_24V_BUDGET: {hints:?}");
+        assert!(hints.iter().any(|h| h.id == "CAB_THERMAL_CLIMATE"), "expected CAB_THERMAL_CLIMATE: {hints:?}");
+        assert!(hints.iter().any(|h| h.id == "RELAY_FN_SOCKET"), "expected RELAY_FN_SOCKET: {hints:?}");
+
+        // 6. Calcs Cards 9 & 10 (PSU 24V budget + PE PUE 1.7.5 + L-S-I)
+        let c10 = wizards::calcs::calc_engineering(&wizards::calcs::CalcsReq {
+            p_mode: "kw_to_i".into(), p_phs: "3p".into(), kw: 15.0, amp: 32.0,
+            u: 400.0, cos: 0.85, eta: 0.92, du_phs: "3p".into(), du_mat: "cu".into(),
+            du_i: 32.0, du_u: 400.0, len: 50.0, s: 6.0, uk_kw: 100.0, uk_cos1: 0.78, cos2: 0.95,
+            h: 1800.0, w: 800.0, d: 500.0, cab_mount: "free".into(), p_loss: 350.0,
+            dt: 10.0, kva: 630.0, uk_pct: 4.5, sc_len: 50.0, sc_s: 50.0, sc_mat: "cu".into(),
+            cab_n: 4.0, d_cab: 12.0, d_pipe: 40.0, tray_w: 200.0, tray_h: 50.0,
+            sig_ma: 12.0, scale_lo: 0.0, scale_hi: 100.0, psu_v: 24.0, u_drop_dev: 10.0, r_shunt: 250.0,
+            bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
+            psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25.0,
+            pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
+        });
+        assert!((c10.psu_load_w - 67.6).abs() < 0.2 && c10.psu_std_w == 100, "Card 9 wrong: {:?}", (c10.psu_load_w, c10.psu_std_w));
+        assert!((c10.pe_min_cs - 25.0).abs() < 0.1 && c10.lsi_ir_a > 200.0 && c10.lsi_isd_a >= 850.0, "Card 10 wrong: {:?}", (c10.pe_min_cs, c10.lsi_ir_a, c10.lsi_isd_a));
     }
 }

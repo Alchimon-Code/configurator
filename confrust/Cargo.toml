@@ -1,6 +1,6 @@
 [package]
 name = "confrust"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 description = "ConfRust — высокоскоростной инженерный конфигуратор электрооборудования, клемм и ПЛК на Rust (50 брендов, 311 000+ позиций)"
 

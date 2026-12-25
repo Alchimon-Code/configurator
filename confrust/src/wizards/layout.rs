@@ -49,17 +49,30 @@ pub struct LayoutResp {
 }
 
 #[derive(Clone)]
-struct DevBlock {
-    prefix: &'static str,
-    tag: String,
-    short: String,
-    sku: String,
-    width_mm: f64,
-    height_mm: f64,
-    heat_w: f64,
-    fill: &'static str,
-    stroke: &'static str,
-    order: u8,
+pub struct DevBlock {
+    pub prefix: &'static str,
+    pub tag: String,
+    pub short: String,
+    pub sku: String,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    pub heat_w: f64,
+    pub fill: &'static str,
+    pub stroke: &'static str,
+    pub order: u8,
+}
+
+pub struct LayoutPlan {
+    pub cab_h: f64,
+    pub cab_w: f64,
+    pub cab_d: f64,
+    pub rails: Vec<Vec<DevBlock>>,
+    pub rail_fill_pct: f64,
+    pub total_heat_w: f64,
+    pub nat_cooling_w: f64,
+    pub needs_fan: bool,
+    pub is_demo: bool,
+    pub devices_count: usize,
 }
 
 fn xml_esc(s: &str) -> String {
@@ -86,7 +99,7 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
     let cid = db.map(|x| x.c.as_str()).unwrap_or("");
 
     // Пропускаем сами шкафы, кабели, наконечники и крепёж
-    if matches!(cid, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term")
+    if matches!(cid, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "fn_clim" | "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "tk_sens")
         || nl.contains("шкаф")
         || nl.contains("кабель")
         || nl.contains("наконеч")
@@ -107,7 +120,7 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
 
     let (prefix, width, height, heat, fill, stroke, order) = if matches!(cid, "mccb" | "acb" | "k_power") || nl.contains("литом корпусе") {
         ("QF", 105.0, 155.0, 9.0, "#fee2e2", "#b91c1c", 1)
-    } else if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
+    } else if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
         let kw = db.and_then(|x| x.attr_f64("kw")).unwrap_or(2.2);
         ("UZ", if kw >= 11.0 { 160.0 } else { 118.0 }, 190.0, kw * 35.0, "#ede9fe", "#6d28d9", 2)
     } else if matches!(cid, "o_io" | "r_io" | "b_io" | "w_io")
@@ -143,7 +156,7 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
         ("KM", 45.0, 88.0, 4.0, "#dbeafe", "#1d4ed8", 6)
     } else if matches!(cid, "q_meter" | "mr_meter") || nl.contains("счетчик") || nl.contains("счётчик") {
         ("PV", 120.0, 105.0, 2.0, "#f1f5f9", "#475569", 0)
-    } else if matches!(cid, "relay" | "sh_rel" | "st_rel" | "k_rel" | "z_prot" | "nv_rel") || nl.contains("реле") || nl.contains("узм") || nl.contains("рнл-") {
+    } else if matches!(cid, "relay" | "sh_rel" | "st_rel" | "fn_rel" | "k_rel" | "z_prot" | "nv_rel") || nl.contains("реле") || nl.contains("узм") || nl.contains("рнл-") {
         ("KV", 18.0, 84.0, 1.5, "#fae8ff", "#86198f", 7)
     } else {
         ("QF", poles * 18.0, 86.0, poles * 1.5, "#dbeafe", "#1e40af", 1)
@@ -185,7 +198,7 @@ const STD_ENCLOSURES: &[(f64, f64, f64)] = &[
     (2000.0, 1000.0, 500.0),
 ];
 
-pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
+pub fn compute_layout_plan(cat: &Catalog, req: &LayoutReq) -> LayoutPlan {
     let mut blocks: Vec<DevBlock> = Vec::new();
     let mut is_demo = false;
 
@@ -294,6 +307,35 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
     let area_m2 = 2.0 * (cab_h * cab_w + cab_h * cab_d + cab_w * cab_d) * 1e-6;
     let nat_cooling_w = (5.5 * area_m2 * 10.0 * 10.0).round() / 10.0;
     let needs_fan = total_heat_w > nat_cooling_w;
+
+    LayoutPlan {
+        cab_h,
+        cab_w,
+        cab_d,
+        rails,
+        rail_fill_pct,
+        total_heat_w,
+        nat_cooling_w,
+        needs_fan,
+        is_demo,
+        devices_count: blocks.len(),
+    }
+}
+
+pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
+    let plan = compute_layout_plan(cat, req);
+    let LayoutPlan {
+        cab_h,
+        cab_w,
+        cab_d,
+        rails,
+        rail_fill_pct,
+        total_heat_w,
+        nat_cooling_w,
+        needs_fan,
+        is_demo,
+        devices_count,
+    } = plan;
 
     // Генерация чистого векторного SVG-чертежа компоновки монтажной панели
     let pad_l = 64.0;
@@ -488,24 +530,38 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
     }
     if req.add_terminals {
         if let Some(tm) = cat
-            .cat_slice("o_term")
-            .iter()
-            .map(|&i| &cat.items[i])
-            .find(|x| x.p.is_some() && x.n.to_lowercase().contains("проходн"))
+            .find_bs("cw", "CTS2.5UN")
             .or_else(|| cat.cat_slice("o_term").first().map(|&i| &cat.items[i]))
         {
-            push_item(&mut bom, tm, (blocks.len() * 2).max(16) as u32, "Клеммы проходные на DIN-рейку");
+            push_item(&mut bom, tm, (devices_count * 2).max(16) as u32, "Клеммы проходные на DIN-рейку");
+        }
+        if let Some(ep) = cat.find_bs("cw", "EP2.5/4UN") {
+            push_item(&mut bom, ep, 2, "Торцевые крышки клеммного ряда");
+        }
+        if let Some(es) = cat.find_bs("cw", "CA702") {
+            push_item(&mut bom, es, 2, "Концевые стопоры DIN TH35");
         }
     }
     if needs_fan {
-        if let Some(fan) = ["p_acc", "dk_enc", "sd_cab", "x_acc"]
-            .iter()
-            .flat_map(|c| cat.cat_slice(c).iter().map(|&i| &cat.items[i]))
-            .find(|x| x.n.to_lowercase().contains("вентилятор") && x.p.is_some())
+        let high_heat = total_heat_w > 220.0;
+        if let Some(fan) = cat
+            .find_bs("fn", if high_heat { "7F.50.8.230.3100" } else { "7F.50.8.230.2055" })
+            .or_else(|| {
+                ["p_acc", "dk_enc", "sd_cab", "x_acc"]
+                    .iter()
+                    .flat_map(|c| cat.cat_slice(c).iter().map(|&i| &cat.items[i]))
+                    .find(|x| x.n.to_lowercase().contains("вентилятор") && x.p.is_some())
+            })
         {
-            push_item(&mut bom, fan, 1, "Вентилятор с фильтром (охлаждение)");
+            push_item(&mut bom, fan, 1, "Фильтр-вентилятор шкафа IP54 (охлаждение)");
         }
-        notes.push(format!("Тепловыделение {total_heat_w:.0} Вт превышает естественный отвод {nat_cooling_w:.0} Вт — добавьте вентиляцию."));
+        if let Some(gr) = cat.find_bs("fn", if high_heat { "7F.02.0.000.3000" } else { "7F.02.0.000.2000" }) {
+            push_item(&mut bom, gr, 1, "Выходная решётка с фильтром IP54");
+        }
+        if let Some(th) = cat.find_bs("fn", "7T.81.0.000.2303") {
+            push_item(&mut bom, th, 1, "Термостат вентиляции NO (0…+60 °C)");
+        }
+        notes.push(format!("Тепловыделение {total_heat_w:.0} Вт превышает естественный отвод {nat_cooling_w:.0} Вт — добавлен комплект обдува Finder 7F/7T."));
     }
 
     let kit = finalize_kit(
@@ -513,7 +569,7 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         "p",
         "layout",
         format!("Комплект шкафа {cab_h:.0}×{cab_w:.0}×{cab_d:.0} мм"),
-        format!("{} реек DIN · {} апп. · {}", rails.len(), blocks.len(), req.ip),
+        format!("{} реек DIN · {} апп. · {}", rails.len(), devices_count, req.ip),
         bom,
         notes,
         None,
@@ -529,7 +585,7 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         nat_cooling_w,
         needs_fan,
         is_demo,
-        devices_count: blocks.len(),
+        devices_count,
         svg,
         kit,
     }

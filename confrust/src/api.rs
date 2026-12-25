@@ -3,14 +3,15 @@ use crate::audit::{self, SpecAuditReq};
 use crate::catalog::Catalog;
 use crate::companion;
 use crate::docx::build_gost_docx;
+use crate::dxf::{build_layout_dxf, build_sld_dxf, build_terminals_dxf};
 use crate::meta::{
     param_labels_json, ru_aggregators_json, ru_suppliers_json, trip_help_json, BRANDS, FAMILIES,
     RANGE_KEYS,
 };
-use crate::models::{BulkLookupRequest, ExportRow, ExportXlsxRequest, SearchParams};
+use crate::models::{BulkLookupRequest, ExportRow, ExportXlsxRequest, ProjectMeta, SearchParams};
 use crate::storage::{SharedProject, WorkspaceStore};
 use crate::tkp::{self, TkpRow};
-use crate::wizards::{board, cable_bus, calcs, drive, layout, led_eui, meter_cab, sec_net, signals, terminals};
+use crate::wizards::{board, cable_bus, calcs, drive, layout, led_eui, meter_cab, sec_net, signals, sld, terminals};
 use crate::xlsx::{build_xlsx, parse_tabular_file};
 use axum::extract::{Path, Query, State};
 use axum::http::{header, StatusCode};
@@ -68,9 +69,11 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/wiz/cabinet", post(wiz_cabinet))
         .route("/api/wiz/terminals", post(wiz_terminals))
         .route("/api/wiz/layout", post(wiz_layout))
+        .route("/api/wiz/sld", post(wiz_sld))
         .route("/api/wiz/calcs", post(wiz_calcs))
         .route("/api/export/xlsx", post(export_xlsx))
         .route("/api/export/docx", post(export_docx))
+        .route("/api/export/dxf", post(export_dxf))
         .route("/api/workspace", get(ws_get))
         .route("/api/workspace/projects", post(ws_upsert_project))
         .route("/api/workspace/projects/{id}", delete(ws_delete_project))
@@ -80,6 +83,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/tkp/{id}/meta", post(tkp_update_meta))
         .route("/api/tkp/{id}/items", post(tkp_mutate_items))
         .route("/api/tkp/{id}/comment", post(tkp_add_comment))
+        .route("/api/tkp/{id}/export/xlsx", post(tkp_export_xlsx))
+        .route("/api/tkp/{id}/export/docx", post(tkp_export_docx))
         .with_state(state)
 }
 
@@ -596,4 +601,135 @@ async fn tkp_add_comment(
     };
     let online = st.ws.heartbeat(&id, &req.user, "");
     Json(tkp::build_detail(&st.cat, proj, online)).into_response()
+}
+
+async fn wiz_sld(State(st): State<AppState>, Json(req): Json<sld::SldReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(sld::calc_sld(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+#[derive(Debug, Deserialize)]
+struct ExportDxfReq {
+    #[serde(default = "d_dxf_mode")]
+    mode: String, // "layout" | "sld" | "terminals"
+    #[serde(default)]
+    meta: ProjectMeta,
+    layout: Option<layout::LayoutReq>,
+    sld: Option<sld::SldReq>,
+    terminals: Option<terminals::TerminalsReq>,
+}
+fn d_dxf_mode() -> String { "layout".into() }
+
+async fn export_dxf(State(st): State<AppState>, Json(req): Json<ExportDxfReq>) -> Response {
+    let (fname, dxf_text) = match req.mode.as_str() {
+        "sld" => {
+            let sr = req.sld.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
+            ("confrust_sld_gost.dxf", build_sld_dxf(&st.cat, &sr, &req.meta))
+        }
+        "terminals" => {
+            let tr = req.terminals.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
+            ("confrust_terminals_din.dxf", build_terminals_dxf(&st.cat, &tr, &req.meta))
+        }
+        _ => {
+            let lr = req.layout.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
+            ("confrust_panel_layout.dxf", build_layout_dxf(&st.cat, &lr, &req.meta))
+        }
+    };
+    (
+        [
+            (header::CONTENT_TYPE, "application/dxf; charset=utf-8".to_string()),
+            (header::CONTENT_DISPOSITION, format!("attachment; filename=\"{fname}\"")),
+        ],
+        dxf_text,
+    )
+        .into_response()
+}
+
+fn tkp_to_export_req(cat: &Catalog, proj: &tkp::TkpProject, include_works: bool) -> ExportXlsxRequest {
+    let det = tkp::build_detail(cat, proj.clone(), vec![]);
+    let mut rows: Vec<ExportRow> = Vec::new();
+    for sec in &det.project.sections {
+        for r in &sec.rows {
+            rows.push(ExportRow {
+                b: r.b.clone(),
+                s: r.s.clone(),
+                n: r.n.clone(),
+                role: if r.role.trim().is_empty() {
+                    sec.title.clone()
+                } else {
+                    format!("{} · {}", sec.title, r.role)
+                },
+                q: r.q,
+                p: r.p,
+                u: r.u.clone(),
+            });
+        }
+    }
+    if include_works && det.financials.works_sum > 0.01 {
+        let base_w = if det.project.mult > 0.0 {
+            (det.financials.works_sum / det.project.mult * 100.0).round() / 100.0
+        } else {
+            det.financials.works_sum
+        };
+        rows.push(ExportRow {
+            b: "p".into(),
+            s: "ПНР-СМР".into(),
+            n: format!("Сборка НКУ, монтаж и пусконаладка ({:.0}% от оборудования)", det.project.works_pct),
+            role: "Работы и ПНР".into(),
+            q: 1.0,
+            p: Some(base_w),
+            u: String::new(),
+        });
+    }
+    ExportXlsxRequest {
+        title: det.project.name.clone(),
+        mult: det.project.mult,
+        rows,
+        meta: ProjectMeta {
+            project: det.project.name,
+            object: det.project.object,
+            customer: det.project.customer,
+            author: det.project.author,
+        },
+    }
+}
+
+async fn tkp_export_xlsx(State(st): State<AppState>, Path(id): Path<String>) -> Response {
+    let Some(proj) = st.ws.get_tkp(&id) else {
+        return (StatusCode::NOT_FOUND, Json(json!({"error": "ТКП не найдено"}))).into_response();
+    };
+    let req = tkp_to_export_req(&st.cat, &proj, true);
+    match build_xlsx(&req) {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".to_string()),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"tkp_confrust.xlsx\"".to_string()),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e}))).into_response(),
+    }
+}
+
+async fn tkp_export_docx(State(st): State<AppState>, Path(id): Path<String>) -> Response {
+    let Some(proj) = st.ws.get_tkp(&id) else {
+        return (StatusCode::NOT_FOUND, Json(json!({"error": "ТКП не найдено"}))).into_response();
+    };
+    let req = tkp_to_export_req(&st.cat, &proj, false);
+    match build_gost_docx(&req) {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.wordprocessingml.document".to_string()),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"tkp_gost_21_1101.docx\"".to_string()),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e}))).into_response(),
+    }
 }

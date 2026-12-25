@@ -29,7 +29,7 @@
 
   <div class="search-wrap">
     <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="globalSearch" type="search" placeholder="Артикул, название, С16 3Р, 800x600x300, 6ES7214, HDR-60-24…" autocomplete="off" aria-label="Поиск по каталогу">
+    <input id="globalSearch" type="search" placeholder="Артикул, название, С16 3Р, PT 2,5, 2002-1201, Finder 40.52, EMD-MINI…" autocomplete="off" aria-label="Поиск по каталогу">
     <button type="button" class="kbd-btn" id="cmdBtn" title="Быстрый переход (Ctrl+K)">Ctrl+K</button>
     <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>×</button>
   </div>
@@ -65,7 +65,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Навигация">
     <div class="side-scroll">
       <div class="side-sec">
-        <div class="side-label">Конфигураторы (16)</div>
+        <div class="side-label">Конфигураторы (17)</div>
         <div class="wiz-grid-nav" id="wizNav"></div>
       </div>
       <div class="side-sec">
@@ -121,8 +121,9 @@
     <div class="spec-tools-bar">
       <button type="button" class="btn sm" id="specAuditBtn" title="Инженерный аудит спецификации">✓ Аудит</button>
       <button type="button" class="btn sm" data-view="analogs" title="Подбор аналогов и замена западных брендов">Аналоги</button>
-      <button type="button" class="btn sm" data-view="layout" title="2D SVG эскиз компоновки шкафа">Эскиз 2D</button>
-      <button type="button" class="btn sm primary" id="specDocBtn" title="Печать КП, ГОСТ Р 21.1101 (.docx и .xlsx)">КП / ГОСТ</button>
+      <button type="button" class="btn sm" data-view="layout" title="2D SVG/DXF эскиз компоновки шкафа">Эскиз 2D</button>
+      <button type="button" class="btn sm" data-view="sld" title="Однолинейная схема ГОСТ 2.702 + AutoCAD DXF">Схема 1-л.</button>
+      <button type="button" class="btn sm primary span2" id="specDocBtn" title="Печать КП, ГОСТ Р 21.1101 (.docx и .xlsx)">КП / ГОСТ .docx</button>
     </div>
     <div class="spec-quick-analog" id="specQuickAnalog" hidden>
       <select id="specQuickAnalogTarget" aria-label="Целевой бренд для замены">
@@ -131,9 +132,16 @@
         <option value="st">СТЭЗ (РФ)</option>
         <option value="cw">Connectwell</option>
         <option value="kl">Klemsan</option>
+        <option value="dg">DEGSON</option>
+        <option value="mt">MEYERTEC</option>
+        <option value="o">ОВЕН</option>
         <option value="k">КЭАЗ</option>
         <option value="i">IEK</option>
         <option value="e">EKF</option>
+        <option value="s">Systeme Electric</option>
+        <option value="h">Shenler</option>
+        <option value="mw">Mean Well</option>
+        <option value="eh">ELHART</option>
       </select>
       <button type="button" class="btn sm" id="specQuickAnalogBtn" title="Заменить всю спецификацию на аналоги в один клик (с отменой Undo)">⚡ В 1 клик → Аналоги</button>
     </div>
@@ -191,7 +199,7 @@
   </div>
   <div class="modal-tabs" id="infoTabs">
     <button type="button" class="tab on" data-itab="suppliers">Поставщики РФ</button>
-    <button type="button" class="tab" data-itab="brands" id="brandsTabBtn">Бренды (50)</button>
+    <button type="button" class="tab" data-itab="brands" id="brandsTabBtn">Бренды (56)</button>
     <button type="button" class="tab" data-itab="prices">Цены CSV/JSON</button>
     <button type="button" class="tab" data-itab="profile">Профиль</button>
     <button type="button" class="tab" data-itab="server">Сервер Rust</button>

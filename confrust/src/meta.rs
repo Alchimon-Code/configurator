@@ -70,19 +70,25 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "mt", name: "MEYERTEC", color: "#047857", price_src: "с НДС, прайс owen.ru (MEYERTEC)", site: "https://meyertec.owen.ru", phones: &["+7 (495) 641-11-56", "8 (800) 775-63-83"], emails: &["sales@owen.ru"] },
     BrandInfo { id: "kp", name: "KIPPRIBOR", color: "#be123c", price_src: "с НДС, прайс kippribor.ru", site: "https://kippribor.ru", phones: &["+7 (495) 641-11-56", "8 (800) 775-63-83"], emails: &["sales@kippribor.ru"] },
     BrandInfo { id: "qt", name: "QTECH", color: "#1d4ed8", price_src: "с НДС / проектная, qtech.ru (ТОРП РФ)", site: "https://www.qtech.ru", phones: &["+7 (495) 797-33-11", "8 (800) 775-33-11"], emails: &["sales@qtech.ru"] },
+    BrandInfo { id: "px", name: "Phoenix Contact", color: "#0098a1", price_src: "ориентир РФ, параллельный импорт (phoenixcontact.com)", site: "https://www.phoenixcontact.com", phones: &["+7 (495) 933-85-48"], emails: &["info@phoenixcontact.ru"] },
+    BrandInfo { id: "wg", name: "WAGO", color: "#15803d", price_src: "ориентир РФ, параллельный импорт (wago.com)", site: "https://www.wago.com", phones: &["+7 (495) 989-42-81"], emails: &["info@wago.ru"] },
+    BrandInfo { id: "wm", name: "Weidmüller", color: "#d97706", price_src: "ориентир РФ, параллельный импорт (weidmueller.com)", site: "https://catalog.weidmueller.com", phones: &["+7 (495) 280-72-71"], emails: &["info@weidmueller.ru"] },
+    BrandInfo { id: "fn", name: "Finder", color: "#0369a1", price_src: "с НДС, дистрибьюторы РФ (findernet.com)", site: "https://www.findernet.com", phones: &["+7 (495) 229-49-29"], emails: &["info@finder.ru"] },
+    BrandInfo { id: "tk", name: "НПК ТЕКО", color: "#0f766e", price_src: "с НДС, teko-com.ru (РФ, Челябинск)", site: "https://teko-com.ru", phones: &["+7 (351) 729-82-00", "8 (800) 333-70-75"], emails: &["sale@teko-com.ru"] },
+    BrandInfo { id: "eh", name: "ELHART", color: "#4f46e5", price_src: "с НДС, elhart.ru / КИП-Сервис (РФ)", site: "https://elhart.ru", phones: &["8 (800) 775-46-82"], emails: &["info@elhart.ru"] },
 ];
 
 pub const FAMILIES: &[FamilyDef] = &[
-    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "td_auto"] },
-    FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "o_term", "dk_wire", "c_lug"] },
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "td_auto", "tk_sens", "eh_kip"] },
+    FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire", "c_lug"] },
     FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
     FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "qt_eth", "es_tm"] },
-    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "si_drv", "dl_drv", "m_motor", "l_motor"] },
+    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "eh_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
     FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "mcb", "avdt", "k_power", "k_din", "sd_break", "i_modul", "wk_mod", "se_mod"] },
     FamilyDef { id: "uzo", title: "УЗО и дифзащита", cats: &["uzo", "sd_uzo", "surge"] },
     FamilyDef { id: "switch", title: "Коммутация и контакторы", cats: &["vn", "km", "k_switch", "k_ctrl", "sd_ctrl", "i_switch", "k_hv"] },
-    FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
-    FamilyDef { id: "cab", title: "Шкафы и корпуса", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "x_frame", "x_panel", "x_door"] },
+    FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "fn_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
+    FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "x_frame", "x_panel", "x_door", "fn_clim"] },
     FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
     FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
     FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
@@ -170,8 +176,8 @@ pub fn param_labels_json() -> Value {
 
 pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
     match cat {
-        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "x_frame" | "x_panel" | "x_door" => {
-            &["h", "w", "d", "ip", "material", "door", "color", "ik", "mount", "group"]
+        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "x_frame" | "x_panel" | "x_door" | "fn_clim" => {
+            &["h", "w", "d", "ip", "watts", "pwr", "material", "door", "color", "ik", "mount", "group"]
         }
         "mccb" | "acb" | "k_power" => {
             &["cur", "poles", "icu", "trip", "frame", "mount", "mak", "group"]
@@ -183,18 +189,18 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
         "vn" | "km" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["cur", "poles", "coil", "mount", "mak", "group"]
         }
-        "relay" | "sh_rel" | "st_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" => {
+        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" => {
             &["kind", "cur", "coil", "cnt", "range", "poles", "mount", "group"]
         }
-        "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "o_term" | "dk_wire" => {
+        "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire" => {
             &["group", "mount", "cs", "cur", "color", "levels", "pitch", "series"]
         }
         "o_plc" | "o_pr" | "o_io" | "o_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
         | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
-        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "td_auto" | "qt_eth" => {
-            &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil"]
+        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" => {
+            &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil", "ip"]
         }
-        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "si_drv" | "dl_drv"
+        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv"
         | "m_motor" | "l_motor" => {
             &["kw", "phs", "cur", "rpm", "ip", "group"]
         }
@@ -392,6 +398,64 @@ pub fn ru_suppliers_json() -> Value {
             "dealers": [
                 {"name": "QTECH", "url": "https://www.qtech.ru", "city": "Мск/РФ"},
                 {"name": "Treolan", "url": "https://www.treolan.ru", "city": "РФ"}
+            ]
+        },
+        "px": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Эталонные клеммы PT/UT, реле PLC-INTERFACE, БП TRIO/QUINT и УЗИП VAL-MS. В 1 клик переводятся на СТЭЗ (РФ), Connectwell, Klemsan, MEYERTEC и Mean Well.",
+            "dealers": [
+                {"name": "Phoenix Contact", "url": "https://www.phoenixcontact.com", "city": "Каталог"},
+                {"name": "АвалонЭлектроТех (замена СТЭЗ)", "url": "https://www.avalonelectrotech.ru", "city": "Мск/РФ"},
+                {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
+            ]
+        },
+        "wg": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Клеммы WAGO TOPJOB S (2002/2004/2006) и строительные 221. Поддерживают мгновенный подбор аналогов СТЭЗ PTU/КНЗ, Connectwell CP и DEGSON DS.",
+            "dealers": [
+                {"name": "WAGO Global", "url": "https://www.wago.com", "city": "Каталог"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"}
+            ]
+        },
+        "wm": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Клеммы Weidmüller WDU/ZDU, реле TERMSERIES и БП PROeco — частая база проектных спецификаций с прямым переводом на Connectwell, СТЭЗ и Klemsan.",
+            "dealers": [
+                {"name": "Weidmüller Catalog", "url": "https://catalog.weidmueller.com", "city": "Каталог"},
+                {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"},
+                {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
+            ]
+        },
+        "fn": {
+            "mode": "parallel",
+            "badge": "Склады РФ / импорт",
+            "note": "Промежуточные реле Finder 40/55/38, таймеры 80 и линейка микроклимата шкафов 7T/7H/7F. Прямая замена реле на Shenler, СТЭЗ и KIPPRIBOR.",
+            "dealers": [
+                {"name": "Finder Catalog", "url": "https://www.findernet.com", "city": "Каталог"},
+                {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"},
+                {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"}
+            ]
+        },
+        "tk": {
+            "mode": "official",
+            "badge": "Производитель РФ (Челябинск)",
+            "note": "АО НПК «ТЕКО» — российский производитель индуктивных, оптических, ёмкостных и NAMUR датчиков серии ISB/ВБ и блоков сопряжения БСД.",
+            "dealers": [
+                {"name": "НПК ТЕКО", "url": "https://teko-com.ru", "city": "Челябинск/РФ"},
+                {"name": "ТЕКО-Маркет", "url": "https://teko-market.ru", "city": "РФ"}
+            ]
+        },
+        "eh": {
+            "mode": "official",
+            "badge": "Официальные поставки РФ",
+            "note": "ELHART — компактные частотные преобразователи EMD-MINI, цифровые ПИД-регуляторы ECD (Госреестр СИ) и датчики давления PTE / температуры TRE.",
+            "dealers": [
+                {"name": "ELHART", "url": "https://elhart.ru", "city": "РФ"},
+                {"name": "КИП-Сервис", "url": "https://kipservis.ru", "city": "Краснодар/РФ"}
             ]
         }
     })

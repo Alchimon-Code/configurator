@@ -119,12 +119,12 @@ pub fn audit_spec(cat: &Catalog, req: &SpecAuditReq) -> SpecAuditResp {
             est_heat_w += 7.0 * (q_u as f64);
         } else if matches!(cat_id, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab") || nl.contains("шкаф") || nl.contains("корпус щр") {
             cab_qty += q_u;
-        } else if matches!(cat_id, "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term") || nl.contains("клемм") {
+        } else if matches!(cat_id, "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term") || nl.contains("клемм") {
             term_qty += q_u;
         } else if cat_id == "kp_ssr" && nl.contains("твердотельн") {
             est_din_mods += q_u * 3;
             est_heat_w += 22.0 * (q_u as f64);
-        } else if matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
+        } else if matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
             drives_qty += q_u;
             let kw = db_it.and_then(|x| x.attr_f64("kw")).unwrap_or(2.2);
             est_heat_w += kw * 35.0 * (q_u as f64);

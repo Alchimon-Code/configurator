@@ -21,6 +21,7 @@
     { id: 'net', title: 'Сети / ТМ', short: 'Сети/ТМ', dot: 'mx', key: 'Alt+N' },
     { id: 'analogs', title: 'Подбор аналогов РФ', short: 'Аналоги РФ', dot: 'k', key: 'Alt+A' },
     { id: 'layout', title: 'Компоновка шкафа 2D', short: 'Эскиз 2D', dot: 'p', key: 'Alt+G' },
+    { id: 'sld', title: 'Однолинейная схема ГОСТ', short: 'Схема 1-лин.', dot: 'k', key: 'Alt+S' },
     { id: 'terminals', title: 'Конфигуратор клемм DIN', short: 'Клеммы DIN', dot: 'cw', key: 'Alt+K' },
     { id: 'tkp', title: 'Совместное ТКП под процесс', short: 'ТКП Процесс', dot: 'td', key: 'Alt+P' },
   ];
@@ -108,13 +109,15 @@
   let SHARED_PRICES = {};
   let LAST_MIGRATE = null;
   let LAST_LAYOUT_SVG = '';
+  let LAST_SLD_SVG = '';
   let LAST_ANALOGS = [];
   let LAST_AUDIT = null;
   let LAST_HINTS = [];
   let DISMISSED_HINTS = new Set();
   let hintsTimer = null;
   let justAddedKey = '';
-  let TKP_STATE = { list: [], templates: [], activeId: '', activeSecId: '', detail: null, role: 'Электрика НКУ', tplPick: 'pump_avr', pollTimer: null, lastRev: 0 };
+  let TKP_STATE = { list: [], templates: [], activeId: '', activeSecId: '', detail: null, role: 'Электрика НКУ', tplPick: 'pump_avr', pollTimer: null, lastRev: 0, q: '', hits: [] };
+  let tkpSearchTimer = null;
   let DOC_META = (() => { try { return JSON.parse(localStorage.getItem('confrust-doc-meta') || '{}') || {}; } catch { return {}; } })();
   let DOC_MODE = 'kp';
 
@@ -146,13 +149,14 @@
     cable: { purpose: 'power', mode: 'kw', phs: '3p', kw: 15, amp: 32, u: 400, cosphi: 0.85, len: 35, du_max: 3, mat: 'cu', lay: 'air', temp: 25, grp: 1, fire: 'ls', armor: false, flex: false, ctrl_cores: 7, ctrl_s: 1.5, screen: true },
     busbar: { cur: 630, mat: 'both', strips: 1, len: 3, kind: 'ac', orient: 'edge', paint: 'painted', temp: 35, phases: 4, ik_ka: 25 },
     cabinet: { src: 'fill', h: 600, w: 400, d: 200, mod18: 24, plc_mods: 6, drives: 0, mccb: 1, spare: 30, tol: 'fit', mat: 'all', ip: 'all', brand: '' },
-    calcs: { p_mode: 'kw_to_i', p_phs: '3p', kw: 15, amp: 32, u: 400, cos: 0.85, eta: 0.92, du_phs: '3p', du_mat: 'cu', du_i: 32, du_u: 400, len: 50, s: 6, uk_kw: 100, uk_cos1: 0.78, cos2: 0.95, h: 1800, w: 800, d: 500, cab_mount: 'free', p_loss: 350, dt: 10, kva: 630, uk_pct: 4.5, sc_len: 50, sc_s: 50, sc_mat: 'cu', cab_n: 4, d_cab: 12, d_pipe: 40, tray_w: 200, tray_h: 50, sig_ma: 12, scale_lo: 0, scale_hi: 100, psu_v: 24, u_drop_dev: 10, r_shunt: 250, bat_v: 24, i_stby: 0.45, t_stby_h: 24, i_alm: 1.2, t_alm_h: 1 },
+    calcs: { p_mode: 'kw_to_i', p_phs: '3p', kw: 15, amp: 32, u: 400, cos: 0.85, eta: 0.92, du_phs: '3p', du_mat: 'cu', du_i: 32, du_u: 400, len: 50, s: 6, uk_kw: 100, uk_cos1: 0.78, cos2: 0.95, h: 1800, w: 800, d: 500, cab_mount: 'free', p_loss: 350, dt: 10, kva: 630, uk_pct: 4.5, sc_len: 50, sc_s: 50, sc_mat: 'cu', cab_n: 4, d_cab: 12, d_pipe: 40, tray_w: 200, tray_h: 50, sig_ma: 12, scale_lo: 0, scale_hi: 100, psu_v: 24, u_drop_dev: 10, r_shunt: 250, bat_v: 24, i_stby: 0.45, t_stby_h: 24, i_alm: 1.2, t_alm_h: 1, psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25, pe_phase_cs: 50, lsi_in_a: 250, lsi_load_a: 185, lsi_down_a: 63 },
     meter: { phs: '3p', cur: 63, tariff: 'multi', rs485: true, prot: 'meandr', avr: 'none', add_box: true },
     eui: { tab: 'led', mount: 'in', sock: 12, sock_usb: 0, sw1: 4, sw2: 2, sw_pass: 0, dim: 0, therm: 0, f1: 6, f2: 4, f3: 0, f4: 0, color: 'white', led_len: 15, led_wpm: 14.4, led_v: 24, led_res: 25, psu_type: 'din', led_dim: 'none' },
     sec: { smoke: 40, mcp: 4, os_zones: 8, doors: 4, turnstiles: 1, sounders: 6, pwr_v: 12, add_cable: true },
     net: { tab: 'eth', rj45: 8, sfp: 2, speed: '100', mgmt: 'managed', poe: false, ser_mode: 'mgate', ser_ports: 2, add_psu: true, psu_brand: 'mw', feeders: 6, proto: '104', tm_di: 32, tm_do: 16, add_enmi: true, tm_switch: 'ky' },
     analogs: { tab: 'migrate', target_brand: 'best_priced', only_priced: true },
     layout: { auto_size: true, cab_h: 800, cab_w: 600, cab_d: 250, ip: 'IP54', spare_pct: 25, add_ducts: true, add_terminals: true },
+    sld: { title: 'ЩР-1 / ШУ-1', supply: '3P400', earthing: 'TN-S', ks: 0.75, cos_phi: 0.9 },
     terminals: { mode: 'strip', tech: 'all', power_cs: 4, power_l: 3, power_n: 2, power_pe: 2, dc_pairs: 6, sig_feed: 12, sig_2lvl: false, sig_fuse: 2, sig_disc: 2, spare_pct: 20, di: 16, do_ch: 8, ai_2w: 4, ai_rtd: 2, ao: 2, in_cur: 100, poles: 4, out_feeders: 8, out_cs: 4 },
   };
 
@@ -601,7 +605,7 @@
     if (qa) qa.hidden = !spec.length;
     renderSpecTkpBar();
     if (!spec.length) {
-      body.innerHTML = '<div class="spec-empty">Добавьте позиции из каталога, карточки с аксессуарами или любого из 16 конфигураторов.</div>';
+      body.innerHTML = '<div class="spec-empty">Добавьте позиции из каталога, карточки с аксессуарами или любого из 17 конфигураторов.</div>';
       $('#specTotal').textContent = '0 ₽';
       updateCounters();
       scheduleHintsRefresh();
@@ -1240,7 +1244,7 @@
     } else if (id === 'calcs') {
       const k = state.calcs;
       html = `${wizTabsHtml('calcs')}
-        <div class="page-head" style="margin-bottom:10px"><div><h2 style="margin:0">Инженерные калькуляторы (8)</h2><p>Точные формулы ГОСТ / ПУЭ-7 / IEC 60751, шкалы загрузки и переход в каталог</p></div></div>
+        <div class="page-head" style="margin-bottom:10px"><div><h2 style="margin:0">Инженерные калькуляторы (10)</h2><p>Точные формулы ГОСТ / ПУЭ-7 / IEC 60751, шкалы загрузки и переход в каталог</p></div></div>
         <div class="calc-grid">
           <section class="calc-card">
             <h3>1. Мощность ↔ Ток ↔ cos φ</h3><p class="calc-desc">Строгие тождества S² = Pэл² + Q² и S = √3·U·I</p>
@@ -1337,6 +1341,31 @@
             </div>
             <div id="calcOut8"></div>
             <button type="button" class="btn sm calc-jump" data-view="sec">АПС / СКУД →</button>
+          </section>
+          <section class="calc-card">
+            <h3>9. Бюджет БП =24 В DC (АСУ ТП)</h3><p class="calc-desc">Суммарная нагрузка ПЛК, I/O, HMI, коммутатора, реле и датчиков с запасом</p>
+            <div class="calc-inputs">
+              ${numFieldHtml('calcs', 'psu_plc_n', 'ПЛК (10 Вт)', k.psu_plc_n, { step: 1 })}
+              ${numFieldHtml('calcs', 'psu_io_n', 'Модули I/O (4 Вт)', k.psu_io_n, { step: 1 })}
+              ${numFieldHtml('calcs', 'psu_hmi_n', 'Панели HMI (12 Вт)', k.psu_hmi_n, { step: 1 })}
+              ${numFieldHtml('calcs', 'psu_sw_n', 'Switch (8 Вт)', k.psu_sw_n, { step: 1 })}
+              ${numFieldHtml('calcs', 'psu_rel_n', 'Реле 24В (1.2 Вт)', k.psu_rel_n, { step: 2 })}
+              ${numFieldHtml('calcs', 'psu_sens_n', 'Датчики (1 Вт)', k.psu_sens_n, { step: 2 })}
+              ${numFieldHtml('calcs', 'psu_reserve_pct', 'Запас, %', k.psu_reserve_pct, { step: 5 })}
+            </div>
+            <div id="calcOut9"></div>
+            <button type="button" class="btn sm calc-jump" data-gjump="mw_din|24">Подобрать БП DIN →</button>
+          </section>
+          <section class="calc-card">
+            <h3>10. Сечение PE и уставки L-S-I</h3><p class="calc-desc">ПУЭ-7 Табл. 1.7.5 (защитный проводник PE) и селективность вводного MCCB/ACB</p>
+            <div class="calc-inputs">
+              ${numFieldHtml('calcs', 'pe_phase_cs', 'Фазное Sф, мм²', k.pe_phase_cs, { step: 5, min: 1.5 })}
+              ${numFieldHtml('calcs', 'lsi_in_a', 'Номинал вводн. In, А', k.lsi_in_a, { step: 50, min: 16 })}
+              ${numFieldHtml('calcs', 'lsi_load_a', 'Рабочий ток Iр, А', k.lsi_load_a, { step: 10, min: 1 })}
+              ${numFieldHtml('calcs', 'lsi_down_a', 'Макс. отход. QF, А', k.lsi_down_a, { step: 10, min: 6 })}
+            </div>
+            <div id="calcOut10"></div>
+            <button type="button" class="btn sm calc-jump" data-gjump="mccb|МП">Автоматы с МП (LSI) →</button>
           </section>
         </div>`;
     } else if (id === 'meter') {
@@ -1451,14 +1480,14 @@
       const a = state.analogs;
       html = `${wizTabsHtml('analogs')}
         <section class="panel">
-          <div class="panel-head"><h2>Подбор аналогов и импортозамещение РФ</h2><span class="small muted">Перекрёстный подбор по 50 брендам · миграция всей спецификации</span></div>
+          <div class="panel-head"><h2>Подбор аналогов и импортозамещение РФ</h2><span class="small muted">Перекрёстный подбор по 56 брендам · миграция всей спецификации</span></div>
           <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0">
-            <div class="opt-grp"><span class="opt-lbl">Режим</span>${segHtml('analogs', 'tab', a.tab, [['migrate', 'Миграция спецификации'], ['guide', 'Шпаргалка замены (ABB / SE / Siemens / Phoenix)']], true)}</div>
+            <div class="opt-grp"><span class="opt-lbl">Режим</span>${segHtml('analogs', 'tab', a.tab, [['migrate', 'Миграция спецификации'], ['guide', 'Шпаргалка замены (ABB / SE / Siemens / Phoenix / WAGO / Finder)']], true)}</div>
             ${a.tab === 'migrate' ? `<div class="opt-grp"><span class="opt-lbl">Целевой бренд</span>
               <select id="analogTargetSel" style="height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);font-size:13px">
                 <option value="best_priced"${a.target_brand === 'best_priced' ? ' selected' : ''}>Выгодный с ценой</option>
                 <option value="rf_domestic"${a.target_brand === 'rf_domestic' ? ' selected' : ''}>Только бренды РФ / дружеств.</option>
-                ${[['st', 'СТЭЗ (РФ)'], ['cw', 'Connectwell'], ['kl', 'Klemsan'], ['dg', 'DEGSON'], ['mt', 'MEYERTEC (ОВЕН)'], ['kp', 'KIPPRIBOR'], ['td', 'ТДС-Прибор'], ['qt', 'QTECH (РФ)'], ['k', 'КЭАЗ'], ['e', 'EKF'], ['i', 'IEK'], ['s', 'Systeme Electric'], ['n', 'Chint'], ['d', 'Dekraft'], ['o', 'ОВЕН'], ['mw', 'Mean Well'], ['ky', 'Kyland'], ['dl', 'Delta']].map(([bid, nm]) => `<option value="${bid}"${a.target_brand === bid ? ' selected' : ''}>${nm}</option>`).join('')}
+                ${[['st', 'СТЭЗ (РФ)'], ['cw', 'Connectwell'], ['kl', 'Klemsan'], ['dg', 'DEGSON'], ['mt', 'MEYERTEC (ОВЕН)'], ['kp', 'KIPPRIBOR'], ['td', 'ТДС-Прибор'], ['tk', 'НПК ТЕКО (РФ)'], ['eh', 'ELHART'], ['qt', 'QTECH (РФ)'], ['k', 'КЭАЗ'], ['e', 'EKF'], ['i', 'IEK'], ['s', 'Systeme Electric'], ['n', 'Chint'], ['d', 'Dekraft'], ['o', 'ОВЕН'], ['h', 'Shenler'], ['mw', 'Mean Well'], ['ky', 'Kyland'], ['dl', 'Delta']].map(([bid, nm]) => `<option value="${bid}"${a.target_brand === bid ? ' selected' : ''}>${nm}</option>`).join('')}
               </select></div>
               <label class="chk"><input type="checkbox" data-wchk="analogs|only_priced"${a.only_priced ? ' checked' : ''}>Только с ценой</label>` : ''}
           </div>
@@ -1471,6 +1500,7 @@
             <div class="row-gap">
               <span class="small muted">Connectwell · СТЭЗ · Klemsan · DEGSON · MEYERTEC</span>
               ${t.mode === 'plc_xt' ? '<button type="button" class="btn sm" id="xtFromSpecBtn">Из текущей спец.</button>' : ''}
+              <button type="button" class="btn sm dxf-btn" id="dlTermDxfBtn" title="Скачать чертёж клеммника в AutoCAD R2010 DXF с рамкой ГОСТ">AutoCAD .DXF</button>
             </div>
           </div>
           <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
@@ -1505,12 +1535,34 @@
         </section>`;
     } else if (id === 'tkp') {
       html = `${wizTabsHtml('tkp')}<div id="tkpRoot"><div class="loading-row">Загрузка совместного ТКП…</div></div>`;
+    } else if (id === 'sld') {
+      const s = state.sld;
+      html = `${wizTabsHtml('sld')}
+        <section class="panel">
+          <div class="panel-head"><h2>Однолинейная схема щита (ГОСТ 2.702 / ЕСКД)</h2>
+            <div class="row-gap">
+              <button type="button" class="btn sm dxf-btn" id="dlSldDxfBtn" title="Скачать однолинейную схему в AutoCAD R2010 DXF с рамкой А3 и штампом Форма 1">AutoCAD .DXF</button>
+              <button type="button" class="btn sm" id="dlSldSvgBtn">Скачать .SVG</button>
+              <button type="button" class="btn sm" id="printSldBtn">Печать</button>
+            </div>
+          </div>
+          <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
+            <div class="opt-grp"><span class="opt-lbl">Сеть</span>${segHtml('sld', 'supply', s.supply, [['3P400', '3Ф ~400 В'], ['1P230', '1Ф ~230 В']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">Заземление</span>${segHtml('sld', 'earthing', s.earthing, [['TN-S', 'TN-S'], ['TN-C-S', 'TN-C-S']])}</div>
+          </div>
+          <div class="wiz-form">
+            <div class="field"><label>Обозначение щита</label><input type="text" id="sldTitleIn" value="${esc(s.title)}" placeholder="ЩР-1 / ШУ-1"></div>
+            ${numFieldHtml('sld', 'ks', 'Коэф. спроса Кс', s.ks, { step: 0.05, min: 0.3 })}
+            ${numFieldHtml('sld', 'cos_phi', 'cos φ', s.cos_phi, { step: 0.02, min: 0.6 })}
+          </div>
+        </section>`;
     } else if (id === 'layout') {
       const l = state.layout;
       html = `${wizTabsHtml('layout')}
         <section class="panel">
           <div class="panel-head"><h2>2D компоновка монтажной панели шкафа НКУ</h2>
             <div class="row-gap">
+              <button type="button" class="btn sm dxf-btn" id="dlLayoutDxfBtn" title="Скачать чертёж компоновки в AutoCAD R2010 DXF (А3, штамп ГОСТ)">AutoCAD .DXF</button>
               <button type="button" class="btn sm" id="dlSvgBtn">Скачать .SVG</button>
               <button type="button" class="btn sm" id="printSvgBtn">Печать</button>
             </div>
@@ -1592,6 +1644,19 @@
           <div class="calc-metric"><span>Станд. АКБ</span><strong>${d.bat_std_ah} А·ч</strong></div>
           <div class="calc-metric"><span>Кол-во 12В АКБ</span><strong>${d.bat_12v_qty} шт.</strong></div>
           <div class="calc-metric"><span>Схема</span><strong>${k.bat_v === 24 ? 'последов. 2×12В' : '1×12В'}</strong></div>
+        </div>`;
+        const p9Cls = d.psu_load_pct <= 75 ? 'ok' : d.psu_load_pct <= 88 ? 'warn' : 'err';
+        $('#calcOut9').innerHTML = `<div class="calc-formula">Pтреб = Pнагр · (1 + запас%)  |  I = Pтреб / 24 В</div><div class="calc-out">
+          <div class="calc-metric"><span>Нагрузка / с запасом</span><strong>${d.psu_load_w} / ${d.psu_req_w} Вт</strong></div>
+          <div class="calc-metric"><span>Реком. БП =24 В</span><strong>${d.psu_std_w} Вт</strong></div>
+          <div class="calc-metric"><span>Ток шины 24В</span><strong>${d.psu_i_a} А</strong></div>
+          <div class="calc-metric"><span>Загрузка БП</span><strong>${d.psu_load_pct}%</strong></div>
+        </div><div class="calc-gauge"><div class="${p9Cls}" style="width:${Math.min(100, d.psu_load_pct).toFixed(1)}%"></div></div>`;
+        $('#calcOut10').innerHTML = `<div class="calc-formula">${esc(d.pe_rule)}</div><div class="calc-out">
+          <div class="calc-metric"><span>Мин. сечение PE</span><strong>${d.pe_min_cs} мм²</strong></div>
+          <div class="calc-metric"><span>Уставка Ir (L)</span><strong>${d.lsi_ir_a} А (${d.lsi_ir_ratio}·In)</strong></div>
+          <div class="calc-metric"><span>Отсечка Isd (S)</span><strong>${d.lsi_isd_a} А</strong></div>
+          <div class="calc-metric"><span>Мгновен. Ii (I)</span><strong>${d.lsi_ii_a} А</strong></div>
         </div>`;
         return;
       }
@@ -1723,6 +1788,35 @@
       } else if (id === 'tkp') {
         if (box) box.innerHTML = '';
         await loadTkpView();
+      } else if (id === 'sld') {
+        const data = await post('/api/wiz/sld', Object.assign({ rows: flattenSpecForExport() }, state.sld));
+        LAST_SLD_SVG = data.svg || '';
+        const imbCls = data.imbalance_pct <= 15 ? 'ok' : data.imbalance_pct <= 25 ? 'warn' : 'err';
+        const phBar = data.supply === '3P400' ? `<div class="sld-phase-bar">
+          <div class="sld-ph-pill"><span>Фаза L1</span><strong class="mono">${data.phase_l1_kw} кВт</strong></div>
+          <div class="sld-ph-pill"><span>Фаза L2</span><strong class="mono">${data.phase_l2_kw} кВт</strong></div>
+          <div class="sld-ph-pill"><span>Фаза L3 <span class="tag ${imbCls}" style="margin-left:4px">перекос ${data.imbalance_pct}%</span></span><strong class="mono">${data.phase_l3_kw} кВт</strong></div>
+        </div>` : '';
+        const tbl = `<section class="tbl-panel" style="margin-top:14px">
+          <div class="tbl-toolbar"><strong>Таблица нагрузок и фидеров (${data.feeders.length})</strong><span class="small muted">${data.is_demo ? 'Демо-пример (добавьте позиции в спецификацию для автопостроения)' : 'Построено по текущей спецификации'}</span></div>
+          <div class="tbl-wrap"><table class="data"><thead><tr><th>Тег</th><th>Группа / Назначение</th><th>Аппарат</th><th>Фаза</th><th class="num">Pу, кВт</th><th class="num">Iр, А</th><th>Кабель (рек.)</th></tr></thead><tbody>
+            ${data.feeders.map(f => `<tr>
+              <td class="mono"><strong>${esc(f.tag)}</strong></td>
+              <td>${esc(f.role)}</td>
+              <td class="small">${esc(f.brand)} <span class="mono">${esc(f.sku)}</span> · ${f.poles}P ${esc(f.curve)}${f.cur_a}А${f.leak_ma ? ` ${f.leak_ma}мА` : ''}</td>
+              <td class="mono">${esc(f.phase)}</td>
+              <td class="num mono">${f.kw}</td>
+              <td class="num mono">${f.ir_a}</td>
+              <td class="small mono">${esc(f.cable)}</td>
+            </tr>`).join('')}
+          </tbody></table></div>
+        </section>`;
+        box.innerHTML = kpiHtml([
+          ['Установл. / Расч. P', `${data.p_inst_kw} / ${data.p_calc_kw} кВт`, `Кс=${data.ks} · cos φ=${data.cos_phi}`],
+          ['Расчётный ток Iр', `${data.i_calc_a} А`, data.supply === '3P400' ? '3Ф 400 В' : '1Ф 230 В'],
+          ['Вводной аппарат', `${data.incomer.tag}: ${data.incomer.poles}P ${data.incomer.cur_a} А`, data.incomer_cable],
+          ['Фидеров / перекос', `${data.feeders.length} гр.`, `перекос фаз ${data.imbalance_pct}%`],
+        ]) + phBar + `<div class="layout-svg-wrap">${data.svg}</div>` + tbl;
       } else if (id === 'layout') {
         const data = await post('/api/wiz/layout', Object.assign({ rows: flattenSpecForExport() }, state.layout));
         LAST_LAYOUT_SVG = data.svg || '';
@@ -1973,6 +2067,15 @@
       </section>`;
   }
 
+  function renderTkpInlineHitsHtml() {
+    const hits = TKP_STATE.hits || [];
+    if (!hits.length) return '';
+    return hits.map((it, i) => `<div class="tkp-hit-row">
+      <div style="min-width:0;flex:1">${brandBadge(it.b)} <strong>${esc(it.s)}</strong> <span class="small muted">${esc(it.n.slice(0, 62))}</span></div>
+      <div class="row-gap" style="flex:none"><span class="mono small">${rubHtml(it.b, it.s, it.p)}</span><button type="button" class="btn sm primary" data-tkphitadd="${i}">＋ В узел</button></div>
+    </div>`).join('');
+  }
+
   function renderTkpDetail() {
     const root = $('#tkpRoot');
     const d = TKP_STATE.detail;
@@ -1995,7 +2098,9 @@
           <select id="tkpStageSel" style="height:28px;font-size:12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2)">
             ${Object.entries(stageLbl).map(([k, v]) => `<option value="${k}"${p.stage === k ? ' selected' : ''}>${v}</option>`).join('')}
           </select>
-          <button type="button" class="btn sm" id="tkpPullSpecBtn" title="Загрузить все узлы ТКП в правую спецификацию для 2D эскиза, аудита и ГОСТ">⇄ В спецификацию</button>
+          <button type="button" class="btn sm primary" id="tkpDlXlsxBtn" title="Скачать всё ТКП по узлам + работы/ПНР и НДС 20% в Excel .xlsx">ТКП .xlsx</button>
+          <button type="button" class="btn sm" id="tkpDlDocxBtn" title="Скачать сводную спецификацию ТКП в Word ГОСТ Р 21.1101">ГОСТ .docx</button>
+          <button type="button" class="btn sm" id="tkpPullSpecBtn" title="Загрузить все узлы ТКП в правую спецификацию для 2D эскиза, схемы 1-лин. и аудита">⇄ В спец.</button>
           <button type="button" class="btn sm" id="tkpBackBtn">← Все ТКП</button>
         </div>
       </div>
@@ -2005,6 +2110,11 @@
         ['Итого ТКП с НДС', rub(f.grand_total), `НДС 20%: ${rub(f.vat_20)}`],
         ['Готовность узлов', `${f.done_sections} / ${f.total_sections}`, (d.hints || []).length ? `подсказок: ${d.hints.length}` : 'без замечаний'],
       ])}
+      <div class="tkp-prog-wrap">
+        <span>Прогресс ТКП: <b>${f.total_sections ? Math.round((f.done_sections / f.total_sections) * 100) : 0}%</b></span>
+        <div class="tkp-prog-bar"><div style="width:${f.total_sections ? Math.round((f.done_sections / f.total_sections) * 100) : 0}%"></div></div>
+        <span class="small muted">${f.done_sections} из ${f.total_sections} узлов готовы</span>
+      </div>
       <div class="tkp-grid">
         <div>
           <div class="small muted" style="font-weight:700;margin-bottom:6px;text-transform:uppercase">Узлы техпроцесса</div>
@@ -2030,15 +2140,19 @@
                 <button type="button" class="btn sm primary" id="tkpImportSpecBtn"${spec.length ? '' : ' disabled'}>＋ Из правой спец. (${spec.length})</button>
               </div>
             </div>
+            <div class="tkp-inline-search">
+              <input type="search" id="tkpInlineQ" value="${esc(TKP_STATE.q || '')}" placeholder="＋ Быстрый поиск в каталоге (311 000+ поз.) и добавление прямо в этот узел…">
+              <div id="tkpInlineHits"${(TKP_STATE.hits || []).length ? '' : ' hidden'} class="tkp-inline-hits">${renderTkpInlineHitsHtml()}</div>
+            </div>
             ${sec.rows.length ? `<div class="tbl-wrap"><table class="data"><thead><tr><th>Позиция</th><th>Добавил</th><th class="num">Кол.</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
               ${sec.rows.map(r => `<tr>
                 <td>${brandBadge(r.b)} <button type="button" class="bom-link" data-open="${esc(r.b)}|${esc(r.s)}">${esc(r.n)}</button><div class="small muted mono">${esc(r.s)}</div></td>
                 <td class="small muted">${esc(r.added_by || '—')}</td>
-                <td class="num mono">${r.q}</td>
+                <td class="num"><span class="tkp-qty-ctrl"><button type="button" data-tkpqty="${esc(r.s)}|${Math.max(1, r.q - 1)}">−</button><span>${r.q}</span><button type="button" data-tkpqty="${esc(r.s)}|${r.q + 1}">+</button></span></td>
                 <td class="num mono">${r.p != null ? rub(r.p * p.mult * r.q) : 'по запросу'}</td>
                 <td class="num"><button type="button" class="icon-btn" style="width:24px;height:24px;font-size:14px" data-tkprmdel="${esc(r.s)}">×</button></td>
               </tr>`).join('')}
-            </tbody></table></div>` : '<div class="empty-row" style="padding:20px">Узел пока пуст. Соберите позиции в каталоге или мастере и нажмите «＋ Из правой спец.»</div>'}
+            </tbody></table></div>` : '<div class="empty-row" style="padding:20px">Узел пока пуст. Найдите позицию в строке поиска выше или нажмите «＋ Из правой спец.»</div>'}
           </div>` : ''}
           <div class="panel" style="padding:12px;margin-bottom:0">
             <h4 style="margin:0 0 8px;font-size:13px">Комментарии команды (${p.comments.length})</h4>
@@ -2236,23 +2350,24 @@
         <tr><th>Источник базы</th><td class="mono small">${esc(META.source)}</td></tr>
       </table>`;
     } else if (t === 'changelog') {
-      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.4.0 — 50 брендов, клеммники DIN, умный Co-Pilot и совместное ТКП</h4>
+      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.5.0 — 56 брендов, однолинейная схема ГОСТ, экспорт AutoCAD .DXF, 10 калькуляторов и ТКП+</h4>
         <ul class="small" style="line-height:1.6;padding-left:18px">
-          <li><b>+8 производителей (всего 50 брендов)</b>: Connectwell (CTS/CP/CDL/CF/CDTTU), СТЭЗ (КНВ/КНЗ/PTU/РПМ/УЗИП, РФ), ТДС-Прибор (БУЭП/РНЛ-1/RL/AMB/ШУН), Klemsan (AVK/PYK), DEGSON (DS/WS/ZT), MEYERTEC (MTU/MG/MTB2), KIPPRIBOR (ТТР HD/HT/MD + радиаторы РТР), QTECH (QSW/SFP, ТОРП РФ) — с прямыми ссылками на артикулы.</li>
-          <li><b>Конфигуратор клеммников DIN TH35</b> (<code>Alt+K</code>): сборная рейка, кросс ПЛК/КИПиА и силовое распределение с цветным SVG-чертежом и автоподбором крышек, стопоров и перемычек.</li>
-          <li><b>Совместное ТКП под техпроцесс</b> (<code>Alt+P</code>): 6 шаблонов (ШУН/АВР, ИТП, ОВиК, ВРУ, ПБ/СКУД, свой), роли, живой онлайн-индикатор в LAN, узлы, комментарии, расчёт монтажа и НДС 20%.</li>
-          <li><b>Умный Co-Pilot зависимостей и аксессуары везде</b>: автоматические подсказки в спецификации (крышки, стопоры, плавкие вставки 5×20, радиатор+КПТ-8 для ТТР, колодки RL, РНЛ-1, SFP, БП 24В) + замена всей спецификации на аналоги <b>в 1 клик</b> с отменой Undo.</li>
-          <li><b>8 точных инженерных калькуляторов</b>: ГОСТ Р 50571.5.52 (ΔU с X₀), ГОСТ МЭК 60890, ГОСТ 28249-93 (векторный Iкз), петля 4–20 мА / Pt100 (IEC 60751), АКБ 12/24 В, формулы и индикаторы загрузки.</li>
+          <li><b>+6 брендов (всего 56 брендов)</b>: <b>Phoenix Contact</b> (PT/UT/PLC-RSC/TRIO/QUINT/VAL-MS), <b>WAGO</b> (TOPJOB S 2002–2016, 221, EPSITRON), <b>Weidmüller</b> (WDU/ZDU/TERMSERIES/PRO ECO), <b>Finder</b> (реле 40/55/38/80 и микроклимат шкафов 7T/7H/7F), <b>НПК ТЕКО</b> (индуктивные/ёмкостные/NAMUR датчики ISB/БСД, РФ) и <b>ELHART</b> (ПЧ EMD-MINI, ПИД-регуляторы ECD, датчики PTE/TRE) — с прямыми ссылками и 1-клик переводом на аналоги РФ.</li>
+          <li><b>Однолинейная схема ГОСТ 2.702 (<code>Alt+S</code>)</b>: автопостроение по спецификации, балансировка фаз L1/L2/L3 с расчётом перекоса %, УГО вводного/счётчика/УЗИП/фидеров и таблица нагрузок.</li>
+          <li><b>Прямой экспорт в AutoCAD R2010 <code>.DXF</code></b> прямо из Rust (без внешних библиотек): компоновка шкафа 2D, однолинейная схема ГОСТ и клеммник DIN TH35 с рамкой А3/А4, слоями ЕСКД и штампом Форма 1.</li>
+          <li><b>Умный Co-Pilot + микроклимат</b>: проверка бюджета мощности БП =24 В DC (<code>PSU_24V_BUDGET</code>), теплового баланса шкафа с автоподбором вентилятора/решётки/термостата Finder 7F/7T (<code>CAB_THERMAL_CLIMATE</code>), колодок Finder 95.05/94.04 и согласования автомата с кабелем 1.5 мм².</li>
+          <li><b>ТКП Процесс v2</b>: прямой экспорт всего ТКП с работами и НДС в <code>.xlsx</code> / ГОСТ <code>.docx</code>, шкала готовности узлов, встроенный быстрый поиск по каталогу прямо в узле и редактирование количества <code>−/+</code>.</li>
+          <li><b>10 инженерных калькуляторов</b>: добавлены №9 «Бюджет БП =24 В DC» и №10 «Сечение PE по ПУЭ-7 Табл. 1.7.5 + уставки L-S-I».</li>
         </ul>
-        <h4 style="margin:12px 0 6px">ConfRust v0.3.0</h4>
-        <p class="small muted">Перекрёстный подбор аналогов РФ, аудит спецификации, 2D SVG компоновка шкафа, Word ГОСТ <code>.docx</code>, 2-листовый Excel <code>.xlsx</code>, импорт <code>.xlsx</code>/<code>.csv</code> и LAN-хранилище.</p>`;
+        <h4 style="margin:12px 0 6px">ConfRust v0.4.0</h4>
+        <p class="small muted">50 брендов (Connectwell, СТЭЗ, ТДС-Прибор, Klemsan, DEGSON, MEYERTEC, KIPPRIBOR, QTECH), конфигуратор клеммников DIN TH35, совместное ТКП LAN, умный Co-Pilot и 1-клик замена спецификации.</p>`;
     } else {
       body.innerHTML = `<table class="kv-tbl">
         <tr><th><kbd>Ctrl+K</kbd></th><td>Быстрый переход</td></tr>
         <tr><th><kbd>/</kbd></th><td>Фокус в поиск</td></tr>
         <tr><th><kbd>↑</kbd> / <kbd>↓</kbd></th><td>Шаг значения в мастере (<code>Shift</code> ×10)</td></tr>
         <tr><th><kbd>Alt+0</kbd></th><td>Каталог</td></tr>
-        <tr><th><kbd>Alt+1…9, L, B, N, A, G, K, P</kbd></th><td>16 инженерных конфигураторов</td></tr>
+        <tr><th><kbd>Alt+1…9, L, B, N, A, G, S, K, P</kbd></th><td>17 инженерных конфигураторов</td></tr>
         <tr><th><kbd>Alt+F</kbd> / <kbd>Alt+C</kbd></th><td>Избранное / Сравнение</td></tr>
         <tr><th><kbd>Alt+T</kbd></th><td>Светлая / тёмная тема</td></tr>
       </table>`;
@@ -2652,6 +2767,30 @@
         .then(d => { TKP_STATE.detail = d; TKP_STATE.lastRev = d.project.revision; renderTkpDetail(); });
       return;
     }
+    if (ds.tkpqty && TKP_STATE.activeId && TKP_STATE.activeSecId) {
+      const [sku, qStr] = ds.tkpqty.split('|');
+      api(`/api/tkp/${encodeURIComponent(TKP_STATE.activeId)}/items`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sec_id: TKP_STATE.activeSecId, action: 'set_qty', sku, qty: Math.max(1, Number(qStr) || 1), user: $('#profName')?.textContent || 'Инженер', role: TKP_STATE.role }) })
+        .then(d => { TKP_STATE.detail = d; TKP_STATE.lastRev = d.project.revision; renderTkpDetail(); });
+      return;
+    }
+    if (ds.tkphitadd != null && TKP_STATE.activeId && TKP_STATE.activeSecId) {
+      const it = (TKP_STATE.hits || [])[Number(ds.tkphitadd)];
+      if (it) {
+        api(`/api/tkp/${encodeURIComponent(TKP_STATE.activeId)}/items`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sec_id: TKP_STATE.activeSecId, action: 'add', rows: [{ b: it.b, s: it.s, n: it.n, role: '', q: 1, p: effPrice(it.b, it.s, it.p).p ?? null, u: it.u || '' }], user: $('#profName')?.textContent || 'Инженер', role: TKP_STATE.role }) })
+          .then(d => { TKP_STATE.detail = d; TKP_STATE.lastRev = d.project.revision; TKP_STATE.q = ''; TKP_STATE.hits = []; renderTkpDetail(); renderSpecTkpBar(); toast(`Добавлено в узел: ${it.s}`); });
+      }
+      return;
+    }
+    if (el.id === 'tkpDlXlsxBtn' && TKP_STATE.activeId) {
+      fetch(`/api/tkp/${encodeURIComponent(TKP_STATE.activeId)}/export/xlsx`, { method: 'POST' })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tkp_confrust.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast('Сводное ТКП (узлы + работы + НДС) скачано в .xlsx'); });
+      return;
+    }
+    if (el.id === 'tkpDlDocxBtn' && TKP_STATE.activeId) {
+      fetch(`/api/tkp/${encodeURIComponent(TKP_STATE.activeId)}/export/docx`, { method: 'POST' })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tkp_gost_21_1101.docx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast('ГОСТ .docx по всем узлам ТКП сформирован'); });
+      return;
+    }
     if (el.id === 'tkpPullSpecBtn' && TKP_STATE.detail) {
       const merged = [];
       for (const s of TKP_STATE.detail.project.sections) {
@@ -2703,6 +2842,27 @@
       });
       spec = next; saveJson('spec', spec); renderSpec(); refreshWizardResults('analogs');
       toast(`Заменено позиций: ${replaced}`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); } });
+      return;
+    }
+    if (el.id === 'dlLayoutDxfBtn' || el.id === 'dlSldDxfBtn' || el.id === 'dlTermDxfBtn') {
+      const mode = el.id === 'dlSldDxfBtn' ? 'sld' : el.id === 'dlTermDxfBtn' ? 'terminals' : 'layout';
+      const body = { mode, meta: docMetaObj() };
+      if (mode === 'sld') body.sld = Object.assign({ rows: flattenSpecForExport() }, state.sld);
+      else if (mode === 'terminals') body.terminals = state.terminals;
+      else body.layout = Object.assign({ rows: flattenSpecForExport() }, state.layout);
+      const fname = mode === 'sld' ? 'confrust_sld_gost.dxf' : mode === 'terminals' ? 'confrust_terminals_din.dxf' : 'confrust_panel_layout.dxf';
+      fetch('/api/export/dxf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast(`AutoCAD R2010 ${fname} сформирован на Rust`); });
+      return;
+    }
+    if (el.id === 'dlSldSvgBtn' && LAST_SLD_SVG) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([LAST_SLD_SVG], { type: 'image/svg+xml' })); a.download = 'confrust_sld_gost.svg'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast('Однолинейная схема .SVG скачана'); return;
+    }
+    if (el.id === 'printSldBtn' && LAST_SLD_SVG) {
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(`<!doctype html><meta charset="utf-8"><title>Однолинейная схема</title><body style="margin:0;padding:12px">${LAST_SLD_SVG}<script>window.print();<\/script></body>`); w.document.close(); }
       return;
     }
     if (el.id === 'dlSvgBtn' && LAST_LAYOUT_SVG) {
@@ -2853,6 +3013,34 @@
       scheduleWizRefresh(state.view);
       return;
     }
+    if (t.id === 'sldTitleIn') {
+      state.sld.title = t.value;
+      scheduleWizRefresh('sld');
+      return;
+    }
+    if (t.id === 'tkpInlineQ') {
+      TKP_STATE.q = t.value;
+      clearTimeout(tkpSearchTimer);
+      const val = t.value.trim();
+      const hitsEl = $('#tkpInlineHits');
+      if (val.length < 2) {
+        TKP_STATE.hits = [];
+        if (hitsEl) { hitsEl.hidden = true; hitsEl.innerHTML = ''; }
+        return;
+      }
+      tkpSearchTimer = setTimeout(async () => {
+        try {
+          const res = await api(`/api/items?q=${encodeURIComponent(val)}&limit=8`);
+          TKP_STATE.hits = res.items || [];
+          const hBox = $('#tkpInlineHits');
+          if (hBox) {
+            hBox.hidden = !TKP_STATE.hits.length;
+            hBox.innerHTML = renderTkpInlineHitsHtml();
+          }
+        } catch {}
+      }, 140);
+      return;
+    }
     if (t.id === 'kspecQ' && DLG_CTX) { DLG_CTX.kspecQ = t.value; renderKspecRows(); return; }
     if (t.dataset.pfilter) {
       catPFilter[t.dataset.pfilter] = t.value;
@@ -2958,7 +3146,7 @@
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); openCmd(); return; }
     if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#globalSearch').focus(); return; }
     if (e.altKey) {
-      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
+      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyS: 'sld', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
       if (map[e.code]) { e.preventDefault(); navigate(map[e.code]); return; }
       if (e.code === 'KeyT') { e.preventDefault(); $('#themeBtn').click(); return; }
     }
