@@ -10,11 +10,20 @@ import secrets
 import subprocess
 import sys
 
-APP_VERSION = '3.0.0'
+APP_VERSION = '3.1.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '3.1.0', 'd': '25.12.2026', 't': 'Пароль автора (locked), «Учёт и защита (ЩУР/АВР)» и 30 брендов',
+        'items': [
+            'Конфигуратор запечатан с активным паролем автора (PBKDF2-HMAC-SHA256, 120 000 итераций, locked=true): пользоваться могут все без пароля, а изменение настроек обновлений и загрузка сторонних прайсов требуют пароля автора.',
+            'Добавлен 9-й инженерный конфигуратор «Учёт и защита (ЩУР / АВР)» (#view=meter, Alt+9): автоподбор комплекта на базе Энергомера и Меркурий + вводной автомат + 3× трансформатора тока (при I ≥ 100 А) + реле напряжения/фаз Меандр или Новатек-Электро + переключатель фаз/АВР + корпус.',
+            'Добавлены 2 новых российских бренда (итого 30): НВП «Болид» (1 026 поз., 1 021 с реальными ценами с НДС: контроллеры С2000/М3000, ИБП РИП-12/24, АПС, СКУД, ШПС) и НПП «ЭЛЕМЕР» (126 линеек КИПиА с прямыми ссылками elemer.ru).',
+            'Автообновление цен НВП «Болид» добавлено в update_prices.py.',
+        ],
+    },
     {
         'v': '3.0.0', 'd': '25.12.2026', 't': 'Защита целостности SHA-256, Режим автора и 28 брендов',
         'items': [
@@ -159,6 +168,8 @@ import data_fif as FF            # noqa: E402
 import data_novatek as NV        # noqa: E402
 import data_energomera as EM2    # noqa: E402
 import data_mercury as MR        # noqa: E402
+import data_bolid as BL          # noqa: E402
+import data_elemer as EL         # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -826,6 +837,8 @@ def main():
     CATS.extend(NV.CATS_EXTRA)
     CATS.extend(EM2.CATS_EXTRA)
     CATS.extend(MR.CATS_EXTRA)
+    CATS.extend(BL.CATS_EXTRA)
+    CATS.extend(EL.CATS_EXTRA)
     print('КВТ: позиций', KV.items(add_item))
     print('Паритет: позиций', PR.items(add_item))
     print('Кабель ГОСТ РФ: позиций', CB.items(add_item))
@@ -835,6 +848,8 @@ def main():
     print('Новатек-Электро: позиций', NV.items(add_item))
     print('Энергомера: позиций', EM2.items(add_item))
     print('Меркурий (Инкотекс): позиций', MR.items(add_item))
+    print('НВП Болид: позиций', BL.items(add_item))
+    print('НПП ЭЛЕМЕР: позиций', EL.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -965,7 +980,7 @@ def main():
         p = _prefix(av.get('u'))
         if p:
             pref_cnt[p] += 1
-    urls = [p for p, c in pref_cnt.most_common(80) if c >= 5]
+    urls = [p for p, c in pref_cnt.most_common(88) if c >= 5]
     # сортируем длинные префиксы первыми, чтобы совпадение было максимально точным
     urls.sort(key=len, reverse=True)
 
@@ -1134,7 +1149,7 @@ def main():
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
-        brands=28,
+        brands=30,
         size_mb=round(len(html_bytes) / 1e6, 2),
         repo=GH_REPO,
         branch=GH_BRANCH,

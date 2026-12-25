@@ -1,11 +1,11 @@
 {
-  "version": "3.0.0",
+  "version": "3.1.0",
   "date": "25.12.2026",
-  "updated_at": "2026-12-25T08:30:26Z",
-  "commit": "dee3f4e",
-  "total_priced": 252762,
+  "updated_at": "2026-12-25T08:42:49Z",
+  "commit": "05dd3ac",
+  "total_priced": 253783,
   "feed_file": "prices_live.json.gz",
-  "feed_size_kb": 1329.9,
+  "feed_size_kb": 1338.2,
   "brands": {
     "o": {
       "name": "ОВЕН + MEYERTEC",
@@ -71,6 +71,12 @@
       "name": "Dekraft",
       "priced": 1838,
       "src": "dek.ru",
+      "date": "25.12.2026"
+    },
+    "bl": {
+      "name": "НВП «Болид»",
+      "priced": 1021,
+      "src": "bolid.ru/sale/price (с НДС)",
       "date": "25.12.2026"
     },
     "v": {

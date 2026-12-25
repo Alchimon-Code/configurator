@@ -38,6 +38,7 @@ BRAND_SRC = {
     'z': ('Меандр', 'meandr.ru/prices (с НДС)'),
     'u': ('Промрукав', 'b2b.promrukav.ru (с НДС)'),
     'nv': ('Новатек-Электро', 'novatek-electro.ru (с НДС)'),
+    'bl': ('НВП «Болид»', 'bolid.ru/sale/price (с НДС)'),
 }
 
 REFRESH_SCRIPTS = [
@@ -49,6 +50,7 @@ REFRESH_SCRIPTS = [
     ('Меандр', os.path.join(ROOT, 'sources', 'brands', 'meandr', 'fetch_meandr.py')),
     ('Промрукав', os.path.join(ROOT, 'sources', 'brands', 'promrukav', 'fetch_promrukav.py')),
     ('Новатек-Электро', os.path.join(ROOT, 'sources', 'brands', 'novatek', 'fetch_novatek.py')),
+    ('НВП «Болид»', os.path.join(ROOT, 'sources', 'brands', 'bolid', 'fetch_bolid.py')),
 ]
 
 
@@ -99,7 +101,7 @@ def export_live_feed():
         total_priced += 1
 
     feed = {
-        'version': ver.get('version', '3.0.0'),
+        'version': ver.get('version', '3.1.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'total_priced': total_priced,
@@ -114,7 +116,7 @@ def export_live_feed():
         brands_meta[b] = {'name': bname, 'priced': cnt, 'src': bsrc, 'date': ver.get('date') or today_ru}
 
     meta = {
-        'version': ver.get('version', '3.0.0'),
+        'version': ver.get('version', '3.1.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'commit': ver.get('commit', 'local'),
