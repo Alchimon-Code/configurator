@@ -1,11 +1,11 @@
 {
-  "version": "2.9.0",
+  "version": "3.0.0",
   "date": "25.12.2026",
-  "updated_at": "2026-12-25T07:55:15Z",
-  "commit": "7c9e3ca",
-  "total_priced": 252629,
+  "updated_at": "2026-12-25T08:30:26Z",
+  "commit": "dee3f4e",
+  "total_priced": 252762,
   "feed_file": "prices_live.json.gz",
-  "feed_size_kb": 1329.0,
+  "feed_size_kb": 1329.9,
   "brands": {
     "o": {
       "name": "ОВЕН + MEYERTEC",
@@ -89,6 +89,12 @@
       "name": "Shenler",
       "priced": 194,
       "src": "bonpet.tech",
+      "date": "25.12.2026"
+    },
+    "nv": {
+      "name": "Новатек-Электро",
+      "priced": 133,
+      "src": "novatek-electro.ru (с НДС)",
       "date": "25.12.2026"
     },
     "w": {

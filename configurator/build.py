@@ -3,16 +3,28 @@ import os
 import base64
 import collections
 import gzip
+import hashlib
 import json
 import re
+import secrets
 import subprocess
 import sys
 
-APP_VERSION = '2.9.0'
+APP_VERSION = '3.0.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '3.0.0', 'd': '25.12.2026', 't': 'Защита целостности SHA-256, Режим автора и 28 брендов',
+        'items': [
+            'Криптографическая защита целостности HTML (SHA-256 через Web Crypto API, работает на file://): любая несанкционированная правка кода или базы сразу подсвечивается предупреждающим баннером.',
+            'Режим автора по паролю (PBKDF2-HMAC-SHA256, 120 000 итераций): пользователи работают свободно без пароля, а изменение настроек/обновлений/прайсов и пересборка защищены паролем автора.',
+            'Добавлена утилита configurator/protect_build.py (--set-password, --clear-password, --lock для Read-Only + .sha256, --verify для проверки против version.json).',
+            'Добавлены 3 новых российских бренда (итого 28): Новатек-Электро (реле напряжения РН, УБЗ, ОМ, ПЭФ, РЭВ, ЩАП), Энергомера (счётчики электроэнергии CE) и Меркурий / Инкотекс (счётчики Меркурий 150/200/230).',
+            'Автообновление цен Новатек-Электро добавлено в update_prices.py; в version.json публикуются официальные хэши file_sha256, data_sha и code_sha.',
+        ],
+    },
     {
         'v': '2.9.0', 'd': '25.12.2026', 't': 'Горячие клавиши (RU/EN) и 3 новых бренда (25 брендов)',
         'items': [
@@ -144,6 +156,9 @@ import data_cable_ru as CB       # noqa: E402
 import data_meandr as MZ         # noqa: E402
 import data_promrukav as PU      # noqa: E402
 import data_fif as FF            # noqa: E402
+import data_novatek as NV        # noqa: E402
+import data_energomera as EM2    # noqa: E402
+import data_mercury as MR        # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -808,12 +823,18 @@ def main():
     CATS.extend(MZ.CATS_EXTRA)
     CATS.extend(PU.CATS_EXTRA)
     CATS.extend(FF.CATS_EXTRA)
+    CATS.extend(NV.CATS_EXTRA)
+    CATS.extend(EM2.CATS_EXTRA)
+    CATS.extend(MR.CATS_EXTRA)
     print('КВТ: позиций', KV.items(add_item))
     print('Паритет: позиций', PR.items(add_item))
     print('Кабель ГОСТ РФ: позиций', CB.items(add_item))
     print('Меандр: позиций', MZ.items(add_item))
     print('Промрукав: позиций', PU.items(add_item))
     print('Евроавтоматика F&F: позиций', FF.items(add_item))
+    print('Новатек-Электро: позиций', NV.items(add_item))
+    print('Энергомера: позиций', EM2.items(add_item))
+    print('Меркурий (Инкотекс): позиций', MR.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -944,7 +965,7 @@ def main():
         p = _prefix(av.get('u'))
         if p:
             pref_cnt[p] += 1
-    urls = [p for p, c in pref_cnt.most_common(72) if c >= 5]
+    urls = [p for p, c in pref_cnt.most_common(80) if c >= 5]
     # сортируем длинные префиксы первыми, чтобы совпадение было максимально точным
     urls.sort(key=len, reverse=True)
 
@@ -1050,20 +1071,70 @@ def main():
     html = open(TPL, encoding='utf-8').read()
     assert html.count('/*__DATA_GZ__*/') == 1, 'template.html must contain /*__DATA_GZ__*/'
     assert html.count('/*__SPECS_GZ__*/') == 1, 'template.html must contain /*__SPECS_GZ__*/'
-    html = html.replace('/*__DATA_GZ__*/', core_b64).replace('/*__SPECS_GZ__*/', specs_b64)
+    assert html.count('/*__SEAL_JSON__*/') == 1, 'template.html must contain /*__SEAL_JSON__*/'
+    assert html.count('<script id="app-code">') == 1, 'template.html must contain <script id="app-code">'
+
+    # Криптографическая печать целостности SHA-256 + опциональный режим автора (PBKDF2-SHA256)
+    data_sha = hashlib.sha256(core_b64.encode('utf-8')).hexdigest()
+    m_code = re.search(r'<script id="app-code">(.*?)</script>', html, re.S)
+    assert m_code is not None, 'app-code script block not found'
+    code_sha = hashlib.sha256(m_code.group(1).encode('utf-8')).hexdigest()
+
+    owner_file = os.path.abspath(os.path.join(os.path.dirname(OUT), '..', '.konfig_owner.json'))
+    owner_name = 'Alchimon-Code'
+    locked = False
+    salt_hex = ''
+    pass_hash = ''
+    iters = 120000
+    env_pwd = os.environ.get('KONFIG_OWNER_PASS') or ''
+    if os.path.exists(owner_file):
+        oc = json.load(open(owner_file, encoding='utf-8'))
+        owner_name = oc.get('owner') or owner_name
+        salt_hex = oc.get('salt') or ''
+        pass_hash = oc.get('pass_hash') or ''
+        iters = int(oc.get('iterations') or 120000)
+        locked = bool(salt_hex and pass_hash)
+    elif env_pwd:
+        salt_hex = secrets.token_hex(16)
+        pass_hash = hashlib.pbkdf2_hmac('sha256', env_pwd.encode('utf-8'), bytes.fromhex(salt_hex), iters).hex()
+        locked = True
+
+    seal = dict(
+        v=APP_VERSION,
+        owner=owner_name,
+        data_sha=data_sha,
+        code_sha=code_sha,
+        locked=locked,
+        salt=salt_hex,
+        pass_hash=pass_hash,
+        iterations=iters,
+    )
+    seal_json = json.dumps(seal, ensure_ascii=False, separators=(',', ':'))
+
+    html = (html
+            .replace('/*__DATA_GZ__*/', core_b64)
+            .replace('/*__SPECS_GZ__*/', specs_b64)
+            .replace('/*__SEAL_JSON__*/', seal_json))
     html_bytes = html.encode('utf-8')
+    file_sha256 = hashlib.sha256(html_bytes).hexdigest()
+    # Если файл был ранее заблокирован (+R), сообщаем об этом честно
     open(OUT, 'wb').write(html_bytes)
 
-    # Файл метаданных версии для онлайн-проверки обновлений с GitHub
+    # Файл метаданных версии для онлайн-проверки обновлений и целостности с GitHub
     ver_path = os.path.join(os.path.dirname(OUT), 'version.json')
     ver_json = dict(
         version=APP_VERSION,
         date=APP_DATE,
         commit=git_rev,
+        owner=owner_name,
+        locked=locked,
+        file_sha256=file_sha256,
+        data_sha=data_sha,
+        code_sha=code_sha,
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
-        brands=25,
+        brands=28,
         size_mb=round(len(html_bytes) / 1e6, 2),
         repo=GH_REPO,
         branch=GH_BRANCH,
@@ -1071,7 +1142,7 @@ def main():
         changelog=CHANGELOG[:4],
     )
     open(ver_path, 'w', encoding='utf-8').write(json.dumps(ver_json, ensure_ascii=False, indent=2) + '\n')
-    print(f'записан {ver_path} (v{APP_VERSION}, rev={git_rev})')
+    print(f'записан {ver_path} (v{APP_VERSION}, rev={git_rev}, locked={locked}, sha256={file_sha256[:16]}…)')
     c = collections.Counter((i['b'], i['c']) for i in ITEMS)
     print('по брендам и категориям (всего пар):', len(c))
     print(f'позиций {len(ITEMS)}, аксессуаров {len(ACC)}, профилей {len(PROF)}')

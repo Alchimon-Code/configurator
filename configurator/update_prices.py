@@ -37,6 +37,7 @@ BRAND_SRC = {
     'l': ('Selectric', 'selectric.ru'),
     'z': ('Меандр', 'meandr.ru/prices (с НДС)'),
     'u': ('Промрукав', 'b2b.promrukav.ru (с НДС)'),
+    'nv': ('Новатек-Электро', 'novatek-electro.ru (с НДС)'),
 }
 
 REFRESH_SCRIPTS = [
@@ -47,6 +48,7 @@ REFRESH_SCRIPTS = [
     ('VEDA MC', os.path.join(ROOT, 'sources', 'brands', 'veda', 'fetch_veda.py')),
     ('Меандр', os.path.join(ROOT, 'sources', 'brands', 'meandr', 'fetch_meandr.py')),
     ('Промрукав', os.path.join(ROOT, 'sources', 'brands', 'promrukav', 'fetch_promrukav.py')),
+    ('Новатек-Электро', os.path.join(ROOT, 'sources', 'brands', 'novatek', 'fetch_novatek.py')),
 ]
 
 
@@ -97,7 +99,7 @@ def export_live_feed():
         total_priced += 1
 
     feed = {
-        'version': ver.get('version', '2.9.0'),
+        'version': ver.get('version', '3.0.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'total_priced': total_priced,
@@ -112,7 +114,7 @@ def export_live_feed():
         brands_meta[b] = {'name': bname, 'priced': cnt, 'src': bsrc, 'date': ver.get('date') or today_ru}
 
     meta = {
-        'version': ver.get('version', '2.9.0'),
+        'version': ver.get('version', '3.0.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'commit': ver.get('commit', 'local'),

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конфигуратор электрооборудования и ПЛК — 25 брендов</title>
+<title>Конфигуратор электрооборудования и ПЛК — 28 брендов</title>
 <style>
 /* ===== Единая система дизайн-токенов (App Mode) ===== */
 :root{
@@ -51,6 +51,7 @@
   --o:#007a5a;--r:#1e40af;--b:#5b21b6;
   --v:#dc2626;--m:#0284c7;--w:#4d7c0f;--g:#0f766e;--t:#b45309;--f:#0e7490;--y:#4338ca;
   --z:#7c3aed;--u:#ea580c;--j:#0284c7;
+  --nv:#0369a1;--q:#15803d;--mr:#b91c1c;
 }
 
 body.dark{
@@ -89,6 +90,7 @@ body.dark{
   --o:#2dd4bf;--r:#60a5fa;--b:#c084fc;
   --v:#f87171;--m:#38bdf8;--w:#a3e635;--g:#5eead4;--t:#fbbf24;--f:#22d3ee;--y:#818cf8;
   --z:#a78bfa;--u:#fb923c;--j:#38bdf8;
+  --nv:#38bdf8;--q:#4ade80;--mr:#f87171;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -283,6 +285,14 @@ table.sig-matrix tr:last-child td{border-bottom:0}
 .ver-pill{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink-2);font:600 10.5px/1.35 var(--font-mono);vertical-align:middle;transition:border-color .12s,color .12s,background .12s}
 .ver-pill:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
 .ver-pill.upd{border-color:var(--ok-ln);background:var(--ok-bg);color:var(--ok)}
+.ver-pill.tamper{border-color:var(--err-ln);background:var(--err-bg);color:var(--err)}
+.tamper-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;padding:8px 16px;background:var(--err-bg);border-bottom:1px solid var(--err-ln);color:var(--err);font-size:12.5px}
+.tamper-bar a{color:var(--err);font-weight:700;text-decoration:underline}
+.seal-box{border:1px solid var(--line);border-radius:var(--r-md);padding:9px 11px;margin:8px 0;font-size:12.5px;display:flex;flex-direction:column;gap:6px;background:var(--surface-2)}
+.seal-box.ok{border-color:var(--ok-ln);background:var(--ok-bg)}
+.seal-box.err{border-color:var(--err-ln);background:var(--err-bg)}
+.seal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seal-hash{font:11px/1.3 var(--font-mono);color:var(--ink-3);word-break:break-all}
 .about-tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
 .upd-box{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:10px 0 14px;display:flex;flex-direction:column;gap:8px}
 .upd-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -443,6 +453,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .dot.o{background:var(--o)}.dot.r{background:var(--r)}.dot.b{background:var(--b)}
 .dot.v{background:var(--v)}.dot.m{background:var(--m)}.dot.w{background:var(--w)}.dot.g{background:var(--g)}.dot.t{background:var(--t)}.dot.f{background:var(--f)}.dot.y{background:var(--y)}
 .dot.z{background:var(--z)}.dot.u{background:var(--u)}.dot.j{background:var(--j)}
+.dot.nv{background:var(--nv)}.dot.q{background:var(--q)}.dot.mr{background:var(--mr)}
 
 .br{display:inline-block;font:700 10.5px/1.5 var(--font-ui);padding:0 6px;border-radius:var(--r-sm);color:#fff;white-space:nowrap;letter-spacing:.03em;text-transform:uppercase}
 .br.e{background:#c2410c}.br.k{background:#155a96}.br.a{background:#a3133c}.br.p{background:#0f766e}
@@ -451,6 +462,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .br.o{background:#007a5a}.br.r{background:#1e40af}.br.b{background:#5b21b6}
 .br.v{background:#dc2626}.br.m{background:#0284c7}.br.w{background:#4d7c0f}.br.g{background:#0f766e}.br.t{background:#b45309}.br.f{background:#0e7490}.br.y{background:#4338ca}
 .br.z{background:#7c3aed}.br.u{background:#ea580c}.br.j{background:#0284c7}
+.br.nv{background:#0369a1}.br.q{background:#15803d}.br.mr{background:#b91c1c}
 
 /* Параметры */
 .phead{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;margin-bottom:var(--sp-2)}
@@ -854,7 +866,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v2.9.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>25 брендов · ПЛК, привод, кабель, реле, ЩР</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.0.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>28 брендов · ПЛК, реле, счётчики, кабель, ЩР</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -874,6 +886,11 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <button type="button" class="btn primary" id="specBtn" data-spec aria-label="Спецификация"><span class="wide-only">Спецификация</span><span class="narrow-only">Спец.</span><span class="badge" id="specCount">0</span></button>
   </div>
 </header>
+<div id="tamperBar" class="tamper-bar" hidden role="alert">
+  <b>⚠ Внимание: обнаружено несанкционированное изменение файла!</b>
+  <span>Контрольная сумма SHA-256 кода или базы не совпадает с официальной сборкой.</span>
+  <a href="https://github.com/Alchimon-Code/configurator/blob/main/configurator/konfigurator.html" target="_blank" rel="noopener noreferrer">Скачать оригинал с GitHub ↗</a>
+</div>
 
 <div class="wrap">
   <nav id="side" aria-label="Категории оборудования">
@@ -920,8 +937,9 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 
 <script type="text/plain" id="data-gz">/*__DATA_GZ__*/</script>
 <script type="text/plain" id="specs-gz">/*__SPECS_GZ__*/</script>
+<script type="application/json" id="seal-meta">/*__SEAL_JSON__*/</script>
 
-<script>
+<script id="app-code">
 'use strict';
 
 /* ---------- распаковка gzip + base64 (file:// совместимо) ---------- */
@@ -941,9 +959,9 @@ async function gunzipJson(id) {
 }
 
 /* ---------- константы интерфейса ---------- */
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F'};
-const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','t','f','y','u'];
-const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, t:21, f:22, y:23, u:24};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F', nv:'Новатек-Электро', q:'Энергомера', mr:'Меркурий'};
+const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','nv','q','mr','t','f','y','u'];
+const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, nv:21, q:22, mr:23, t:24, f:25, y:26, u:27};
 const PRICE_SRC = {
   e:'РРЦ с НДС, ekfgroup.com',
   k:'с НДС, keaz.ru',
@@ -970,6 +988,9 @@ const PRICE_SRC = {
   z:'розничная с НДС, прайс meandr.ru',
   u:'базовая с НДС, прайс b2b.promrukav.ru',
   j:'цена по запросу (fif.by)',
+  nv:'с НДС, сайт novatek-electro.ru',
+  q:'цена по запросу (energomera.ru)',
+  mr:'цена по запросу (incotexcom.ru)',
 };
 const CONTACTS = {
   e: {site:'https://ekfgroup.com', phones:['+7 (495) 788-88-15', '8 (800) 333-88-15'], emails:['info@ekf.su']},
@@ -997,6 +1018,9 @@ const CONTACTS = {
   z: {site:'https://meandr.ru', phones:['+7 (812) 410-16-86', '8 (800) 555-79-85'], emails:['info@meandr.ru']},
   u: {site:'https://www.promrukav.ru', phones:['+7 (495) 969-27-20'], emails:['info@promrukav.ru']},
   j: {site:'https://fif.by', phones:['+375 (1592) 4-11-33'], emails:['sales@fif.by']},
+  nv: {site:'https://novatek-electro.ru', phones:['+7 (812) 603-23-03', '8 (800) 222-37-08'], emails:['sales@novatek-electro.ru']},
+  q: {site:'https://www.energomera.ru', phones:['8 (800) 200-75-27'], emails:['concern@energomera.ru']},
+  mr: {site:'https://www.incotexcom.ru', phones:['+7 (495) 651-65-25'], emails:['support@incotexcom.ru']},
 };
 const CATSHORT = {
   mccb:'Литой корпус (MCCB)', acb:'Воздушные (ACB)', mcb:'Модульные (MCB)', avdt:'АВДТ (дифавтоматы)',
@@ -1041,6 +1065,9 @@ const CATSHORT = {
   u_tray:'Промрукав: кабельные лотки',
   u_chan:'Промрукав: кабель-каналы',
   u_box:'Промрукав: коробки, сальники, ОКЛ',
+  nv_rel:'Новатек-Электро: РН, УБЗ, ОМ, ПЭФ',
+  q_meter:'Энергомера: счётчики ЭЭ CE',
+  mr_meter:'Меркурий: счётчики ЭЭ Инкотекс',
 };
 const PARAMS = {
   mccb:['cur','poles','icu','trip','frame','mak','mount','h','w','d'],
@@ -1148,6 +1175,9 @@ const PARAMS = {
   u_tray:['group','material','w','h'],
   u_chan:['group','material','color','w','h'],
   u_box:['group','material','color','ip'],
+  nv_rel:['series','group','cur','pwr'],
+  q_meter:['series','group','phs'],
+  mr_meter:['series','group','phs'],
 };
 const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind','door','trip','frame','env','bus','pwr','io_type','ch','di','do','out_t','ai','ao','scr','kw','phs','rpm','cores','cs','fire','bolt']);
 const PLABEL = {
@@ -1200,10 +1230,10 @@ const FAMILIES = [
   ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul']],
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
   ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
-  ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto', 'z_prot', 'z_relay', 'j_auto']],
+  ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto', 'z_prot', 'z_relay', 'j_auto', 'nv_rel']],
   ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_cab', 'x_frame', 'x_panel', 'x_door']],
   ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
-  ['ctl', 'ИБП, приборы и автоматика', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
+  ['ctl', 'ИБП, приборы и автоматика', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'q_meter', 'mr_meter', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
   ['cable', 'Кабель, шины и арматура', ['c_power', 'c_ctrl', 'c_lug', 'u_pipe', 'u_tray', 'u_chan', 'u_box', 'i_cable', 'i_mount', 'dk_wire']],
   ['mount', 'Монтаж и освещение', ['i_light', 'sd_mount', 'dk_fire', 'dk_ground', 'dk_work']],
   ['other', 'Прочее и инструмент', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc', 'l_other', 'tool']],
@@ -1240,6 +1270,9 @@ const CATWORDS = {
   u_tray:'промрукав лоток кабельный проволочный лестничный консоль подвес крышка',
   u_chan:'промрукав кабель-канал короб мини-канал плинтус лючок',
   u_box:'промрукав коробка распределительная монтажная сальник ввод хомут крепеж окл',
+  nv_rel:'новатек электро реле напряжения рн убз ом пэф рэв тр щап рнпп',
+  q_meter:'энергомера счетчик счётчик электроэнергии ce101 ce102 ce207 ce301 ce307 ce308 ce6803',
+  mr_meter:'меркурий инкотекс счетчик счётчик электроэнергии 150 200 201 206 230 231 234 236 238',
 };
 const RANGE_KEYS = ['cur', 'kw', 'icu', 'leak', 'frame', 'coil', 'h', 'w', 'd'];
 const PAGE = 30;
@@ -5146,7 +5179,73 @@ async function syncPricesOnline(silent) {
 }
 
 function verInfo() {
-  return (D && D.ver) || {version:'2.9.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+  return (D && D.ver) || {version:'3.0.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+}
+
+/* ---------- защита целостности SHA-256 и режим автора ---------- */
+let integrityState = {checked: false, ok: true, dataOk: true, codeOk: true, dataSha: '', codeSha: '', owner: 'Alchimon-Code', locked: false};
+let ownerUnlocked = false;
+function getSealMeta() {
+  const el = document.getElementById('seal-meta');
+  if (!el) return null;
+  try { return JSON.parse(el.textContent.trim()); } catch (e) { return null; }
+}
+async function sha256Hex(str) {
+  if (!window.crypto || !crypto.subtle) return null;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function pbkdf2Hex(pass, saltHex, iterations) {
+  if (!window.crypto || !crypto.subtle || !saltHex) return null;
+  const saltBytes = new Uint8Array(saltHex.match(/.{1,2}/g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt: saltBytes, iterations: iterations || 120000, hash: 'SHA-256'}, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function verifyIntegrity() {
+  const seal = getSealMeta();
+  if (!seal || !seal.data_sha || !seal.code_sha) return integrityState;
+  const dataEl = document.getElementById('data-gz');
+  const codeEl = document.getElementById('app-code');
+  try {
+    const dataSha = dataEl ? await sha256Hex(dataEl.textContent.trim()) : null;
+    const codeSha = codeEl ? await sha256Hex(codeEl.textContent) : null;
+    if (!dataSha || !codeSha) return integrityState;
+    const dataOk = dataSha === seal.data_sha;
+    const codeOk = codeSha === seal.code_sha;
+    const ok = dataOk && codeOk;
+    integrityState = {checked: true, ok, dataOk, codeOk, dataSha, codeSha, owner: seal.owner || 'Alchimon-Code', locked: !!seal.locked};
+    const bar = $('#tamperBar'), vp = $('#verPill');
+    if (!ok) {
+      if (bar) bar.hidden = false;
+      if (vp) { vp.classList.add('tamper'); vp.textContent = '⚠ Изменён'; }
+    } else if (bar) {
+      bar.hidden = true;
+    }
+    if ($('#about') && $('#about').open) renderAboutContent();
+  } catch (e) {}
+  return integrityState;
+}
+function isAuthorLocked() {
+  const seal = getSealMeta();
+  return !!(seal && seal.locked && !ownerUnlocked);
+}
+async function unlockOwner() {
+  const seal = getSealMeta();
+  const inp = $('#ownerPassIn');
+  const st = $('#ownerStatus');
+  if (!seal || !seal.locked) return;
+  const pwd = (inp && inp.value) || '';
+  if (!pwd) { if (st) { st.className = 'upd-status err'; st.textContent = 'Введите пароль автора.'; } return; }
+  const h = await pbkdf2Hex(pwd, seal.salt, seal.iterations);
+  if (h && h === seal.pass_hash) {
+    ownerUnlocked = true;
+    toast('Режим автора разблокирован');
+    renderAboutContent();
+  } else if (st) {
+    st.className = 'upd-status err';
+    st.textContent = 'Неверный пароль автора.';
+  }
 }
 function compareSemver(a, b) {
   const pa = String(a || '0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
@@ -5177,7 +5276,7 @@ function renderAboutContent() {
   const savedGh = (() => { try { return localStorage.getItem(GH_STORE) || ''; } catch (e) { return ''; } })();
   const ghVal = savedGh || `https://github.com/${v.repo || 'Alchimon-Code/configurator'}`;
   const tabsHtml = `<div class="about-tabs" role="tablist" aria-label="Разделы информации">
-    <button type="button" class="chip${aboutTab === 'ver' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'ver'}" data-abouttab="ver">Версия и обновления</button>
+    <button type="button" class="chip${aboutTab === 'ver' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'ver'}" data-abouttab="ver">Версия и защита</button>
     <button type="button" class="chip${aboutTab === 'prices' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'prices'}" data-abouttab="prices">Обновление цен</button>
     <button type="button" class="chip${aboutTab === 'data' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'data'}" data-abouttab="data">Каталог и бренды</button>
     <button type="button" class="chip${aboutTab === 'help' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'help'}" data-abouttab="help">Справка</button>
@@ -5185,6 +5284,20 @@ function renderAboutContent() {
 
   let body = '';
   if (aboutTab === 'ver') {
+    const seal = getSealMeta() || {};
+    const authLocked = isAuthorLocked();
+    const sealCls = !integrityState.checked ? '' : (integrityState.ok ? ' ok' : ' err');
+    const sealBadge = !integrityState.checked
+      ? tag('info', 'проверка…')
+      : (integrityState.ok ? tag('ok', '✓ Официальная сборка проверена') : tag('err', '⚠ Файл изменён!'));
+    const sealHashTxt = integrityState.checked
+      ? `data: ${integrityState.dataSha.slice(0, 12)}… (${integrityState.dataOk ? 'OK' : 'FAIL'}) · code: ${integrityState.codeSha.slice(0, 12)}… (${integrityState.codeOk ? 'OK' : 'FAIL'})`
+      : 'Вычисление SHA-256…';
+    const ownerBlock = seal.locked
+      ? (ownerUnlocked
+          ? `<div class="upd-row" style="justify-content:space-between"><span class="tag ok">🔓 Режим автора активен (${esc(seal.owner || 'Alchimon-Code')})</span><button type="button" class="btn sm" data-ownerlock>Заблокировать</button></div>`
+          : `<div class="upd-row"><input id="ownerPassIn" type="password" autocomplete="current-password" placeholder="Пароль автора для изменения настроек и прайсов" aria-label="Пароль автора"><button type="button" class="btn sm primary" data-ownerunlock>Войти как автор</button></div><div id="ownerStatus" class="upd-status">Пользоваться конфигуратором могут все без пароля. Режим автора защищает смену источника обновлений и загрузку прайсов.</div>`)
+      : `<div class="muted small">Защита паролем не включена. Включается автором командой <code>py -3 configurator/protect_build.py --set-password</code> (проверка целостности SHA-256 активна всегда).</div>`;
     const clHtml = (v.changelog || []).map((c, idx) => `<div class="cl-item${idx === 0 ? ' cur' : ''}">
       <div class="cl-head"><b>v${esc(c.v)}</b><span>${esc(c.t || '')}</span><i>${esc(c.d || '')}</i></div>
       <ul>${(c.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -5196,14 +5309,19 @@ function renderAboutContent() {
       <div class="ver-stat"><b>${BRAND_ORDER.length}</b><span>брендов</span></div>
       <div class="ver-stat"><b>8</b><span>инструментов</span></div>
     </div>
+    <div class="seal-box${sealCls}">
+      <div class="seal-head"><b style="font-size:13px">Целостность файла (SHA-256)</b>${sealBadge}</div>
+      <div class="seal-hash">Владелец: <b>${esc(seal.owner || 'Alchimon-Code')}</b> · ${esc(sealHashTxt)}</div>
+      ${ownerBlock}
+    </div>
     <div class="upd-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <b style="font-size:13px">Обновление с GitHub</b>
         <span class="muted small">Проверяет <code>configurator/version.json</code></span>
       </div>
       <div class="upd-row">
-        <input id="ghRepoIn" type="text" value="${esc(ghVal)}" placeholder="https://github.com/owner/repo" aria-label="Ссылка на репозиторий GitHub">
-        <input id="ghBranchIn" class="br-in" type="text" value="${esc(v.branch || 'main')}" placeholder="main" aria-label="Ветка GitHub">
+        <input id="ghRepoIn" type="text" value="${esc(ghVal)}" placeholder="https://github.com/owner/repo" aria-label="Ссылка на репозиторий GitHub"${authLocked ? ' disabled title="Требуется вход в Режим автора"' : ''}>
+        <input id="ghBranchIn" class="br-in" type="text" value="${esc(v.branch || 'main')}" placeholder="main" aria-label="Ветка GitHub"${authLocked ? ' disabled title="Требуется вход в Режим автора"' : ''}>
       </div>
       <div class="upd-row">
         <button type="button" class="btn sm primary" data-ghcheck>Проверить обновления</button>
@@ -5219,7 +5337,8 @@ function renderAboutContent() {
     const on = navigator.onLine !== false;
     const cached = getLivePriceCache();
     const autoOn = (() => { try { return localStorage.getItem(AUTO_PRICE_STORE) === '1'; } catch (e) { return false; } })();
-    const priceBrands = ['o','i','e','k','u','z','m','w','v','p','n','s','d','l'];
+    const priceBrands = ['o','i','e','k','u','z','nv','m','w','v','p','n','s','d','l'];
+    const authLocked = isAuthorLocked();
     const st = getBrandStats();
     const pRows = priceBrands.map(b => {
       const cnt = (st.byBrand[b] && st.byBrand[b].priced) || 0;
@@ -5234,8 +5353,8 @@ function renderAboutContent() {
       <div class="muted small">Текущий срез файла: <b>${esc(D.date)}</b>${cached ? ` · локальный кэш обновлён: <b>${esc(cached.date || '')}</b> (${nf.format(cached.updated || 0)} изм.)` : ''}.</div>
       <div class="upd-row">
         <button type="button" class="btn sm primary" data-syncprices>Обновить цены онлайн</button>
-        <button type="button" class="btn sm" data-priceimport>Загрузить свой CSV / JSON</button>
-        <button type="button" class="btn sm" data-pricereset>Сбросить к ценам файла</button>
+        <button type="button" class="btn sm" data-priceimport${authLocked ? ' disabled title="Требуется вход в Режим автора"' : ''}>Загрузить свой CSV / JSON</button>
+        <button type="button" class="btn sm" data-pricereset${authLocked ? ' disabled title="Требуется вход в Режим автора"' : ''}>Сбросить к ценам файла</button>
         <input type="file" id="priceFile" accept=".csv,.json,text/csv,application/json" hidden>
       </div>
       <label class="wiz-check" style="padding:0"><input type="checkbox" id="autoPricesChk"${autoOn ? ' checked' : ''}> Автоматически проверять свежие цены при запуске (когда есть интернет)</label>
@@ -5351,13 +5470,16 @@ async function ghCheckUpdate() {
     ghRemoteInfo = {downloadUrl: dlUrl, version: rem.version, size_mb: rem.size_mb};
     const cmp = compareSemver(rem.version, loc.version);
     const sameCommit = rem.commit && loc.commit && rem.commit !== 'local' && loc.commit !== 'local' && rem.commit === loc.commit;
+    const hashMismatch = integrityState.checked && rem.data_sha && rem.code_sha && (rem.data_sha !== integrityState.dataSha || rem.code_sha !== integrityState.codeSha);
     if (cmp > 0 || (cmp === 0 && !sameCommit && rem.commit && rem.commit !== 'local' && loc.commit !== 'local' && rem.items !== ITEMS.length)) {
       const notes = (rem.changelog && rem.changelog[0] && rem.changelog[0].items || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('');
       const pill = $('#verPill');
       if (pill) { pill.classList.add('upd'); pill.textContent = `v${loc.version} → v${rem.version}`; }
       setGhStatus(`Доступна новая версия <b>v${esc(rem.version)}</b> (${esc(rem.date || '')}, ${nf.format(rem.items || 0)} поз., ${rem.size_mb || '?'} МБ, коммит <code>${esc(rem.commit || '')}</code>). Нажмите «Скачать актуальную версию».${notes ? `<ul style="margin:6px 0 0;padding-left:18px;font-weight:400">${notes}</ul>` : ''}`, 'warn');
+    } else if (hashMismatch) {
+      setGhStatus(`Версия совпадает (<b>v${esc(loc.version)}</b>), но контрольная сумма SHA-256 отличается от файла на GitHub! Рекомендуется скачать оригинал.`, 'warn');
     } else {
-      setGhStatus(`Установлена актуальная версия <b>v${esc(loc.version)}</b> (GitHub: <b>v${esc(rem.version)}</b>, ${esc(rem.date || '')}, ${nf.format(rem.items || 0)} поз., коммит <code>${esc(rem.commit || '')}</code>).`, 'ok');
+      setGhStatus(`Установлена актуальная версия <b>v${esc(loc.version)}</b> (GitHub: <b>v${esc(rem.version)}</b>, ${esc(rem.date || '')}, ${nf.format(rem.items || 0)} поз., коммит <code>${esc(rem.commit || '')}</code>). SHA-256 совпадает.`, 'ok');
     }
   } catch (e) {
     setGhStatus(`Ошибка проверки обновлений: ${esc(e.message || String(e))}. Проверьте интернет и доступность репозитория.`, 'err');
@@ -5653,8 +5775,9 @@ document.addEventListener('click', ev => {
     return;
   }
   if ('syncprices' in ds) { syncPricesOnline(false); return; }
-  if ('priceimport' in ds) { const f = $('#priceFile'); if (f) f.click(); return; }
+  if ('priceimport' in ds) { if (isAuthorLocked()) { toast('Требуется вход в Режим автора'); return; } const f = $('#priceFile'); if (f) f.click(); return; }
   if ('pricereset' in ds) {
+    if (isAuthorLocked()) { toast('Требуется вход в Режим автора'); return; }
     try { localStorage.removeItem(LIVE_PRICE_STORE); } catch (e) {}
     toast('Кэш цен очищен — обновите страницу (F5) для возврата цен файла');
     setPriceStatus('Кэш локальных цен очищен. Нажмите F5, чтобы вернуть исходные цены встроенного каталога.', 'warn');
@@ -5878,6 +6001,8 @@ document.addEventListener('click', ev => {
   if ('abouttab' in ds) { aboutTab = ds.abouttab; renderAboutContent(); return; }
   if ('ghcheck' in ds) { ghCheckUpdate(); return; }
   if ('ghdownload' in ds) { ghDownloadUpdate(); return; }
+  if ('ownerunlock' in ds) { unlockOwner(); return; }
+  if ('ownerlock' in ds) { ownerUnlocked = false; toast('Режим автора заблокирован'); renderAboutContent(); return; }
   if ('closeabout' in ds) { closeAbout(); return; }
 });
 
@@ -6137,6 +6262,7 @@ document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape') { ev.preventDefault(); closeCmd(); return; }
     return;
   }
+  if (active && active.id === 'ownerPassIn' && ev.key === 'Enter') { ev.preventDefault(); unlockOwner(); return; }
   if (active && active.id === 'specCoef' && ev.key === 'Enter') { active.blur(); return; }
   if (active && isWizNumInput(active)) {
     if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
@@ -6324,6 +6450,7 @@ async function boot() {
   render();
   renderSpec();
   warmSearchIndex();
+  setTimeout(() => verifyIntegrity(), 120);
   setTimeout(() => ensureSpecs(), 1400);
   try {
     if (localStorage.getItem(AUTO_PRICE_STORE) === '1' && navigator.onLine !== false) {
