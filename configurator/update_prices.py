@@ -39,6 +39,9 @@ BRAND_SRC = {
     'u': ('Промрукав', 'b2b.promrukav.ru (с НДС)'),
     'nv': ('Новатек-Электро', 'novatek-electro.ru (с НДС)'),
     'bl': ('НВП «Болид»', 'bolid.ru/sale/price (с НДС)'),
+    'wk': ('Werkel', 'werkel.ru (с НДС)'),
+    'ar': ('Arlight', 'arlight.ru (с НДС)'),
+    'rs': ('НПК «РЭЛСИБ»', 'relsib.com (с НДС)'),
 }
 
 REFRESH_SCRIPTS = [
@@ -51,6 +54,9 @@ REFRESH_SCRIPTS = [
     ('Промрукав', os.path.join(ROOT, 'sources', 'brands', 'promrukav', 'fetch_promrukav.py')),
     ('Новатек-Электро', os.path.join(ROOT, 'sources', 'brands', 'novatek', 'fetch_novatek.py')),
     ('НВП «Болид»', os.path.join(ROOT, 'sources', 'brands', 'bolid', 'fetch_bolid.py')),
+    ('Werkel', os.path.join(ROOT, 'sources', 'brands', 'werkel', 'fetch_werkel.py')),
+    ('Arlight', os.path.join(ROOT, 'sources', 'brands', 'arlight', 'fetch_arlight.py')),
+    ('НПК «РЭЛСИБ»', os.path.join(ROOT, 'sources', 'brands', 'relsib', 'fetch_relsib.py')),
 ]
 
 
@@ -101,7 +107,7 @@ def export_live_feed():
         total_priced += 1
 
     feed = {
-        'version': ver.get('version', '3.3.0'),
+        'version': ver.get('version', '3.4.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'total_priced': total_priced,
@@ -116,7 +122,7 @@ def export_live_feed():
         brands_meta[b] = {'name': bname, 'priced': cnt, 'src': bsrc, 'date': ver.get('date') or today_ru}
 
     meta = {
-        'version': ver.get('version', '3.3.0'),
+        'version': ver.get('version', '3.4.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'commit': ver.get('commit', 'local'),

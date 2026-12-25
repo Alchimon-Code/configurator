@@ -10,11 +10,20 @@ import secrets
 import subprocess
 import sys
 
-APP_VERSION = '3.3.0'
+APP_VERSION = '3.4.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '3.4.0', 'd': '25.12.2026', 't': '3 новых бренда (Werkel, Arlight, РЭЛСИБ → 33), «ЭУИ и LED-питание» и UI',
+        'items': [
+            'Добавлены 3 новых официальных бренда (итого 33): Werkel (розетки, выключатели, умный дом, рамки 1–5 постов, модульная автоматика), Arlight (источники питания 12/24/48В, контроллеры DALI/DMX/0-10В, ЭУИ и LED-ленты — 2 150 поз. со 100% реальных цен с НДС!) и НПК «РЭЛСИБ» (216 датчиков, терморегуляторов и регистраторов EClerk, 199 с ценами).',
+            'Новый 10-й инженерный конфигуратор «ЭУИ и LED-питание» (#view=eui, Alt+L): симметричная сетка 2×5 в сайдбаре, два режима — подбор розеток/выключателей/рамок (Werkel, Arlight, IEK, EKF, Systeme Electric) и расчёт БП 12/24В для LED-лент (мощность с запасом, ток, сечение кабеля ΔU≤5%, реальные БП Arlight/ОВЕН/IEK/EKF + диммер + лента).',
+            'Улучшения интерфейса: кликабельные бренды в каталоге «О данных» (переход к позициям бренда в 1 клик), кнопка «Строка КП» в карточке товара, кнопка «Ссылка» для копирования глубокого URL (#hash) и автопрокрутка активного раздела в сайдбаре.',
+            'Автообновление цен Werkel и Arlight добавлено в update_prices.py и GitHub Actions.',
+        ],
+    },
     {
         'v': '3.3.0', 'd': '25.12.2026', 't': 'Многопользовательские профили, гостевой режим и экономия ОЗУ',
         'items': [
@@ -189,6 +198,9 @@ import data_energomera as EM2    # noqa: E402
 import data_mercury as MR        # noqa: E402
 import data_bolid as BL          # noqa: E402
 import data_elemer as EL         # noqa: E402
+import data_werkel as WK         # noqa: E402
+import data_arlight as AR        # noqa: E402
+import data_relsib as RS         # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -858,6 +870,9 @@ def main():
     CATS.extend(MR.CATS_EXTRA)
     CATS.extend(BL.CATS_EXTRA)
     CATS.extend(EL.CATS_EXTRA)
+    CATS.extend(WK.CATS_EXTRA)
+    CATS.extend(AR.CATS_EXTRA)
+    CATS.extend(RS.CATS_EXTRA)
     print('КВТ: позиций', KV.items(add_item))
     print('Паритет: позиций', PR.items(add_item))
     print('Кабель ГОСТ РФ: позиций', CB.items(add_item))
@@ -869,6 +884,9 @@ def main():
     print('Меркурий (Инкотекс): позиций', MR.items(add_item))
     print('НВП Болид: позиций', BL.items(add_item))
     print('НПП ЭЛЕМЕР: позиций', EL.items(add_item))
+    print('Werkel: позиций', WK.items(add_item))
+    print('Arlight: позиций', AR.items(add_item))
+    print('НПК РЭЛСИБ: позиций', RS.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -1236,7 +1254,7 @@ def main():
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
-        brands=30,
+        brands=33,
         size_mb=round(len(html_bytes) / 1e6, 2),
         repo=GH_REPO,
         branch=GH_BRANCH,

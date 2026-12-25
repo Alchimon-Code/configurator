@@ -1,11 +1,11 @@
 {
-  "version": "3.3.0",
+  "version": "3.4.0",
   "date": "25.12.2026",
-  "updated_at": "2026-12-25T09:28:37Z",
-  "commit": "9a60fd0",
-  "total_priced": 253783,
+  "updated_at": "2026-12-25T11:10:19Z",
+  "commit": "6b01773",
+  "total_priced": 256559,
   "feed_file": "prices_live.json.gz",
-  "feed_size_kb": 1338.2,
+  "feed_size_kb": 1353.1,
   "brands": {
     "o": {
       "name": "ОВЕН + MEYERTEC",
@@ -61,6 +61,12 @@
       "src": "provento-electro.ru (с НДС)",
       "date": "25.12.2026"
     },
+    "ar": {
+      "name": "Arlight",
+      "priced": 2150,
+      "src": "arlight.ru (с НДС)",
+      "date": "25.12.2026"
+    },
     "m": {
       "name": "ONI",
       "priced": 1986,
@@ -89,6 +95,18 @@
       "name": "Меандр",
       "priced": 782,
       "src": "meandr.ru/prices (с НДС)",
+      "date": "25.12.2026"
+    },
+    "wk": {
+      "name": "Werkel",
+      "priced": 427,
+      "src": "werkel.ru (с НДС)",
+      "date": "25.12.2026"
+    },
+    "rs": {
+      "name": "НПК «РЭЛСИБ»",
+      "priced": 199,
+      "src": "relsib.com (с НДС)",
       "date": "25.12.2026"
     },
     "h": {

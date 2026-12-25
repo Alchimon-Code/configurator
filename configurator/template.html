@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конфигуратор электрооборудования и ПЛК — 30 брендов</title>
+<title>Конфигуратор электрооборудования и ПЛК — 33 бренда</title>
 <style>
 /* ===== Единая система дизайн-токенов (App Mode) ===== */
 :root{
@@ -51,7 +51,7 @@
   --o:#007a5a;--r:#1e40af;--b:#5b21b6;
   --v:#dc2626;--m:#0284c7;--w:#4d7c0f;--g:#0f766e;--t:#b45309;--f:#0e7490;--y:#4338ca;
   --z:#7c3aed;--u:#ea580c;--j:#0284c7;
-  --nv:#0369a1;--q:#15803d;--mr:#b91c1c;--bl:#be123c;--el:#0f766e;
+  --nv:#0369a1;--q:#15803d;--mr:#b91c1c;--bl:#be123c;--el:#0f766e;--wk:#0d9488;--ar:#d97706;--rs:#2563eb;
 }
 
 body.dark{
@@ -90,7 +90,7 @@ body.dark{
   --o:#2dd4bf;--r:#60a5fa;--b:#c084fc;
   --v:#f87171;--m:#38bdf8;--w:#a3e635;--g:#5eead4;--t:#fbbf24;--f:#22d3ee;--y:#818cf8;
   --z:#a78bfa;--u:#fb923c;--j:#38bdf8;
-  --nv:#38bdf8;--q:#4ade80;--mr:#f87171;--bl:#fb7185;--el:#2dd4bf;
+  --nv:#38bdf8;--q:#4ade80;--mr:#f87171;--bl:#fb7185;--el:#2dd4bf;--wk:#2dd4bf;--ar:#fbbf24;--rs:#60a5fa;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -487,7 +487,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .dot.o{background:var(--o)}.dot.r{background:var(--r)}.dot.b{background:var(--b)}
 .dot.v{background:var(--v)}.dot.m{background:var(--m)}.dot.w{background:var(--w)}.dot.g{background:var(--g)}.dot.t{background:var(--t)}.dot.f{background:var(--f)}.dot.y{background:var(--y)}
 .dot.z{background:var(--z)}.dot.u{background:var(--u)}.dot.j{background:var(--j)}
-.dot.nv{background:var(--nv)}.dot.q{background:var(--q)}.dot.mr{background:var(--mr)}.dot.bl{background:var(--bl)}.dot.el{background:var(--el)}
+.dot.nv{background:var(--nv)}.dot.q{background:var(--q)}.dot.mr{background:var(--mr)}.dot.bl{background:var(--bl)}.dot.el{background:var(--el)}.dot.wk{background:var(--wk)}.dot.ar{background:var(--ar)}.dot.rs{background:var(--rs)}
 
 .br{display:inline-block;font:700 10.5px/1.5 var(--font-ui);padding:0 6px;border-radius:var(--r-sm);color:#fff;white-space:nowrap;letter-spacing:.03em;text-transform:uppercase}
 .br.e{background:#c2410c}.br.k{background:#155a96}.br.a{background:#a3133c}.br.p{background:#0f766e}
@@ -496,7 +496,9 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .br.o{background:#007a5a}.br.r{background:#1e40af}.br.b{background:#5b21b6}
 .br.v{background:#dc2626}.br.m{background:#0284c7}.br.w{background:#4d7c0f}.br.g{background:#0f766e}.br.t{background:#b45309}.br.f{background:#0e7490}.br.y{background:#4338ca}
 .br.z{background:#7c3aed}.br.u{background:#ea580c}.br.j{background:#0284c7}
-.br.nv{background:#0369a1}.br.q{background:#15803d}.br.mr{background:#b91c1c}.br.bl{background:#be123c}.br.el{background:#0f766e}
+.br.nv{background:#0369a1}.br.q{background:#15803d}.br.mr{background:#b91c1c}.br.bl{background:#be123c}.br.el{background:#0f766e}.br.wk{background:#0f766e}.br.ar{background:#b45309}.br.rs{background:#1d4ed8}
+.brand-jump{border:0;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center}
+.brand-jump:hover .br{filter:brightness(1.1);transform:translateY(-1px)}
 
 /* Параметры */
 .phead{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;margin-bottom:var(--sp-2)}
@@ -641,12 +643,12 @@ summary:hover{color:var(--accent)}
 summary i{font-style:normal;font-weight:400;color:var(--ink-3);font-size:12px;margin-left:5px}
 summary em{font-style:normal;font-weight:600;color:var(--ok);font-size:12px;margin-left:8px}
 summary u{text-decoration:none;font-weight:400;color:var(--ink-3);font-size:11px;margin-left:8px;border:1px solid var(--line);border-radius:var(--r-sm);padding:0 5px;white-space:nowrap}
-.ar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 6px;border-radius:var(--r-md);cursor:pointer}
-.ar:hover{background:var(--surface-hover)}
-.ar.on{background:var(--soft)}
+div.ar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 6px;border-radius:var(--r-md);cursor:pointer}
+div.ar:hover{background:var(--surface-hover)}
+div.ar.on{background:var(--soft)}
 .tgl{width:28px;height:28px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-md);padding:0;font-size:16px;line-height:1;color:var(--accent);display:grid;place-items:center}
-.ar.radio .tgl{border-radius:var(--r-pill)}
-.ar.on .tgl{background:var(--accent);border-color:var(--accent);color:var(--accent-on)}
+div.ar.radio .tgl{border-radius:var(--r-pill)}
+div.ar.on .tgl{background:var(--accent);border-color:var(--accent);color:var(--accent-on)}
 .stepper{display:flex;gap:3px;align-items:center}
 .stepper button{width:24px;height:24px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);padding:0;line-height:1}
 .stepper button:hover{background:var(--surface-hover);border-color:var(--accent)}
@@ -901,7 +903,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.3.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>30 брендов · ПЛК, реле, учёт, КИП, кабель</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.4.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>33 бренда · ЭУИ, LED, ПЛК, реле, КИП</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -938,7 +940,8 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
       <button type="button" class="wiz-navbtn" data-navview="busbar" title="Медная и алюминиевая шина (ПУЭ 1.3.31) — Alt+6"><span class="dot t"></span>Шины Cu/Al</button>
       <button type="button" class="wiz-navbtn" data-navview="cabinet" title="Подбор шкафа НКУ / ЩА — Alt+7"><span class="dot p"></span>Шкаф НКУ</button>
       <button type="button" class="wiz-navbtn" data-navview="calcs" title="Инженерные калькуляторы — Alt+8"><span class="dot f"></span>Калькуляторы</button>
-      <button type="button" class="wiz-navbtn span2" data-navview="meter" title="Учёт и защита (ЩУР / АВР) — Alt+9"><span class="dot q"></span>Учёт и защита (ЩУР / АВР)</button>
+      <button type="button" class="wiz-navbtn" data-navview="meter" title="Учёт и защита (ЩУР / АВР) — Alt+9"><span class="dot q"></span>Учёт и АВР</button>
+      <button type="button" class="wiz-navbtn" data-navview="eui" title="ЭУИ (Werkel/Arlight/IEK/EKF) и БП 12/24В — Alt+L"><span class="dot wk"></span>ЭУИ и LED</button>
     </div>
     <button type="button" class="wiz-navbtn fav-nav" data-navview="favs" title="Избранные и недавно просмотренные позиции (Alt+F)"><span>★ Избранное</span><i id="favSideCnt">0</i></button>
     <button type="button" class="wiz-navbtn prof-nav" id="profSideBtn" data-about="profile" title="Локальный профиль, гостевой режим и перенос данных (Alt+W)"><span>👤 <b id="profNameLbl">Общий</b></span><i id="profModeLbl">локально</i></button>
@@ -1009,9 +1012,9 @@ async function gunzipJson(id) {
 }
 
 /* ---------- константы интерфейса ---------- */
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F', nv:'Новатек-Электро', q:'Энергомера', mr:'Меркурий', bl:'Болид', el:'ЭЛЕМЕР'};
-const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','nv','bl','el','q','mr','t','f','y','u'];
-const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, nv:21, bl:22, el:23, q:24, mr:25, t:26, f:27, y:28, u:29};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F', nv:'Новатек-Электро', q:'Энергомера', mr:'Меркурий', bl:'Болид', el:'ЭЛЕМЕР', wk:'Werkel', ar:'Arlight', rs:'РЭЛСИБ'};
+const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','nv','bl','el','q','mr','wk','ar','rs','t','f','y','u'];
+const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, nv:21, bl:22, el:23, q:24, mr:25, wk:26, ar:27, rs:28, t:29, f:30, y:31, u:32};
 const PRICE_SRC = {
   e:'РРЦ с НДС, ekfgroup.com',
   k:'с НДС, keaz.ru',
@@ -1043,6 +1046,9 @@ const PRICE_SRC = {
   mr:'цена по запросу (incotexcom.ru)',
   bl:'с НДС, прайс bolid.ru/sale/price',
   el:'цена по запросу (elemer.ru)',
+  wk:'с НДС, сайт werkel.ru',
+  ar:'с НДС, сайт arlight.ru',
+  rs:'с НДС, сайт relsib.com',
 };
 const CONTACTS = {
   e: {site:'https://ekfgroup.com', phones:['+7 (495) 788-88-15', '8 (800) 333-88-15'], emails:['info@ekf.su']},
@@ -1075,6 +1081,9 @@ const CONTACTS = {
   mr: {site:'https://www.incotexcom.ru', phones:['+7 (495) 651-65-25'], emails:['support@incotexcom.ru']},
   bl: {site:'https://bolid.ru', phones:['+7 (495) 775-71-55'], emails:['sales@bolid.ru']},
   el: {site:'https://www.elemer.ru', phones:['+7 (495) 988-48-55', '8 (800) 100-51-47'], emails:['elemer@elemer.ru']},
+  wk: {site:'https://werkel.ru', phones:['8 (800) 555-37-04', '+7 (495) 989-42-35'], emails:['info@werkel.ru']},
+  ar: {site:'https://arlight.ru', phones:['+7 (495) 280-75-75', '8 (800) 555-26-50'], emails:['info@arlight.ru']},
+  rs: {site:'https://relsib.com', phones:['+7 (383) 383-02-90'], emails:['relsib@relsib.com']},
 };
 const CATSHORT = {
   mccb:'Литой корпус (MCCB)', acb:'Воздушные (ACB)', mcb:'Модульные (MCB)', avdt:'АВДТ (дифавтоматы)',
@@ -1125,6 +1134,14 @@ const CATSHORT = {
   bl_orion:'Болид: С2000, М3000, АПС, СКУД',
   bl_rip:'Болид: ИБП РИП, датчики, ШПС',
   el_kip:'ЭЛЕМЕР: датчики давления/Т°, КИП',
+  wk_mech:'Werkel: розетки, выкл., умный дом',
+  wk_frame:'Werkel: рамки 1–5 постов',
+  wk_mod:'Werkel: модульная автоматика',
+  ar_psu:'Arlight: источники питания 12/24В',
+  ar_ctrl:'Arlight: диммеры и контроллеры',
+  ar_eui:'Arlight: ЭУИ (розетки/рамки)',
+  ar_led:'Arlight: светодиодные ленты',
+  rs_kip:'РЭЛСИБ: датчики, EClerk, КИП',
 };
 const PARAMS = {
   mccb:['cur','poles','icu','trip','frame','mak','mount','h','w','d'],
@@ -1238,6 +1255,14 @@ const PARAMS = {
   bl_orion:['series','group','pwr'],
   bl_rip:['series','group','pwr'],
   el_kip:['series','group'],
+  wk_mech:['series','group','color','ip'],
+  wk_frame:['series','group','color'],
+  wk_mod:['group','poles','cur','icu','curve','leak'],
+  ar_psu:['series','group','pwr','cur','ip'],
+  ar_ctrl:['series','group','pwr'],
+  ar_eui:['series','group'],
+  ar_led:['series','group','pwr','ip'],
+  rs_kip:['series','group'],
 };
 const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind','door','trip','frame','env','bus','pwr','io_type','ch','di','do','out_t','ai','ao','scr','kw','phs','rpm','cores','cs','fire','bolt']);
 const PLABEL = {
@@ -1285,17 +1310,17 @@ function tripHelpFor(trip, series) {
   return TRIPHELP[trip] || '';
 }
 const FAMILIES = [
-  ['plc', 'ПЛК, АСУ ТП и КИПиА', ['o_plc', 'o_pr', 'o_io', 'o_hmi', 'r_plc', 'r_io', 'b_plc', 'b_io', 'm_plc', 'm_hmi', 'w_plc', 'w_io', 'w_meas', 'g_plc', 'v_plc', 'o_kip', 'o_comm', 'm_kip', 'o_term', 'o_sens', 'bl_orion', 'el_kip']],
+  ['plc', 'ПЛК, АСУ ТП и КИПиА', ['o_plc', 'o_pr', 'o_io', 'o_hmi', 'r_plc', 'r_io', 'b_plc', 'b_io', 'm_plc', 'm_hmi', 'w_plc', 'w_io', 'w_meas', 'g_plc', 'v_plc', 'o_kip', 'o_comm', 'm_kip', 'o_term', 'o_sens', 'bl_orion', 'el_kip', 'rs_kip']],
   ['drive', 'Привод, ПЧ, УПП и двигатели', ['v_vfd', 'v_mcd', 'v_opt', 'v_mech', 'o_drive', 'm_drive', 'm_motor', 'l_motor']],
-  ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul']],
+  ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul', 'wk_mod']],
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
   ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
   ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto', 'z_prot', 'z_relay', 'j_auto', 'nv_rel']],
   ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_cab', 'x_frame', 'x_panel', 'x_door']],
-  ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
-  ['ctl', 'ИБП, приборы и автоматика', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'q_meter', 'mr_meter', 'bl_rip', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
+  ['acc', 'Розетки, ЭУИ и аксессуары', ['wk_mech', 'wk_frame', 'ar_eui', 'acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
+  ['ctl', 'ИБП, приборы и автоматика', ['ar_psu', 'ar_ctrl', 'i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'q_meter', 'mr_meter', 'bl_rip', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
   ['cable', 'Кабель, шины и арматура', ['c_power', 'c_ctrl', 'c_lug', 'u_pipe', 'u_tray', 'u_chan', 'u_box', 'i_cable', 'i_mount', 'dk_wire']],
-  ['mount', 'Монтаж и освещение', ['i_light', 'sd_mount', 'dk_fire', 'dk_ground', 'dk_work']],
+  ['mount', 'Монтаж и освещение', ['ar_led', 'i_light', 'sd_mount', 'dk_fire', 'dk_ground', 'dk_work']],
   ['other', 'Прочее и инструмент', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc', 'l_other', 'tool']],
 ];
 const FAM_OF = {};
@@ -1406,6 +1431,7 @@ const state = {
   cbl:{purpose:'power', phs:'3p', mode:'kw', val:15, u:400, cosphi:0.85, len:35, duMax:3, mat:'cu', lay:'air', grp:1, temp:25, fire:'ls', armor:false, flex:false},
   bus:{mat:'both', cur:630, kind:'ac', orient:'edge', strips:1, paint:'painted', temp:25, phases:'4', len:3, ik:25},
   mtr:{phs:'3p', cur:63, tariff:'multi', rs485:false, prot:'meandr', avr:'none', addBox:true},
+  eui:{tab:'eui', color:'white', mount:'in', sock:12, sockUsb:2, sw1:4, sw2:2, swPass:2, dim:1, therm:1, f1:6, f2:4, f3:2, f4:1, ledLen:15, ledWpm:14.4, ledV:24, ledRes:25, psuType:'din', ledDim:'none'},
   calc:{
     p:{phs:'3p', mode:'kw', kw:15, u:400, cos:0.85, i:25},
     du:{phs:'3p', mat:'cu', i:25, len:50, s:4, u:400},
@@ -1806,7 +1832,7 @@ function writeHash(push) {
     p.set('out', sg.out); if (sg.max16) p.set('max16', '1');
     if (!sg.onboard) p.set('onb', '0'); if (sg.red) p.set('red', '1'); if (sg.paz) p.set('paz', '1');
     p.set('oa', sg.owenArch); p.set('rm', sg.regulMode);
-  } else if (['plc_owen','drive','board','cable','busbar','cabinet','calcs','meter'].includes(state.view)) {
+  } else if (['plc_owen','drive','board','cable','busbar','cabinet','calcs','meter','eui'].includes(state.view)) {
     p.delete('cat'); p.delete('b'); p.delete('ser'); p.delete('item');
   }
   const h = '#' + p.toString();
@@ -1838,7 +1864,7 @@ function readHash() {
       if (k.startsWith('f_')) state.sel[k.slice(2)] = v;
     }
     const view = p.get('view');
-    if (view && ['cfg','cmp','issues','favs','signals','plc_owen','drive','board','cable','busbar','cabinet','calcs','meter'].includes(view)) state.view = view;
+    if (view && ['cfg','cmp','issues','favs','signals','plc_owen','drive','board','cable','busbar','cabinet','calcs','meter','eui'].includes(view)) state.view = view;
     if (view === 'signals') {
       const intOr = (k, def) => { const v = p.get(k); return v != null && !isNaN(parseInt(v, 10)) ? Math.max(0, parseInt(v, 10)) : def; };
       state.sig.di = intOr('di', state.sig.di);
@@ -2246,6 +2272,7 @@ function stepsHtml(c) {
       <div class="disp-toggles">
         <button type="button" class="chip${state.hideGone ? ' on' : ''}" data-flt="hideGone" aria-pressed="${state.hideGone}">Скрыть снятые</button>
         <button type="button" class="chip${state.onlyPriced ? ' on' : ''}" data-flt="onlyPriced" aria-pressed="${state.onlyPriced}">Только с ценой</button>
+        <button type="button" class="chip" data-copylink title="Скопировать ссылку на этот раздел и фильтры">🔗 Ссылка</button>
       </div>
     </div>
     <div class="frow"><span class="flbl">Бренд</span><div class="chips">${brandHtml}</div></div>
@@ -2308,6 +2335,7 @@ function cardHtml(c) {
     <div class="idline">
       <span>Артикул <button type="button" class="sku big" data-copy="${esc(x.s)}" title="Скопировать артикул">${esc(x.s)}</button></span>
       <button type="button" class="btn sm" data-copyname="${esc(x.n)}">Копировать название</button>
+      <button type="button" class="btn sm" data-copykp="${indexOfItem.get(x)}" title="Скопировать строку для КП (бренд, артикул, название, цена, ссылка)">📋 Строка КП</button>
       <button type="button" class="btn sm star-btn${isFav(x) ? ' on' : ''}" data-fav="${indexOfItem.get(x)}" aria-pressed="${isFav(x)}">${isFav(x) ? '★ в избранном' : '☆ в избранное'}</button>
       <button type="button" class="btn sm${state.cmp.includes(indexOfItem.get(x)) ? ' on' : ''}" data-cmp="${indexOfItem.get(x)}">${state.cmp.includes(indexOfItem.get(x)) ? '✓ в сравнении' : '⇄ сравнить'}</button>
       ${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${x.pg ? 'каталог, стр. PDF ' + x.pg : 'карточка на сайте'} ↗</a>` : ''}
@@ -3345,6 +3373,7 @@ function wizTabsHtml(active) {
     ['cabinet', 'Шкаф', 'p'],
     ['calcs', 'Кальк.', 'f'],
     ['meter', 'Учёт/АВР', 'q'],
+    ['eui', 'ЭУИ/LED', 'wk'],
   ];
   return `<div class="wiz-tabs" role="tablist" aria-label="Инженерные конфигураторы">${tabs.map(([id, lbl, dot]) => `<button type="button" class="chip${active === id ? ' on' : ''}" role="tab" aria-selected="${active === id}" data-navview="${id}"><span class="dot ${dot}" aria-hidden="true"></span>${lbl}</button>`).join('')}</div>`;
 }
@@ -5135,6 +5164,284 @@ function meterView() {
   <div id="wizResults">${meterResultsHtml(m)}</div>`;
 }
 
+/* ---------- 10-й конфигуратор: ЭУИ (Werkel/Arlight/IEK/EKF) и БП 12/24В для LED ---------- */
+const EUI_PRESETS = [
+  {id:'flat2', lbl:'Квартира 2-комн.', sock:16, sockUsb:2, sw1:5, sw2:2, swPass:2, dim:1, therm:1, f1:8, f2:5, f3:2, f4:1},
+  {id:'office', lbl:'Офис / переговорная', sock:24, sockUsb:4, sw1:4, sw2:3, swPass:0, dim:0, therm:0, f1:4, f2:4, f3:4, f4:2},
+  {id:'cottage', lbl:'Коттедж 150 м²', sock:40, sockUsb:6, sw1:10, sw2:4, swPass:6, dim:2, therm:3, f1:16, f2:10, f3:6, f4:2},
+];
+const LED_PRESETS = [
+  {id:'kit', lbl:'Подсветка кухни (5 м · 9,6 Вт/м)', ledLen:5, ledWpm:9.6, ledV:24, ledRes:25, psuType:'ip20', ledDim:'none'},
+  {id:'ceil', lbl:'Потолок гостиной (18 м · 14,4 Вт/м)', ledLen:18, ledWpm:14.4, ledV:24, ledRes:25, psuType:'din', ledDim:'dali'},
+  {id:'bath', lbl:'Ванная / улица IP67 (10 м · 12 Вт/м)', ledLen:10, ledWpm:12, ledV:12, ledRes:30, psuType:'ip67', ledDim:'rf'},
+];
+
+function euiColorRe(col) {
+  if (col === 'black') return /ч[её]рн|black|\bwh-?b|\bbk\b|графит/i;
+  if (col === 'beige') return /шампан|беж|айвори|ivory|слонов/i;
+  if (col === 'silver') return /серебр|silver|алюмин|хром|сталь|титан/i;
+  return /бел|white|\bwh\b/i;
+}
+
+function calcEuiKit(brandKey, e) {
+  const pools = [];
+  if (brandKey === 'wk') pools.push(...(BY_CAT.get('wk_mech') || []), ...(BY_CAT.get('wk_frame') || []));
+  else if (brandKey === 'ar') pools.push(...(BY_CAT.get('ar_eui') || []));
+  else if (brandKey === 'i') pools.push(...(BY_CAT.get('i_elec') || []), ...(BY_CAT.get('i_other') || []));
+  else if (brandKey === 'e') pools.push(...(BY_CAT.get('e_ctl') || []), ...(BY_CAT.get('e_other') || []));
+  else if (brandKey === 's') pools.push(...(BY_CAT.get('sd_socket') || []), ...(BY_CAT.get('sd_ctrl') || []));
+  const cRe = euiColorRe(e.color);
+  const mountBad = e.mount === 'in' ? /накладн|открыт.*установ|ip44|ip54|gallant|ретро|vintage/i : /встраива|скрыт.*установ/i;
+  const badAcc = /суппорт|адаптер|накладк.*кноп|клавиш\s+для|коробк|удлинит|переходник|заглушк|винт|саморез|маркир|держател|шторк.*отд|кабел.*канал|лючок|акустич|rj-?45|rj-?11|hdmi|tv-?fm|антенн|аудио/i;
+  const pickBest = (re, frameMode) => {
+    const scored = pools.filter(x => {
+      if (!re.test(x.n)) return false;
+      if (badAcc.test(x.n)) return false;
+      if (e.mount === 'in' && mountBad.test(x.n) && !frameMode) return false;
+      return true;
+    });
+    if (!scored.length) return null;
+    scored.sort((a, b) => {
+      const ca = cRe.test(a.n) ? 0 : 1, cb = cRe.test(b.n) ? 0 : 1;
+      if (ca !== cb) return ca - cb;
+      const pa = a.p != null ? 0 : 1, pb = b.p != null ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      if (a.p != null && b.p != null) return a.p - b.p;
+      return a.n.length - b.n.length;
+    });
+    return scored[0];
+  };
+  const bom = [];
+  const addLine = (it, q, role) => {
+    if (!it || q <= 0) return;
+    bom.push({b:it.b, s:it.s, n:it.n, q, p:it.p, idx:indexOfItem.get(it), u:it.u, role});
+  };
+  if (e.sock > 0) addLine(pickBest(/розетк.*(?:с\s*заземл|2к\+з|2p\+pe|shuko|16\s*а)|розетка\s+силовая/i), e.sock, 'Розетка 230В 16А с/з');
+  if (e.sockUsb > 0) addLine(pickBest(/розетк.*usb|usb.*type-?c/i), e.sockUsb, 'Розетка с USB / Type-C');
+  if (e.sw1 > 0) addLine(pickBest(/выключател.*(?:одноклав|1-?\s*клав|1\s*кл)/i), e.sw1, 'Выключатель 1-кл.');
+  if (e.sw2 > 0) addLine(pickBest(/выключател.*(?:двухклав|2-?\s*клав|2\s*кл)/i), e.sw2, 'Выключатель 2-кл.');
+  if (e.swPass > 0) addLine(pickBest(/переключател|проходн/i), e.swPass, 'Выключатель проходной');
+  if (e.dim > 0) addLine(pickBest(/диммер|светорегул/i), e.dim, 'Диммер / светорегулятор');
+  if (e.therm > 0) addLine(pickBest(/терморегул/i), e.therm, 'Терморегулятор тёплого пола');
+  if (e.mount === 'in') {
+    if (e.f1 > 0) addLine(pickBest(/рамк.*(?:1\s*пост|1-?\s*мест|одинарн|-1-)/i, true), e.f1, 'Рамка 1 пост');
+    if (e.f2 > 0) addLine(pickBest(/рамк.*(?:2\s*пост|2-?\s*мест|двойн|-2-)/i, true), e.f2, 'Рамка 2 поста');
+    if (e.f3 > 0) addLine(pickBest(/рамк.*(?:3\s*пост|3-?\s*мест|тройн|-3-)/i, true), e.f3, 'Рамка 3 поста');
+    if (e.f4 > 0) addLine(pickBest(/рамк.*(?:4\s*пост|4-?\s*мест|-4-)/i, true), e.f4, 'Рамка 4 поста');
+  }
+  const tot = kitTotals(bom);
+  const titleMap = {wk:'Werkel (ЭУИ)', ar:'Arlight (ЭУИ)', i:'IEK (ЭУИ)', e:'EKF (ЭУИ)', s:'Systeme Electric'};
+  const colLbl = {white:'Белый', black:'Чёрный / графит', beige:'Бежевый / шампань', silver:'Серебро / хром'}[e.color] || 'Белый';
+  return {
+    id: `eui_${brandKey}`,
+    brand: brandKey,
+    title: titleMap[brandKey] || BR[brandKey],
+    sub: `${colLbl} · ${e.mount === 'in' ? 'скрытый монтаж' : 'накладной монтаж'} · ${bom.length} поз.`,
+    bom,
+    notes: [
+      brandKey === 'wk' ? 'У Werkel механизмы и рамки совместимы между сериями; проверьте серию и цвет рамок перед заказом.' : 'Перед заказом уточните единую серию рамок и механизмов.',
+      tot.unpriced ? `${tot.unpriced} поз. без розничной цены (цена по запросу у производителя).` : 'Все подобранные позиции с актуальными ценами с НДС.',
+    ],
+    ...tot,
+  };
+}
+
+function calcLedPsuKits(e) {
+  const len = Math.max(0.5, Number(e.ledLen) || 5);
+  const wpm = Math.max(1, Number(e.ledWpm) || 9.6);
+  const u = Number(e.ledV) === 12 ? 12 : 24;
+  const res = Math.max(0, Number(e.ledRes) || 25);
+  const pLed = len * wpm;
+  const pReq = pLed * (1 + res / 100);
+  const iLoad = pLed / u;
+  const sMin = (2 * 0.0175 * iLoad * 5) / (0.05 * u);
+  const stdS = [0.5, 0.75, 1.0, 1.5, 2.5, 4, 6, 10, 16];
+  const sRec = stdS.find(s => s >= sMin) || 16;
+  const parseW = n => {
+    const m = String(n || '').match(/(\d+(?:[.,]\d+)?)\s*(?:W|Вт)\b/i);
+    return m ? parseFloat(m[1].replace(',', '.')) : null;
+  };
+  const vRe = u === 12 ? /\b12\s*[VВ]\b/i : /\b24\s*[VВ]\b/i;
+  const typeRe = e.psuType === 'din' ? /din|дин-?рейк/i : (e.psuType === 'ip67' ? /ip6[5678]|гермет/i : /ip20/i);
+  const pickPsuFrom = (pool, requireType) => {
+    const cands = [];
+    const allMatch = [];
+    for (const x of pool) {
+      if (!vRe.test(x.n)) continue;
+      if (requireType && !typeRe.test(x.n) && !(x.a && typeRe.test(String(x.a.group || '')))) continue;
+      const w = parseW(x.n);
+      if (w == null) continue;
+      if (w >= 60) allMatch.push({x, w});
+      if (w < pReq) continue;
+      if (w > Math.max(pReq * 2.5, 400)) continue;
+      cands.push({x, w, q: 1});
+    }
+    if (cands.length) {
+      cands.sort((a, b) => ((a.x.p == null) - (b.x.p == null)) || (a.w - b.w) || ((a.x.p || 1e9) - (b.x.p || 1e9)));
+      return cands[0];
+    }
+    if (allMatch.length) {
+      allMatch.sort((a, b) => ((a.x.p == null) - (b.x.p == null)) || (b.w - a.w) || ((a.x.p || 1e9) - (b.x.p || 1e9)));
+      const best = allMatch[0];
+      return {x: best.x, w: best.w, q: Math.max(2, Math.ceil(pReq / best.w))};
+    }
+    return null;
+  };
+  const arPsuPool = BY_CAT.get('ar_psu') || [];
+  const otherPsuPool = [...(BY_CAT.get('psu') || []), ...(BY_CAT.get('o_comm') || [])].filter(x => x.b !== 'ar');
+  const arCtrlPool = BY_CAT.get('ar_ctrl') || [];
+  const arLedPool = BY_CAT.get('ar_led') || [];
+
+  const sRecTxt = String(sRec).replace('.', ',');
+  const mkKit = (id, brand, title, psuPool) => {
+    const psuPick = pickPsuFrom(psuPool, true) || pickPsuFrom(psuPool, false);
+    const bom = [];
+    if (psuPick) {
+      const pq = psuPick.q || 1;
+      const totW = psuPick.w * pq;
+      bom.push({b:psuPick.x.b, s:psuPick.x.s, n:psuPick.x.n, q:pq, p:psuPick.x.p, idx:indexOfItem.get(psuPick.x), u:psuPick.x.u, role:`БП ${u}В (${pq > 1 ? `${pq}×${psuPick.w} = ${totW}` : psuPick.w} Вт ≥ ${Math.round(pReq)} Вт)`});
+    }
+    if (e.ledDim !== 'none') {
+      const dRe = e.ledDim === 'dali' ? /dali/i : (e.ledDim === '010' ? /0-10|1-10|triac/i : /диммер.*rf|пульт|контроллер.*rf/i);
+      const dm = arCtrlPool.filter(x => dRe.test(x.n) && (!/\b48V\b/i.test(x.n) || vRe.test(x.n))).sort((a, b) => (a.p || 1e9) - (b.p || 1e9))[0];
+      if (dm) bom.push({b:dm.b, s:dm.s, n:dm.n, q:1, p:dm.p, idx:indexOfItem.get(dm), u:dm.u, role:`Диммер / контроллер ${e.ledDim.toUpperCase()}`});
+    }
+    const strip = arLedPool.filter(x => vRe.test(x.n) && (e.psuType === 'ip67' ? /ip6[5678]/i.test(x.n) : /ip20/i.test(x.n))).sort((a, b) => (a.p || 1e9) - (b.p || 1e9))[0];
+    if (strip) {
+      const reels = Math.max(1, Math.ceil(len / 5));
+      bom.push({b:strip.b, s:strip.s, n:strip.n, q:reels, p:strip.p, idx:indexOfItem.get(strip), u:strip.u, role:`LED-лента ${u}В (${reels}×5 м)`});
+    }
+    const tot = kitTotals(bom);
+    const psuTotW = psuPick ? psuPick.w * (psuPick.q || 1) : 0;
+    return {
+      id, brand, title,
+      sub: `Нагрузка ${pLed.toFixed(0)} Вт · с запасом ${res}%: ${pReq.toFixed(0)} Вт · ${iLoad.toFixed(1)} А`,
+      bom,
+      notes: [
+        `Рекомендуемый кабель от БП до ленты (при длине линии 5 м, ΔU ≤ 5%): 2×${sRecTxt} мм² Cu.`,
+        psuPick ? (psuPick.q > 1 ? `Подобраны ${psuPick.q}× БП по ${psuPick.w} Вт (суммарно ${psuTotW} Вт, запас ${Math.round(((psuTotW / pLed) - 1) * 100)}%) — разбейте ленту на ${psuPick.q} контура.` : `Запас выбранного БП: ${Math.round(((psuTotW / pLed) - 1) * 100)}%.`) : 'В этом диапазоне мощности не найден БП — разбейте ленту на несколько контуров.',
+      ],
+      ...tot,
+    };
+  };
+  return {
+    calc: {pLed, pReq, iLoad, sRec, sRecTxt, u},
+    kits: [
+      mkKit('led_ar', 'ar', 'Arlight (профильный свет)', arPsuPool),
+      mkKit('led_alt', 'o', 'ОВЕН / IEK / EKF (щитовой БП)', otherPsuPool),
+    ],
+  };
+}
+
+function euiResultsHtml(e) {
+  LAST_KITS.clear();
+  if (e.tab === 'led') {
+    const {calc, kits} = calcLedPsuKits(e);
+    const kpis = `<div class="prof-stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px">
+      <div class="prof-stat"><b>${calc.pLed.toFixed(0)} Вт</b><span>мощность ленты</span></div>
+      <div class="prof-stat"><b>${calc.pReq.toFixed(0)} Вт</b><span>БП с запасом ${e.ledRes}%</span></div>
+      <div class="prof-stat"><b>${calc.iLoad.toFixed(1)} А</b><span>ток нагрузки (${calc.u}В)</span></div>
+      <div class="prof-stat"><b>2×${calc.sRecTxt} мм²</b><span>кабель 5 м (ΔU≤5%)</span></div>
+    </div>`;
+    const cards = kits.map(k => {
+      LAST_KITS.set(k.id, k);
+      return `<article class="kit-card" style="--br-c:var(--${k.brand})">
+        <div class="kit-top">
+          <div class="kit-title">
+            <div><span class="br ${k.brand}">${BR[k.brand]}</span> ${k.bom.length ? tag('ok', `${k.bom.length} поз.`) : tag('warn', 'уточнить')}</div>
+            <b>${esc(k.title)}</b><span class="kit-sub">${esc(k.sub)}</span>
+          </div>
+          <div class="kit-price">${k.sum ? `<b>${rub(k.sum)}</b><span>${k.unpriced ? `без ${k.unpriced} поз.` : 'с НДС'}</span>` : '<b class="muted" style="font-size:13px">по запросу</b>'}</div>
+        </div>
+        ${kitBomTableHtml(k.bom)}
+        <div class="kit-notes">${k.notes.map(esc).join(' ')}</div>
+        <div class="kit-acts">
+          <button type="button" class="btn sm primary" data-addkit="${k.id}">＋ Весь комплект в спецификацию</button>
+          <button type="button" class="btn sm" data-copykit="${k.id}">Копировать</button>
+        </div>
+      </article>`;
+    }).join('');
+    return kpis + `<div class="kit-grid">${cards}</div>`;
+  }
+  const kits = ['wk', 'ar', 'i', 'e'].map(b => calcEuiKit(b, e)).filter(k => k.bom.length > 0);
+  const cards = kits.map(k => {
+    LAST_KITS.set(k.id, k);
+    return `<article class="kit-card" style="--br-c:var(--${k.brand})">
+      <div class="kit-top">
+        <div class="kit-title">
+          <div><span class="br ${k.brand}">${BR[k.brand]}</span> ${k.bom.length >= 4 ? tag('ok', `${k.bom.length} поз.`) : tag('info', `${k.bom.length} поз.`)}</div>
+          <b>${esc(k.title)}</b><span class="kit-sub">${esc(k.sub)}</span>
+        </div>
+        <div class="kit-price">${k.sum ? `<b>${rub(k.sum)}</b><span>${k.unpriced ? `без ${k.unpriced} поз. по запросу` : 'с НДС'}</span>` : '<b class="muted" style="font-size:13px">по запросу</b>'}</div>
+      </div>
+      ${kitBomTableHtml(k.bom)}
+      <div class="kit-notes">${k.notes.map(esc).join(' ')}</div>
+      <div class="kit-acts">
+        <button type="button" class="btn sm primary" data-addkit="${k.id}">＋ Весь комплект в спецификацию</button>
+        <button type="button" class="btn sm" data-copykit="${k.id}">Копировать</button>
+      </div>
+    </article>`;
+  }).join('');
+  return cards ? `<div class="kit-grid">${cards}</div>` : '<section class="panel"><div class="empty">Задайте хотя бы 1 механизм или рамку для расчёта комплекта.</div></section>';
+}
+
+function updateEuiLive() {
+  const el = $('#wizResults');
+  if (el && state.view === 'eui') el.innerHTML = euiResultsHtml(state.eui);
+}
+
+function euiView() {
+  const e = state.eui;
+  const seg = (k, vals) => `<div class="seg" role="group">${vals.map(([v, l]) => `<button type="button" class="${String(e[k]) === String(v) ? 'on' : ''}" data-euiopt="${k}|${v}">${l}</button>`).join('')}</div>`;
+  const nfBox = (k, lbl, hint) => `<div class="sig-field"><label for="eui_${k}">${lbl}<span>${hint}</span></label><div class="sig-ctrl"><button type="button" data-euistep="${k}|-1" aria-label="Меньше">−</button><input id="eui_${k}" data-eui-in="${k}" type="text" inputmode="numeric" value="${e[k]}"><button type="button" data-euistep="${k}|1" aria-label="Больше">+</button></div></div>`;
+  const body = e.tab === 'led'
+    ? `<div class="wiz-presets"><span>Пресеты LED:</span>${LED_PRESETS.map(p => `<button type="button" class="chip" data-ledpreset="${p.id}">${p.lbl}</button>`).join('')}</div>
+      <div class="sig-grid four">
+        <div class="sig-field"><label for="eui_ledLen">Длина ленты, м<span>кратно 5 м</span></label><div class="sig-ctrl"><input id="eui_ledLen" data-eui-in="ledLen" type="text" inputmode="decimal" value="${e.ledLen}"></div></div>
+        <div class="sig-field"><label for="eui_ledWpm">Мощность, Вт/м<span>типовое 4,8–24</span></label><div class="sig-ctrl"><input id="eui_ledWpm" data-eui-in="ledWpm" type="text" inputmode="decimal" value="${e.ledWpm}"></div></div>
+        <div class="sig-field"><label for="eui_ledRes">Запас по БП, %<span>рек. 20–30%</span></label><div class="sig-ctrl"><input id="eui_ledRes" data-eui-in="ledRes" type="text" inputmode="numeric" value="${e.ledRes}"></div></div>
+        <div class="sig-field"><label>Напряжение</label>${seg('ledV', [[12,'12 В'],[24,'24 В']])}</div>
+      </div>
+      <div class="wiz-opts">
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Исполнение БП</span>${seg('psuType', [['din','DIN-рейка'],['ip20','Интерьерный IP20'],['ip67','Герметичный IP67']])}</div>
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Диммирование</span>${seg('ledDim', [['none','Без диммера'],['dali','DALI'],['010','0-10В / Triac'],['rf','RF / пульт']])}</div>
+      </div>`
+    : `<div class="wiz-presets"><span>Пресеты ЭУИ:</span>${EUI_PRESETS.map(p => `<button type="button" class="chip" data-euipreset="${p.id}">${p.lbl}</button>`).join('')}</div>
+      <div class="sig-grid four">
+        ${nfBox('sock', 'Розетки 230В', '16А с/з')}
+        ${nfBox('sockUsb', 'Розетки USB', 'Type-C')}
+        ${nfBox('sw1', 'Выкл. 1-кл.', '10А')}
+        ${nfBox('sw2', 'Выкл. 2-кл.', '10А')}
+        ${nfBox('swPass', 'Проходные', 'перекл.')}
+        ${nfBox('dim', 'Диммеры', 'LED/лампы')}
+        ${nfBox('therm', 'Терморег.', 'тёплый пол')}
+        ${nfBox('f1', 'Рамки 1 пост', 'шт.')}
+        ${nfBox('f2', 'Рамки 2 поста', 'шт.')}
+        ${nfBox('f3', 'Рамки 3 поста', 'шт.')}
+        ${nfBox('f4', 'Рамки 4 поста', 'шт.')}
+      </div>
+      <div class="wiz-opts">
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Цвет</span>${seg('color', [['white','Белый'],['black','Чёрный'],['beige','Шампань/айвори'],['silver','Серебро/хром']])}</div>
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Монтаж</span>${seg('mount', [['in','Скрытый'],['out','Накладной']])}</div>
+      </div>`;
+  return `${wizTabsHtml('eui')}
+  <section class="panel">
+    <div class="wiz-head">
+      <div>
+        <h2>ЭУИ (Werkel / Arlight / IEK / EKF) и расчёт БП 12/24В</h2>
+        <p>Подбор розеток, выключателей и рамок по брендам с учётом цвета и монтажа, а также расчёт блоков питания <b>Arlight</b> для LED-подсветки с запасом, током и сечением кабеля.</p>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        ${seg('tab', [['eui','Розетки и рамки'],['led','БП 12/24В для LED']])}
+        <button type="button" class="btn sm" data-copylink title="Скопировать ссылку на инструмент">🔗</button>
+        <button type="button" class="btn sm" data-reset>← к каталогу</button>
+      </div>
+    </div>
+    ${body}
+  </section>
+  <div id="wizResults">${euiResultsHtml(e)}</div>`;
+}
+
 /* ---------- боковая панель и главный рендер ---------- */
 function setFamily(f) {
   state.family = f;
@@ -5171,6 +5478,8 @@ function renderSide() {
     const open = state.family === f;
     return `<div class="fam${inCfg && open ? ' on' : ''}"><button type="button" class="famhead" data-fam="${f}" aria-expanded="${open}"><span>${esc(title)}</span><i>${total}</i></button>${open ? `<div class="famcats">${cs.map(btn).join('')}</div>` : ''}</div>`;
   }).join('');
+  const actCat = el.querySelector('.sidecat.on');
+  if (actCat && actCat.scrollIntoView) actCat.scrollIntoView({block: 'nearest'});
 }
 
 function render() {
@@ -5198,7 +5507,7 @@ function render() {
   updateFavSideCnt();
   const sigBtn = $('#sigBtn'), oplcBtn = $('#oplcBtn');
   if (sigBtn) sigBtn.classList.toggle('on', state.view === 'signals' || state.view === 'plc_owen');
-  if (oplcBtn) oplcBtn.classList.toggle('on', ['drive','board','cable','busbar','cabinet','calcs','meter'].includes(state.view));
+  if (oplcBtn) oplcBtn.classList.toggle('on', ['drive','board','cable','busbar','cabinet','calcs','meter','eui'].includes(state.view));
   document.querySelectorAll('.wiz-navbtn').forEach(b => b.classList.toggle('on', b.dataset.navview === state.view));
   renderSide();
   $('#main').innerHTML = state.q.trim() ? searchView()
@@ -5211,6 +5520,7 @@ function render() {
     : state.view === 'cabinet' ? cabinetView()
     : state.view === 'calcs' ? calcsView()
     : state.view === 'meter' ? meterView()
+    : state.view === 'eui' ? euiView()
     : state.view === 'favs' ? favsView()
     : state.view === 'used' ? usedView()
     : state.view === 'issues' ? issuesView()
@@ -5561,7 +5871,7 @@ async function syncPricesOnline(silent) {
 }
 
 function verInfo() {
-  return (D && D.ver) || {version:'3.3.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+  return (D && D.ver) || {version:'3.4.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
 }
 
 /* ---------- защита целостности SHA-256 и режим автора ---------- */
@@ -5703,7 +6013,7 @@ function renderAboutContent() {
       <div class="ver-stat"><b>v${esc(v.version)}</b><span>${esc(v.commit || 'local')} · ${esc(v.date || '')}</span></div>
       <div class="ver-stat"><b>${nf.format(ITEMS.length)}</b><span>позиций</span></div>
       <div class="ver-stat"><b>${BRAND_ORDER.length}</b><span>брендов</span></div>
-      <div class="ver-stat"><b>9</b><span>инструментов</span></div>
+      <div class="ver-stat"><b>10</b><span>инструментов</span></div>
     </div>
     <div class="seal-box${sealCls}">
       <div class="seal-head"><b style="font-size:13px">Целостность файла (SHA-256)</b>${sealBadge}</div>
@@ -5776,7 +6086,7 @@ function renderAboutContent() {
     const on = navigator.onLine !== false;
     const cached = getLivePriceCache();
     const autoOn = (() => { try { return localStorage.getItem(AUTO_PRICE_STORE) === '1'; } catch (e) { return false; } })();
-    const priceBrands = ['o','i','e','k','u','bl','z','nv','m','w','v','p','n','s','d','l'];
+    const priceBrands = ['o','i','e','k','u','ar','bl','z','wk','rs','nv','m','w','v','p','n','s','d','l'];
     const authLocked = isAuthorLocked();
     const st = getBrandStats();
     const pRows = priceBrands.map(b => {
@@ -5805,9 +6115,9 @@ function renderAboutContent() {
     const st = getBrandStats();
     const rows = BRAND_ORDER.map(b => {
       const bs = st.byBrand[b] || {total: 0, priced: 0, prof: 0};
-      return `<tr><td><span class="br ${b}">${BR[b]}</span></td><td class="num">${nf.format(bs.total)}</td><td class="num">${nf.format(bs.priced)}</td><td class="num">${bs.prof ? nf.format(bs.prof) : '—'}</td></tr>`;
+      return `<tr><td><button type="button" class="brand-jump" data-brandjump="${b}" title="Показать позиции ${BR[b]}"><span class="br ${b}">${BR[b]}</span></button></td><td class="num">${nf.format(bs.total)}</td><td class="num">${nf.format(bs.priced)}</td><td class="num">${bs.prof ? nf.format(bs.prof) : '—'}</td></tr>`;
     }).join('');
-    body = `<p class="muted small" style="margin-top:0">Самодостаточный офлайн-файл (${esc(D.date)}). Позиций: <b>${nf.format(ITEMS.length)}</b>, аксессуаров: <b>${nf.format(ACCKEYS.length)}</b>, профилей совместимости: <b>${nf.format(Object.keys(PROF).length)}</b>.</p>
+    body = `<p class="muted small" style="margin-top:0">Самодостаточный офлайн-файл (${esc(D.date)}). Позиций: <b>${nf.format(ITEMS.length)}</b>, аксессуаров: <b>${nf.format(ACCKEYS.length)}</b>, профилей совместимости: <b>${nf.format(Object.keys(PROF).length)}</b>. Нажмите на любой бренд в таблице, чтобы перейти к его позициям.</p>
     <table class="about-tbl"><thead><tr><th>Бренд</th><th style="text-align:right">Позиций</th><th style="text-align:right">С ценой</th><th style="text-align:right">С подбором аксесс.</th></tr></thead><tbody>${rows}</tbody></table>
     <p><button type="button" class="btn sm" data-issues>Показать позиции с замечаниями (${nf.format(st.issues)})</button></p>`;
   } else {
@@ -5831,7 +6141,7 @@ function renderAboutContent() {
         <tr><td><kbd>Alt+P</kbd></td><td>Обновление цен онлайн</td></tr>
         <tr><td><kbd>Alt+U</kbd></td><td>Версия и обновление с GitHub</td></tr>
       </table>
-      <table class="kbd-tbl"><caption>9 конфигураторов</caption>
+      <table class="kbd-tbl"><caption>10 конфигураторов</caption>
         <tr><td><kbd>Alt+1</kbd></td><td>Сигналы ПЛК (7 платформ)</td></tr>
         <tr><td><kbd>Alt+2</kbd></td><td>ПЛК ОВЕН и ПР</td></tr>
         <tr><td><kbd>Alt+3</kbd></td><td>Привод и пуск двигателя</td></tr>
@@ -5841,6 +6151,7 @@ function renderAboutContent() {
         <tr><td><kbd>Alt+7</kbd></td><td>Подбор шкафа НКУ / ЩА</td></tr>
         <tr><td><kbd>Alt+8</kbd></td><td>Инженерные калькуляторы</td></tr>
         <tr><td><kbd>Alt+9</kbd></td><td>Учёт и защита (ЩУР / АВР)</td></tr>
+        <tr><td><kbd>Alt+L</kbd></td><td>ЭУИ (Werkel/Arlight) и БП 12/24В</td></tr>
       </table>
       <table class="kbd-tbl"><caption>Вид и поля ввода</caption>
         <tr><td><kbd>Alt+V</kbd></td><td>Переключить «Список / Таблица»</td></tr>
@@ -6004,6 +6315,7 @@ function buildCmdEntries(rawQ) {
     ['cabinet', 'p', 'Подбор шкафа НКУ / ЩА', 'Конфигуратор', 'шкаф корпус нку ща провенто dkc ipex'],
     ['calcs', 'f', 'Инженерные калькуляторы', '6 расчётов', 'калькулятор мощность ток cos падение напряжения укрм тепловой кз труба лоток'],
     ['meter', 'q', 'Учёт и защита (ЩУР / АВР)', 'Alt+9 · 2 бренда', 'учёт счетчик счётчик энергомера меркурий щур тт реле напряжения узм ркф рнпп пэф авр'],
+    ['eui', 'wk', 'ЭУИ и LED-питание (Werkel / Arlight)', 'Alt+L · 5 брендов', 'эуи werkel веркель arlight арлайт розетки выключатели рамки умный дом led лента блок питания 12в 24в диммер dali'],
     ['favs', 'y', `Избранное и недавние (${favsList.length})`, 'Закладки', 'избранное закладки недавние звезда'],
     ['cmp', 'n', `Сравнение аппаратов (${state.cmp.length})`, 'До 4 поз.', 'сравнение таблица'],
   ];
@@ -6206,6 +6518,27 @@ document.addEventListener('click', ev => {
     const [k, v] = ds.mtropt.split('|');
     state.mtr[k] = k === 'cur' ? parseInt(v, 10) : v; render(); return;
   }
+  if ('euipreset' in ds) {
+    const p = EUI_PRESETS.find(x => x.id === ds.euipreset);
+    if (p) { Object.assign(state.eui, p, {tab: 'eui'}); render(); }
+    return;
+  }
+  if ('ledpreset' in ds) {
+    const p = LED_PRESETS.find(x => x.id === ds.ledpreset);
+    if (p) { Object.assign(state.eui, p, {tab: 'led'}); render(); }
+    return;
+  }
+  if ('euiopt' in ds) {
+    const [k, v] = ds.euiopt.split('|');
+    state.eui[k] = k === 'ledV' ? parseInt(v, 10) : v; render(); return;
+  }
+  if ('euistep' in ds) {
+    const [k, d] = ds.euistep.split('|');
+    state.eui[k] = Math.max(0, Math.min(500, (state.eui[k] || 0) + parseInt(d, 10)));
+    const inp = $(`#eui_${k}`);
+    if (inp) inp.value = String(state.eui[k]);
+    updateEuiLive(); return;
+  }
   if ('cblpreset' in ds) {
     const p = CBL_PRESETS.find(x => x.id === ds.cblpreset);
     if (p) { Object.assign(state.cbl, p); render(); }
@@ -6321,6 +6654,28 @@ document.addEventListener('click', ev => {
   if ('find' in ds) { state.q = ds.find; $('#q').value = ds.find; state.qInCat = false; state.qBrand = ''; state.view = 'cfg'; state.limit = PAGE; writeHash(false); render(); window.scrollTo(0, 0); return; }
   if ('copy' in ds) { copyText(ds.copy, 'Артикул скопирован: ' + ds.copy); return; }
   if ('copyname' in ds) { copyText(ds.copyname, 'Название скопировано'); return; }
+  if ('copykp' in ds) {
+    const it = ITEMS[+ds.copykp];
+    if (it) {
+      const kp = `${BR[it.b]}\t${it.s}\t${it.n}\t${it.p != null ? it.p + ' ₽' : 'по запросу'}\t${it.u || ''}`;
+      copyText(kp, 'Строка КП скопирована (можно вставить в Excel/почту)');
+    }
+    return;
+  }
+  if ('copylink' in ds) {
+    writeHash(false);
+    copyText(location.href, 'Ссылка на раздел/фильтр скопирована');
+    return;
+  }
+  if ('brandjump' in ds) {
+    const b = ds.brandjump;
+    if (BR[b]) {
+      closeAbout();
+      state.q = BR[b]; $('#q').value = BR[b]; state.qInCat = false; state.qBrand = b; state.view = 'cfg'; state.limit = PAGE;
+      writeHash(true); render(); window.scrollTo(0, 0);
+    }
+    return;
+  }
   if ('zeroBrands' in ds) { state.showZeroBrands = !state.showZeroBrands; render(); return; }
   if ('moreParams' in ds) { state.moreParams = !state.moreParams; render(); return; }
   if ('expParam' in ds) { state.expParam[ds.expParam] = !state.expParam[ds.expParam]; render(); return; }
@@ -6612,6 +6967,17 @@ document.addEventListener('input', ev => {
     state.cab[t.dataset.cabIn] = sanitizeIntInput(t, 3000);
     updateCabinetLive(); return;
   }
+  if (t.dataset && t.dataset.euiIn) {
+    const k = t.dataset.euiIn;
+    if (k === 'ledLen' || k === 'ledWpm') {
+      const v = sanitizeDecInput(t, 500);
+      if (v != null) { state.eui[k] = v; updateEuiLive(); }
+    } else {
+      state.eui[k] = sanitizeIntInput(t, 500);
+      updateEuiLive();
+    }
+    return;
+  }
   if (t.id === 'specCoef') {
     const raw = t.value.replace(/[^0-9.,\-]/g, '');
     if (raw !== t.value) t.value = raw;
@@ -6828,6 +7194,7 @@ document.addEventListener('keydown', ev => {
       ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'favs'; writeHash(true); render(); window.scrollTo(0, 0); return;
     }
     if (code === 'KeyW') { ev.preventDefault(); openAbout('profile'); return; }
+    if (code === 'KeyL') { ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'eui'; writeHash(true); render(); window.scrollTo(0, 0); return; }
     if (code === 'KeyC') {
       ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'cmp'; writeHash(true); render(); window.scrollTo(0, 0); return;
     }
