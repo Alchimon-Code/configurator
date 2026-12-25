@@ -35,6 +35,8 @@ BRAND_SRC = {
     'd': ('Dekraft', 'dek.ru'),
     'h': ('Shenler', 'bonpet.tech'),
     'l': ('Selectric', 'selectric.ru'),
+    'z': ('Меандр', 'meandr.ru/prices (с НДС)'),
+    'u': ('Промрукав', 'b2b.promrukav.ru (с НДС)'),
 }
 
 REFRESH_SCRIPTS = [
@@ -43,6 +45,8 @@ REFRESH_SCRIPTS = [
     ('ONI', os.path.join(ROOT, 'sources', 'brands', 'oni', 'fetch_oni.py')),
     ('Wiren Board', os.path.join(ROOT, 'sources', 'brands', 'wirenboard', 'fetch_wb.py')),
     ('VEDA MC', os.path.join(ROOT, 'sources', 'brands', 'veda', 'fetch_veda.py')),
+    ('Меандр', os.path.join(ROOT, 'sources', 'brands', 'meandr', 'fetch_meandr.py')),
+    ('Промрукав', os.path.join(ROOT, 'sources', 'brands', 'promrukav', 'fetch_promrukav.py')),
 ]
 
 
@@ -93,7 +97,7 @@ def export_live_feed():
         total_priced += 1
 
     feed = {
-        'version': ver.get('version', '2.7.0'),
+        'version': ver.get('version', '2.9.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'total_priced': total_priced,
@@ -108,7 +112,7 @@ def export_live_feed():
         brands_meta[b] = {'name': bname, 'priced': cnt, 'src': bsrc, 'date': ver.get('date') or today_ru}
 
     meta = {
-        'version': ver.get('version', '2.7.0'),
+        'version': ver.get('version', '2.9.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'commit': ver.get('commit', 'local'),

@@ -1,11 +1,11 @@
 {
-  "version": "2.7.0",
+  "version": "2.9.0",
   "date": "25.12.2026",
-  "updated_at": "2026-12-25T07:29:04Z",
-  "commit": "839d0f3",
-  "total_priced": 235266,
+  "updated_at": "2026-12-25T07:55:15Z",
+  "commit": "7c9e3ca",
+  "total_priced": 252629,
   "feed_file": "prices_live.json.gz",
-  "feed_size_kb": 1227.6,
+  "feed_size_kb": 1329.0,
   "brands": {
     "o": {
       "name": "ОВЕН + MEYERTEC",
@@ -35,6 +35,12 @@
       "name": "EKF",
       "priced": 21021,
       "src": "ekfgroup.com (РРЦ с НДС)",
+      "date": "25.12.2026"
+    },
+    "u": {
+      "name": "Промрукав",
+      "priced": 16581,
+      "src": "b2b.promrukav.ru (с НДС)",
       "date": "25.12.2026"
     },
     "n": {
@@ -71,6 +77,12 @@
       "name": "VEDA MC",
       "priced": 798,
       "src": "drives.ru (с НДС)",
+      "date": "25.12.2026"
+    },
+    "z": {
+      "name": "Меандр",
+      "priced": 782,
+      "src": "meandr.ru/prices (с НДС)",
       "date": "25.12.2026"
     },
     "h": {

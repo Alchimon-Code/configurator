@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конфигуратор электрооборудования и ПЛК — 22 бренда</title>
+<title>Конфигуратор электрооборудования и ПЛК — 25 брендов</title>
 <style>
 /* ===== Единая система дизайн-токенов (App Mode) ===== */
 :root{
@@ -50,6 +50,7 @@
   --d:#b45309;--c:#be123c;--h:#0369a1;--n:#1d4ed8;--x:#0e7490;--l:#9a3412;
   --o:#007a5a;--r:#1e40af;--b:#5b21b6;
   --v:#dc2626;--m:#0284c7;--w:#4d7c0f;--g:#0f766e;--t:#b45309;--f:#0e7490;--y:#4338ca;
+  --z:#7c3aed;--u:#ea580c;--j:#0284c7;
 }
 
 body.dark{
@@ -87,6 +88,7 @@ body.dark{
   --d:#fbbf24;--c:#fb7185;--h:#38bdf8;--n:#60a5fa;--x:#22d3ee;--l:#fdba74;
   --o:#2dd4bf;--r:#60a5fa;--b:#c084fc;
   --v:#f87171;--m:#38bdf8;--w:#a3e635;--g:#5eead4;--t:#fbbf24;--f:#22d3ee;--y:#818cf8;
+  --z:#a78bfa;--u:#fb923c;--j:#38bdf8;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -440,6 +442,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .dot.h{background:var(--h)}.dot.n{background:var(--n)}.dot.x{background:var(--x)}.dot.l{background:var(--l)}
 .dot.o{background:var(--o)}.dot.r{background:var(--r)}.dot.b{background:var(--b)}
 .dot.v{background:var(--v)}.dot.m{background:var(--m)}.dot.w{background:var(--w)}.dot.g{background:var(--g)}.dot.t{background:var(--t)}.dot.f{background:var(--f)}.dot.y{background:var(--y)}
+.dot.z{background:var(--z)}.dot.u{background:var(--u)}.dot.j{background:var(--j)}
 
 .br{display:inline-block;font:700 10.5px/1.5 var(--font-ui);padding:0 6px;border-radius:var(--r-sm);color:#fff;white-space:nowrap;letter-spacing:.03em;text-transform:uppercase}
 .br.e{background:#c2410c}.br.k{background:#155a96}.br.a{background:#a3133c}.br.p{background:#0f766e}
@@ -447,6 +450,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .br.h{background:#0369a1}.br.n{background:#1d4ed8}.br.x{background:#0e7490}.br.l{background:#9a3412}
 .br.o{background:#007a5a}.br.r{background:#1e40af}.br.b{background:#5b21b6}
 .br.v{background:#dc2626}.br.m{background:#0284c7}.br.w{background:#4d7c0f}.br.g{background:#0f766e}.br.t{background:#b45309}.br.f{background:#0e7490}.br.y{background:#4338ca}
+.br.z{background:#7c3aed}.br.u{background:#ea580c}.br.j{background:#0284c7}
 
 /* Параметры */
 .phead{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;margin-bottom:var(--sp-2)}
@@ -754,6 +758,13 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 .about-tbl th,.about-tbl td{padding:5px 8px;border-bottom:1px solid var(--line-2);text-align:left}
 .about-tbl th{color:var(--ink-3);font-weight:600;background:var(--surface-2)}
 .about-tbl td.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.kbd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+@media (max-width:600px){.kbd-grid{grid-template-columns:1fr}}
+.kbd-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.kbd-tbl caption{text-align:left;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);padding:0 0 4px}
+.kbd-tbl td{padding:4px 4px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.kbd-tbl td:first-child{white-space:nowrap;width:1%;padding-right:10px}
+.kbd-tbl kbd{display:inline-block;font:600 11px/1.2 var(--font-mono);padding:2px 5px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink);box-shadow:0 1px 0 var(--line)}
 
 #toast{
   position:fixed;left:50%;bottom:var(--sp-4);transform:translateX(-50%);
@@ -843,7 +854,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub">v2.8.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов">○ Цены</button></div><span>22 бренда · ПЛК, привод, кабель, шины, ЩР</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v2.9.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>25 брендов · ПЛК, привод, кабель, реле, ЩР</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -854,8 +865,8 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
   <div class="hbtns">
     <button type="button" class="btn" id="sigBtn" data-navview="signals" title="Калькулятор сигналов ПЛК (7 платформ: ОВЕН, Regul, АБАК К2/К3, ONI, Wiren Board, Segnetics)" aria-label="Сигналы и ПЛК"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg><span class="wide-only">Сигналы и ПЛК</span></button>
     <button type="button" class="btn" id="oplcBtn" data-navview="drive" title="Подбор привода (ПЧ, УПП, прямой пуск) и шкафов НКУ" aria-label="Привод и шкафы"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg><span class="wide-only">Привод и шкафы</span></button>
-    <button type="button" class="btn" id="cmpBtn" data-cmpview title="Сравнение аппаратов (до 4)" aria-label="Сравнение аппаратов"><span aria-hidden="true">⇄</span><span class="wide-only">Сравнение</span><span class="badge" id="cmpCount">0</span></button>
-    <button type="button" class="btn ico" id="themeBtn" data-theme title="Сменить тему" aria-label="Сменить тему">
+    <button type="button" class="btn" id="cmpBtn" data-cmpview title="Сравнение аппаратов (до 4) — Alt+C" aria-label="Сравнение аппаратов"><span aria-hidden="true">⇄</span><span class="wide-only">Сравнение</span><span class="badge" id="cmpCount">0</span></button>
+    <button type="button" class="btn ico" id="themeBtn" data-theme title="Сменить тему (Alt+T)" aria-label="Сменить тему">
       <svg class="ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
@@ -867,16 +878,16 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 <div class="wrap">
   <nav id="side" aria-label="Категории оборудования">
     <div class="side-wizards">
-      <button type="button" class="wiz-navbtn" data-navview="signals" title="Сигналы ПЛК (7 платформ)"><span class="dot r"></span>Сигналы ПЛК</button>
-      <button type="button" class="wiz-navbtn" data-navview="plc_owen" title="Подбор ПЛК ОВЕН"><span class="dot o"></span>ПЛК ОВЕН</button>
-      <button type="button" class="wiz-navbtn" data-navview="drive" title="Привод и пуск двигателя"><span class="dot v"></span>Привод и ПЧ</button>
-      <button type="button" class="wiz-navbtn" data-navview="board" title="Щит распределения (ЩР / ВРУ)"><span class="dot i"></span>Щит ЩР</button>
-      <button type="button" class="wiz-navbtn" data-navview="cable" title="Подбор кабеля по ПУЭ-7"><span class="dot y"></span>Кабель</button>
-      <button type="button" class="wiz-navbtn" data-navview="busbar" title="Медная и алюминиевая шина (ПУЭ 1.3.31)"><span class="dot t"></span>Шины Cu/Al</button>
-      <button type="button" class="wiz-navbtn" data-navview="cabinet" title="Подбор шкафа НКУ / ЩА"><span class="dot p"></span>Шкаф НКУ</button>
-      <button type="button" class="wiz-navbtn" data-navview="calcs" title="Инженерные калькуляторы"><span class="dot f"></span>Калькуляторы</button>
+      <button type="button" class="wiz-navbtn" data-navview="signals" title="Сигналы ПЛК (7 платформ) — Alt+1"><span class="dot r"></span>Сигналы ПЛК</button>
+      <button type="button" class="wiz-navbtn" data-navview="plc_owen" title="Подбор ПЛК ОВЕН — Alt+2"><span class="dot o"></span>ПЛК ОВЕН</button>
+      <button type="button" class="wiz-navbtn" data-navview="drive" title="Привод и пуск двигателя — Alt+3"><span class="dot v"></span>Привод и ПЧ</button>
+      <button type="button" class="wiz-navbtn" data-navview="board" title="Щит распределения (ЩР / ВРУ) — Alt+4"><span class="dot i"></span>Щит ЩР</button>
+      <button type="button" class="wiz-navbtn" data-navview="cable" title="Подбор кабеля по ПУЭ-7 — Alt+5"><span class="dot y"></span>Кабель</button>
+      <button type="button" class="wiz-navbtn" data-navview="busbar" title="Медная и алюминиевая шина (ПУЭ 1.3.31) — Alt+6"><span class="dot t"></span>Шины Cu/Al</button>
+      <button type="button" class="wiz-navbtn" data-navview="cabinet" title="Подбор шкафа НКУ / ЩА — Alt+7"><span class="dot p"></span>Шкаф НКУ</button>
+      <button type="button" class="wiz-navbtn" data-navview="calcs" title="Инженерные калькуляторы — Alt+8"><span class="dot f"></span>Калькуляторы</button>
     </div>
-    <button type="button" class="wiz-navbtn fav-nav" data-navview="favs" title="Избранные и недавно просмотренные позиции"><span>★ Избранное</span><i id="favSideCnt">0</i></button>
+    <button type="button" class="wiz-navbtn fav-nav" data-navview="favs" title="Избранные и недавно просмотренные позиции (Alt+F)"><span>★ Избранное</span><i id="favSideCnt">0</i></button>
     <div class="side-top"><input id="sideQ" type="search" placeholder="Фильтр разделов…" autocomplete="off" aria-label="Фильтр разделов"></div>
     <div id="sideList"></div>
   </nav>
@@ -930,9 +941,9 @@ async function gunzipJson(id) {
 }
 
 /* ---------- константы интерфейса ---------- */
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ'};
-const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','t','f','y'];
-const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, t:19, f:20, y:21};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F'};
+const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','t','f','y','u'];
+const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, t:21, f:22, y:23, u:24};
 const PRICE_SRC = {
   e:'РРЦ с НДС, ekfgroup.com',
   k:'с НДС, keaz.ru',
@@ -956,6 +967,9 @@ const PRICE_SRC = {
   t:'цена по запросу (kvt.su)',
   f:'цена по запросу (paritet.su)',
   y:'биржевая цена по запросу (заводы РФ)',
+  z:'розничная с НДС, прайс meandr.ru',
+  u:'базовая с НДС, прайс b2b.promrukav.ru',
+  j:'цена по запросу (fif.by)',
 };
 const CONTACTS = {
   e: {site:'https://ekfgroup.com', phones:['+7 (495) 788-88-15', '8 (800) 333-88-15'], emails:['info@ekf.su']},
@@ -980,6 +994,9 @@ const CONTACTS = {
   t: {site:'https://kvt.su', phones:['+7 (4842) 70-19-19', '8 (800) 550-19-19'], emails:['info@kvt.su']},
   f: {site:'https://paritet.su', phones:['+7 (495) 995-99-55'], emails:['sales@paritet.su']},
   y: {site:'https://podolskkabel.ru', phones:['+7 (495) 926-44-00'], emails:['spetskabel.ru · elcable.ru · alur.ru']},
+  z: {site:'https://meandr.ru', phones:['+7 (812) 410-16-86', '8 (800) 555-79-85'], emails:['info@meandr.ru']},
+  u: {site:'https://www.promrukav.ru', phones:['+7 (495) 969-27-20'], emails:['info@promrukav.ru']},
+  j: {site:'https://fif.by', phones:['+375 (1592) 4-11-33'], emails:['sales@fif.by']},
 };
 const CATSHORT = {
   mccb:'Литой корпус (MCCB)', acb:'Воздушные (ACB)', mcb:'Модульные (MCB)', avdt:'АВДТ (дифавтоматы)',
@@ -1017,6 +1034,13 @@ const CATSHORT = {
   c_power:'Кабель ГОСТ: силовой и монтажный',
   c_ctrl:'Паритет / ГОСТ: КИП, RS-485, пожарный',
   c_lug:'КВТ: наконечники ТМЛ/ТА/НШВИ и гильзы',
+  z_prot:'Меандр: УЗМ, РКН, РКФ, АВР, УЗДП',
+  z_relay:'Меандр: реле времени, тока, МРП, БП',
+  j_auto:'F&F: реле, таймеры, АВР и автоматика',
+  u_pipe:'Промрукав: гофротрубы и металлорукав',
+  u_tray:'Промрукав: кабельные лотки',
+  u_chan:'Промрукав: кабель-каналы',
+  u_box:'Промрукав: коробки, сальники, ОКЛ',
 };
 const PARAMS = {
   mccb:['cur','poles','icu','trip','frame','mak','mount','h','w','d'],
@@ -1117,6 +1141,13 @@ const PARAMS = {
   c_power:['series','material','cores','cs','fire','group'],
   c_ctrl:['series','material','cores','cs','fire','group'],
   c_lug:['series','material','cs','bolt'],
+  z_prot:['series','group','cur','pwr'],
+  z_relay:['series','group','cur','pwr'],
+  j_auto:['series','group','pwr'],
+  u_pipe:['group','material','color','d','ip'],
+  u_tray:['group','material','w','h'],
+  u_chan:['group','material','color','w','h'],
+  u_box:['group','material','color','ip'],
 };
 const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind','door','trip','frame','env','bus','pwr','io_type','ch','di','do','out_t','ai','ao','scr','kw','phs','rpm','cores','cs','fire','bolt']);
 const PLABEL = {
@@ -1169,11 +1200,11 @@ const FAMILIES = [
   ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul']],
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
   ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
-  ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto']],
+  ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto', 'z_prot', 'z_relay', 'j_auto']],
   ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_cab', 'x_frame', 'x_panel', 'x_door']],
   ['acc', 'Розетки и аксессуары', ['acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
   ['ctl', 'ИБП, приборы и автоматика', ['i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
-  ['cable', 'Кабель, шины и арматура', ['c_power', 'c_ctrl', 'c_lug', 'i_cable', 'i_mount', 'dk_wire']],
+  ['cable', 'Кабель, шины и арматура', ['c_power', 'c_ctrl', 'c_lug', 'u_pipe', 'u_tray', 'u_chan', 'u_box', 'i_cable', 'i_mount', 'dk_wire']],
   ['mount', 'Монтаж и освещение', ['i_light', 'sd_mount', 'dk_fire', 'dk_ground', 'dk_work']],
   ['other', 'Прочее и инструмент', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc', 'l_other', 'tool']],
 ];
@@ -1202,6 +1233,13 @@ const CATWORDS = {
   c_power:'кабель провод ввг аввг ппг вбшв авбшв кгвв пугв пвс сип гост рф',
   c_ctrl:'кабель паритет кдввг ксвв кспв кипэв кис кввг кпсэнг rs-485 пожарный',
   c_lug:'квт наконечник гильза тмл тмлс тм та там гмл га гам нки нви ншви',
+  z_prot:'меандр узм ркн ркф рнпп авр мавр рвф уздп азу защита напряжения фаз',
+  z_relay:'меандр реле времени вл рвц рво рмт ркт мрп рум рио фотореле блок питания',
+  j_auto:'евроавтоматика f&f fif реле напряжения фаз времени таймер авр импульсное блок питания',
+  u_pipe:'промрукав гофротруба гофра труба пвх пнд пп металлорукав двустенная',
+  u_tray:'промрукав лоток кабельный проволочный лестничный консоль подвес крышка',
+  u_chan:'промрукав кабель-канал короб мини-канал плинтус лючок',
+  u_box:'промрукав коробка распределительная монтажная сальник ввод хомут крепеж окл',
 };
 const RANGE_KEYS = ['cur', 'kw', 'icu', 'leak', 'frame', 'coil', 'h', 'w', 'd'];
 const PAGE = 30;
@@ -3974,6 +4012,10 @@ function getAuxPools() {
       else if (/изолятор\s+шинн|ишп-|держатель\s+шин|опора\s+шин/i.test(nm)) insul.push(x);
       if (/труб[аы]\s+гофр/i.test(nm)) pipes.push(x);
       if (/сальник\s+(?:pg|mg|m\d)|кабельн(?:ый|ые)\s+ввод/i.test(nm)) glands.push(x);
+    } else if (c === 'u_pipe') {
+      if (/труб[аы]\s+гофр/i.test(nm)) pipes.push(x);
+    } else if (c === 'u_box') {
+      if (/сальник\s+(?:pg|mg|m\d)|кабельн(?:ый|ые)\s+ввод/i.test(nm)) glands.push(x);
     } else if (c === 'k_other' || c === 'dk_wire' || c === 'x_acc') {
       if (/сальник\s+(?:pg|mg|m\d)|кабельн(?:ый|ые)\s+ввод/i.test(nm)) glands.push(x);
       if (/труб[аы]\s+гофр/i.test(nm)) pipes.push(x);
@@ -5104,7 +5146,7 @@ async function syncPricesOnline(silent) {
 }
 
 function verInfo() {
-  return (D && D.ver) || {version:'2.8.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+  return (D && D.ver) || {version:'2.9.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
 }
 function compareSemver(a, b) {
   const pa = String(a || '0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
@@ -5177,7 +5219,7 @@ function renderAboutContent() {
     const on = navigator.onLine !== false;
     const cached = getLivePriceCache();
     const autoOn = (() => { try { return localStorage.getItem(AUTO_PRICE_STORE) === '1'; } catch (e) { return false; } })();
-    const priceBrands = ['o','i','e','k','m','w','v','p','n','s','d','l'];
+    const priceBrands = ['o','i','e','k','u','z','m','w','v','p','n','s','d','l'];
     const st = getBrandStats();
     const pRows = priceBrands.map(b => {
       const cnt = (st.byBrand[b] && st.byBrand[b].priced) || 0;
@@ -5217,16 +5259,43 @@ function renderAboutContent() {
       <li>${tag('warn', 'расчётный код')} — код восстановлен по ряду из-за опечатки в каталоге.</li>
       <li>${tag('info', 'замена')} — предложенная замена для снятой позиции.</li>
     </ul>
-    <h3>Управление и горячие клавиши</h3>
-    <ul>
-      <li><kbd class="mono">Ctrl+K</kbd> — быстрый переход (инструменты, 99 разделов, 22 бренда, избранное и поиск).</li>
-      <li><kbd class="mono">/</kbd> — фокус в поиск, <kbd class="mono">Esc</kbd> — закрыть окно или сбросить поиск, <kbd class="mono">Ctrl+Z</kbd> — отменить удаление в спецификации.</li>
-      <li><kbd class="mono">★</kbd> — добавить позицию в Избранное (быстрый доступ слева и через <kbd class="mono">Ctrl+K</kbd>).</li>
-      <li><kbd class="mono">Список / Таблица</kbd> — компактный табличный режим для быстрого сравнения цен и артикулов.</li>
-      <li><kbd class="mono">↑</kbd>/<kbd class="mono">↓</kbd> (+ <kbd class="mono">Shift</kbd>) в числовых полях конфигураторов меняют значение без прыжка курсора; <kbd class="mono">Enter</kbd> фиксирует ввод.</li>
-      <li>Клик по названию строки в спецификации открывает аппарат с его аксессуарами для редактирования комплекта.</li>
-      <li>Иконка <b>↗</b> рядом с позицией в комплекте или каталоге открывает карточку на официальном сайте производителя.</li>
-    </ul>`;
+    <h3>Горячие клавиши <span class="muted small" style="font-weight:400">(работают в RU и EN раскладках)</span></h3>
+    <div class="kbd-grid">
+      <table class="kbd-tbl"><caption>Навигация и окна</caption>
+        <tr><td><kbd>Ctrl+K</kbd></td><td>Быстрый переход (инструменты, разделы, бренды)</td></tr>
+        <tr><td><kbd>/</kbd></td><td>Фокус в строку поиска</td></tr>
+        <tr><td><kbd>?</kbd> / <kbd>F1</kbd></td><td>Открыть эту шпаргалку</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Закрыть окно / панель / сбросить поиск</td></tr>
+        <tr><td><kbd>Alt+0</kbd></td><td>Вернуться в каталог</td></tr>
+        <tr><td><kbd>Alt+F</kbd></td><td>Избранное и недавние (★)</td></tr>
+        <tr><td><kbd>Alt+C</kbd></td><td>Сравнение аппаратов</td></tr>
+        <tr><td><kbd>Alt+P</kbd></td><td>Обновление цен онлайн</td></tr>
+        <tr><td><kbd>Alt+U</kbd></td><td>Версия и обновление с GitHub</td></tr>
+      </table>
+      <table class="kbd-tbl"><caption>8 конфигураторов</caption>
+        <tr><td><kbd>Alt+1</kbd></td><td>Сигналы ПЛК (7 платформ)</td></tr>
+        <tr><td><kbd>Alt+2</kbd></td><td>ПЛК ОВЕН и ПР</td></tr>
+        <tr><td><kbd>Alt+3</kbd></td><td>Привод и пуск двигателя</td></tr>
+        <tr><td><kbd>Alt+4</kbd></td><td>Щит распределения (ЩР / ВРУ)</td></tr>
+        <tr><td><kbd>Alt+5</kbd></td><td>Подбор кабеля (ПУЭ-7)</td></tr>
+        <tr><td><kbd>Alt+6</kbd></td><td>Медная и алюминиевая шина</td></tr>
+        <tr><td><kbd>Alt+7</kbd></td><td>Подбор шкафа НКУ / ЩА</td></tr>
+        <tr><td><kbd>Alt+8</kbd></td><td>Инженерные калькуляторы</td></tr>
+      </table>
+      <table class="kbd-tbl"><caption>Вид и поля ввода</caption>
+        <tr><td><kbd>Alt+V</kbd></td><td>Переключить «Список / Таблица»</td></tr>
+        <tr><td><kbd>Alt+T</kbd></td><td>Светлая / тёмная тема</td></tr>
+        <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>±1 (+ <kbd>Shift</kbd>) в числах конфигураторов</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Зафиксировать число или выбрать в <kbd>Ctrl+K</kbd></td></tr>
+      </table>
+      <table class="kbd-tbl"><caption>Спецификация и экспорт</caption>
+        <tr><td><kbd>Alt+S</kbd></td><td>Открыть / перейти к Спецификации</td></tr>
+        <tr><td><kbd>Alt+E</kbd></td><td>Копировать спецификацию для Excel</td></tr>
+        <tr><td><kbd>Alt+X</kbd></td><td>Скачать <code>specifikaciya.xlsx</code></td></tr>
+        <tr><td><kbd>Ctrl+Z</kbd></td><td>Отменить последнее удаление / очистку</td></tr>
+      </table>
+    </div>
+    <p class="muted small" style="margin:8px 0 0">Клик по названию строки в спецификации открывает комплект для редактирования; иконка <b>↗</b> открывает карточку на официальном сайте производителя.</p>`;
   }
 
   dlg.innerHTML = `<button type="button" class="icon-x" data-closeabout style="float:right" aria-label="Закрыть">×</button>
@@ -5389,8 +5458,11 @@ function buildCmdEntries(rawQ) {
     }
   }
   if (cmdHit('обновление цен прайс онлайн версия github')) {
-    push('Инструменты', '<span class="dot o"></span>', 'Обновление цен онлайн', 'Цены', () => openAbout('prices'));
-    push('Инструменты', '<span class="dot n"></span>', 'Версия и обновление с GitHub', `v${verInfo().version}`, () => openAbout('ver'));
+    push('Инструменты', '<span class="dot o"></span>', 'Обновление цен онлайн', 'Alt+P', () => openAbout('prices'));
+    push('Инструменты', '<span class="dot n"></span>', 'Версия и обновление с GitHub', `Alt+U · v${verInfo().version}`, () => openAbout('ver'));
+  }
+  if (cmdHit('горячие клавиши шорткаты справка помощь keyboard hotkeys help')) {
+    push('Инструменты', '<span class="dot k"></span>', 'Горячие клавиши и справка', '? / F1', () => openAbout('help'));
   }
   const catHits = [];
   for (const [id, name] of CATS) {
@@ -6050,7 +6122,12 @@ window.addEventListener('hashchange', () => { if (!D) return; readHash(); render
 document.addEventListener('keydown', ev => {
   const active = document.activeElement;
   const tagName = active ? active.tagName : '';
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+  const inInput = tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT';
+  const code = ev.code || '';
+  const keyLow = (ev.key || '').toLowerCase();
+
+  // Ctrl+K / Cmd+K (работает и в RU раскладке через ev.code === 'KeyK')
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (code === 'KeyK' || keyLow === 'k' || keyLow === 'л')) {
     ev.preventDefault(); openCmd(); return;
   }
   if ($('#cmdk') && $('#cmdk').open) {
@@ -6100,7 +6177,7 @@ document.addEventListener('keydown', ev => {
       return;
     }
   }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && tagName !== 'INPUT' && tagName !== 'TEXTAREA' && undoState) {
+  if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (code === 'KeyZ' || keyLow === 'z' || keyLow === 'я') && !inInput && undoState) {
     ev.preventDefault(); doUndo(); return;
   }
   if (ev.key === 'Escape') {
@@ -6108,8 +6185,65 @@ document.addEventListener('keydown', ev => {
     else if ($('#about').open) closeAbout();
     else if (state.drawer) setDrawer(false);
     else if (state.q || state.view !== 'cfg') { resetView(); writeHash(false); render(); }
-  } else if (ev.key === '/' && tagName !== 'INPUT' && tagName !== 'TEXTAREA') {
-    ev.preventDefault(); $('#q').focus();
+    return;
+  }
+  if (ev.key === 'F1') {
+    ev.preventDefault(); openAbout('help'); return;
+  }
+  if (inInput || ($('#about') && $('#about').open)) return;
+
+  if (ev.key === '/' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    ev.preventDefault(); $('#q').focus(); return;
+  }
+  if (ev.key === '?' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    ev.preventDefault(); openAbout('help'); return;
+  }
+  // Alt-шорткаты (независимы от раскладки RU/EN)
+  if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+    const wizMap = {Digit1:'signals', Digit2:'plc_owen', Digit3:'drive', Digit4:'board', Digit5:'cable', Digit6:'busbar', Digit7:'cabinet', Digit8:'calcs'};
+    if (wizMap[code]) {
+      ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = wizMap[code]; writeHash(true); render(); window.scrollTo(0, 0); return;
+    }
+    if (code === 'Digit0') {
+      ev.preventDefault(); resetView(); writeHash(false); render(); window.scrollTo(0, 0); return;
+    }
+    if (code === 'KeyF') {
+      ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'favs'; writeHash(true); render(); window.scrollTo(0, 0); return;
+    }
+    if (code === 'KeyC') {
+      ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'cmp'; writeHash(true); render(); window.scrollTo(0, 0); return;
+    }
+    if (code === 'KeyT') {
+      ev.preventDefault(); const d = !document.body.classList.contains('dark'); setTheme(d); toast(d ? 'Тёмная тема' : 'Светлая тема'); return;
+    }
+    if (code === 'KeyV') {
+      ev.preventDefault();
+      state.listMode = state.listMode === 'table' ? 'list' : 'table';
+      try { localStorage.setItem(VMODE_KEY, state.listMode); } catch (e) {}
+      render(); toast(state.listMode === 'table' ? 'Вид: Таблица' : 'Вид: Список'); return;
+    }
+    if (code === 'KeyS') {
+      ev.preventDefault();
+      if (window.innerWidth < 1200) setDrawer(!state.drawer);
+      else {
+        const sp = $('#spec'); if (sp) sp.scrollIntoView({behavior: 'smooth', block: 'start'});
+        const sq = $('#specQ'); if (sq) sq.focus();
+        toast('Спецификация');
+      }
+      return;
+    }
+    if (code === 'KeyE') {
+      ev.preventDefault();
+      if (!spec.length) toast('Спецификация пуста'); else copyText(tsv(), 'Спецификация скопирована — вставьте в Excel');
+      return;
+    }
+    if (code === 'KeyX') {
+      ev.preventDefault();
+      if (!spec.length) toast('Спецификация пуста'); else { downloadBlob(xlsxBlob(exportData(true)), 'specifikaciya.xlsx'); toast('Файл specifikaciya.xlsx сформирован'); }
+      return;
+    }
+    if (code === 'KeyP') { ev.preventDefault(); openAbout('prices'); return; }
+    if (code === 'KeyU') { ev.preventDefault(); openAbout('ver'); return; }
   }
 });
 

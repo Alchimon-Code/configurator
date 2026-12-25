@@ -8,11 +8,21 @@ import re
 import subprocess
 import sys
 
-APP_VERSION = '2.8.0'
+APP_VERSION = '2.9.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '2.9.0', 'd': '25.12.2026', 't': 'Горячие клавиши (RU/EN) и 3 новых бренда (25 брендов)',
+        'items': [
+            'Добавлены 3 новых официальных бренда (итого 25, +17 768 поз., +17 363 цены с НДС): Меандр (782 поз. с ценами с НДС: УЗМ, РКН, РКФ, АВР, УЗДП, реле), Промрукав (16 581 поз. с ценами с НДС: гофротрубы, лотки, кабель-каналы, коробки, ОКЛ) и Евроавтоматика F&F (405 поз. с прямыми ссылками fif.by).',
+            'Интеграция гофротруб и кабельных вводов Промрукав в конфигуратор «Подбор кабеля» (#view=cable).',
+            'Автоматическое обновление цен Меандр и Промрукав добавлено в update_prices.py и GitHub Actions.',
+            'Полная система горячих клавиш, независимая от раскладки RU/EN (ev.code): Ctrl+K, /, ? / F1 (шпаргалка), Alt+1…8 (8 конфигураторов), Alt+0 (каталог), Alt+F (избранное), Alt+C (сравнение), Alt+T (тема), Alt+V (Список/Таблица), Alt+S (спецификация), Alt+E (копировать в Excel), Alt+X (скачать .xlsx), Alt+P (цены), Alt+U (обновления).',
+            'Наглядная таблица горячих клавиш на вкладке «Справка» (? или F1) и подсказки шорткатов в кнопках шапки и сайдбара.',
+        ],
+    },
     {
         'v': '2.8.0', 'd': '25.12.2026', 't': 'Современный UI/UX, Ctrl+K, таблица, избранное и оптимизация',
         'items': [
@@ -131,6 +141,9 @@ import data_segnetics as SG      # noqa: E402
 import data_kvt as KV            # noqa: E402
 import data_paritet as PR        # noqa: E402
 import data_cable_ru as CB       # noqa: E402
+import data_meandr as MZ         # noqa: E402
+import data_promrukav as PU      # noqa: E402
+import data_fif as FF            # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -792,9 +805,15 @@ def main():
     CATS.extend(KV.CATS_EXTRA)
     CATS.extend(PR.CATS_EXTRA)
     CATS.extend(CB.CATS_EXTRA)
+    CATS.extend(MZ.CATS_EXTRA)
+    CATS.extend(PU.CATS_EXTRA)
+    CATS.extend(FF.CATS_EXTRA)
     print('КВТ: позиций', KV.items(add_item))
     print('Паритет: позиций', PR.items(add_item))
     print('Кабель ГОСТ РФ: позиций', CB.items(add_item))
+    print('Меандр: позиций', MZ.items(add_item))
+    print('Промрукав: позиций', PU.items(add_item))
+    print('Евроавтоматика F&F: позиций', FF.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -925,7 +944,7 @@ def main():
         p = _prefix(av.get('u'))
         if p:
             pref_cnt[p] += 1
-    urls = [p for p, c in pref_cnt.most_common(64) if c >= 5]
+    urls = [p for p, c in pref_cnt.most_common(72) if c >= 5]
     # сортируем длинные префиксы первыми, чтобы совпадение было максимально точным
     urls.sort(key=len, reverse=True)
 
@@ -1044,7 +1063,7 @@ def main():
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
-        brands=22,
+        brands=25,
         size_mb=round(len(html_bytes) / 1e6, 2),
         repo=GH_REPO,
         branch=GH_BRANCH,
