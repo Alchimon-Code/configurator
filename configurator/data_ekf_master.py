@@ -67,8 +67,8 @@ def _price():
 def _cat(sku, name, h1):
     for pref, cat in H1:
         if (h1 or '').startswith(pref):
-            if cat == 'uzo' and re.search(r'дифференциальн|АВДТ|дифавтомат', name or '', re.I) \
-                    and re.search(r'автомат', name or '', re.I):
+            if cat == 'uzo' and re.search(r'дифференциальн|АВДТ|дифавтомат|\bDVA-?|\bRCBO', name or '', re.I) \
+                    and re.search(r'автомат|\bDVA-?|\bRCBO|дифавтомат|АВДТ', name or '', re.I):
                 return 'avdt'
             if cat == 'km' and re.match(r'Реле', name or ''):
                 return 'relay'
@@ -86,16 +86,20 @@ H1_PRICE = {
     '26': 'i_mount', '27': 'i_mount', '28': 'i_mount', '30': 'i_mount', '31': 'i_mount',
     '34': 'psu', '35': 'i_light', '36': 'i_tele', '38': 'i_tele',
 }
-_POLES = re.compile(r'\b([1-4])P(?:\+N)?\b')
-_CURR = re.compile(r'\b(\d+(?:[.,]\d+)?)\s?A\b')
+_POLES = re.compile(r'\b([1-4])[PРП](?:\+N)?\b')
+_SPD_POLES = re.compile(r'\b(1\+0|1\+1|3\+0|3\+1)\b')
+_CURR = re.compile(r'\b(\d+(?:[.,]\d+)?)\s?[AА]\b')
 _CURVE = re.compile(r'\((B|C|D|K|Z)\)')
-_ICU = re.compile(r'\b(\d+(?:[.,]\d+)?)\s?kA\b')
+_ICU = re.compile(r'\b(\d+(?:[.,]\d+)?)\s?(?:kA|кА)\b', re.I)
+_LEAK = re.compile(r'\b(10|30|100|300|500)\s*(?:мА|mA)\b', re.I)
+_SPD_PMAP = {'1+0': '1P', '1+1': '2P', '3+0': '3P', '3+1': '4P'}
 
 
 def _price_cat(name, h1):
     code = (h1 or '')[:2]
     cat = H1_PRICE.get(code, 'e_other')
-    if cat == 'uzo' and re.search(r'дифференциальн|АВДТ|дифавтомат', name or '', re.I) and re.search(r'автомат', name or '', re.I):
+    if cat == 'uzo' and re.search(r'дифференциальн|АВДТ|дифавтомат|\bDVA-?|\bRCBO', name or '', re.I) \
+            and re.search(r'автомат|\bDVA-?|\bRCBO|дифавтомат|АВДТ', name or '', re.I):
         return 'avdt'
     if cat == 'km' and re.match(r'Реле', name or ''):
         return 'relay'
@@ -103,11 +107,15 @@ def _price_cat(name, h1):
 
 
 def _price_attrs(name, cat):
-    """Параметры из названия (полюса, ток, кривая, отключающая способность) для позиций без карточки."""
+    """Параметры из названия (полюса, ток, кривая, утечка, отключающая способность) для позиций без карточки."""
     a = {}
     m = _POLES.search(name)
     if m:
         a['poles'] = f'{m.group(1)}P'
+    elif cat == 'surge':
+        ms = _SPD_POLES.search(name)
+        if ms:
+            a['poles'] = _SPD_PMAP[ms.group(1)]
     m = _CURR.search(name)
     if m:
         v = float(m.group(1).replace(',', '.'))
@@ -118,6 +126,10 @@ def _price_attrs(name, cat):
     m = _ICU.search(name)
     if m and cat in ('mcb', 'avdt', 'mccb', 'acb'):
         a['icu'] = m.group(1).replace('.', ',') + ' кА'
+    if cat in ('uzo', 'avdt'):
+        ml = _LEAK.search(name)
+        if ml:
+            a['leak'] = int(ml.group(1))
     if cat == 'relay':
         from route import _from_name
         a = _from_name(name, a)
@@ -156,6 +168,15 @@ def _site_attrs(specs):
     cu = d.get('Характеристика срабатывания (кривая тока)')
     if cu and len(str(cu)) <= 3:
         a['curve'] = str(cu).strip()
+    lk = d.get('Номинальный отключающий дифференциальный ток, А') or d.get('Номинальный ток утечки, мА')
+    if lk:
+        mlk = re.match(r'^\s*(\d+(?:[.,]\d+)?)', str(lk))
+        if mlk:
+            lv = float(mlk.group(1).replace(',', '.'))
+            if 0 < lv < 1:
+                lv *= 1000
+            if int(round(lv)) in (10, 30, 100, 300, 500):
+                a['leak'] = int(round(lv))
     for key, lab in (('Ширина, мм', 'w'), ('Высота, мм', 'h'), ('Глубина, мм', 'd')):
         v = d.get(key)
         if v and re.match(r'^\s*\d', str(v)):
@@ -195,10 +216,16 @@ def items(add):
                     a['poles'] = p
             elif kl.startswith('характеристик') and 'curve' not in a and len(v) <= 3:
                 a['curve'] = v
-        name = (x.get('name') or pr.get('name') or '').strip()
+        pname = (pr.get('name') or '').strip()
+        mname = (x.get('name') or '').strip()
+        # Если в мастер-каталоге (PDF) текст повреждён, предпочитаем чистое название из прайса сайта
+        name = pname if (pname and (not mname or 'рчной' in mname.lower() or re.match(r'^(?:[а-яё]\s){3,}', mname))) else (mname or pname)
+        cat = _cat(sku, name, pr.get('h1'))
+        for dk, dv in _price_attrs(name, cat).items():
+            a.setdefault(dk, dv)
         rrc = pr.get('rrc')
         st = pr.get('status')
-        add('e', _cat(sku, name, pr.get('h1')), sku, E_brand(name), a,
+        add('e', cat, sku, E_brand(name), a,
             p=rrc if rrc else None, st=st if st and st != 'Регулярная' else None,
             u=_ekf_url(sku, pr, direct), d=name)
         n += 1

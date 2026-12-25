@@ -5,6 +5,7 @@ import gzip
 import json
 import os
 import re
+import urllib.parse
 
 _BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'brands', 'owen')
 _CAT_PATH = os.path.join(_BASE, 'owen_catalog.json.gz')
@@ -180,7 +181,7 @@ def items(add):
             a['cur'] = pinfo['cur']
             a['group'] = 'БП =24 В'
 
-        url = f'https://owen.ru/product/{slug}' if slug else None
+        url = f'https://owen.ru/product/{slug}' if slug else f'https://owen.ru/search?q={urllib.parse.quote(art, safe="-_.")}'
         st = _ST_MAP.get(sc)
         if price is None:
             st = st or 'Цена по запросу'
@@ -210,7 +211,7 @@ def accessories(add_acc, PROF, convert_profile):
         s = rec['s']
         key = f'{BRAND}:{s}'
         nm = f"{rec.get('w', '')} — {desc or rec.get('desc') or rec.get('n', '')}, ОВЕН".strip(' —')
-        url = f"https://owen.ru/product/{rec['slug']}" if rec.get('slug') else None
+        url = f"https://owen.ru/product/{rec['slug']}" if rec.get('slug') else f"https://owen.ru/search?q={urllib.parse.quote(s, safe='-_.' )}"
         add_acc(key, n=nm, p=rec.get('p'), u=url)
         return s
 

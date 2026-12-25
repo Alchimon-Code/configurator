@@ -79,6 +79,16 @@ def _attrs(r, cat):
     curve = pr.get('Характеристика срабатывания (кривая тока)')
     if curve:
         a['curve'] = str(curve).strip()
+    elif cat in ('mcb', 'avdt'):
+        mc = re.search(r'х-ка\s*([BCDKZ])\b|\(([BCDKZ])\)', r.get('name') or '', re.I)
+        if mc:
+            a['curve'] = (mc.group(1) or mc.group(2)).upper()
+    if 'cur' not in a and cat in ('mcb', 'avdt', 'uzo', 'mccb', 'acb', 'vn', 'km'):
+        mcur = re.search(r'(?<!\d)(\d+(?:[.,]\d+)?)\s*[АA]\b', r.get('name') or '')
+        if mcur:
+            cv = float(mcur.group(1).replace(',', '.'))
+            if 0 < cv <= 6300:
+                a['cur'] = int(cv) if cv.is_integer() else cv
     leak = _num(pr.get('Номинальный ток утечки, А'))
     if leak is not None:
         a['leak'] = int(round(leak * 1000)) if leak < 1 else int(round(leak))

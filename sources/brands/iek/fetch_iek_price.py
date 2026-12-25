@@ -53,7 +53,7 @@ _ACC_WORDS_RE = re.compile(
     re.I,
 )
 
-_POLES_RE = re.compile(r'(?<!\w)([1-4])\s*(?:P|П)(?:\+N)?(?!\w)', re.I)
+_POLES_RE = re.compile(r'(?<!\w)([1-4])\s*(?:P|П|Р)(?:\+N)?(?!\w)', re.I)
 _CUR_RE = re.compile(r'(?<!\d)(\d+(?:[.,]\d+)?)\s*(?:А|A)(?!\w)', re.I)
 _CURVE_RE = re.compile(r'(?:^|\s|\()([BCDKZ])(?:\s|\)|$|\d{1,3}\s*[АA])')
 _ICU_RE = re.compile(r'(\d+(?:[.,]\d+)?)\s*(?:кА|kA)', re.I)
@@ -375,6 +375,8 @@ def _extract_attrs(name, cat, base_attrs):
                 a['rmax'] = int(r2) if r2.is_integer() else r2
     if cat == 'enc' and 'mod' not in a:
         m = _MOD_RE.search(name)
+        if not m:
+            m = re.search(r'(?:щр[нв]|кмп[нв]|щур[нв])[-\s]*(?:[пp][-\s]*)?(?:\d\/)?(\d{1,3})(?!\d)', name, re.I)
         if m:
             mv = int(m.group(1))
             if 2 <= mv <= 300:

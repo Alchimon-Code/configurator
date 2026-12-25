@@ -9,6 +9,7 @@
 import json
 import re
 import os
+import urllib.parse
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _PRICE = os.path.join(_HERE, '..', 'sources', 'brands', 'provento_el', 'price_items.json')
@@ -243,7 +244,7 @@ def items(add):
         if price is None:
             st = 'Цена по запросу'
         page = dims and dims.get('page')
-        url = f'{CATALOG_PDF}#page={page}' if page else PRICE_URL
+        url = f'{CATALOG_PDF}#page={page}' if page else f'https://provento-electro.ru/search/?q={urllib.parse.quote(art, safe="-_.")}'
         cp = to_frame.get(art) or to_part.get(art)
         am = _ACC_MATCH.get(art)
         if am:

@@ -122,16 +122,38 @@ def target(cat, name):
     return None
 
 
+_SWACC_CLEAN_RE = re.compile(
+    r'^(?:(?:ARMAT|KARAT|GENERICA|IEK)\s+)?'
+    r'(?:Контакт\s|Совмещ[её]нн.*контакт|Вспомогательн.*контакт|Привод\s|Расцепител|'
+    r'Ручной\s+поворотн|Моторный\s+привод|Внешние\s+выводы|Рукоятк|Блокировк|Крышк|'
+    r'Заглушк|Переходник|Клемм|Панель\s+(?:втычн|выкатн)|Приставк|Катушк|Рамк|Скоб|'
+    r'Держател|Перегородк|Вывод\s|Зажим|Основан|Адаптер|Кожух|Экран|Замок|Шторк|Фланец|'
+    r'Поворотн.*привод|Рчнойпово)',
+    re.I,
+)
+_SWACC_ANY_RE = re.compile(
+    r'(?:ручной\s+поворотн.*привод|поворотн.*привод\s+cs\d|вспомогательн.*сигнальн.*контакт|'
+    r'внешние\s+выводы\s+для|расширител.*вывод|\b(?:SHT|UVR|AX|AL|AX\+AL|OF|SD)\s+для\s)',
+    re.I,
+)
+_SW_CATS = {'mccb', 'mcb', 'acb', 'vn', 'avdt', 'uzo'}
+
+
 def route(items):
     """Переносит позиции в разделы типов изделий. Возвращает счётчик переносов по разделам."""
     moved = {}
     for it in items:
         c = it.get('c')
-        t = target(c, it.get('n') or '')
+        nm = it.get('n') or ''
+        t = target(c, nm)
         if not t:
+            if c in _SW_CATS and not re.search(r'^(?:Контактор|Автоматический\s+выключатель|Выключатель\s+автоматический)', nm, re.I):
+                if _SWACC_CLEAN_RE.search(nm) or _SWACC_ANY_RE.search(nm):
+                    it['c'] = 'swacc'
+                    moved['swacc'] = moved.get('swacc', 0) + 1
             continue
         it['c'] = t
         if t == 'relay':
-            it['a'] = _from_name(it.get('n') or '', dict(it.get('a') or {}))
+            it['a'] = _from_name(nm, dict(it.get('a') or {}))
         moved[t] = moved.get(t, 0) + 1
     return moved

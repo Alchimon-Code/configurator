@@ -255,8 +255,38 @@ table.sig-matrix thead th{background:var(--surface-2);font-size:11.5px;font-weig
 table.sig-matrix td.num,table.sig-matrix th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 table.sig-matrix tr:last-child td{border-bottom:0}
 .kit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);margin-top:var(--sp-3)}
-.kit-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
-.kit-card.best{border-color:var(--soft-border);box-shadow:0 0 0 1px var(--soft-border)}
+.kit-card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--br-c,var(--line));border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .14s,box-shadow .14s}
+.kit-card:hover{box-shadow:0 6px 18px -8px rgba(15,23,42,.14)}
+.kit-card.best{border-color:var(--soft-border);border-top-color:var(--br-c,var(--accent));box-shadow:0 0 0 1px var(--soft-border),0 4px 14px -6px rgba(37,99,235,.18)}
+.bom-ext{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:3px;color:var(--ink-3);font-size:11px;margin-left:3px;vertical-align:baseline;text-decoration:none}
+.bom-ext:hover{color:var(--accent);background:var(--soft);text-decoration:none}
+.ver-pill{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--ink-2);font:600 10.5px/1.35 var(--font-mono);vertical-align:middle;transition:border-color .12s,color .12s,background .12s}
+.ver-pill:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.ver-pill.upd{border-color:var(--ok-ln);background:var(--ok-bg);color:var(--ok)}
+.about-tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.upd-box{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:10px 0 14px;display:flex;flex-direction:column;gap:8px}
+.upd-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.upd-row input{flex:1 1 220px;min-width:0;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font:12.5px var(--font-mono)}
+.upd-row input.br-in{flex:0 0 100px}
+.upd-status{font-size:12.5px;line-height:1.4;color:var(--ink-2)}
+.upd-status.ok{color:var(--ok);font-weight:600}
+.upd-status.warn{color:var(--warn);font-weight:600}
+.upd-status.err{color:var(--err);font-weight:600}
+.upd-prog{height:6px;background:var(--line-2);border-radius:999px;overflow:hidden}
+.upd-prog>div{height:100%;background:var(--accent);width:0%;transition:width .12s}
+.cl-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.cl-item{border-left:3px solid var(--line);padding:2px 0 2px 12px}
+.cl-item.cur{border-left-color:var(--accent)}
+.cl-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cl-head b{font:700 13px var(--font-mono);color:var(--ink)}
+.cl-head span{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.cl-head i{font-style:normal;font:11.5px var(--font-mono);color:var(--ink-3);margin-left:auto}
+.cl-item ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.ver-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.ver-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:7px 9px;text-align:center}
+.ver-stat b{display:block;font:700 15px var(--font-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.ver-stat span{font-size:11px;color:var(--ink-3)}
+@media (max-width:520px){.ver-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kit-top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-2)}
 .kit-title{display:flex;flex-direction:column;gap:2px;min-width:0}
 .kit-title b{font-size:15px;line-height:1.25}
@@ -290,7 +320,8 @@ table.sig-matrix tr:last-child td{border-bottom:0}
 .wiz-mobile-bar{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:var(--sp-2)}
 .wiz-mobile-bar .btn{height:34px;font-size:12px;padding:0 6px}
 .wiz-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:var(--sp-3)}
-.wiz-tabs .chip{font-weight:600}
+.wiz-tabs .chip{font-weight:600;padding:5px 10px;font-size:12.5px;gap:6px}
+.wiz-tabs .chip .dot{width:7px;height:7px;border-radius:999px;display:inline-block}
 .drive-banner{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--info-bg);border:1px solid var(--info-ln);color:var(--info);border-radius:var(--r-md);padding:9px 12px;margin-top:var(--sp-2);font-size:12.5px}
 .drive-banner b{font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink)}
 .cab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2)}
@@ -716,7 +747,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><h1>Конфигуратор</h1><span>19 брендов · ПЛК, привод, ЩР, шкафы</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub">v2.6.0</button></div><span>19 брендов · ПЛК, привод, ЩР, шкафы</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -729,7 +760,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <button type="button" class="btn" id="oplcBtn" data-navview="drive" title="Подбор привода (ПЧ, УПП, прямой пуск) и шкафов НКУ" aria-label="Привод и шкафы"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg><span class="wide-only">Привод и шкафы</span></button>
     <button type="button" class="btn" id="cmpBtn" data-cmpview title="Сравнение аппаратов (до 4)" aria-label="Сравнение аппаратов"><span aria-hidden="true">⇄</span><span class="wide-only">Сравнение</span><span class="badge" id="cmpCount">0</span></button>
     <button type="button" class="btn ico" id="themeBtn" data-theme title="Сменить тему" aria-label="Сменить тему">◐</button>
-    <button type="button" class="btn" id="aboutBtn" data-about title="О данных" aria-label="О данных"><span class="wide-only">О данных</span><span class="narrow-only">?</span></button>
+    <button type="button" class="btn" id="aboutBtn" data-about="data" title="О данных и каталоге" aria-label="О данных"><span class="wide-only">О данных</span><span class="narrow-only">?</span></button>
     <button type="button" class="btn primary" id="specBtn" data-spec aria-label="Спецификация"><span class="wide-only">Спецификация</span><span class="narrow-only">Спец.</span><span class="badge" id="specCount">0</span></button>
   </div>
 </header>
@@ -2744,12 +2775,14 @@ function covPillsHtml(prov, tgt) {
 
 function kitBomTableHtml(bom) {
   return `<table class="kit-bom"><tbody>${bom.map(l => {
+    const url = l.u || (l.idx != null && ITEMS[l.idx] ? ITEMS[l.idx].u : '');
+    const ext = url ? `<a class="bom-ext" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Открыть на сайте производителя" aria-label="Сайт производителя">↗</a>` : '';
     const openBtn = l.idx != null
       ? `<button type="button" class="bom-open" data-open="${l.idx}">${esc(l.n)}</button>`
       : `<span class="bom-name">${esc(l.n)}</span>`;
     return `<tr>
       <td class="qty">${l.q}×</td>
-      <td>${openBtn}<div class="bom-meta"><button type="button" class="sku" data-copy="${esc(l.s)}">${esc(l.s)}</button>${l.role ? ` · ${esc(l.role)}` : ''}</div></td>
+      <td>${openBtn}<div class="bom-meta"><button type="button" class="sku" data-copy="${esc(l.s)}">${esc(l.s)}</button>${ext}${l.role ? ` · ${esc(l.role)}` : ''}</div></td>
       <td class="sum">${l.p != null ? rub(l.p * l.q) : '<span class="muted">по запросу</span>'}</td>
     </tr>`;
   }).join('')}</tbody></table>`;
@@ -2767,13 +2800,13 @@ function sparePct(prov, tgt) {
 
 function wizTabsHtml(active) {
   const tabs = [
-    ['signals', 'Сигналы ПЛК (7 платформ)'],
-    ['plc_owen', 'Подбор ПЛК ОВЕН'],
-    ['drive', 'Привод и пуск двигателя'],
-    ['board', 'Щит распределения (ЩР)'],
-    ['cabinet', 'Подбор шкафа НКУ / ЩА'],
+    ['signals', 'Сигналы ПЛК (7)', 'r'],
+    ['plc_owen', 'ПЛК ОВЕН', 'o'],
+    ['drive', 'Привод и пуск', 'v'],
+    ['board', 'Щит ЩР / ВРУ', 'i'],
+    ['cabinet', 'Шкаф НКУ / ЩА', 'p'],
   ];
-  return `<div class="wiz-tabs" role="tablist" aria-label="Инженерные конфигураторы">${tabs.map(([id, lbl]) => `<button type="button" class="chip${active === id ? ' on' : ''}" role="tab" aria-selected="${active === id}" data-navview="${id}">${lbl}</button>`).join('')}</div>`;
+  return `<div class="wiz-tabs" role="tablist" aria-label="Инженерные конфигураторы">${tabs.map(([id, lbl, dot]) => `<button type="button" class="chip${active === id ? ' on' : ''}" role="tab" aria-selected="${active === id}" data-navview="${id}"><span class="dot ${dot}" aria-hidden="true"></span>${lbl}</button>`).join('')}</div>`;
 }
 
 function calcOniKit(tgt, opts) {
@@ -3017,7 +3050,7 @@ function signalsResultsHtml(sg, tgt) {
     const priceBlock = k.unpriced
       ? `<div class="kit-price"><b class="muted" style="font-size:13.5px">по запросу</b><span>${k.modules} шт. в компл.</span></div>`
       : `<div class="kit-price"><b>${rub(k.sum)}</b><span>с НДС · ${k.modules} шт.</span></div>`;
-    return `<article class="kit-card${k.id === 'owen' ? ' best' : ''}">
+    return `<article class="kit-card${k.id === 'owen' ? ' best' : ''}" style="--br-c:var(--${k.brand})">
       <div class="kit-top">
         <div class="kit-title">
           <div><span class="br ${k.brand}">${BR[k.brand]}</span></div>
@@ -3256,18 +3289,21 @@ const nextStdKw = kw => KW_STEPS.find(x => x >= kw) || kw;
 const motorCurrent = (kw, phs) => phs === '1Ф 220В' ? (kw * 1000 / (220 * 0.85 * 0.8)) : (phs === '3Ф 690В' ? (kw * 1000 / (1.732 * 690 * 0.85 * 0.88)) : (kw * 1000 / (1.732 * 380 * 0.85 * 0.88)));
 
 function findBreakerFor(brand, targetA) {
-  const pool = [...(BY_CAT.get('mcb') || []), ...(BY_CAT.get('mccb') || [])]
-    .filter(x => x.a && x.a.poles === '3P' && x.a.cur != null && x.a.cur >= targetA && x.a.cur <= targetA * 2.2 && !/Снят/i.test(x.st || '') && !/держател|плавк|предохр|разъединит|выключатель\s+нагрузки|рубильник/i.test(x.n));
+  const badRx = /держател|плавк|предохр|разъединит|выключатель\s+нагрузки|рубильник|контакт\s|привод\s|расцепител|рукоятк|блокировк|крышк|заглушк|переходник|клемм|рамк|скоб|адаптер|кожух|замок|перегородк|legrand|tx3|rx3|dx3|контактор/i;
+  const pool = [...(BY_CAT.get('mcb') || []), ...(BY_CAT.get('mccb') || []), ...(BY_CAT.get('k_din') || []), ...(BY_CAT.get('sd_break') || [])]
+    .filter(x => x.a && x.a.poles === '3P' && x.a.cur != null && x.a.cur >= targetA && x.a.cur <= targetA * 2.2
+      && x.a.curve !== 'B' && !/Снят/i.test(x.st || '') && !badRx.test(x.n));
   const sameB = pool.filter(x => x.b === brand && x.p != null);
   const pricedAny = pool.filter(x => x.p != null);
   const sameAny = pool.filter(x => x.b === brand);
   const src = sameB.length ? sameB : (pricedAny.length ? pricedAny : (sameAny.length ? sameAny : pool));
-  src.sort((a, b) => (a.a.cur - b.a.cur) || ((a.p == null) - (b.p == null)) || ((a.p || 0) - (b.p || 0)));
+  const curveRank = x => x.a.curve === 'D' ? 0 : (x.a.curve === 'C' ? 1 : (x.c === 'mccb' ? 1 : 2));
+  src.sort((a, b) => (a.a.cur - b.a.cur) || (curveRank(a) - curveRank(b)) || ((a.p == null) - (b.p == null)) || ((a.p || 0) - (b.p || 0)));
   return src[0] || null;
 }
 
 function findMotor(kw, phs, rpm) {
-  const pool = [...(BY_CAT.get('m_motor') || []), ...(BY_CAT.get('l_motor') || [])]
+  const pool = [...(BY_CAT.get('m_motor') || []), ...(BY_CAT.get('l_motor') || []), ...(BY_CAT.get('i_auto') || [])]
     .filter(x => x.a && x.a.kw != null && x.a.kw >= kw && x.a.kw <= kw * 1.35 && /двигател|эл\.двиг/i.test(x.n));
   const phOk = pool.filter(x => !x.a.phs || x.a.phs === phs);
   const rpOk = phOk.filter(x => !x.a.rpm || x.a.rpm === rpm);
@@ -3300,7 +3336,7 @@ function driveResultsHtml(d) {
     const isSS = d.mode === 'ss';
     const rx = isSS ? /плавного пуска|\bупп\b/i : /преобразователь частоты|\bпчв\b|\bпч\b/i;
     const pool = [...(BY_CAT.get('v_vfd') || []), ...(BY_CAT.get('v_mcd') || []), ...(BY_CAT.get('o_drive') || []),
-      ...(BY_CAT.get('m_drive') || []), ...(BY_CAT.get('l_motor') || []), ...(BY_CAT.get('k_ctrl') || []),
+      ...(BY_CAT.get('m_drive') || []), ...(BY_CAT.get('l_motor') || []), ...(BY_CAT.get('i_auto') || []), ...(BY_CAT.get('k_ctrl') || []),
       ...(BY_CAT.get('n_other') || []), ...(BY_CAT.get('e_other') || []), ...(BY_CAT.get('psu') || [])]
       .filter(x => x.a && x.a.kw != null && rx.test(x.n) && !/опци|дроссел|фильтр|резистор|пульт|плата|кабел|модуль|рамк|крышк|тормозн|реле/i.test(x.n));
 
@@ -3358,7 +3394,7 @@ function driveResultsHtml(d) {
 
   const grid = `<div class="kit-grid">${kits.map(k => {
     const key = 'drv:' + k.id;
-    return `<article class="kit-card">
+    return `<article class="kit-card" style="--br-c:var(--${k.brand})">
       <div class="kit-top">
         <div class="kit-title"><div><span class="br ${k.brand}">${BR[k.brand]}</span></div><b>${esc(k.title)}</b><span class="kit-sub">${esc(k.sub)}</span></div>
         <div class="kit-price">${k.unpriced ? `<b class="muted" style="font-size:13.5px">${k.sum ? 'от ' + rub(k.sum) : 'по запросу'}</b><span>${k.unpriced} поз. по запросу</span>` : `<b>${rub(k.sum)}</b><span>с НДС · ${k.modules} шт.</span>`}</div>
@@ -3427,6 +3463,8 @@ const BRD_PRESETS = [
 const BRD_ACC_BAD_RE = /контакт|расцепител|привод|приставк|рукоятк|блокировк|заглушк|крышк|переходник|рамк|шина|гребенк|кронштейн|держател|клемм|корпус|бокс|оболочк|шкаф|пластрон|замок|этикетк|маркер|скоб/i;
 const BRD_ENC_BAD_RE = /дверь|дверца|панель|пластрон|цоколь|рейк|профиль|заглушк|замок|ручк|петл|каркас|крыша|основани|полка|шина|перегородк|кронштейн|вентилят|обогрев|термостат|сальник|клемм|наклейк|маркер/i;
 const BRD_MCB_EXCL_RE = /разъединит|нагрузк|дифференц|авдт|узо|вдт|systemepact|compact|литом/i;
+const BRD_SPD_BAD_RE = /\brc\b|r-c|для\s+(?:nc|кми|кмэ|контактор)|катушк|сменн(?:ый|ая)\s+модул|вставк|картридж/i;
+const BRD_IEK_FOREIGN_RE = /\b(?:LEGRAND|TX3|RX3|DX3|КОНТАКТОР)\b/i;
 
 function boardMod18(b) {
   const inMod = b.phs === '3p' ? 3 : 2;
@@ -3442,12 +3480,14 @@ function boardPickBest(pool, brand, pred, badRe = BRD_ACC_BAD_RE) {
   for (const x of pool) {
     if (x.b !== brand) continue;
     if (badRe && badRe.test(x.n)) continue;
+    if (brand === 'i' && BRD_IEK_FOREIGN_RE.test(x.n)) continue;
     if (x.st === 'Снята с производства' || x.st === 'Снят с производства') continue;
     if (!pred(x, x.a || {})) continue;
     cands.push(x);
   }
   if (!cands.length) return null;
-  cands.sort((a, b) => ((a.p == null) - (b.p == null)) || ((a.st === 'Заказная') - (b.st === 'Заказная')) || ((a.p || 0) - (b.p || 0)));
+  const tier = x => (brand === 'd' && /ВА-203/i.test(x.n) ? 1 : 0);
+  cands.sort((a, b) => ((a.p == null) - (b.p == null)) || (tier(a) - tier(b)) || ((a.st === 'Заказная') - (b.st === 'Заказная')) || ((a.p || 0) - (b.p || 0)));
   return cands[0];
 }
 
@@ -3465,87 +3505,110 @@ function boardResultsHtml(b) {
   const encPool = catUnion(['enc', 'sd_cab']);
   const uzoCur = b.inCur <= 25 ? 40 : (b.inCur <= 40 ? 40 : (b.inCur <= 63 ? 63 : 80));
   const isMcb = (x, a) => +a.cur <= 125 && !BRD_MCB_EXCL_RE.test(x.n);
-  const isAvdt = x => /авдт|дифавтомат|автомат.*дифференц|диф-?10/i.test(x.n);
-  const isUzo = x => !/автомат|авдт|диф-?10/i.test(x.n) && (x.c === 'uzo' || /узо|вдт|выкл.*дифференц/i.test(x.n));
+  const isAvdt = x => /авдт|дифавтомат|автомат.*дифференц|диф-?10|\bdva-?\d/i.test(x.n);
+  const isUzo = x => !/автомат|авдт|диф-?10|\bdva-?\d/i.test(x.n) && (x.c === 'uzo' || /узо|вдт|выкл.*дифференц/i.test(x.n));
+  const pickMcb = (br, poles, cur) =>
+    boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === poles && +a.cur === +cur && a.curve === 'C')
+    || (br === 'd' ? boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && !/ВА-203/i.test(x.n) && a.poles === poles && +a.cur === +cur) : null)
+    || boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === poles && +a.cur === +cur);
+  const fmtMcbRole = (base, it, defPoles, defCur) => {
+    const a = (it && it.a) || {};
+    const p = a.poles || defPoles;
+    const c = a.cur != null ? a.cur : defCur;
+    const crv = a.curve || '';
+    return `${base} ${p} ${crv}${c}А`;
+  };
 
   const brands = ['e', 'i', 'k', 'n', 's', 'd'];
   const kits = [];
   for (const br of brands) {
     const bom = [], notes = [];
+    let missingCore = 0;
     const pushItem = (it, q, role, fallbackNote) => {
       if (!q || q <= 0) return;
       if (it) bom.push({b:it.b, s:it.s, n:it.n, q, p:it.p, idx:indexOfItem.get(it), role});
-      else if (fallbackNote) notes.push(fallbackNote);
+      else { missingCore += 1; if (fallbackNote) notes.push(fallbackNote); }
     };
     // Вводной аппарат
     if (b.inType === 'vn') {
       const vn = boardPickBest(vnPool, br, (x, a) => a.poles === inPoles && +a.cur >= b.inCur && +a.cur <= b.inCur * 1.6 && /нагрузк|вн-?\d|разъединит/i.test(x.n));
-      pushItem(vn, 1, `Вводной ВН ${inPoles} ${b.inCur}А+`, `Вводной ВН ${inPoles} ≥${b.inCur}А не найден в каталоге ${BR[br]}`);
+      pushItem(vn, 1, vn && vn.a && vn.a.cur ? `Вводной ВН ${inPoles} ${vn.a.cur}А` : `Вводной ВН ${inPoles} ${b.inCur}А+`, `Вводной ВН ${inPoles} ≥${b.inCur}А не найден у ${BR[br]}`);
     } else {
-      const mainCb = boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === inPoles && +a.cur === +b.inCur && (!a.curve || a.curve === 'C'))
-        || boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === inPoles && +a.cur === +b.inCur);
-      pushItem(mainCb, 1, `Вводной АВ ${inPoles} C${b.inCur}`, `Вводной АВ ${inPoles} ${b.inCur}А не найден в каталоге ${BR[br]}`);
+      const mainCb = pickMcb(br, inPoles, b.inCur);
+      pushItem(mainCb, 1, mainCb ? fmtMcbRole('Вводной АВ', mainCb, inPoles, b.inCur) : `Вводной АВ ${inPoles} C${b.inCur}`, `Вводной АВ ${inPoles} ${b.inCur}А не найден у ${BR[br]}`);
     }
     // Вводное УЗО (ВДТ)
     if (b.rcd) {
       const uzo = boardPickBest(uzoPool, br, (x, a) => isUzo(x) && a.poles === rcdPoles && +a.cur >= uzoCur && +a.cur <= uzoCur + 40 && +a.leak === +b.uzoLeak)
         || boardPickBest(uzoPool, br, (x, a) => isUzo(x) && a.poles === rcdPoles && +a.cur >= b.inCur && (!a.leak || +a.leak === +b.uzoLeak));
-      pushItem(uzo, 1, `Общее УЗО ${rcdPoles} ${b.uzoLeak}мА`, `УЗО ${rcdPoles} ${b.uzoLeak}мА не найдено у ${BR[br]}`);
+      pushItem(uzo, 1, uzo && uzo.a && uzo.a.cur ? `Общее УЗО ${rcdPoles} ${uzo.a.cur}А ${uzo.a.leak || b.uzoLeak}мА` : `Общее УЗО ${rcdPoles} ${b.uzoLeak}мА`, `УЗО ${rcdPoles} ${b.uzoLeak}мА не найдено у ${BR[br]}`);
     }
-    // УЗИП
+    // УЗИП (без RC-цепочек контакторов и сменных картриджей)
     if (b.spd) {
-      const spd = boardPickBest(surgePool, br, (x, a) => (!a.poles || a.poles === inPoles || a.poles === rcdPoles));
-      pushItem(spd, 1, `УЗИП / защита от перенапряж.`, `УЗИП не найден в каталоге ${BR[br]} — подберите отдельно`);
+      if (b.phs === '3p') {
+        const spd34 = boardPickBest(surgePool, br, (x, a) => a.poles === '3P' || a.poles === '4P', BRD_SPD_BAD_RE);
+        if (spd34) pushItem(spd34, 1, `УЗИП ${spd34.a.poles || '3P/4P'}`, '');
+        else {
+          const spd1 = boardPickBest(surgePool, br, (x, a) => a.poles === '1P' || !a.poles, BRD_SPD_BAD_RE);
+          pushItem(spd1, spd1 ? 3 : 1, 'УЗИП 1P (комплект 3 шт. на 3 фазы)', `УЗИП 3P/4P не найден у ${BR[br]} — подберите отдельно`);
+        }
+      } else {
+        const spd2 = boardPickBest(surgePool, br, (x, a) => a.poles === '2P', BRD_SPD_BAD_RE);
+        if (spd2) pushItem(spd2, 1, 'УЗИП 2P', '');
+        else {
+          const spd1 = boardPickBest(surgePool, br, (x, a) => a.poles === '1P' || !a.poles, BRD_SPD_BAD_RE);
+          pushItem(spd1, spd1 ? 2 : 1, 'УЗИП 1P (2 шт. L+N)', `УЗИП 2P не найден у ${BR[br]} — подберите отдельно`);
+        }
+      }
     }
     // Линии 1Ф 16А (розетки)
     if (b.l16 > 0) {
-      const l16 = boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === '1P' && +a.cur === 16 && a.curve === 'C')
-        || boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === '1P' && +a.cur === 16);
-      pushItem(l16, b.l16, `Линии розеток 1P C16`, `АВ 1P C16 не найден у ${BR[br]}`);
+      const l16 = pickMcb(br, '1P', 16);
+      pushItem(l16, b.l16, l16 ? fmtMcbRole('Линии розеток', l16, '1P', 16) : 'Линии розеток 1P C16', `АВ 1P 16А не найден у ${BR[br]}`);
     }
     // Линии 1Ф 10А (освещение)
     if (b.l10 > 0) {
-      const l10 = boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === '1P' && +a.cur === 10 && a.curve === 'C')
-        || boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === '1P' && +a.cur === 10);
-      pushItem(l10, b.l10, `Линии освещения 1P C10`, `АВ 1P C10 не найден у ${BR[br]}`);
+      const l10 = pickMcb(br, '1P', 10);
+      pushItem(l10, b.l10, l10 ? fmtMcbRole('Линии освещения', l10, '1P', 10) : 'Линии освещения 1P C10', `АВ 1P 10А не найден у ${BR[br]}`);
     }
     // Силовые линии 3Ф 16/25А
     if (b.l3p > 0) {
-      const l3p = boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === '3P' && +a.cur === 16 && a.curve === 'C')
-        || boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === '3P' && (+a.cur === 16 || +a.cur === 20 || +a.cur === 25));
-      pushItem(l3p, b.l3p, `Силовые линии 3P C16`, `АВ 3P C16 не найден у ${BR[br]}`);
+      const l3p = pickMcb(br, '3P', 16)
+        || boardPickBest(mcbPool, br, (x, a) => isMcb(x, a) && a.poles === '3P' && (+a.cur === 20 || +a.cur === 25));
+      pushItem(l3p, b.l3p, l3p ? fmtMcbRole('Силовые линии', l3p, '3P', 16) : 'Силовые линии 3P C16', `АВ 3P 16–25А не найден у ${BR[br]}`);
     }
     // Мокрые зоны (АВДТ 1P+N C16 30мА)
     if (b.avdt > 0) {
       const av = boardPickBest(avdtPool, br, (x, a) => (x.c === 'avdt' || isAvdt(x)) && (a.poles === '1P+N' || a.poles === '2P' || a.poles === '1P' || /1p\+n/i.test(x.n)) && +a.cur === 16 && +a.leak === 30)
         || boardPickBest(avdtPool, br, (x, a) => (x.c === 'avdt' || isAvdt(x)) && +a.cur === 16 && (!a.leak || +a.leak === 30));
-      pushItem(av, b.avdt, `Мокрые зоны: АВДТ C16 30мА`, `АВДТ C16 30мА не найден у ${BR[br]}`);
+      pushItem(av, b.avdt, av && av.a ? `Мокрые зоны: АВДТ ${av.a.curve || ''}16А ${av.a.leak || 30}мА` : 'Мокрые зоны: АВДТ C16 30мА', `АВДТ C16 30мА не найден у ${BR[br]}`);
     }
     // Подходящий модульный бокс / щит на нужное число модулей
     const box = boardPickBest(encPool, br, (x, a) => {
-      if (!/щрн|щрв|бокс|щит|мини-?прагма|mini\s*pragma|city9\s*box|kaedra|tekfor|nova|slimbox/i.test(x.n)) return false;
-      const mod = +a.mod || ((x.n.match(/(\d{1,3})\s*(?:мод|м\b)/i) || [])[1] | 0);
+      if (!/щрн|щрв|кмпн|щурн|бокс|щит|мини-?прагма|mini\s*pragma|city9\s*box|kaedra|tekfor|nova|slimbox/i.test(x.n)) return false;
+      const m2 = x.n.match(/(?:щр[нв]|кмп[нв]|щур[нв])[-\s]*(?:[пp][-\s]*)?(?:\d\/)?(\d{1,3})(?!\d)/i);
+      const mod = +a.mod || ((x.n.match(/(\d{1,3})\s*(?:мод|м\b)/i) || [])[1] | 0) || (m2 ? +m2[1] : 0);
       return mod >= m.total && mod <= Math.max(m.total + 24, m.total * 1.8);
     }, BRD_ENC_BAD_RE);
     if (box) bom.push({b:box.b, s:box.s, n:box.n, q:1, p:box.p, idx:indexOfItem.get(box), role:`Корпус щита (≥${m.total} мод.)`});
     if (!bom.length) continue;
     const tot = kitTotals(bom);
-    const kit = {id:`brd_${br}`, brand:br, title:`${BR[br]}`, sub:`Модульный щит · ~${m.total} мод. 18 мм (${m.rows} DIN-р.)`, bom, notes, ...tot};
+    const kit = {id:`brd_${br}`, brand:br, title:`${BR[br]}`, sub:`Модульный щит · ~${m.total} мод. 18 мм (${m.rows} DIN-р.)`, bom, notes, missingCore, ...tot};
     LAST_KITS.set(kit.id, kit);
     kits.push(kit);
   }
-  kits.sort((a, b) => (b.bom.length - a.bom.length) || ((a.sum === 0) - (b.sum === 0)) || (a.sum - b.sum));
+  kits.sort((a, b) => (a.missingCore - b.missingCore) || ((a.unpriced > 0) - (b.unpriced > 0)) || ((a.sum === 0) - (b.sum === 0)) || (a.sum - b.sum));
   if (!kits.length) return `<section class="panel"><div class="empty">Не удалось собрать комплект для указанных параметров.</div></section>`;
 
   const bestId = kits[0].id;
-  return `<div class="kit-grid">${kits.map(k => `<article class="kit-card${k.id === bestId ? ' best' : ''}">
+  return `<div class="kit-grid">${kits.map(k => `<article class="kit-card${k.id === bestId ? ' best' : ''}" style="--br-c:var(--${k.brand})">
     <div class="kit-top">
       <div class="kit-title">
         <div><span class="br ${k.brand}">${BR[k.brand]}</span>${k.id === bestId ? ' <span class="tag ok">Оптимальный</span>' : ''}</div>
         <b>ЩР на оборудовании ${BR[k.brand]}</b>
         <span class="kit-sub">${esc(k.sub)}</span>
       </div>
-      <div class="kit-price">${k.sum ? `<b>${rub(k.sum)}</b><span>${k.noPrice ? `без учёта ${k.noPrice} поз.` : 'с НДС (ориент.)'}</span>` : '<b class="muted" style="font-size:13px">по запросу</b>'}</div>
+      <div class="kit-price">${k.sum ? `<b>${rub(k.sum)}</b><span>${k.unpriced ? `без учёта ${k.unpriced} поз.` : 'с НДС (ориент.)'}</span>` : '<b class="muted" style="font-size:13px">по запросу</b>'}</div>
     </div>
     ${kitBomTableHtml(k.bom)}
     ${k.notes.length ? `<div class="kit-notes">${k.notes.map(esc).join(' · ')}</div>` : ''}
@@ -3680,7 +3743,7 @@ function cabinetResultsHtml(c, rec) {
 
   const cards = res.slice(0, 30).map(({x, i}) => {
     const a = x.a || {};
-    return `<article class="kit-card" style="gap:6px">
+    return `<article class="kit-card" style="gap:6px;--br-c:var(--${x.b})">
       <div class="kit-top">
         <div class="kit-title">
           <div><span class="br ${x.b}">${BR[x.b]}</span> <button type="button" class="sku" data-copy="${esc(x.s)}">${esc(x.s)}</button></div>
@@ -4068,33 +4131,116 @@ function setDrawer(on) {
   renderSpec();
 }
 
-/* ---------- диалог «О данных» ---------- */
+/* ---------- версионность и обновление с GitHub ---------- */
+const GH_STORE = 'konfig-gh-repo';
+let aboutTab = 'ver';
+let ghRemoteInfo = null;
 let lastAboutTrigger = null;
-function openAbout() {
+
+function verInfo() {
+  return (D && D.ver) || {version:'2.6.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+}
+function compareSemver(a, b) {
+  const pa = String(a || '0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+  const pb = String(b || '0').replace(/^v/i, '').split('.').map(x => parseInt(x, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+  }
+  return 0;
+}
+function parseGhRepo(raw, branchOverride) {
+  let s = String(raw || '').trim();
+  if (!s) return null;
+  let branch = String(branchOverride || '').trim();
+  const mFull = s.match(/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:\/(?:tree|blob)\/([A-Za-z0-9_./-]+))?/i);
+  if (mFull) {
+    const owner = mFull[1];
+    const repo = mFull[2].replace(/\.git$/i, '');
+    if (!branch && mFull[3]) branch = mFull[3].split('/')[0];
+    return {owner, repo, branch: branch || 'main'};
+  }
+  const mShort = s.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+  if (mShort) return {owner: mShort[1], repo: mShort[2].replace(/\.git$/i, ''), branch: branch || 'main'};
+  return null;
+}
+function renderAboutContent() {
+  const dlg = $('#about');
+  const v = verInfo();
+  const savedGh = (() => { try { return localStorage.getItem(GH_STORE) || ''; } catch (e) { return ''; } })();
+  const ghVal = savedGh || `https://github.com/${v.repo || 'Alchimon-Code/configurator'}`;
+  const tabsHtml = `<div class="about-tabs" role="tablist" aria-label="Разделы информации">
+    <button type="button" class="chip${aboutTab === 'ver' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'ver'}" data-abouttab="ver">Версия и обновления</button>
+    <button type="button" class="chip${aboutTab === 'data' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'data'}" data-abouttab="data">Каталог и бренды</button>
+    <button type="button" class="chip${aboutTab === 'help' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'help'}" data-abouttab="help">Справка</button>
+  </div>`;
+
+  let body = '';
+  if (aboutTab === 'ver') {
+    const clHtml = (v.changelog || []).map((c, idx) => `<div class="cl-item${idx === 0 ? ' cur' : ''}">
+      <div class="cl-head"><b>v${esc(c.v)}</b><span>${esc(c.t || '')}</span><i>${esc(c.d || '')}</i></div>
+      <ul>${(c.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>`).join('') || '<div class="muted small">История версий пока пуста.</div>';
+    body = `
+    <div class="ver-stats">
+      <div class="ver-stat"><b>v${esc(v.version)}</b><span>${esc(v.commit || 'local')} · ${esc(v.date || '')}</span></div>
+      <div class="ver-stat"><b>${nf.format(ITEMS.length)}</b><span>позиций</span></div>
+      <div class="ver-stat"><b>${BRAND_ORDER.length}</b><span>брендов</span></div>
+      <div class="ver-stat"><b>5</b><span>конфигураторов</span></div>
+    </div>
+    <div class="upd-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b style="font-size:13px">Обновление с GitHub</b>
+        <span class="muted small">Проверяет <code>configurator/version.json</code></span>
+      </div>
+      <div class="upd-row">
+        <input id="ghRepoIn" type="text" value="${esc(ghVal)}" placeholder="https://github.com/owner/repo" aria-label="Ссылка на репозиторий GitHub">
+        <input id="ghBranchIn" class="br-in" type="text" value="${esc(v.branch || 'main')}" placeholder="main" aria-label="Ветка GitHub">
+      </div>
+      <div class="upd-row">
+        <button type="button" class="btn sm primary" data-ghcheck>Проверить обновления</button>
+        <button type="button" class="btn sm" id="ghDlBtn" data-ghdownload>Скачать актуальную версию</button>
+        <button type="button" class="btn sm" data-proj-export title="Сохранить спецификацию и проекты в JSON перед обновлением">Бэкап спец. (.json)</button>
+      </div>
+      <div id="ghProgWrap" class="upd-prog" hidden><div id="ghProgBar"></div></div>
+      <div id="ghStatus" class="upd-status">Укажите ссылку на репозиторий GitHub (например, <code>https://github.com/Alchimon-Code/configurator</code>) и нажмите «Проверить обновления». Спецификация и проекты хранятся в браузере и сохранятся при замене файла.</div>
+    </div>
+    <h3 style="margin-top:10px">История версий</h3>
+    <div class="cl-list">${clHtml}</div>`;
+  } else if (aboutTab === 'data') {
+    const rows = BRAND_ORDER.map(b => {
+      const total = ITEMS.filter(x => x.b === b).length;
+      const priced = ITEMS.filter(x => x.b === b && x.p != null).length;
+      const prof = ITEMS.filter(x => x.b === b && x.k).length;
+      return `<tr><td><span class="br ${b}">${BR[b]}</span></td><td class="num">${nf.format(total)}</td><td class="num">${nf.format(priced)}</td><td class="num">${prof ? nf.format(prof) : '—'}</td></tr>`;
+    }).join('');
+    body = `<p class="muted small" style="margin-top:0">Самодостаточный офлайн-файл (${esc(D.date)}). Позиций: <b>${nf.format(ITEMS.length)}</b>, аксессуаров: <b>${nf.format(ACCKEYS.length)}</b>, профилей совместимости: <b>${nf.format(Object.keys(PROF).length)}</b>.</p>
+    <table class="about-tbl"><thead><tr><th>Бренд</th><th style="text-align:right">Позиций</th><th style="text-align:right">С ценой</th><th style="text-align:right">С подбором аксесс.</th></tr></thead><tbody>${rows}</tbody></table>
+    <p><button type="button" class="btn sm" data-issues>Показать позиции с замечаниями (${nf.format(ITEMS.filter(hasIssue).length)})</button></p>`;
+  } else {
+    body = `<h3>Пометки в каталоге</h3>
+    <ul>
+      <li>${tag('err', '⚠ проверить')} — расхождение или опечатка в источнике, уточните у производителя.</li>
+      <li>${tag('warn', 'расчётный код')} — код восстановлен по ряду из-за опечатки в каталоге.</li>
+      <li>${tag('info', 'замена')} — предложенная замена для снятой позиции.</li>
+    </ul>
+    <h3>Управление и горячие клавиши</h3>
+    <ul>
+      <li><kbd class="mono">/</kbd> — фокус в поиск, <kbd class="mono">Esc</kbd> — закрыть окно или сбросить поиск, <kbd class="mono">Ctrl+Z</kbd> — отменить удаление в спецификации.</li>
+      <li><kbd class="mono">↑</kbd>/<kbd class="mono">↓</kbd> (+ <kbd class="mono">Shift</kbd>) в числовых полях конфигураторов меняют значение без прыжка курсора; <kbd class="mono">Enter</kbd> фиксирует ввод.</li>
+      <li>Клик по названию строки в спецификации открывает аппарат с его аксессуарами для редактирования комплекта.</li>
+      <li>Иконка <b>↗</b> рядом с позицией в комплекте открывает карточку на официальном сайте производителя.</li>
+    </ul>`;
+  }
+
+  dlg.innerHTML = `<button type="button" class="icon-x" data-closeabout style="float:right" aria-label="Закрыть">×</button>
+  <h2 id="aboutTitle">Конфигуратор электрооборудования <span class="muted mono" style="font-size:13px;font-weight:600">v${esc(v.version)}</span></h2>
+  ${tabsHtml}${body}`;
+}
+function openAbout(tab) {
+  if (tab && ['ver','data','help'].includes(tab)) aboutTab = tab;
   const dlg = $('#about');
   lastAboutTrigger = document.activeElement;
-  const rows = BRAND_ORDER.map(b => {
-    const total = ITEMS.filter(x => x.b === b).length;
-    const priced = ITEMS.filter(x => x.b === b && x.p != null).length;
-    const prof = ITEMS.filter(x => x.b === b && x.k).length;
-    return `<tr><td><span class="br ${b}">${BR[b]}</span></td><td class="num">${nf.format(total)}</td><td class="num">${nf.format(priced)}</td><td class="num">${prof ? nf.format(prof) : '—'}</td></tr>`;
-  }).join('');
-  dlg.innerHTML = `<button type="button" class="icon-x" data-closeabout style="float:right" aria-label="Закрыть">×</button>
-  <h2 id="aboutTitle">О данных конфигуратора (${esc(D.date)})</h2>
-  <p class="muted small" style="margin-top:0">Самодостаточный офлайн-файл. Всего позиций: <b>${nf.format(ITEMS.length)}</b>, аксессуаров: <b>${nf.format(ACCKEYS.length)}</b>, профилей совместимости: <b>${nf.format(Object.keys(PROF).length)}</b>.</p>
-  <table class="about-tbl"><thead><tr><th>Бренд</th><th style="text-align:right">Позиций</th><th style="text-align:right">С ценой</th><th style="text-align:right">С подбором аксесс.</th></tr></thead><tbody>${rows}</tbody></table>
-  <h3>Пометки в каталоге</h3>
-  <ul>
-    <li>${tag('err', '⚠ проверить')} — расхождение или опечатка в источнике, уточните у производителя.</li>
-    <li>${tag('warn', 'расчётный код')} — код восстановлен по ряду из-за опечатки в каталоге.</li>
-    <li>${tag('info', 'замена')} — предложенная замена для снятой позиции.</li>
-  </ul>
-  <p><button type="button" class="btn sm" data-issues>Показать позиции с замечаниями (${nf.format(ITEMS.filter(hasIssue).length)})</button></p>
-  <h3>Управление</h3>
-  <ul>
-    <li><kbd class="mono">/</kbd> — фокус в поиск, <kbd class="mono">Esc</kbd> — закрыть окно или сбросить поиск, <kbd class="mono">Ctrl+Z</kbd> — отменить удаление в спецификации.</li>
-    <li>Клик по названию строки в спецификации открывает аппарат с его аксессуарами для редактирования комплекта.</li>
-  </ul>`;
+  renderAboutContent();
   if (dlg.showModal) dlg.showModal();
   else dlg.setAttribute('open', '');
 }
@@ -4103,6 +4249,107 @@ function closeAbout() {
   if (dlg.close) dlg.close();
   else dlg.removeAttribute('open');
   if (lastAboutTrigger && lastAboutTrigger.focus) lastAboutTrigger.focus();
+}
+function setGhStatus(msg, cls) {
+  const el = $('#ghStatus');
+  if (!el) return;
+  el.className = 'upd-status' + (cls ? ' ' + cls : '');
+  el.innerHTML = msg;
+}
+async function ghCheckUpdate() {
+  const rawIn = ($('#ghRepoIn') || {}).value || '';
+  const brIn = ($('#ghBranchIn') || {}).value || '';
+  const parsed = parseGhRepo(rawIn, brIn);
+  if (!parsed) { setGhStatus('Не удалось распознать ссылку GitHub. Укажите формат <code>https://github.com/owner/repo</code> или <code>owner/repo</code>.', 'err'); return; }
+  try { localStorage.setItem(GH_STORE, `https://github.com/${parsed.owner}/${parsed.repo}`); } catch (e) {}
+  setGhStatus(`Проверка <code>${esc(parsed.owner)}/${esc(parsed.repo)}@${esc(parsed.branch)}</code>…`, '');
+  const verUrl = `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.branch}/configurator/version.json?t=${Date.now()}`;
+  try {
+    const r = await fetch(verUrl, {cache: 'no-store'});
+    if (!r.ok) {
+      if (r.status === 404) {
+        const apiR = await fetch(`https://api.github.com/repos/${parsed.owner}/${parsed.repo}/commits/${parsed.branch}`, {cache: 'no-store'});
+        if (!apiR.ok) throw new Error(`HTTP ${r.status}`);
+        const c = await apiR.json();
+        const sha = (c.sha || '').slice(0, 7);
+        const dt = (c.commit && c.commit.committer && c.commit.committer.date || '').slice(0, 10);
+        setGhStatus(`Файл <code>version.json</code> в ветке не найден, но последний коммит: <b>${esc(sha)}</b> (${esc(dt)}). Можно скачать актуальный <code>konfigurator.html</code>.`, 'warn');
+        ghRemoteInfo = {downloadUrl: `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.branch}/configurator/konfigurator.html`, version: sha};
+        return;
+      }
+      throw new Error(`HTTP ${r.status}`);
+    }
+    const rem = await r.json();
+    const loc = verInfo();
+    const dlUrl = rem.download_url || `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.branch}/configurator/konfigurator.html`;
+    ghRemoteInfo = {downloadUrl: dlUrl, version: rem.version, size_mb: rem.size_mb};
+    const cmp = compareSemver(rem.version, loc.version);
+    const sameCommit = rem.commit && loc.commit && rem.commit !== 'local' && loc.commit !== 'local' && rem.commit === loc.commit;
+    if (cmp > 0 || (cmp === 0 && !sameCommit && rem.commit && rem.commit !== 'local' && loc.commit !== 'local' && rem.items !== ITEMS.length)) {
+      const notes = (rem.changelog && rem.changelog[0] && rem.changelog[0].items || []).slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('');
+      const pill = $('#verPill');
+      if (pill) { pill.classList.add('upd'); pill.textContent = `v${loc.version} → v${rem.version}`; }
+      setGhStatus(`Доступна новая версия <b>v${esc(rem.version)}</b> (${esc(rem.date || '')}, ${nf.format(rem.items || 0)} поз., ${rem.size_mb || '?'} МБ, коммит <code>${esc(rem.commit || '')}</code>). Нажмите «Скачать актуальную версию».${notes ? `<ul style="margin:6px 0 0;padding-left:18px;font-weight:400">${notes}</ul>` : ''}`, 'warn');
+    } else {
+      setGhStatus(`Установлена актуальная версия <b>v${esc(loc.version)}</b> (GitHub: <b>v${esc(rem.version)}</b>, ${esc(rem.date || '')}, ${nf.format(rem.items || 0)} поз., коммит <code>${esc(rem.commit || '')}</code>).`, 'ok');
+    }
+  } catch (e) {
+    setGhStatus(`Ошибка проверки обновлений: ${esc(e.message || String(e))}. Проверьте интернет и доступность репозитория.`, 'err');
+  }
+}
+async function ghDownloadUpdate() {
+  const rawIn = ($('#ghRepoIn') || {}).value || '';
+  const brIn = ($('#ghBranchIn') || {}).value || '';
+  const parsed = parseGhRepo(rawIn, brIn);
+  if (!parsed) { setGhStatus('Укажите корректную ссылку на репозиторий GitHub.', 'err'); return; }
+  const dlUrl = (ghRemoteInfo && ghRemoteInfo.downloadUrl) || `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.branch}/configurator/konfigurator.html`;
+  const progW = $('#ghProgWrap'), progB = $('#ghProgBar');
+  if (progW) progW.hidden = false;
+  if (progB) progB.style.width = '5%';
+  setGhStatus(`Загрузка <code>konfigurator.html</code> с GitHub…`, '');
+  try {
+    const resp = await fetch(dlUrl, {cache: 'no-store'});
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const total = parseInt(resp.headers.get('Content-Length') || '0', 10) || 0;
+    const reader = resp.body && resp.body.getReader ? resp.body.getReader() : null;
+    let blob;
+    if (reader) {
+      const chunks = []; let got = 0;
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        chunks.push(value); got += value.byteLength;
+        if (progB) progB.style.width = (total ? Math.min(98, Math.round(got * 100 / total)) : 50) + '%';
+        setGhStatus(`Загружено ${(got / 1e6).toFixed(2)} МБ${total ? ' из ' + (total / 1e6).toFixed(2) + ' МБ' : ''}…`, '');
+      }
+      blob = new Blob(chunks, {type: 'text/html;charset=utf-8'});
+    } else {
+      blob = await resp.blob();
+    }
+    if (progB) progB.style.width = '100%';
+    let savedMsg = 'Файл скачан — замените им старый <code>konfigurator.html</code> и обновите вкладку (F5).';
+    if (window.showSaveFilePicker) {
+      try {
+        const fh = await window.showSaveFilePicker({
+          suggestedName: 'konfigurator.html',
+          types: [{description: 'HTML документ', accept: {'text/html': ['.html']}}],
+        });
+        const ws = await fh.createWritable();
+        await ws.write(blob);
+        await ws.close();
+        savedMsg = 'Актуальная версия сохранена напрямую в выбранный файл! Обновите страницу (F5), чтобы загрузить обновление.';
+      } catch (err) {
+        if (err && err.name === 'AbortError') { setGhStatus('Сохранение отменено пользователем.', ''); return; }
+        downloadBlob(blob, 'konfigurator.html');
+      }
+    } else {
+      downloadBlob(blob, 'konfigurator.html');
+    }
+    setGhStatus(`${savedMsg} (${(blob.size / 1e6).toFixed(2)} МБ).`, 'ok');
+    toast('Актуальная версия konfigurator.html загружена');
+  } catch (e) {
+    setGhStatus(`Не удалось скачать автоматически (${esc(e.message || e)}). <a href="${esc(dlUrl)}" target="_blank" rel="noopener noreferrer">Открыть файл на GitHub ↗</a>`, 'err');
+  }
 }
 
 /* ---------- навигация и события ---------- */
@@ -4376,7 +4623,10 @@ document.addEventListener('click', ev => {
     toast(`Спецификация очищена (${cnt} поз.)`, {undo: () => { spec = prev; save(); renderSpec(); }});
     return;
   }
-  if ('about' in ds) { openAbout(); return; }
+  if ('about' in ds) { openAbout(ds.about || 'data'); return; }
+  if ('abouttab' in ds) { aboutTab = ds.abouttab; renderAboutContent(); return; }
+  if ('ghcheck' in ds) { ghCheckUpdate(); return; }
+  if ('ghdownload' in ds) { ghDownloadUpdate(); return; }
   if ('closeabout' in ds) { closeAbout(); return; }
 });
 
@@ -4662,6 +4912,8 @@ async function boot() {
   for (const c of spec) if (!c.acc_only) { const x = findItem(c.b, c.s, c.n); if (x) { c.s = x.s; c.n = x.n; } }
 
   state.family = famOf(state.cat);
+  const vp = $('#verPill');
+  if (vp && D.ver && D.ver.version) vp.textContent = `v${D.ver.version}`;
   readHash();
   render();
   renderSpec();

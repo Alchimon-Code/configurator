@@ -5,7 +5,84 @@ import collections
 import gzip
 import json
 import re
+import subprocess
 import sys
+
+APP_VERSION = '2.6.0'
+APP_DATE = '25.12.2026'
+GH_REPO = 'Alchimon-Code/configurator'
+GH_BRANCH = 'main'
+CHANGELOG = [
+    {
+        'v': '2.6.0', 'd': '25.12.2026', 't': 'Полный аудит, версионность и обновление с GitHub',
+        'items': [
+            '100% покрытие официальными ссылками по всем 19 брендам (в т.ч. ОВЕН → owen.ru/search и Провенто → provento-electro.ru/search).',
+            'Вычищены аксессуары (контакты, приводы, расцепители, крышки, клеммы) из основных разделов mccb/mcb/acb/vn → swacc.',
+            'Исправлены дубли артикулов АКЭЛ (208606, 208504), парсинг кириллического «Р» и модулей ЩР у IEK, leak/poles/DVA у EKF, кривых B/C/D и токов у Chint.',
+            'Исправлена логика подбора в «Щит ЩР» (УЗИП 1P×3/2P, без RC-цепочек и сменных картриджей, без Legrand в комплектах IEK, бытовые ВА-101/103 у Dekraft, k.unpriced) и «Привод» (k_din/sd_break/i_auto, без кривой B и Legrand).',
+            'Добавлена встроенная версионность (История версий) и автопроверка/обновление напрямую по ссылке GitHub с прогрессом загрузки.',
+            'Обновлён дизайн: верхний цветовой акцент брендов в карточках комплектов, ссылки ↗ прямо из BOM, компактные вкладки мастеров.',
+        ],
+    },
+    {
+        'v': '2.5.0', 'd': '25.12.2026', 't': 'Полный каталог IEK, 100% ссылки EKF, щит ЩР и скидка в Спец.',
+        'items': [
+            'Полный официальный прайс IEK: 63 329 позиций (54 307 с РРЦ с НДС, ссылки iek.ru и qr.iek.group).',
+            '100% ссылки EKF на ekfgroup.com (sitemap + specs + официальный поиск).',
+            '5-й конфигуратор «Щит распределения (ЩР / ВРУ)» по 6 брендам с корпусами и переходом в подбор шкафа.',
+            'Скидка/наценка % (сохраняется в localStorage, влияет на итоги и Excel/CSV), ∑ шт. и кнопка «Подобрать шкаф по Спец.».',
+        ],
+    },
+    {
+        'v': '2.4.0', 'd': '25.12.2026', 't': 'Глубокая сверка с официальными сайтами',
+        'items': [
+            'Пересобраны Regul (127 поз., reglab.ru), АБАК (59 поз., incomsystem.ru) и Segnetics (39 поз., segnetics.com/ru/).',
+            'Все ссылки Shenler переведены на bonpet.tech; строгие профили фиксаторов/перемычек по числу контактов.',
+            'Уточнены подборы ONI (без PLR-S / ~230 В при ЦПУ =24 В) и АБАК K3 ПАЗ (K3.AI.10.08.00 строго для ТС).',
+        ],
+    },
+    {
+        'v': '2.3.0', 'd': '25.12.2026', 't': 'Исправление ввода чисел в конфигураторах',
+        'items': [
+            'Частичное обновление результатов (#wizResults) без пересоздания полей ввода — курсор не прыгает при вводе.',
+            'Поддержка ArrowUp/Down (+Shift), Enter и безопасное сохранение пустого поля при наборе.',
+        ],
+    },
+    {
+        'v': '2.2.0', 'd': '25.12.2026', 't': 'Привод, шкафы НКУ и новые бренды',
+        'items': [
+            'Добавлены ONI (2 277), VEDA MC (812), Wiren Board (126), Segnetics (39).',
+            'Конфигураторы «Привод и пуск двигателя» и «Подбор шкафа НКУ / ЩА», 7 платформ в «Сигналах ПЛК».',
+        ],
+    },
+    {
+        'v': '2.1.0', 'd': '25.12.2026', 't': 'Полный каталог ОВЕН + MEYERTEC и сигналы ПЛК',
+        'items': [
+            'Добавлено 82 017 позиций ОВЕН и MEYERTEC с ценами с НДС и профилями совместимости Мх210/Мх110/ПРМ.',
+            'Добавлены конфигураторы «Сигналы ПЛК» и «Подбор ПЛК ОВЕН».',
+        ],
+    },
+    {
+        'v': '2.0.0', 'd': '25.12.2026', 't': 'Оптимизация, gzip-архив и тёмная тема',
+        'items': [
+            'Сжатие встроенных данных через DecompressionStream(gzip) и ленивая распаковка характеристик КЭАЗ/EKF.',
+            'Новый дизайн на CSS-токенах с тёмной темой, экспорт в настоящий числовой .xlsx с формулой SUM, Undo (Ctrl+Z).',
+        ],
+    },
+]
+
+
+def _git_short_rev():
+    try:
+        out = subprocess.check_output(
+            ['git', 'rev-parse', '--short', 'HEAD'],
+            cwd=os.path.dirname(os.path.abspath(__file__)),
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or 'local'
+    except Exception:
+        return 'local'
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import data_akel as AK          # noqa: E402
@@ -693,6 +770,25 @@ def main():
     import route
     CATS.extend(route.CATS_EXTRA)
     print('перенесено позиций по типам изделий:', route.route(ITEMS))
+    # Дедупликация точных пар (b, s) — оставляем наиболее полную запись (с ценой/профилем/URL)
+    _by_bs = {}
+    _dedup = []
+    _n_dedup = 0
+    for _it in ITEMS:
+        _k = (_it['b'], _it['s'])
+        if _k not in _by_bs:
+            _by_bs[_k] = len(_dedup)
+            _dedup.append(_it)
+        else:
+            _idx = _by_bs[_k]
+            _old = _dedup[_idx]
+            _sc = lambda x: (2 if x.get('k') else 0) + (1 if x.get('p') is not None else 0) + (1 if x.get('u') else 0) + len(x.get('a') or {}) * 0.01
+            if _sc(_it) > _sc(_old):
+                _dedup[_idx] = _it
+            _n_dedup += 1
+    if _n_dedup:
+        ITEMS[:] = _dedup
+        print(f'дедуплицировано записей (b, s): {_n_dedup}')
     check()
     # нормализация габаритов (100 → 100AF для силовых автоматов, чтобы не было дублирующихся чипов)
     for i in ITEMS:
@@ -726,7 +822,7 @@ def main():
     kw_k_re = re.compile(r'-(\d+)[KК](\d)(?:[-/\s]|$)')
     kw_k75_re = re.compile(r'(?:^|[\s\-_])[KК](\d{2})(?:[-/\s]|$)')
     kw_vfd_re = re.compile(r'VFD\d+-(\d+(?:[.,]\d+)?)[KК]\b', re.I)
-    drive_cats = {'o_drive', 'v_vfd', 'v_mcd', 'm_drive', 'm_motor', 'l_motor', 'psu', 'k_ctrl', 'k_auto', 'sd_ctrl', 'n_other', 'e_other'}
+    drive_cats = {'o_drive', 'v_vfd', 'v_mcd', 'm_drive', 'm_motor', 'l_motor', 'i_auto', 'psu', 'k_ctrl', 'k_auto', 'sd_ctrl', 'n_other', 'e_other'}
     drive_name_re = re.compile(r'преобразователь частоты|\bпчв\b|\bпч\b|плавного пуска|\bупп\b|электродвигатель|эл\.двиг', re.I)
     trel_name_re = re.compile(r'теплов|перегруз|ртл|рти|рт-|nr2|lr[d|e]|рэт', re.I)
     rng_re = re.compile(r'(\d+(?:[.,]\d+)?)\s*[-–…]\s*(\d+(?:[.,]\d+)?)\s*[АA]\b')
@@ -884,8 +980,17 @@ def main():
             for rec in v:
                 assert ('w', rec['s']) in bs_set, f'WB wizard SKU missing: {k} {rec}'
 
-    core = dict(cats=CATS, items=packed_items, acc=packed_acc, prof=PROF, date='25.12.2026', urls=urls, fmsgs=fmsgs,
-                plc=plc_data, oni_plc=oni_plc, wb_plc=wb_plc)
+    git_rev = _git_short_rev()
+    ver_meta = dict(
+        version=APP_VERSION,
+        date=APP_DATE,
+        commit=git_rev,
+        repo=GH_REPO,
+        branch=GH_BRANCH,
+        changelog=CHANGELOG,
+    )
+    core = dict(cats=CATS, items=packed_items, acc=packed_acc, prof=PROF, date=APP_DATE, urls=urls, fmsgs=fmsgs,
+                plc=plc_data, oni_plc=oni_plc, wb_plc=wb_plc, ver=ver_meta)
     specs = dict(k=KF.specs(), e=EM.specs())
     core_raw = json.dumps(core, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     specs_raw = json.dumps(specs, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
@@ -896,7 +1001,27 @@ def main():
     assert html.count('/*__DATA_GZ__*/') == 1, 'template.html must contain /*__DATA_GZ__*/'
     assert html.count('/*__SPECS_GZ__*/') == 1, 'template.html must contain /*__SPECS_GZ__*/'
     html = html.replace('/*__DATA_GZ__*/', core_b64).replace('/*__SPECS_GZ__*/', specs_b64)
-    open(OUT, 'w', encoding='utf-8').write(html)
+    html_bytes = html.encode('utf-8')
+    open(OUT, 'wb').write(html_bytes)
+
+    # Файл метаданных версии для онлайн-проверки обновлений с GitHub
+    ver_path = os.path.join(os.path.dirname(OUT), 'version.json')
+    ver_json = dict(
+        version=APP_VERSION,
+        date=APP_DATE,
+        commit=git_rev,
+        items=len(ITEMS),
+        acc=len(ACC),
+        prof=len(PROF),
+        brands=19,
+        size_mb=round(len(html_bytes) / 1e6, 2),
+        repo=GH_REPO,
+        branch=GH_BRANCH,
+        download_url=f'https://raw.githubusercontent.com/{GH_REPO}/{GH_BRANCH}/configurator/konfigurator.html',
+        changelog=CHANGELOG[:4],
+    )
+    open(ver_path, 'w', encoding='utf-8').write(json.dumps(ver_json, ensure_ascii=False, indent=2) + '\n')
+    print(f'записан {ver_path} (v{APP_VERSION}, rev={git_rev})')
     c = collections.Counter((i['b'], i['c']) for i in ITEMS)
     print('по брендам и категориям (всего пар):', len(c))
     print(f'позиций {len(ITEMS)}, аксессуаров {len(ACC)}, профилей {len(PROF)}')
