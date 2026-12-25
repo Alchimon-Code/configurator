@@ -1,380 +1,1624 @@
 {
   "date": "25.12.2026",
-  "source": "https://prosoftsystems.ru",
+  "source": "https://reglab.ru",
   "modules": [
     {
-      "s": "R500 CU 00 021",
+      "s": "R050 AI 02 041",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R050 AI 02 041 (2 AI, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_02_041/",
+      "a": {
+        "series": "Regul R050",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 2,
+        "ai": 2
+      }
+    },
+    {
+      "s": "R050 AI 02 091",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R050 AI 02 091 (2 AI + HART, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_02_091/",
+      "a": {
+        "series": "Regul R050",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 2,
+        "ai": 2
+      }
+    },
+    {
+      "s": "R050 AI 04 061",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R050 AI 04 061 (4 AI, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_04_061/",
+      "a": {
+        "series": "Regul R050",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 4,
+        "ai": 4
+      }
+    },
+    {
+      "s": "R050 AI 04 081",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R050 AI 04 081 (4 AI + HART, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_04_081/",
+      "a": {
+        "series": "Regul R050",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 4,
+        "ai": 4
+      }
+    },
+    {
+      "s": "R050 AI 04 131",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R050 AI 04 131 (4 AI (ТС/ТП), 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_04_131/",
+      "a": {
+        "series": "Regul R050",
+        "group": "AI (ТС/ТП)",
+        "io_type": "AI (ТС/ТП)",
+        "ch": 4,
+        "ai": 4
+      }
+    },
+    {
+      "s": "R050 AI 08 011",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R050 AI 08 011 (8 AI, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_08_011/",
+      "a": {
+        "series": "Regul R050",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R050 AO 02 031",
+      "c": "r_io",
+      "n": "Модуль аналогового вывода Regul R050 AO 02 031 (2 AO, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r050_ao_02_031/",
+      "a": {
+        "series": "Regul R050",
+        "group": "AO",
+        "io_type": "AO",
+        "ch": 2,
+        "ao": 2
+      }
+    },
+    {
+      "s": "R050 CP 01 011",
+      "c": "r_io",
+      "n": "Коммуникационный модуль Regul R050 CP 01 011 (12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_kommunikatsionnogo_protsessora/r050_cp_01_011/",
+      "a": {
+        "series": "Regul R050",
+        "group": "Связь"
+      }
+    },
+    {
+      "s": "R050 CU 00 031",
       "c": "r_plc",
-      "n": "Модуль центрального процессора Regul R500 CU 00 021 (Ethernet, RS-485, Astra.IDE)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "ЦПУ", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet / RS-485"}
+      "n": "Модуль центрального процессора Regul R050 CU 00 031 (109х111х96 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r050_cu_00_031/",
+      "a": {
+        "series": "Regul R050",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
     },
     {
-      "s": "R500 CU 00 051",
+      "s": "R050 CU 00 041",
       "c": "r_plc",
-      "n": "Модуль центрального процессора Regul R500 CU 00 051 (базовый, 2×Ethernet, Astra.IDE)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "ЦПУ", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet"}
+      "n": "Модуль центрального процессора Regul R050 CU 00 041 (109х111х96 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r050_cu_00_041/",
+      "a": {
+        "series": "Regul R050",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
     },
     {
-      "s": "R500 CU 00 052",
+      "s": "R050 CU 00 051",
       "c": "r_plc",
-      "n": "Модуль центрального процессора Regul R500 CU 00 052 (расширенный, Ethernet, USB, RS-485)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "ЦПУ", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet / RS-485"}
+      "n": "Модуль центрального процессора Regul R050 CU 00 051 (109х111х96 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r050_cu_00_051/",
+      "a": {
+        "series": "Regul R050",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
     },
     {
-      "s": "R500 CU 00 061",
+      "s": "R050 DA 01 011",
+      "c": "r_io",
+      "n": "Модуль счёта импульсов Regul R050 DA 01 011 (1 FDI / счёт, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_scheta_impulsov/r050_da_01_011/",
+      "a": {
+        "series": "Regul R050",
+        "group": "FDI / счётчики",
+        "io_type": "FDI",
+        "ch": 1,
+        "di": 1
+      }
+    },
+    {
+      "s": "R050 DA 02 051",
+      "c": "r_io",
+      "n": "Модуль счёта импульсов Regul R050 DA 02 051 (2 FDI / счёт, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_scheta_impulsov/r050_da_02_051/",
+      "a": {
+        "series": "Regul R050",
+        "group": "FDI / счётчики",
+        "io_type": "FDI",
+        "ch": 2,
+        "di": 2
+      }
+    },
+    {
+      "s": "R050 DI 08 031",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R050 DI 08 031 (8 DI, NAMUR, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r050_di_08_031/",
+      "a": {
+        "series": "Regul R050",
+        "group": "DI (NAMUR)",
+        "io_type": "DI",
+        "ch": 8,
+        "di": 8
+      }
+    },
+    {
+      "s": "R050 DI 16 011",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R050 DI 16 011 (16 DI, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r050_di_16_011/",
+      "a": {
+        "series": "Regul R050",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 16,
+        "di": 16
+      }
+    },
+    {
+      "s": "R050 DI 16 012",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R050 DI 16 012 (16 DI, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r050_di_16_012/",
+      "a": {
+        "series": "Regul R050",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 16,
+        "di": 16
+      }
+    },
+    {
+      "s": "R050 DO 08 021",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R050 DO 08 021 (8 DO, реле, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r050_do_08_021/",
+      "a": {
+        "series": "Regul R050",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 8,
+        "do": 8,
+        "out_t": "Реле"
+      }
+    },
+    {
+      "s": "R050 DO 16 011",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R050 DO 16 011 (16 DO, транзистор, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r050_do_16_011/",
+      "a": {
+        "series": "Regul R050",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 16,
+        "do": 16,
+        "out_t": "Транзистор"
+      }
+    },
+    {
+      "s": "R050 DO 16 012",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R050 DO 16 012 (16 DO, транзистор, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r050_do_16_012/",
+      "a": {
+        "series": "Regul R050",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 16,
+        "do": 16,
+        "out_t": "Транзистор"
+      }
+    },
+    {
+      "s": "R050 PP 00 011",
       "c": "r_plc",
-      "n": "Модуль центрального процессора Regul R500 CU 00 061 (с поддержкой резервирования ЦПУ)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "ЦПУ (резерв)", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet / RS-485"}
+      "n": "Модуль источника питания Regul R050 PP 00 011 (=24 В DC, 12х111х79 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_istochnika_pitaniya/r050_pp_00_011/",
+      "a": {
+        "series": "Regul R050",
+        "group": "Модуль питания",
+        "pwr": "=24 В"
+      }
     },
     {
-      "s": "R500 CU 00 071",
+      "s": "R050 ST 00 011",
       "c": "r_plc",
-      "n": "Модуль центрального процессора Regul R500 CU 00 071 (высокопроизводительный, резервирование)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "ЦПУ (резерв)", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet / RS-485"}
+      "n": "Интерфейсный модуль расширения шины Regul R050 ST 00 011 (38х111х96 мм)",
+      "u": "https://reglab.ru/modulegroup/interfeysnye_moduli_rasshireniya_shiny/r050_st_00_011/",
+      "a": {
+        "series": "Regul R050",
+        "group": "Расширение шины"
+      }
     },
     {
-      "s": "R500 CU 00 082",
+      "s": "R050 ST 00 111",
       "c": "r_plc",
-      "n": "Модуль центрального процессора Regul R500 CU 00 082 (высокопроизводительный, 4×Ethernet)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "ЦПУ", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet"}
-    },
-    {
-      "s": "R500 PP 00 011",
-      "c": "r_plc",
-      "n": "Модуль питания Regul R500 PP 00 011 (=24 В DC, 75 Вт)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Модуль питания", "pwr": "=24 В"}
-    },
-    {
-      "s": "R500 PP 00 031",
-      "c": "r_plc",
-      "n": "Модуль питания Regul R500 PP 00 031 (~220 В AC/DC, 75 Вт)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Модуль питания", "pwr": "~230 В"}
-    },
-    {
-      "s": "R500 PP 00 051",
-      "c": "r_plc",
-      "n": "Модуль питания Regul R500 PP 00 051 (=24 В DC, диагностика и резервирование)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Модуль питания", "pwr": "=24 В"}
-    },
-    {
-      "s": "R500 DI 32 011",
-      "c": "r_io",
-      "n": "Модуль дискретного ввода Regul R500 DI 32 011 (32 DI, =24 В, тип 1)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DI", "io_type": "DI", "ch": 32, "di": 32, "pwr": "=24 В"}
-    },
-    {
-      "s": "R500 DI 32 012",
-      "c": "r_io",
-      "n": "Модуль дискретного ввода Regul R500 DI 32 012 (32 DI, =24 В, контроль линии)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DI", "io_type": "DI", "ch": 32, "di": 32, "pwr": "=24 В"}
-    },
-    {
-      "s": "R500 DI 32 013",
-      "c": "r_io",
-      "n": "Модуль дискретного ввода Regul R500 DI 32 013 (32 DI, =24 В DC, гальваническая развязка)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DI", "io_type": "DI", "ch": 32, "di": 32, "pwr": "=24 В"}
-    },
-    {
-      "s": "R500 DI 16 021",
-      "c": "r_io",
-      "n": "Модуль дискретного ввода Regul R500 DI 16 021 (16 DI, =24 В DC, поканальная диагностика)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DI", "io_type": "DI", "ch": 16, "di": 16, "pwr": "=24 В"}
-    },
-    {
-      "s": "R500 DI 16 032",
-      "c": "r_io",
-      "n": "Модуль дискретного ввода Regul R500 DI 16 032 (16 DI, NAMUR)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DI (NAMUR)", "io_type": "DI", "ch": 16, "di": 16}
-    },
-    {
-      "s": "R500 DO 32 011",
-      "c": "r_io",
-      "n": "Модуль дискретного вывода Regul R500 DO 32 011 (32 DO, транзистор 0,5 А)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DO", "io_type": "DO", "ch": 32, "do": 32, "out_t": "Транзистор"}
-    },
-    {
-      "s": "R500 DO 32 012",
-      "c": "r_io",
-      "n": "Модуль дискретного вывода Regul R500 DO 32 012 (32 DO, транзистор 0,5 А, диагностика)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DO", "io_type": "DO", "ch": 32, "do": 32, "out_t": "Транзистор"}
-    },
-    {
-      "s": "R500 DO 32 013",
-      "c": "r_io",
-      "n": "Модуль дискретного вывода Regul R500 DO 32 013 (32 DO, транзистор =24 В 0,5 А, гальв. развязка)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DO", "io_type": "DO", "ch": 32, "do": 32, "out_t": "Транзистор"}
-    },
-    {
-      "s": "R500 DO 16 021",
-      "c": "r_io",
-      "n": "Модуль дискретного вывода Regul R500 DO 16 021 (16 DO, реле / усиленные выходы 2 А)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DO", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Реле"}
-    },
-    {
-      "s": "R500 DS 32 012",
-      "c": "r_io",
-      "n": "Модуль дискретного ввода-вывода Regul R500 DS 32 012 (24 DI + 8 DO, =24 В)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "DI/DO", "io_type": "DI/DO", "ch": 32, "di": 24, "do": 8, "out_t": "Транзистор"}
-    },
-    {
-      "s": "R500 AI 16 012",
-      "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 16 012 (16 AI, 0/4–20 мА)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AI", "io_type": "AI", "ch": 16, "ai": 16}
-    },
-    {
-      "s": "R500 AI 16 081",
-      "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 16 081 (16 AI, 4–20 мА + HART)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AI (HART)", "io_type": "AI", "ch": 16, "ai": 16}
-    },
-    {
-      "s": "R500 AI 08 061",
-      "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 061 (8 AI, универсальный: ток / напряжение)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AI", "io_type": "AI", "ch": 8, "ai": 8}
-    },
-    {
-      "s": "R500 AI 08 022",
-      "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 022 (8 AI, 4–20 мА + HART, гальв. развязка)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AI (HART)", "io_type": "AI", "ch": 8, "ai": 8}
-    },
-    {
-      "s": "R500 AI 08 031",
-      "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 031 (8 AI, ТС / ТП: Pt100, Pt1000, ТХА, ТХК)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AI (ТС/ТП)", "io_type": "AI (ТС/ТП)", "ch": 8, "ai": 8}
-    },
-    {
-      "s": "R500 AI 08 131",
-      "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 131 (8 AI, ТС / ТП, поканальная гальв. развязка)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AI (ТС/ТП)", "io_type": "AI (ТС/ТП)", "ch": 8, "ai": 8}
-    },
-    {
-      "s": "R500 AO 08 011",
-      "c": "r_io",
-      "n": "Модуль аналогового вывода Regul R500 AO 08 011 (8 AO, 0/4–20 мА / 0–10 В)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AO", "io_type": "AO", "ch": 8, "ao": 8}
-    },
-    {
-      "s": "R500 AO 08 021",
-      "c": "r_io",
-      "n": "Модуль аналогового вывода Regul R500 AO 08 021 (8 AO, 4–20 мА + HART)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "AO (HART)", "io_type": "AO", "ch": 8, "ao": 8}
-    },
-    {
-      "s": "R500 DA 03 011",
-      "c": "r_io",
-      "n": "Модуль быстрого счёта и частоты Regul R500 DA 03 011 (3 FDI / частотных канала)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "FDI / счётчики", "io_type": "FDI", "ch": 3, "di": 3}
-    },
-    {
-      "s": "R500 CP 04 011",
-      "c": "r_io",
-      "n": "Коммуникационный модуль Regul R500 CP 04 011 (4× RS-485 / RS-232)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Связь", "bus": "RS-485"}
-    },
-    {
-      "s": "R500 CP 02 021",
-      "c": "r_io",
-      "n": "Коммуникационный модуль Regul R500 CP 02 021 (2× Ethernet)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Связь", "bus": "Ethernet"}
-    },
-    {
-      "s": "R500 CH 01 011",
-      "c": "r_plc",
-      "n": "Шасси однослотовое Regul R500 CH 01 011 (стандартное, на 1 модуль)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Шасси и шина"}
-    },
-    {
-      "s": "R500 CH 02 012",
-      "c": "r_plc",
-      "n": "Шасси однослотовое с шиной резервирования Regul R500 CH 02 012 (для БП/модулей)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Шасси и шина"}
-    },
-    {
-      "s": "R500 CH 02 033",
-      "c": "r_plc",
-      "n": "Шасси двухслотовое резервируемое Regul R500 CH 02 033 (для пары ЦПУ)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Шасси и шина"}
-    },
-    {
-      "s": "R500 ST 00 001",
-      "c": "r_plc",
-      "n": "Комплект терминаторов (заглушек) шины Regul R500 ST 00 001 (левый + правый)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Шасси и шина"}
-    },
-    {
-      "s": "R500 ST 01 013",
-      "c": "r_plc",
-      "n": "Модуль расширения шины (приёмник IN, RJ45) Regul R500 ST 01 013",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Шасси и шина"}
-    },
-    {
-      "s": "R500 ST 01 023",
-      "c": "r_plc",
-      "n": "Модуль расширения шины (передатчик OUT, RJ45) Regul R500 ST 01 023",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r500",
-      "a": {"series": "Regul R500", "group": "Шасси и шина"}
+      "n": "Интерфейсный модуль расширения шины Regul R050 ST 00 111 (38х111х96 мм)",
+      "u": "https://reglab.ru/modulegroup/interfeysnye_moduli_rasshireniya_shiny/r050_st_00_111/",
+      "a": {
+        "series": "Regul R050",
+        "group": "Расширение шины"
+      }
     },
     {
       "s": "R400 CU 00 071",
       "c": "r_plc",
-      "n": "Панельный контроллер Regul R400 CU 00 071 (экран 7\" IP66, Astra.IDE, расширение R500)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r400",
-      "a": {"series": "Regul R400", "group": "Панельный ПЛК", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet / RS-485", "scr": "7\"", "pwr": "=24 В"}
+      "n": "Панельный контроллер Regul R400 CU 00 071 (236х169х51,2 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r400_cu_00_071/",
+      "a": {
+        "series": "Regul R400",
+        "group": "Панельный ПЛК",
+        "scr": "7\"",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
     },
     {
-      "s": "R100 CU 00 011",
+      "s": "R500 AI 08 022",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 022 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_022/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 031",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 031 (8 AI (ТС/ТП), 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_031/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (ТС/ТП)",
+        "io_type": "AI (ТС/ТП)",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 041",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 041 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_041/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 042",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 042 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_042/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 051",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 051 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_051/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 052",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 052 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_052/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 053",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 053 (8 AI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_053_/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 061",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 061 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_061_/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 131",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 131 (8 AI (ТС/ТП), 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_131/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (ТС/ТП)",
+        "io_type": "AI (ТС/ТП)",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 142",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 142 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_142/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 242",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 242 (8 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_242/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 08 342",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 342 (8 AI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_342/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500 AI 16 011",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 16 011 (16 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_16_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 16,
+        "ai": 16
+      }
+    },
+    {
+      "s": "R500 AI 16 012",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 16 012 (16 AI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_16_012/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 16,
+        "ai": 16
+      }
+    },
+    {
+      "s": "R500 AI 16 081",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500 AI 16 081 (16 AI + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_16_081/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 16,
+        "ai": 16
+      }
+    },
+    {
+      "s": "R500 AO 08 011",
+      "c": "r_io",
+      "n": "Модуль аналогового вывода Regul R500 AO 08 011 (8 AO + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r500_ao_08_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AO (HART)",
+        "io_type": "AO",
+        "ch": 8,
+        "ao": 8
+      }
+    },
+    {
+      "s": "R500 AO 08 021",
+      "c": "r_io",
+      "n": "Модуль аналогового вывода Regul R500 AO 08 021 (8 AO, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r500_ao_08_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AO",
+        "io_type": "AO",
+        "ch": 8,
+        "ao": 8
+      }
+    },
+    {
+      "s": "R500 AO 08 031",
+      "c": "r_io",
+      "n": "Модуль аналогового вывода Regul R500 AO 08 031 (8 AO + HART, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r500_ao_08_031/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AO (HART)",
+        "io_type": "AO",
+        "ch": 8,
+        "ao": 8
+      }
+    },
+    {
+      "s": "R500 AS 08 011",
+      "c": "r_io",
+      "n": "Комбинированный аналоговый модуль Regul R500 AS 08 011 (8 AI/AO, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovye_kombinirovannye/r500_as_08_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "AI/AO",
+        "io_type": "AI/AO",
+        "ch": 8
+      }
+    },
+    {
+      "s": "R500 CH 01 011",
       "c": "r_plc",
-      "n": "Компактный контроллер Regul R100 (All-in-One, горячая замена, барьеры Exi/УЗИП)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r100",
-      "a": {"series": "Regul R100", "group": "Компактный ПЛК", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet / RS-485", "pwr": "=24 В"}
+      "n": "Модуль шасси Regul R500 CH 01 011 (40х108х19 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_shassi/r500_ch_01_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Шасси и шина"
+      }
+    },
+    {
+      "s": "R500 CH 02 012",
+      "c": "r_plc",
+      "n": "Модуль шасси Regul R500 CH 02 012 (40х108х19 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_shassi/r500_ch_02_012/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Шасси и шина"
+      }
+    },
+    {
+      "s": "R500 CH 02 023",
+      "c": "r_plc",
+      "n": "Модуль шасси Regul R500 CH 02 023 (80х108х19 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_shassi/r500_sn_02_023/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Шасси и шина"
+      }
+    },
+    {
+      "s": "R500 CH 02 032",
+      "c": "r_plc",
+      "n": "Модуль шасси Regul R500 CH 02 032 (40х108х19 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_shassi/r500_ch_02_032/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Шасси и шина"
+      }
+    },
+    {
+      "s": "R500 CH 02 033",
+      "c": "r_plc",
+      "n": "Модуль шасси Regul R500 CH 02 033 (40х108х19 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_shassi/r500_ch_02_033/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Шасси и шина"
+      }
+    },
+    {
+      "s": "R500 CH 02 041",
+      "c": "r_plc",
+      "n": "Модуль шасси Regul R500 CH 02 041 (40х108х19 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_shassi/r500_sn_02_041/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Шасси и шина"
+      }
+    },
+    {
+      "s": "R500 CH 02 811",
+      "c": "r_plc",
+      "n": "Модуль шасси Regul R500 CH 02 811 (40х108х19 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_shassi/r500_ch_02_811/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Шасси и шина"
+      }
+    },
+    {
+      "s": "R500 CL 20 001",
+      "c": "r_plc",
+      "n": "Клеммная колодка Regul R500 CL 20 001",
+      "u": "https://reglab.ru/modulegroup/klemmnye_kolodki/r500_cl_20_001/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Клеммные колодки"
+      }
+    },
+    {
+      "s": "R500 CL 36 001",
+      "c": "r_plc",
+      "n": "Клеммная колодка Regul R500 CL 36 001",
+      "u": "https://reglab.ru/modulegroup/klemmnye_kolodki/r500_cl_36_001/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Клеммные колодки"
+      }
+    },
+    {
+      "s": "R500 CP 01 031",
+      "c": "r_io",
+      "n": "Коммуникационный модуль Regul R500 CP 01 031 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_kommunikatsionnogo_protsessora/r500_cp_01_031/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Связь"
+      }
+    },
+    {
+      "s": "R500 CP 02 021",
+      "c": "r_io",
+      "n": "Коммуникационный модуль Regul R500 CP 02 021 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_kommunikatsionnogo_protsessora/r500_cp_02_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Связь"
+      }
+    },
+    {
+      "s": "R500 CP 04 011",
+      "c": "r_io",
+      "n": "Коммуникационный модуль Regul R500 CP 04 011 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_kommunikatsionnogo_protsessora/r500_cp_04_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Связь"
+      }
+    },
+    {
+      "s": "R500 CP 04 012",
+      "c": "r_io",
+      "n": "Коммуникационный модуль Regul R500 CP 04 012 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_kommunikatsionnogo_protsessora/r500_cp_04_012/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Связь"
+      }
+    },
+    {
+      "s": "R500 CP 04 041",
+      "c": "r_io",
+      "n": "Коммуникационный модуль Regul R500 CP 04 041 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_kommunikatsionnogo_protsessora/r500_cp_04_041/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Связь"
+      }
+    },
+    {
+      "s": "R500 CP 06 111",
+      "c": "r_io",
+      "n": "Коммуникационный модуль Regul R500 CP 06 111 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_kommunikatsionnogo_protsessora/r500_cp_06_111/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Связь"
+      }
+    },
+    {
+      "s": "R500 CU 00 021",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 021 (резервирование, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 031",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 031 (резервирование, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_031/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 051",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 051 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_051/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 052",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 052 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_052/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 061",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 061 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_061/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 062",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 062 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_062/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 071",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 071 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_071/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 072",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 072 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_072/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 082",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 082 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_082/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 151",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 151 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_151/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 161",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 161 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_161/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 171",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 171 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_171/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 CU 00 181",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500 CU 00 181 (резервирование, 80х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500_cu_00_181/",
+      "a": {
+        "series": "Regul R500",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500 DA 03 011",
+      "c": "r_io",
+      "n": "Модуль счёта импульсов Regul R500 DA 03 011 (3 FDI / счёт, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_scheta_impulsov/r500_da_03_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "FDI / счётчики",
+        "io_type": "FDI",
+        "ch": 3,
+        "di": 3
+      }
+    },
+    {
+      "s": "R500 DA 03 021",
+      "c": "r_io",
+      "n": "Модуль счёта импульсов Regul R500 DA 03 021 (3 FDI / счёт, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_scheta_impulsov/r500_da_03_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "FDI / счётчики",
+        "io_type": "FDI",
+        "ch": 3,
+        "di": 3
+      }
+    },
+    {
+      "s": "R500 DI 16 021",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500 DI 16 021 (16 DI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500_di_16_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 16,
+        "di": 16
+      }
+    },
+    {
+      "s": "R500 DI 16 032",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500 DI 16 032 (16 DI, NAMUR, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500_di_16_032/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DI (NAMUR)",
+        "io_type": "DI",
+        "ch": 16,
+        "di": 16
+      }
+    },
+    {
+      "s": "R500 DI 32 011",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500 DI 32 011 (32 DI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500_di_32_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 32,
+        "di": 32
+      }
+    },
+    {
+      "s": "R500 DI 32 012",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500 DI 32 012 (32 DI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500_di_32_012/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 32,
+        "di": 32
+      }
+    },
+    {
+      "s": "R500 DI 32 013",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500 DI 32 013 (32 DI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500_di_32_013/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 32,
+        "di": 32
+      }
+    },
+    {
+      "s": "R500 DI 32 111",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500 DI 32 111 (32 DI, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500_di_32_111/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 32,
+        "di": 32
+      }
+    },
+    {
+      "s": "R500 DO 16 021",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R500 DO 16 021 (16 DO, реле, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_16_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 16,
+        "do": 16,
+        "out_t": "Реле"
+      }
+    },
+    {
+      "s": "R500 DO 32 011",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R500 DO 32 011 (32 DO, реле, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_32_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 32,
+        "do": 32,
+        "out_t": "Реле"
+      }
+    },
+    {
+      "s": "R500 DO 32 012",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R500 DO 32 012 (32 DO, реле, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_32_012/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 32,
+        "do": 32,
+        "out_t": "Реле"
+      }
+    },
+    {
+      "s": "R500 DO 32 013",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R500 DO 32 013 (32 DO, реле, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_32_013/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 32,
+        "do": 32,
+        "out_t": "Реле"
+      }
+    },
+    {
+      "s": "R500 DO 32 041",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R500 DO 32 041 (32 DO, реле, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_32_041/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 32,
+        "do": 32,
+        "out_t": "Реле"
+      }
+    },
+    {
+      "s": "R500 DS 32 012",
+      "c": "r_io",
+      "n": "Комбинированный дискретный модуль Regul R500 DS 32 012 (32 DI/DO, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnye_kombinirovannye/r500_ds_32_012/",
+      "a": {
+        "series": "Regul R500",
+        "group": "DI/DO",
+        "io_type": "DI/DO",
+        "ch": 32
+      }
+    },
+    {
+      "s": "R500 EU 04 021",
+      "c": "r_plc",
+      "n": "Блок расширения сетевых портов ЦПУ Regul R500 EU 04 021 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/blok_rasshireniya_setevykh_portov_tspu/r500_eu_04_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Расширение портов ЦПУ"
+      }
+    },
+    {
+      "s": "R500 EU 04 031",
+      "c": "r_plc",
+      "n": "Блок расширения сетевых портов ЦПУ Regul R500 EU 04 031 (40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/blok_rasshireniya_setevykh_portov_tspu/r500_eu_04_031/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Расширение портов ЦПУ"
+      }
+    },
+    {
+      "s": "R500 PO 08 041",
+      "c": "r_plc",
+      "n": "Модуль источника питания Regul R500 PO 08 041 (=24 В DC, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_istochnika_pitaniya/r500_po_08_041/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Модуль питания",
+        "pwr": "=24 В"
+      }
+    },
+    {
+      "s": "R500 PP 00 011",
+      "c": "r_plc",
+      "n": "Модуль источника питания Regul R500 PP 00 011 (=24 В DC, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_istochnika_pitaniya/r500_pp_00_011/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Модуль питания",
+        "pwr": "=24 В"
+      }
+    },
+    {
+      "s": "R500 PP 00 021",
+      "c": "r_plc",
+      "n": "Модуль источника питания Regul R500 PP 00 021 (=24 В DC, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_istochnika_pitaniya/r500_pp_00_021/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Модуль питания",
+        "pwr": "=24 В"
+      }
+    },
+    {
+      "s": "R500 PP 00 031",
+      "c": "r_plc",
+      "n": "Модуль источника питания Regul R500 PP 00 031 (~220 В AC/DC, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_istochnika_pitaniya/r500_pp_00_031/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Модуль питания",
+        "pwr": "~230 В"
+      }
+    },
+    {
+      "s": "R500 PP 00 051",
+      "c": "r_plc",
+      "n": "Модуль источника питания Regul R500 PP 00 051 (=24 В DC, 40х180х145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_istochnika_pitaniya/r500_pp_00_051/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Модуль питания",
+        "pwr": "=24 В"
+      }
+    },
+    {
+      "s": "R500 ST 00 001",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 00 001 (40х130х43 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_00_001/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 01 013",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 01 013 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_01_013/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 01 023",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 01 023 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_01_023/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 01 113",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 01 113 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_01_113/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 01 123",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 01 123 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_01_123/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 02 013",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 02 013 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_02_013/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 02 023",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 02 023 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_02_023/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 02 113",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 02 113 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_02_113/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500 ST 02 123",
+      "c": "r_plc",
+      "n": "Оконечный модуль шины Regul R500 ST 02 123 (25х127х90 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_okonechnye/r500_st_02_123/",
+      "a": {
+        "series": "Regul R500",
+        "group": "Оконечный / шина"
+      }
+    },
+    {
+      "s": "R500S AI 04 841",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500S AI 04 841 (4 AI + HART, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500s_ai_04_841/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 4,
+        "ai": 4
+      }
+    },
+    {
+      "s": "R500S AI 04 861",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500S AI 04 861 (4 AI, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500s_ai_04_861/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 4,
+        "ai": 4
+      }
+    },
+    {
+      "s": "R500S AI 08 851",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500S AI 08 851 (8 AI + HART, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500s_ai_08_851/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500S AI 08 881",
+      "c": "r_io",
+      "n": "Модуль аналогового ввода Regul R500S AI 08 881 (8 AI + HART, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500s_ai_08_881/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "AI (HART)",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
+    },
+    {
+      "s": "R500S AO 04 831",
+      "c": "r_io",
+      "n": "Модуль аналогового вывода Regul R500S AO 04 831 (4 AO + HART, ПАЗ SIL3, 40×180×145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r500s_ao_04_831/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "AO (HART)",
+        "io_type": "AO",
+        "ch": 4,
+        "ao": 4
+      }
+    },
+    {
+      "s": "R500S CL 20 001",
+      "c": "r_plc",
+      "n": "Клеммная колодка Regul R500S CL 20 001 (ПАЗ SIL3, 40х127х50 мм)",
+      "u": "https://reglab.ru/modulegroup/klemmnye_kolodki/r500s_cl_20_001/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "Клеммные колодки"
+      }
+    },
+    {
+      "s": "R500S CL 36 001",
+      "c": "r_plc",
+      "n": "Клеммная колодка Regul R500S CL 36 001 (ПАЗ SIL3, 40х127х50 мм)",
+      "u": "https://reglab.ru/modulegroup/klemmnye_kolodki/r500s_cl_36_001/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "Клеммные колодки"
+      }
+    },
+    {
+      "s": "R500S CU 00 821",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500S CU 00 821 (ПАЗ SIL3, 40 × 180 × 145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500s_cu_00_821/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500S CU 00 831",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500S CU 00 831 (ПАЗ SIL3, 40 × 180 × 145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500s_cu_00_831/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500S CU 00 851",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500S CU 00 851 (ПАЗ SIL3, 80 × 180 × 145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500s_cu_00_851/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500S CU 00 852",
+      "c": "r_plc",
+      "n": "Модуль центрального процессора Regul R500S CU 00 852 (ПАЗ SIL3, 80 × 180 × 145 мм)",
+      "u": "https://reglab.ru/modulegroup/moduli_tsentralnogo_protsessora/r500s_cu_00_852/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
+    },
+    {
+      "s": "R500S DI 16 831",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500S DI 16 831 (16 DI, NAMUR, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500s_di_16_831/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "DI (NAMUR)",
+        "io_type": "DI",
+        "ch": 16,
+        "di": 16
+      }
+    },
+    {
+      "s": "R500S DI 28 811",
+      "c": "r_io",
+      "n": "Модуль дискретного ввода Regul R500S DI 28 811 (28 DI, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vvoda/r500s_di_28_811/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 28,
+        "di": 28
+      }
+    },
+    {
+      "s": "R500S DO 08 821",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R500S DO 08 821 (8 DO, транзистор, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500s_do_08_821/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 8,
+        "do": 8,
+        "out_t": "Транзистор"
+      }
+    },
+    {
+      "s": "R500S DO 16 811",
+      "c": "r_io",
+      "n": "Модуль дискретного вывода Regul R500S DO 16 811 (16 DO, транзистор, ПАЗ SIL3)",
+      "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500s_do_16_811/",
+      "a": {
+        "series": "Regul R500S",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 16,
+        "do": 16,
+        "out_t": "Транзистор"
+      }
     },
     {
       "s": "R200 CU 00 011",
       "c": "r_plc",
-      "st": "Снят с производства",
-      "f": [["warn", "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R100."]],
       "n": "Модуль центрального процессора Regul R200 CU 00 011 (архивная серия)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "ЦПУ", "env": "Astra.IDE / Epsilon LD", "bus": "Ethernet / RS-485"}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "ЦПУ",
+        "env": "Astra.IDE / Epsilon LD",
+        "bus": "Ethernet / RS-485"
+      }
     },
     {
       "s": "R200 PP 00 011",
       "c": "r_plc",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль питания Regul R200 PP 00 011 (=24 В DC, архивная серия)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "Модуль питания", "pwr": "=24 В"}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "Модуль питания",
+        "pwr": "=24 В"
+      }
     },
     {
       "s": "R200 DI 08 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль дискретного ввода Regul R200 DI 08 011 (8 DI, =24 В)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "DI", "io_type": "DI", "ch": 8, "di": 8}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 8,
+        "di": 8
+      }
     },
     {
       "s": "R200 DI 16 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль дискретного ввода Regul R200 DI 16 011 (16 DI, =24 В)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "DI", "io_type": "DI", "ch": 16, "di": 16}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "DI",
+        "io_type": "DI",
+        "ch": 16,
+        "di": 16
+      }
     },
     {
       "s": "R200 DO 08 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль дискретного вывода Regul R200 DO 08 011 (8 DO, транзистор)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "DO", "io_type": "DO", "ch": 8, "do": 8, "out_t": "Транзистор"}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 8,
+        "do": 8,
+        "out_t": "Транзистор"
+      }
     },
     {
       "s": "R200 DO 08 021",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль дискретного вывода Regul R200 DO 08 021 (8 DO, реле)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "DO", "io_type": "DO", "ch": 8, "do": 8, "out_t": "Реле"}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 8,
+        "do": 8,
+        "out_t": "Реле"
+      }
     },
     {
       "s": "R200 DO 16 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль дискретного вывода Regul R200 DO 16 011 (16 DO, транзистор)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "DO", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Транзистор"}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "DO",
+        "io_type": "DO",
+        "ch": 16,
+        "do": 16,
+        "out_t": "Транзистор"
+      }
     },
     {
       "s": "R200 AI 08 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль аналогового ввода Regul R200 AI 08 011 (8 AI, 4–20 мА / 0–10 В)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "AI", "io_type": "AI", "ch": 8, "ai": 8}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "AI",
+        "io_type": "AI",
+        "ch": 8,
+        "ai": 8
+      }
     },
     {
       "s": "R200 AI 04 031",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль аналогового ввода Regul R200 AI 04 031 (4 AI, ТС / ТП)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "AI (ТС/ТП)", "io_type": "AI (ТС/ТП)", "ch": 4, "ai": 4}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "AI (ТС/ТП)",
+        "io_type": "AI (ТС/ТП)",
+        "ch": 4,
+        "ai": 4
+      }
     },
     {
       "s": "R200 AO 04 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль аналогового вывода Regul R200 AO 04 011 (4 AO, 4–20 мА / 0–10 В)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "AO", "io_type": "AO", "ch": 4, "ao": 4}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "AO",
+        "io_type": "AO",
+        "ch": 4,
+        "ao": 4
+      }
     },
     {
       "s": "R200 AO 02 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль аналогового вывода Regul R200 AO 02 011 (2 AO, 4–20 мА / 0–10 В)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "AO", "io_type": "AO", "ch": 2, "ao": 2}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "AO",
+        "io_type": "AO",
+        "ch": 2,
+        "ao": 2
+      }
     },
     {
       "s": "R200 DA 01 011",
       "c": "r_io",
-      "st": "Снят с производства",
-      "f": [["warn", "Архивная серия Regul R200 (поддержка существующих систем)."]],
       "n": "Модуль быстрого счёта Regul R200 DA 01 011 (1 FDI / частотный канал)",
-      "u": "https://prosoftsystems.ru/catalog/show/regul-r200",
-      "a": {"series": "Regul R200", "group": "FDI / счётчики", "io_type": "FDI", "ch": 1, "di": 1}
+      "u": "https://prosoftsystems.ru/catalog/show/programmiruemyj-logicheskij-kontroller-regul-r200",
+      "st": "Снят с производства",
+      "f": [
+        [
+          "warn",
+          "Выпуск серии Regul R200 завершён производителем; для новых проектов рекомендуется R500 / R400 / R050."
+        ]
+      ],
+      "a": {
+        "series": "Regul R200",
+        "group": "FDI / счётчики",
+        "io_type": "FDI",
+        "ch": 1,
+        "di": 1
+      }
     }
   ]
 }

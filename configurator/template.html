@@ -1347,7 +1347,7 @@ function readHash() {
       state.sig.red = p.get('red') === '1';
       state.sig.paz = p.get('paz') === '1';
       if (['eth','485','pr'].includes(p.get('oa'))) state.sig.owenArch = p.get('oa');
-      if (['r500','r400','r200'].includes(p.get('rm'))) state.sig.regulMode = p.get('rm');
+      if (['r500','r400','r050','r200'].includes(p.get('rm'))) state.sig.regulMode = p.get('rm');
     }
     const item = p.get('item');
     if (item) {
@@ -2448,6 +2448,38 @@ function calcOwenKit(tgt, opts) {
 function calcRegulKit(tgt, opts) {
   const bom = [], notes = [];
   const mode = opts.regulMode;
+  if (mode === 'r050') {
+    const cpuQ = opts.red ? 2 : 1;
+    pushBom(bom, 'r', 'R050 CU 00 051', cpuQ, 'ЦПУ Regul R050');
+    const di16 = Math.ceil(tgt.di / 16);
+    let do16 = 0, do8 = 0;
+    if (tgt.do > 0) {
+      if (opts.out === 'relay') do8 = Math.ceil(tgt.do / 8);
+      else do16 = Math.ceil(tgt.do / 16);
+    }
+    const ai8 = Math.ceil(tgt.ai / 8);
+    const ait4 = Math.ceil(tgt.ait / 4);
+    const ao2 = Math.ceil(tgt.ao / 2);
+    const fdi1 = Math.ceil(tgt.fdi / 1);
+    pushBom(bom, 'r', 'R050 DI 16 011', di16, '16 DI =24 В');
+    pushBom(bom, 'r', 'R050 DO 16 011', do16, '16 DO (транз.)');
+    pushBom(bom, 'r', 'R050 DO 08 021', do8, '8 DO (реле)');
+    pushBom(bom, 'r', 'R050 AI 08 011', ai8, '8 AI (ток/напр.)');
+    pushBom(bom, 'r', 'R050 AI 04 131', ait4, '4 AI (ТС/ТП)');
+    pushBom(bom, 'r', 'R050 AO 02 031', ao2, '2 AO (ток/напр.)');
+    pushBom(bom, 'r', 'R050 DA 01 011', fdi1, '1 FDI счётный');
+    const ioCnt = di16 + do16 + do8 + ai8 + ait4 + ao2 + fdi1;
+    const racks = Math.max(1, Math.ceil(ioCnt / 16));
+    pushBom(bom, 'r', 'R050 PP 00 011', racks * (opts.red ? 2 : 1), 'Модуль питания =24 В');
+    if (racks > 1) pushBom(bom, 'r', 'R050 ST 00 011', racks - 1, 'Расширение шины R050');
+    notes.push(`Компактная актуальная серия Regul R050 (${ioCnt} мод. I/O, ${racks} ${plural(racks, 'корзина', 'корзины', 'корзин')}). Цены по запросу (reglab.ru).`);
+    return {
+      id:'regul', brand:'r', title:'Regul R050', sub:'РЕГЛАБ · компактная серия',
+      bom, notes, racks,
+      prov:{di:di16*16, do:do16*16+do8*8, ai:ai8*8, ait:ait4*4, ao:ao2*2, fdi:fdi1},
+      ...kitTotals(bom),
+    };
+  }
   if (mode === 'r200') {
     const cpuQ = opts.red ? 2 : 1;
     pushBom(bom, 'r', 'R200 CU 00 011', cpuQ, 'ЦПУ Regul R200');
@@ -2483,9 +2515,9 @@ function calcRegulKit(tgt, opts) {
     const ioCnt = di16Tot + di8 + do16 + do8 + aiN + aitN + ao4Tot + ao2 + fdiN;
     const pmQ = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
     pushBom(bom, 'r', 'R200 PP 00 011', pmQ, 'Модуль питания =24 В');
-    notes.push('Внимание: выпуск серии Regul R200 завершён производителем — для новых проектов рекомендуется R500 или R400.');
+    notes.push('Внимание: выпуск серии Regul R200 завершён производителем — для новых проектов рекомендуется R500, R400 или R050.');
     return {
-      id:'regul', brand:'r', title:'Regul R200 (архив)', sub:'Прософт-Системы · компактная серия',
+      id:'regul', brand:'r', title:'Regul R200 (архив)', sub:'РЕГЛАБ · архивная серия',
       bom, notes, racks:1,
       prov:{di:di16Tot*16+di8*8, do:do16*16+do8*8, ai:aiN*8, ait:aitN*4, ao:ao4Tot*4+ao2*2, fdi:fdiN},
       ...kitTotals(bom),
@@ -2537,14 +2569,14 @@ function calcRegulKit(tgt, opts) {
   pushBom(bom, 'r', 'R500 DI 32 013', di32, '32 DI =24 В');
   pushBom(bom, 'r', 'R500 DI 16 021', di16, '16 DI =24 В');
   pushBom(bom, 'r', 'R500 DO 32 013', do32, '32 DO (транз.)');
-  pushBom(bom, 'r', 'R500 DO 16 021', do16, opts.out === 'relay' ? '16 DO (реле)' : '16 DO (2 А)');
+  pushBom(bom, 'r', 'R500 DO 16 021', do16, opts.out === 'relay' ? '16 DO (реле, 2 А)' : '16 DO (реле, 2 А)');
   pushBom(bom, 'r', 'R500 AI 16 012', ai16, '16 AI (4–20 мА)');
   pushBom(bom, 'r', 'R500 AI 08 061', ai8, '8 AI универсальный');
   pushBom(bom, 'r', 'R500 AI 08 031', ait8, '8 AI (ТС/ТП)');
   pushBom(bom, 'r', 'R500 AO 08 011', ao8, '8 AO (ток/напр.)');
   pushBom(bom, 'r', 'R500 DA 03 011', fdi3, '3 FDI (счёт/частота)');
 
-  // Шасси и терминаторы/расширители шины R500
+  // Шасси и оконечный модуль/расширители шины R500
   if (mode === 'r500' && opts.red) {
     pushBom(bom, 'r', 'R500 CH 02 033', 1, 'Шасси 2-слот. для резерв. ЦПУ');
     pushBom(bom, 'r', 'R500 CH 02 012', ppTotal, 'Шасси резервируемых БП');
@@ -2553,18 +2585,18 @@ function calcRegulKit(tgt, opts) {
     const cpuChassis = mode === 'r400' ? 0 : 1;
     pushBom(bom, 'r', 'R500 CH 01 011', cpuChassis + ppTotal + ioCnt, 'Шасси 1-слот. (по 1 на модуль)');
   }
-  pushBom(bom, 'r', 'R500 ST 00 001', 1, 'Комплект терминаторов шины');
+  pushBom(bom, 'r', 'R500 ST 00 001', 1, 'Оконечный модуль шины (1 шт. на корзину без расширения)');
   if (racks > 1) {
     pushBom(bom, 'r', 'R500 ST 01 023', racks - 1, 'Расширитель шины OUT (RJ45)');
     pushBom(bom, 'r', 'R500 ST 01 013', racks - 1, 'Расширитель шины IN (RJ45)');
   }
 
-  notes.push(`Расчёт: ${ioCnt} мод. I/O, ${racks} ${plural(racks, 'корзина', 'корзины', 'корзин')} (до 12 мод. на корзину), шасси CH и терминаторы ST включены.`);
-  notes.push('Цены Regul предоставляются производителем / дистрибьютором по запросу.');
+  notes.push(`Расчёт: ${ioCnt} мод. I/O, ${racks} ${plural(racks, 'корзина', 'корзины', 'корзин')} (до 12 мод. на корзину), шасси CH и оконечный ST включены. Клеммные колодки R500 CL 20 001 / R500 CL 36 001 подбираются по типу модулей.`);
+  notes.push('Цены Regul предоставляются производителем (reglab.ru) / дистрибьютором по запросу.');
   return {
     id:'regul', brand:'r',
     title: mode === 'r400' ? 'Regul R400 + R500' : 'Regul R500',
-    sub: 'Прософт-Системы · Astra.IDE / Epsilon LD',
+    sub: 'РЕГЛАБ / Прософт-Системы · Astra.IDE / Epsilon LD',
     bom, notes, racks,
     prov:{di:di32*32+di16*16, do:do32*32+do16*16, ai:ai16*16+ai8*8, ait:ait8*8, ao:ao8*8, fdi:fdi3*3},
     ...kitTotals(bom),
@@ -2574,35 +2606,31 @@ function calcRegulKit(tgt, opts) {
 function calcAbakK2Kit(tgt, opts) {
   const bom = [], notes = [];
   const di16 = Math.ceil(tgt.di / 16);
-  let do16 = 0, do8 = 0;
-  if (tgt.do > 0) {
-    if (opts.out === 'relay') do8 = Math.ceil(tgt.do / 8);
-    else do16 = Math.ceil(tgt.do / 16);
-  }
-  const ai8 = Math.ceil(tgt.ai / 8);
-  const ait8 = Math.ceil(tgt.ait / 8);
+  const do16 = Math.ceil(tgt.do / 16);
+  const ai8 = Math.ceil((tgt.ai + tgt.ait) / 8);
   const ao8 = Math.ceil(tgt.ao / 8);
   const fdi8 = Math.ceil(tgt.fdi / 8);
-  const ioCnt = di16 + do16 + do8 + ai8 + ait8 + ao8 + fdi8;
+  const ioCnt = di16 + do16 + ai8 + ao8 + fdi8;
   const cpuCnt = Math.max(1, Math.ceil(ioCnt / 100)) * (opts.red ? 2 : 1);
-  const pmCnt = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
+  const tmCnt = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
 
   pushBom(bom, 'b', 'K2.CPU.00.00.00', cpuCnt, opts.red ? 'ЦПУ (резервирование)' : 'ЦПУ АБАК К2');
-  pushBom(bom, 'b', 'K2.PM.00.00.00', pmCnt, 'Модуль питания шины =24 В');
+  pushBom(bom, 'b', 'K2.TM.03.02.00', tmCnt, 'Терминальный модуль питания шины TBUS');
   pushBom(bom, 'b', 'K2.DI.00.16.00', di16, '16 DI =24 В');
   pushBom(bom, 'b', 'K2.DO.00.16.00', do16, '16 DO (транз.)');
-  pushBom(bom, 'b', 'K2.DO.01.08.00', do8, '8 DO (реле)');
-  pushBom(bom, 'b', 'K2.AI.00.08.00', ai8, '8 AI (4–20 мА / В)');
-  pushBom(bom, 'b', 'K2.AI.02.08.00', ait8, '8 AI (ТС/ТП)');
+  if (opts.out === 'relay' && do16 > 0) {
+    pushBom(bom, 'b', 'ATB.DO.16.20.01', do16, 'Релейная кросс-плата 16 DO');
+  }
+  pushBom(bom, 'b', 'K2.AI.00.08.01', ai8, '8 AI универсальный');
   pushBom(bom, 'b', 'K2.AO.00.08.00', ao8, '8 AO (4–20 мА)');
   pushBom(bom, 'b', 'K2.FM.00.08.00', fdi8, '8 FDI (частота/имп.)');
 
-  notes.push(`До 100 модулей I/O на один ЦПУ по внутренней шине CAN (цикл опроса ~10 мс). В комплекте ${ioCnt} мод. I/O.`);
-  notes.push('Для удешевления возможна замена DI/DO на облегчённые модификации K2.DI/DO LE (по согласованию с НИЦ «ИНКОМСИСТЕМ»).');
+  notes.push(`Официальные коды incomsystem.ru. До 100 модулей I/O на один ЦПУ по шине CAN; K2.TM.03.02.00 питает сегмент TBUS (до 16 модулей). В комплекте ${ioCnt} мод. I/O.`);
+  notes.push('Для удешевления возможна замена DI/DO на облегчённые модификации LE (K2.DI.00.16.00 LE, K2.DO.00.16.00 LE).');
   return {
-    id:'abak2', brand:'b', title:'АБАК ПЛК К2', sub:'НИЦ «ИНКОМСИСТЕМ» · CODESYS V3.5',
+    id:'abak2', brand:'b', title:'АБАК ПЛК K2', sub:'НИЦ «ИНКОМСИСТЕМ» · CODESYS V3.5 / Abak.IDE',
     bom, notes, racks: Math.max(1, Math.ceil(ioCnt / 16)),
-    prov:{di:di16*16, do:do16*16+do8*8, ai:ai8*8, ait:ait8*8, ao:ao8*8, fdi:fdi8*8},
+    prov:{di:di16*16, do:do16*16, ai:Math.max(0, ai8*8 - tgt.ait), ait:Math.min(tgt.ait, ai8*8), ao:ao8*8, fdi:fdi8*8},
     ...kitTotals(bom),
   };
 }
@@ -2619,10 +2647,9 @@ function calcAbakK3Kit(tgt, opts) {
       if (r > 16) di32 += 1; else if (r > 0) di16 = 1;
     }
   }
-  let do32 = 0, do16 = 0, do8 = 0;
+  let do32 = 0, do16 = 0;
   if (tgt.do > 0) {
-    if (opts.out === 'relay' && !paz) do8 = Math.ceil(tgt.do / 8);
-    else if (paz || opts.max16) do16 = Math.ceil(tgt.do / 16);
+    if (paz || opts.max16 || opts.out === 'relay') do16 = Math.ceil(tgt.do / 16);
     else {
       do32 = Math.floor(tgt.do / 32);
       const r = tgt.do % 32;
@@ -2631,7 +2658,7 @@ function calcAbakK3Kit(tgt, opts) {
   }
   let ai16 = 0, ai8 = 0;
   if (tgt.ai > 0) {
-    if (opts.max16) ai8 = Math.ceil(tgt.ai / 8);
+    if (paz || opts.max16) ai8 = Math.ceil(tgt.ai / 8);
     else {
       ai16 = Math.floor(tgt.ai / 16);
       const r = tgt.ai % 16;
@@ -2642,40 +2669,39 @@ function calcAbakK3Kit(tgt, opts) {
   let ao8 = 0, ao4 = 0;
   if (tgt.ao > 0) {
     if (paz) ao4 = Math.ceil(tgt.ao / 4);
-    else {
-      ao8 = Math.floor(tgt.ao / 8);
-      const r = tgt.ao % 8;
-      if (r > 4) ao8 += 1; else if (r > 0) ao4 = 1;
-    }
+    else ao8 = Math.ceil(tgt.ao / 8);
   }
   const fdi8 = Math.ceil(tgt.fdi / 8);
-  const ioCnt = di32 + di16 + do32 + do16 + do8 + ai16 + ai8 + ait8 + ao8 + ao4 + fdi8;
+  const ioCnt = di32 + di16 + do32 + do16 + ai16 + ai8 + ait8 + ao8 + ao4 + fdi8;
   const cpuCnt = Math.max(1, Math.ceil(ioCnt / 100)) * (opts.red ? 2 : 1);
-  const pmCnt = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
+  const tmCnt = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
 
-  pushBom(bom, 'b', paz ? 'K3.CPU.11.00.00' : 'K3.CPU.00.00.00.00', cpuCnt, paz ? 'ЦПУ ПАЗ (SIL2/SIL3)' : 'ЦПУ АБАК К3');
-  pushBom(bom, 'b', 'K3.PM.01.00.00', pmCnt, 'Модуль системного питания =24 В');
+  pushBom(bom, 'b', paz ? 'K3.CPU.11.00.00 (ПАЗ)' : (opts.red ? 'K3.CPU.11.00.00' : 'K3.CPU.10.00.00'), cpuCnt, paz ? 'ЦПУ ПАЗ (SIL2/SIL3)' : (opts.red ? 'ЦПУ K3 (резервирование)' : 'ЦПУ АБАК K3'));
+  pushBom(bom, 'b', paz ? 'K3.TM.12.00.00 (ПАЗ)' : (opts.red ? 'K3.TM.12.00.00' : 'K3.TM.11.00.00'), tmCnt, 'Терминальный модуль питания шины TBUS');
   pushBom(bom, 'b', 'K3.DI.12.32.00', di32, '32 DI =24 В');
-  pushBom(bom, 'b', paz ? 'K3.DI.10.16.00' : 'K3.DI.00.16.00', di16, paz ? '16 DI ПАЗ (SIL)' : '16 DI =24 В');
+  pushBom(bom, 'b', paz ? 'K3.DI.10.16.00 (ПАЗ)' : 'K3.DI.10.16.00', di16, paz ? '16 DI ПАЗ (SIL)' : '16 DI =24 В');
   pushBom(bom, 'b', 'K3.DO.11.32.00', do32, '32 DO (транз.)');
-  pushBom(bom, 'b', paz ? 'K3.DO.10.16.00' : 'K3.DO.00.16.00', do16, paz ? '16 DO ПАЗ (SIL)' : '16 DO (транз.)');
-  pushBom(bom, 'b', 'K3.DO.02.08.00', do8, '8 DO (реле)');
-  pushBom(bom, 'b', paz ? 'K3.AI.14.16.00' : 'K3.AI.04.16.00', ai16, paz ? '16 AI ПАЗ (4–20 мА)' : '16 AI (4–20 мА)');
-  pushBom(bom, 'b', paz ? 'K3.AI.10.08.00' : 'K3.AI.00.08.00', ai8, paz ? '8 AI ПАЗ (HART)' : '8 AI (HART)');
-  pushBom(bom, 'b', 'K3.AI.02.08.00', ait8, '8 AI (ТС Pt100/50М)');
-  pushBom(bom, 'b', 'K3.AO.01.08.00', ao8, '8 AO (4–20 мА)');
-  pushBom(bom, 'b', paz ? 'K3.AO.10.04.00' : 'K3.AO.00.04.00', ao4, paz ? '4 AO ПАЗ (SIL)' : '4 AO (4–20 мА)');
+  pushBom(bom, 'b', paz ? 'K3.DO.20.16.00 (ПАЗ)' : 'K3.DO.10.16.00', do16, paz ? '16 DO ПАЗ (SIL)' : '16 DO (транз.)');
+  if (opts.out === 'relay' && !paz && do16 > 0) {
+    pushBom(bom, 'b', 'ATB.DO.16.20.01', do16, 'Релейная кросс-плата 16 DO');
+  }
+  pushBom(bom, 'b', 'K3.AI.14.16.00', ai16, '16 AI (ток/напр.)');
+  pushBom(bom, 'b', paz ? 'K3.AI.10.08.00 (ПАЗ)' : 'K3.AI.12.08.00', ai8, paz ? '8 AI ПАЗ (SIL)' : '8 AI (ток/напр.)');
+  pushBom(bom, 'b', 'K3.AI.10.08.00', ait8, '8 AI (термосопротивления ТС)');
+  pushBom(bom, 'b', 'K3.AO.11.08.00', ao8, '8 AO (4–20 мА)');
+  pushBom(bom, 'b', 'K3.AO.10.04.00 (ПАЗ)', ao4, '4 AO ПАЗ (SIL)');
   pushBom(bom, 'b', 'K3.FM.12.08.00', fdi8, '8 FDI (частота/имп.)');
-  if (ioCnt > 0) pushBom(bom, 'b', 'K3.TM.01.00.00', ioCnt, 'Терминальный кросс-модуль TM');
 
-  notes.push(paz ? 'Конфигурация ПАЗ (SIL2/SIL3) с диагностикой обрыва/КЗ линий и терминальными модулями K3.TM.' : `Включено ${ioCnt} кросс-модулей K3.TM.01.00.00 (по 1 на модуль I/O).`);
-  notes.push('Цены АБАК К3 предоставляются НИЦ «ИНКОМСИСТЕМ» по запросу.');
+  notes.push(paz
+    ? 'Официальные коды ПАЗ (SIL2/SIL3) с incomsystem.ru. Терминальный модуль K3.TM.12.00.00 (ПАЗ) обеспечивает питание сегмента шины TBUS.'
+    : `Официальные коды incomsystem.ru. В комплекте ${ioCnt} мод. I/O и ${tmCnt}×${opts.red ? 'K3.TM.12.00.00' : 'K3.TM.11.00.00'} (питание шины TBUS, до 16 мод./сегмент). Для термопар ТП используйте K3.AI.13.08.00.`);
+  notes.push('Цены АБАК K3 предоставляются НИЦ «ИНКОМСИСТЕМ» по запросу.');
   return {
     id:'abak3', brand:'b',
-    title: paz ? 'АБАК ПЛК К3 ПАЗ (SIL)' : 'АБАК ПЛК К3',
-    sub: 'НИЦ «ИНКОМСИСТЕМ» · CODESYS V3.5',
+    title: paz ? 'АБАК ПЛК K3 ПАЗ (SIL)' : 'АБАК ПЛК K3',
+    sub: 'НИЦ «ИНКОМСИСТЕМ» · CODESYS V3.5 / Abak.IDE',
     bom, notes, racks: Math.max(1, Math.ceil(ioCnt / 16)),
-    prov:{di:di32*32+di16*16, do:do32*32+do16*16+do8*8, ai:ai16*16+ai8*8, ait:ait8*8, ao:ao8*8+ao4*4, fdi:fdi8*8},
+    prov:{di:di32*32+di16*16, do:do32*32+do16*16, ai:ai16*16+ai8*8, ait:ait8*8, ao:ao8*8+ao4*4, fdi:fdi8*8},
     ...kitTotals(bom),
   };
 }
@@ -2849,28 +2875,56 @@ function calcWbKit(tgt, opts) {
 
 function calcSegneticsKit(tgt, opts) {
   const bom = [], notes = [];
-  pushBom(bom, 'g', 'SMH 4', opts.red ? 2 : 1, 'Контроллер ОВиК / ИТП 4.3"');
-  const totDI = tgt.di + tgt.fdi;
-  const diN = Math.ceil(totDI / 16);
-  const doN = Math.ceil(tgt.do / 16);
-  const aitN = Math.ceil(tgt.ait / 8);
-  const aiN = Math.ceil(tgt.ai / 8);
-  const aoN = Math.ceil(tgt.ao / 4);
-  const ioCnt = diN + doN + aitN + aiN + aoN;
-  if (ioCnt > 0) {
-    pushBom(bom, 'g', 'FMR-MC', 1, 'Куплер шины FMR (Modbus TCP/RTU)');
-    pushBom(bom, 'g', 'FMR-PSU', Math.max(1, Math.ceil(ioCnt / 12)) * (opts.red ? 2 : 1), 'Питание шины FMR (=24 В)');
+  pushBom(bom, 'g', 'SMH4', opts.red ? 2 : 1, 'Панельный контроллер ОВиК 4.3"');
+  let remDI = tgt.di + tgt.fdi;
+  let remDO = tgt.do;
+  let remAI = tgt.ai + tgt.ait;
+  let remAO = tgt.ao;
+  let pDI = 0, pDO = 0, pAI = 0, pAO = 0, mods = 0;
+
+  if (remAO > 0) {
+    const n = Math.ceil(remAO / 4);
+    pushBom(bom, 'g', 'FMR-1021-10-4', n, '8 DI, 6 DO, 8 AI, 4 AO (RS-485)');
+    pDI += n * 8; pDO += n * 6; pAI += n * 8; pAO += n * 4; mods += n;
+    remDI = Math.max(0, remDI - n * 8);
+    remDO = Math.max(0, remDO - n * 6);
+    remAI = Math.max(0, remAI - n * 8);
+    remAO = 0;
   }
-  pushBom(bom, 'g', 'FMR-DI16', diN, '16 DI =24 В');
-  pushBom(bom, 'g', opts.out === 'trans' ? 'FMR-DO16T' : 'FMR-DO16R', doN, opts.out === 'trans' ? '16 DO (транз.)' : '16 DO (реле)');
-  pushBom(bom, 'g', 'FMR-AI8', aiN, '8 AI (4–20 мА / 0–10 В)');
-  pushBom(bom, 'g', 'FMR-UI8', aitN, '8 UI (ТС Pt1000 / NTC / ток)');
-  pushBom(bom, 'g', 'FMR-AO4', aoN, '4 AO (0–10 В / 4–20 мА)');
-  notes.push('Платформа Segnetics SMH 4 + модули FMR для вентиляции, ИТП, котельных и диспетчеризации. Цены по запросу.');
+  if (remAI > 0) {
+    const n = Math.ceil(remAI / 16);
+    pushBom(bom, 'g', 'FMR-1010-10-4', n, '16 AI унив., 8 DO реле (RS-485)');
+    pAI += n * 16; pDO += n * 8; mods += n;
+    remDO = Math.max(0, remDO - n * 8);
+    remAI = 0;
+  }
+  if (remDI > 0 && remDO > 0) {
+    const sku = opts.out === 'trans' ? 'FMR-3422-10-4' : 'FMR-3022-10-4';
+    const role = opts.out === 'trans' ? '16 DI, 8 реле + 4 оптореле' : '16 DI, 12 DO реле';
+    const n = Math.min(Math.ceil(remDI / 16), Math.ceil(remDO / 12));
+    if (n > 0) {
+      pushBom(bom, 'g', sku, n, role);
+      pDI += n * 16; pDO += n * 12; mods += n;
+      remDI = Math.max(0, remDI - n * 16);
+      remDO = Math.max(0, remDO - n * 12);
+    }
+  }
+  if (remDI > 0) {
+    const n = Math.ceil(remDI / 32);
+    pushBom(bom, 'g', 'FMR-2222-10-4', n, '32 DI (счётные входы, RS-485)');
+    pDI += n * 32; mods += n;
+  }
+  if (remDO > 0) {
+    const n = Math.ceil(remDO / 24);
+    pushBom(bom, 'g', 'FMR-3030-10-4', n, '24 DO реле (RS-485)');
+    pDO += n * 24; mods += n;
+  }
+  const pAIT = Math.min(tgt.ait, pAI);
+  notes.push('Официальная линейка Segnetics SMH4 + модули FMR-xxxx-10-4 (segnetics.com/ru/fmr, питание 24 В AC/DC, RS-485 Modbus RTU). Цены по запросу.');
   return {
-    id:'seg', brand:'g', grp:'hvac', title:'Segnetics SMH 4 + FMR', sub:'ОВиК и ИТП · SMLogix',
-    bom, notes, racks: Math.max(1, Math.ceil(ioCnt / 12)),
-    prov:{di:diN*16, do:doN*16, ai:aiN*8, ait:aitN*8, ao:aoN*4, fdi:0},
+    id:'seg', brand:'g', grp:'hvac', title:'Segnetics SMH4 + FMR', sub:'ОВиК и ИТП · SMLogix',
+    bom, notes, racks: Math.max(1, Math.ceil(mods / 10)),
+    prov:{di:pDI, do:pDO, ai:Math.max(0, pAI - pAIT), ait:pAIT, ao:pAO, fdi:0},
     ...kitTotals(bom),
   };
 }
@@ -3008,7 +3062,7 @@ function signalsView() {
       <div class="wiz-opt"><span class="wiz-opt-lbl">Запас каналов</span>${seg('res', [[0,'0%'],[10,'10%'],[15,'15%'],[20,'20%'],[30,'30%']])}</div>
       <div class="wiz-opt"><span class="wiz-opt-lbl">Выходы DO</span>${seg('out', [['trans','Транзистор'],['relay','Реле']])}</div>
       <div class="wiz-opt"><span class="wiz-opt-lbl">Архитектура ОВЕН</span>${seg('owenArch', [['eth','Мх210 Ethernet'],['485','Мх110 RS-485'],['pr','ПР + ПРМ']])}</div>
-      <div class="wiz-opt"><span class="wiz-opt-lbl">Линейка Regul</span>${seg('regulMode', [['r500','R500'],['r400','R400+R500'],['r200','R200']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Линейка Regul</span>${seg('regulMode', [['r500','R500'],['r400','R400+R500'],['r050','R050'],['r200','R200']])}</div>
       <div class="wiz-opt" style="flex-direction:row;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-top:12px">
         <label class="wiz-check"><input type="checkbox" data-sigchk="onboard"${sg.onboard ? ' checked' : ''}>Учитывать входы/выходы ПЛК</label>
         <label class="wiz-check"><input type="checkbox" data-sigchk="max16"${sg.max16 ? ' checked' : ''}>Не более 16 кан./модуль</label>

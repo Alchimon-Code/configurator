@@ -86,8 +86,8 @@ def parse_io_from_name(name):
         do += int(m.group(1))
     for m in re.finditer(r'(\d+)\s*AO\b', name, re.I):
         ao += int(m.group(1))
-    has_r = bool(re.search(r'\d+\s*RO\b', name, re.I))
-    has_t = bool(re.search(r'\d+\s*TO\b', name, re.I))
+    has_r = bool(re.search(r'\d+\s*RO\b|\(\s*R\s*\)', name, re.I))
+    has_t = bool(re.search(r'\d+\s*TO\b|\(\s*T\s*\)', name, re.I))
     out_t = 'Реле+Транз.' if (has_r and has_t) else ('Реле' if has_r else ('Транзистор' if has_t else ''))
     pwr = '=24 В' if re.search(r'24\s*В', name, re.I) else ('~230 В' if re.search(r'220\s*В|230\s*В', name, re.I) else '')
     scr = 'ЖК' if re.search(r'с экр', name, re.I) else ''

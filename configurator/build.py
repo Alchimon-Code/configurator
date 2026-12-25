@@ -849,25 +849,27 @@ def main():
     for grp_name in ('controllers', 'io', 'psus', 'extras'):
         for rec in plc_data.get(grp_name, []):
             assert ('o', rec['s']) in bs_set, f'OWEN wizard SKU missing in ITEMS: {grp_name} {rec}'
-    for req_r in ('R500 CU 00 051', 'R500 CU 00 061', 'R500 PP 00 011', 'R500 DI 32 013', 'R500 DI 16 021',
+    for req_r in ('R500 CU 00 051', 'R500 CU 00 061', 'R500 PP 00 011', 'R500 PP 00 051', 'R500 DI 32 013', 'R500 DI 16 021',
                   'R500 DO 32 013', 'R500 DO 16 021', 'R500 AI 16 012', 'R500 AI 08 061', 'R500 AI 08 031',
                   'R500 AO 08 011', 'R500 DA 03 011', 'R500 CH 01 011', 'R500 CH 02 012', 'R500 CH 02 033',
                   'R500 ST 00 001', 'R500 ST 01 013', 'R500 ST 01 023', 'R400 CU 00 071',
+                  'R050 CU 00 051', 'R050 PP 00 011', 'R050 DI 16 011', 'R050 DO 16 011', 'R050 DO 08 021',
+                  'R050 AI 08 011', 'R050 AI 04 131', 'R050 AO 02 031', 'R050 DA 01 011', 'R050 ST 00 011',
                   'R200 CU 00 011', 'R200 PP 00 011', 'R200 DI 16 011', 'R200 DI 08 011',
                   'R200 DO 16 011', 'R200 DO 08 011', 'R200 DO 08 021', 'R200 AI 08 011',
                   'R200 AI 04 031', 'R200 AO 04 011', 'R200 AO 02 011', 'R200 DA 01 011'):
         assert ('r', req_r) in bs_set, f'Regul wizard SKU missing in ITEMS: {req_r}'
-    for req_b in ('K2.CPU.00.00.00', 'K2.PM.00.00.00', 'K2.DI.00.16.00', 'K2.DO.00.16.00', 'K2.DO.01.08.00',
-                  'K2.AI.00.08.00', 'K2.AI.02.08.00', 'K2.AO.00.08.00', 'K2.FM.00.08.00',
-                  'K3.CPU.00.00.00.00', 'K3.CPU.11.00.00', 'K3.PM.01.00.00',
-                  'K3.DI.12.32.00', 'K3.DI.00.16.00', 'K3.DI.10.16.00',
-                  'K3.DO.11.32.00', 'K3.DO.00.16.00', 'K3.DO.10.16.00', 'K3.DO.02.08.00',
-                  'K3.AI.04.16.00', 'K3.AI.14.16.00', 'K3.AI.00.08.00', 'K3.AI.10.08.00',
-                  'K3.AI.02.08.00', 'K3.AI.03.08.00', 'K3.AO.01.08.00', 'K3.AO.00.04.00',
-                  'K3.AO.10.04.00', 'K3.FM.12.08.00', 'K3.TM.01.00.00'):
+    for req_b in ('K2.CPU.00.00.00', 'K2.TM.03.02.00', 'K2.DI.00.16.00', 'K2.DO.00.16.00', 'ATB.DO.16.20.01',
+                  'K2.AI.00.08.01', 'K2.AO.00.08.00', 'K2.FM.00.08.00',
+                  'K3.CPU.10.00.00', 'K3.CPU.11.00.00', 'K3.CPU.11.00.00 (ПАЗ)',
+                  'K3.TM.11.00.00', 'K3.TM.12.00.00', 'K3.TM.12.00.00 (ПАЗ)',
+                  'K3.DI.12.32.00', 'K3.DI.10.16.00', 'K3.DI.10.16.00 (ПАЗ)',
+                  'K3.DO.11.32.00', 'K3.DO.10.16.00', 'K3.DO.20.16.00 (ПАЗ)',
+                  'K3.AI.14.16.00', 'K3.AI.12.08.00', 'K3.AI.10.08.00', 'K3.AI.10.08.00 (ПАЗ)', 'K3.AI.13.08.00',
+                  'K3.AO.11.08.00', 'K3.AO.10.04.00 (ПАЗ)', 'K3.FM.12.08.00'):
         assert ('b', req_b) in bs_set, f'ABAK wizard SKU missing in ITEMS: {req_b}'
 
-    for req_g in ('SMH 4', 'FMR-MC', 'FMR-PSU', 'FMR-DI16', 'FMR-DO16R', 'FMR-DO16T', 'FMR-UI8', 'FMR-AI8', 'FMR-AO4'):
+    for req_g in ('SMH4', 'FMR-1021-10-4', 'FMR-1010-10-4', 'FMR-3422-10-4', 'FMR-3022-10-4', 'FMR-2222-10-4', 'FMR-3030-10-4'):
         assert ('g', req_g) in bs_set, f'Segnetics wizard SKU missing in ITEMS: {req_g}'
     oni_plc = ON.plc_wizard_data()
     if oni_plc.get('cpu'):
