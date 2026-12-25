@@ -1,0 +1,96 @@
+{
+  "cpu": {
+    "s": "WB8-2G-32G-IND",
+    "n": "Контроллер для автоматизации Wiren Board 8: 2 ГБайт RAM, 32 ГБайт eMMC Память и исполнение: 2 Гбайт RAM, 32 Гбайт eMMC (от -40 до +75 °С), Wiren Board",
+    "p": 25500
+  },
+  "di": [
+    {
+      "s": "WBIO-DI-WD-14",
+      "n": "Модуль ввода-вывода WBIO-DI-WD-14, Wiren Board",
+      "p": 3040,
+      "di": 14,
+      "do": 0,
+      "ai": 0,
+      "ao": 0,
+      "bus": "WBIO",
+      "role": "14 DI (сух. контакт/24В)"
+    },
+    {
+      "s": "WB-MCM8",
+      "n": "Комбинированный датчик WB-MS v.2: 8-канальный модуль счетных входов WB-MCM8, Wiren Board",
+      "p": 3040,
+      "di": 8,
+      "do": 0,
+      "ai": 0,
+      "ao": 0,
+      "bus": "RS-485",
+      "role": "8 DI (RS-485, счётчики)"
+    }
+  ],
+  "do_r": [
+    {
+      "s": "WBIO-DO-R1G-16",
+      "n": "Модуль ввода-вывода WBIO-DO-R1G-16, Wiren Board",
+      "p": 6100,
+      "di": 0,
+      "do": 16,
+      "ai": 0,
+      "ao": 0,
+      "out_t": "Реле",
+      "bus": "WBIO",
+      "role": "16 DO реле (WBIO)"
+    },
+    {
+      "s": "WBIO-DO-R10A-8",
+      "n": "Модуль ввода-вывода WBIO-DO-R10A-8, Wiren Board",
+      "p": 3460,
+      "di": 0,
+      "do": 8,
+      "ai": 0,
+      "ao": 0,
+      "out_t": "Реле",
+      "bus": "WBIO",
+      "role": "8 DO реле 10А (WBIO)"
+    }
+  ],
+  "do_t": [
+    {
+      "s": "WBIO-DO-SSR-8",
+      "n": "Модуль ввода-вывода WBIO-DO-SSR-8, Wiren Board",
+      "p": 2400,
+      "di": 0,
+      "do": 8,
+      "ai": 0,
+      "ao": 0,
+      "out_t": "Транзистор",
+      "bus": "WBIO",
+      "role": "8 DO SSR (WBIO)"
+    }
+  ],
+  "ai": {
+    "s": "WB-MAI6",
+    "n": "Модуль аналогового ввода WB-MAI6, Wiren Board",
+    "p": 5600
+  },
+  "ao": {
+    "s": "WB-MAO4",
+    "n": "Модуль аналогового вывода 0-10В WB-MAO4, Wiren Board",
+    "p": 4200
+  },
+  "mio": {
+    "s": "WB-MIO",
+    "n": "Преобразователь интерфейсов WB-MIO, Wiren Board",
+    "p": 2400
+  },
+  "psu": {
+    "s": "LI60-20B24PR2",
+    "n": "Блок питания на DIN-рейку LI60-20B24PR2, Wiren Board",
+    "p": 2060
+  },
+  "psu_big": {
+    "s": "LI100-20B24PR2",
+    "n": "Блок питания на DIN-рейку LI100-20B24PR2, Wiren Board",
+    "p": 2720
+  }
+}

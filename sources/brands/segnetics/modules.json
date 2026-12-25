@@ -1,0 +1,111 @@
+{
+  "date": "25.12.2026",
+  "source": "https://segnetics.com",
+  "modules": [
+    {
+      "s": "SMH 4",
+      "c": "g_plc",
+      "n": "Панельный контроллер Segnetics SMH 4 (ОВиК/ИТП, экран 4.3\", Ethernet, 2×RS-485, SMLogix)",
+      "u": "https://segnetics.com/products/smh4",
+      "a": {"series": "SMH 4", "group": "Контроллер ОВиК", "env": "SMLogix", "bus": "Ethernet / RS-485", "pwr": "=24 В", "scr": "4.3\""}
+    },
+    {
+      "s": "SMH 2Gi",
+      "c": "g_plc",
+      "n": "Панельный контроллер Segnetics SMH 2Gi (ОВиК, Ethernet, RS-485, SMLogix)",
+      "u": "https://segnetics.com/products/smh2gi",
+      "a": {"series": "SMH 2Gi", "group": "Контроллер ОВиК", "env": "SMLogix", "bus": "Ethernet / RS-485", "pwr": "=24 В", "scr": "ЖК"}
+    },
+    {
+      "s": "Pixel 2 2511",
+      "c": "g_plc",
+      "n": "Контроллер Segnetics Pixel 2 (2511: 8 DI, 6 AI, 6 DO реле, 3 AO, RS-485, Ethernet)",
+      "u": "https://segnetics.com/products/pixel",
+      "a": {"series": "Pixel 2", "group": "Контроллер ОВиК", "env": "SMLogix", "bus": "Ethernet / RS-485", "pwr": "=24 В", "di": 8, "do": 6, "ai": 6, "ao": 3, "out_t": "Реле", "scr": "ЖК"}
+    },
+    {
+      "s": "Pixel 2 2501",
+      "c": "g_plc",
+      "n": "Контроллер Segnetics Pixel 2 (2501: 8 DI, 6 AI, 6 DO реле, 3 AO, RS-485)",
+      "u": "https://segnetics.com/products/pixel",
+      "a": {"series": "Pixel 2", "group": "Контроллер ОВиК", "env": "SMLogix", "bus": "RS-485", "pwr": "=24 В", "di": 8, "do": 6, "ai": 6, "ao": 3, "out_t": "Реле", "scr": "ЖК"}
+    },
+    {
+      "s": "Matrix",
+      "c": "g_plc",
+      "n": "Модульный контроллер диспетчеризации Segnetics Matrix (Ethernet, RS-485, BACnet/Modbus)",
+      "u": "https://segnetics.com/products/matrix",
+      "a": {"series": "Matrix", "group": "Контроллер", "env": "SMLogix / SMArt", "bus": "Ethernet / RS-485", "pwr": "=24 В"}
+    },
+    {
+      "s": "Trim 5",
+      "c": "g_plc",
+      "n": "Панель оператора / контроллер Segnetics Trim 5 (экран 5\", Ethernet, RS-485)",
+      "u": "https://segnetics.com/products/trim5",
+      "a": {"series": "Trim 5", "group": "Панель / ПЛК", "env": "SMLogix", "bus": "Ethernet / RS-485", "pwr": "=24 В", "scr": "5\""}
+    },
+    {
+      "s": "Korsar",
+      "c": "g_plc",
+      "n": "Компактный контроллер Segnetics Korsar (DIN-рейка, Ethernet, RS-485, SMLogix)",
+      "u": "https://segnetics.com/products/korsar",
+      "a": {"series": "Korsar", "group": "Контроллер", "env": "SMLogix", "bus": "Ethernet / RS-485", "pwr": "=24 В"}
+    },
+    {
+      "s": "FMR-MC",
+      "c": "g_plc",
+      "n": "Шлюз / сетевой контроллер шины Segnetics FMR-MC (Modbus TCP / RS-485)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Связь / куплеры", "bus": "Ethernet / RS-485", "pwr": "=24 В"}
+    },
+    {
+      "s": "FMR-PSU",
+      "c": "g_plc",
+      "n": "Модуль питания шины Segnetics FMR-PSU (=24 В DC)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Модуль питания", "pwr": "=24 В"}
+    },
+    {
+      "s": "FMR-DI16",
+      "c": "g_plc",
+      "n": "Модуль дискретного ввода Segnetics FMR-DI16 (16 DI, =24 В)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Модули I/O FMR", "io_type": "DI", "ch": 16, "di": 16, "pwr": "=24 В"}
+    },
+    {
+      "s": "FMR-DO16R",
+      "c": "g_plc",
+      "n": "Модуль дискретного вывода Segnetics FMR-DO16R (16 DO, релейные выходы)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Модули I/O FMR", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Реле"}
+    },
+    {
+      "s": "FMR-DO16T",
+      "c": "g_plc",
+      "n": "Модуль дискретного вывода Segnetics FMR-DO16T (16 DO, транзисторные выходы)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Модули I/O FMR", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Транзистор"}
+    },
+    {
+      "s": "FMR-UI8",
+      "c": "g_plc",
+      "n": "Модуль универсального ввода Segnetics FMR-UI8 (8 AI/ТС/DI: 4–20 мА, 0–10 В, Pt1000/NTC)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Модули I/O FMR", "io_type": "AI (ТС/ТП)", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "FMR-AI8",
+      "c": "g_plc",
+      "n": "Модуль аналогового ввода Segnetics FMR-AI8 (8 AI, 4–20 мА / 0–10 В)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Модули I/O FMR", "io_type": "AI", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "FMR-AO4",
+      "c": "g_plc",
+      "n": "Модуль аналогового вывода Segnetics FMR-AO4 (4 AO, 0–10 В / 4–20 мА)",
+      "u": "https://segnetics.com/products/fmr",
+      "a": {"series": "FMR", "group": "Модули I/O FMR", "io_type": "AO", "ch": 4, "ao": 4}
+    }
+  ]
+}

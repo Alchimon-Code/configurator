@@ -25,6 +25,10 @@ import data_selectric as SL      # noqa: E402
 import data_owen as OW           # noqa: E402
 import data_regul as RG          # noqa: E402
 import data_abak as AB           # noqa: E402
+import data_oni as ON            # noqa: E402
+import data_wirenboard as WB     # noqa: E402
+import data_veda as VD           # noqa: E402
+import data_segnetics as SG      # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -43,7 +47,8 @@ CATS = [
 CATS[-1:-1] = (KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA +
                SD.CATS_EXTRA + DK.CATS_EXTRA + SH.CATS_EXTRA + CH.CATS_EXTRA +
                IX.CATS_EXTRA + SL.CATS_EXTRA + OW.CATS_EXTRA + RG.CATS_EXTRA +
-               AB.CATS_EXTRA)  # разделы полных каталогов и ПЛК идут перед аксессуарами
+               AB.CATS_EXTRA + ON.CATS_EXTRA + WB.CATS_EXTRA + VD.CATS_EXTRA +
+               SG.CATS_EXTRA)  # разделы полных каталогов, ПЛК и привода идут перед аксессуарами
 
 ITEMS = []
 ACC = {}
@@ -678,6 +683,10 @@ def main():
     print('ОВЕН: профили совместимости', OW.accessories(add_acc, PROF, convert_profile))
     print('Regul: позиций', RG.items(add_item))
     print('АБАК К2/К3: позиций', AB.items(add_item))
+    print('ONI: позиций', ON.items(add_item))
+    print('Wiren Board: позиций', WB.items(add_item))
+    print('VEDA MC: позиций', VD.items(add_item))
+    print('Segnetics: позиций', SG.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -711,6 +720,57 @@ def main():
                     i.setdefault('a', {})['color'] = 'RAL' + m.group(1)
                     n_ral += 1
     print('степень защиты дополнена из названий:', n_ip, '| цвет RAL дополнен:', n_ral)
+    # Обогащение атрибутов ПЧ / УПП / двигателей (kw, phs) и тепловых реле (rmin, rmax)
+    kw_re = re.compile(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:кВт|kW)\b', re.I)
+    kw_pk_re = re.compile(r'(?:^|[\s\-_])P(\d+)[KК](\d)(?:\D|$)', re.I)
+    kw_k_re = re.compile(r'-(\d+)[KК](\d)(?:[-/\s]|$)')
+    kw_k75_re = re.compile(r'(?:^|[\s\-_])[KК](\d{2})(?:[-/\s]|$)')
+    kw_vfd_re = re.compile(r'VFD\d+-(\d+(?:[.,]\d+)?)[KК]\b', re.I)
+    drive_cats = {'o_drive', 'v_vfd', 'v_mcd', 'm_drive', 'm_motor', 'l_motor', 'psu', 'k_ctrl', 'k_auto', 'sd_ctrl', 'n_other', 'e_other'}
+    drive_name_re = re.compile(r'преобразователь частоты|\bпчв\b|\bпч\b|плавного пуска|\bупп\b|электродвигатель|эл\.двиг', re.I)
+    trel_name_re = re.compile(r'теплов|перегруз|ртл|рти|рт-|nr2|lr[d|e]|рэт', re.I)
+    rng_re = re.compile(r'(\d+(?:[.,]\d+)?)\s*[-–…]\s*(\d+(?:[.,]\d+)?)\s*[АA]\b')
+    n_kw = n_phs = n_rng = 0
+    for i in ITEMS:
+        c = i['c']
+        nm = i['n']
+        a = i.setdefault('a', {})
+        if (c in drive_cats or drive_name_re.search(nm)) and drive_name_re.search(nm):
+            if a.get('kw') is None:
+                val = None
+                m = kw_re.search(nm)
+                if m:
+                    val = float(m.group(1).replace(',', '.'))
+                elif (m := kw_vfd_re.search(nm)):
+                    val = float(m.group(1).replace(',', '.'))
+                elif (m := kw_pk_re.search(nm)):
+                    val = float(f'{m.group(1)}.{m.group(2)}')
+                elif (m := kw_k_re.search(nm)):
+                    val = float(f'{m.group(1)}.{m.group(2)}')
+                elif (m := kw_k75_re.search(nm)):
+                    val = float(f'0.{m.group(1)}')
+                if val is not None and 0.05 <= val <= 2000:
+                    a['kw'] = num(val)
+                    n_kw += 1
+            if not a.get('phs'):
+                nl = nm.lower()
+                if re.search(r'690\s*в|660\s*в|\bt6\b|6t', nl):
+                    a['phs'] = '3Ф 690В'; n_phs += 1
+                elif re.search(r'1\s*ф\b|1x220|1х220|1x230|1х230|~220|220\s*в|230\s*в|2t|2s|\bs2\b', nl):
+                    a['phs'] = '1Ф 220В'; n_phs += 1
+                elif re.search(r'3\s*ф\b|380\s*в|400\s*в|3x380|3х380|3x400|3х400|4t|\bt4\b', nl):
+                    a['phs'] = '3Ф 380В'; n_phs += 1
+        if c in ('relay', 'k_rel', 'sd_ctrl', 'k_ctrl') and trel_name_re.search(nm):
+            if a.get('rmin') is None:
+                src = str(a.get('range') or '') + ' ' + nm
+                m = rng_re.search(src)
+                if m:
+                    r1, r2 = float(m.group(1).replace(',', '.')), float(m.group(2).replace(',', '.'))
+                    if 0.05 <= r1 < r2 <= 2000:
+                        a['rmin'] = num(r1)
+                        a['rmax'] = num(r2)
+                        n_rng += 1
+    print(f'обогащено: kw={n_kw}, phs={n_phs}, диапазон тепловых реле={n_rng}')
     # исходное обозначение нужно только там, где артикул повторяется (старые сохранённые спецификации)
     dup = collections.Counter((i['b'], i['s']) for i in ITEMS)
     for i in ITEMS:
@@ -807,7 +867,23 @@ def main():
                   'K3.AO.10.04.00', 'K3.FM.12.08.00', 'K3.TM.01.00.00'):
         assert ('b', req_b) in bs_set, f'ABAK wizard SKU missing in ITEMS: {req_b}'
 
-    core = dict(cats=CATS, items=packed_items, acc=packed_acc, prof=PROF, date='25.12.2026', urls=urls, fmsgs=fmsgs, plc=plc_data)
+    for req_g in ('SMH 4', 'FMR-MC', 'FMR-PSU', 'FMR-DI16', 'FMR-DO16R', 'FMR-DO16T', 'FMR-UI8', 'FMR-AI8', 'FMR-AO4'):
+        assert ('g', req_g) in bs_set, f'Segnetics wizard SKU missing in ITEMS: {req_g}'
+    oni_plc = ON.plc_wizard_data()
+    if oni_plc.get('cpu'):
+        assert ('m', oni_plc['cpu']['s']) in bs_set, f'ONI CPU missing: {oni_plc["cpu"]}'
+    for rec in oni_plc.get('io', []):
+        assert ('m', rec['s']) in bs_set, f'ONI IO missing: {rec}'
+    wb_plc = WB.plc_wizard_data()
+    for k, v in wb_plc.items():
+        if isinstance(v, dict):
+            assert ('w', v['s']) in bs_set, f'WB wizard SKU missing: {k} {v}'
+        elif isinstance(v, list):
+            for rec in v:
+                assert ('w', rec['s']) in bs_set, f'WB wizard SKU missing: {k} {rec}'
+
+    core = dict(cats=CATS, items=packed_items, acc=packed_acc, prof=PROF, date='25.12.2026', urls=urls, fmsgs=fmsgs,
+                plc=plc_data, oni_plc=oni_plc, wb_plc=wb_plc)
     specs = dict(k=KF.specs(), e=EM.specs())
     core_raw = json.dumps(core, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     specs_raw = json.dumps(specs, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
