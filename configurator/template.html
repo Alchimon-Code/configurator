@@ -294,6 +294,14 @@ table.sig-matrix tr:last-child td{border-bottom:0}
 .seal-box.err{border-color:var(--err-ln);background:var(--err-bg)}
 .seal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .seal-hash{font:11px/1.3 var(--font-mono);color:var(--ink-3);word-break:break-all}
+.tamper-gate{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:20px;background:var(--bg);color:var(--ink)}
+.gate-card{width:min(520px,94vw);background:var(--surface);border:2px solid var(--err-ln);border-radius:var(--r-lg);padding:24px;box-shadow:var(--shadow-overlay);display:flex;flex-direction:column;gap:12px}
+.gate-card h2{margin:0;font-size:18px;color:var(--err)}
+.gate-card p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.gate-det{font:12px/1.4 var(--font-mono);color:var(--err);background:var(--err-bg);border:1px solid var(--err-ln);border-radius:var(--r-md);padding:8px 10px}
+.gate-row{display:flex;gap:8px;flex-wrap:wrap}
+.gate-row input{flex:1 1 200px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);color:var(--ink)}
+.gate-msg{font-size:12.5px;color:var(--err);font-weight:600;min-height:16px}
 .about-tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
 .upd-box{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:10px 0 14px;display:flex;flex-direction:column;gap:8px}
 .upd-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -867,7 +875,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.1.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>30 брендов · ПЛК, реле, учёт, КИП, кабель</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.2.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>30 брендов · ПЛК, реле, учёт, КИП, кабель</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -937,6 +945,19 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="srStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
+<div id="tamperGate" class="tamper-gate" hidden role="alertdialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <h2 id="gateTitle">🔒 Файл конфигуратора был изменён неофициально</h2>
+    <p>Контрольная сумма <b>SHA-256</b> встроенного кода или базы не совпадает с официальной сборкой. Запуск заблокирован, чтобы исключить подмену артикулов, цен и ссылок.</p>
+    <div id="gateDet" class="gate-det"></div>
+    <a class="btn primary" href="https://github.com/Alchimon-Code/configurator/blob/main/configurator/konfigurator.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Скачать официальный оригинал с GitHub ↗</a>
+    <div class="gate-row">
+      <input id="gatePassIn" type="password" autocomplete="current-password" placeholder="Пароль автора для аварийного входа" aria-label="Пароль автора">
+      <button type="button" class="btn" id="gateUnlockBtn">Разблокировать</button>
+    </div>
+    <div id="gateMsg" class="gate-msg"></div>
+  </div>
+</div>
 <script type="text/plain" id="data-gz">/*__DATA_GZ__*/</script>
 <script type="text/plain" id="specs-gz">/*__SPECS_GZ__*/</script>
 <script type="application/json" id="seal-meta">/*__SEAL_JSON__*/</script>
@@ -5378,7 +5399,7 @@ async function syncPricesOnline(silent) {
 }
 
 function verInfo() {
-  return (D && D.ver) || {version:'3.1.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+  return (D && D.ver) || {version:'3.2.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
 }
 
 /* ---------- защита целостности SHA-256 и режим автора ---------- */
@@ -5402,6 +5423,19 @@ async function pbkdf2Hex(pass, saltHex, iterations) {
   return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function verifyIntegrity() {
+  if (window.__SEAL_CHECK__ && window.__SEAL_CHECK__.checked) {
+    integrityState = Object.assign({}, window.__SEAL_CHECK__);
+    if (window.__OWNER_BYPASS__) ownerUnlocked = true;
+    const bar = $('#tamperBar'), vp = $('#verPill');
+    if (!integrityState.ok) {
+      if (bar) bar.hidden = false;
+      if (vp) { vp.classList.add('tamper'); vp.textContent = '⚠ Изменён'; }
+    } else if (bar) {
+      bar.hidden = true;
+    }
+    if ($('#about') && $('#about').open) renderAboutContent();
+    return integrityState;
+  }
   const seal = getSealMeta();
   if (!seal || !seal.data_sha || !seal.code_sha) return integrityState;
   const dataEl = document.getElementById('data-gz');

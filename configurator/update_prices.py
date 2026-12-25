@@ -101,7 +101,7 @@ def export_live_feed():
         total_priced += 1
 
     feed = {
-        'version': ver.get('version', '3.1.0'),
+        'version': ver.get('version', '3.2.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'total_priced': total_priced,
@@ -116,7 +116,7 @@ def export_live_feed():
         brands_meta[b] = {'name': bname, 'priced': cnt, 'src': bsrc, 'date': ver.get('date') or today_ru}
 
     meta = {
-        'version': ver.get('version', '3.1.0'),
+        'version': ver.get('version', '3.2.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'commit': ver.get('commit', 'local'),

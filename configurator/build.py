@@ -10,11 +10,20 @@ import secrets
 import subprocess
 import sys
 
-APP_VERSION = '3.1.0'
+APP_VERSION = '3.2.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '3.2.0', 'd': '25.12.2026', 't': 'Жёсткая блокировка подмены, упаковка кода и защита NTFS',
+        'items': [
+            'Весь JS-код в собранном konfigurator.html упакован в gzip+base64 (#app-gz), а комментарии CSS удалены — в текстовом редакторе нет открытого исходного кода (файл стал компактнее).',
+            'Pre-boot SHA-256 Gate (#app-boot): проверка data_sha, code_sha и seal_mac выполняется ДО запуска приложения. При любой несанкционированной правке запуск блокируется экраном #tamperGate со ссылкой на оригинал с GitHub и аварийным входом только по паролю автора.',
+            'Реальные права NTFS Windows в protect_build.py: команды --lock-ntfs (владелец/админы: полный доступ, все остальные: только чтение RX) и --unlock-ntfs через icacls по универсальным SID.',
+            'Добавлен GitHub Actions workflow .github/workflows/pages.yml для автопубликации на GitHub Pages (читать могут все, менять код — только владелец репозитория).',
+        ],
+    },
     {
         'v': '3.1.0', 'd': '25.12.2026', 't': 'Пароль автора (locked), «Учёт и защита (ЩУР/АВР)» и 30 брендов',
         'items': [
@@ -1089,11 +1098,23 @@ def main():
     assert html.count('/*__SEAL_JSON__*/') == 1, 'template.html must contain /*__SEAL_JSON__*/'
     assert html.count('<script id="app-code">') == 1, 'template.html must contain <script id="app-code">'
 
-    # Криптографическая печать целостности SHA-256 + опциональный режим автора (PBKDF2-SHA256)
-    data_sha = hashlib.sha256(core_b64.encode('utf-8')).hexdigest()
+    # Удаляем комментарии CSS в собранном файле (исходник template.html не трогаем)
+    html = re.sub(
+        r'(<style>)(.*?)(</style>)',
+        lambda m: m.group(1) + re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S) + m.group(3),
+        html,
+        count=1,
+        flags=re.S,
+    )
+
+    # Упаковка JS-кода приложения в gzip+base64 (#app-gz) + Pre-boot SHA-256 Gate (#app-boot)
     m_code = re.search(r'<script id="app-code">(.*?)</script>', html, re.S)
     assert m_code is not None, 'app-code script block not found'
-    code_sha = hashlib.sha256(m_code.group(1).encode('utf-8')).hexdigest()
+    app_js = m_code.group(1)
+    app_b64 = base64.b64encode(gzip.compress(app_js.encode('utf-8'), compresslevel=9)).decode('ascii')
+
+    data_sha = hashlib.sha256(core_b64.encode('utf-8')).hexdigest()
+    code_sha = hashlib.sha256(app_b64.encode('utf-8')).hexdigest()
 
     owner_file = os.path.abspath(os.path.join(os.path.dirname(OUT), '..', '.konfig_owner.json'))
     owner_name = 'Alchimon-Code'
@@ -1114,11 +1135,13 @@ def main():
         pass_hash = hashlib.pbkdf2_hmac('sha256', env_pwd.encode('utf-8'), bytes.fromhex(salt_hex), iters).hex()
         locked = True
 
+    seal_mac = hashlib.sha256(f'{data_sha}|{code_sha}|{pass_hash}|{owner_name}'.encode('utf-8')).hexdigest()
     seal = dict(
         v=APP_VERSION,
         owner=owner_name,
         data_sha=data_sha,
         code_sha=code_sha,
+        seal_mac=seal_mac,
         locked=locked,
         salt=salt_hex,
         pass_hash=pass_hash,
@@ -1126,14 +1149,66 @@ def main():
     )
     seal_json = json.dumps(seal, ensure_ascii=False, separators=(',', ':'))
 
+    app_boot_js = r'''
+(async function(){
+  'use strict';
+  const b64=s=>{const n=atob(s),u=new Uint8Array(n.length);for(let i=0;i<n.length;i++)u[i]=n.charCodeAt(i);return u;};
+  const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const sha=async s=>(window.crypto&&crypto.subtle)?hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))):null;
+  const pbkdf2=async(p,salt,it)=>{const sb=new Uint8Array(salt.match(/.{1,2}/g).map(h=>parseInt(h,16)));const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:sb,iterations:it||120000,hash:'SHA-256'},k,256));};
+  const launch=async()=>{const raw=(document.getElementById('app-gz')||{}).textContent.trim();const st=new Blob([b64(raw)]).stream().pipeThrough(new DecompressionStream('gzip'));const js=await new Response(st).text();const sc=document.createElement('script');sc.textContent=js;document.body.appendChild(sc);};
+  const seal=JSON.parse((document.getElementById('seal-meta')||{}).textContent||'{}');
+  const dRaw=(document.getElementById('data-gz')||{}).textContent.trim();
+  const cRaw=(document.getElementById('app-gz')||{}).textContent.trim();
+  let dSha=null,cSha=null,mSha=null;
+  try{dSha=await sha(dRaw);cSha=await sha(cRaw);mSha=await sha(`${dSha}|${cSha}|${seal.pass_hash||''}|${seal.owner||''}`);}catch(e){}
+  const dataOk=!dSha||dSha===seal.data_sha;
+  const codeOk=!cSha||cSha===seal.code_sha;
+  const macOk=!mSha||!seal.seal_mac||mSha===seal.seal_mac;
+  const ok=dataOk&&codeOk&&macOk;
+  window.__SEAL_CHECK__={checked:!!(dSha&&cSha),ok,dataOk,codeOk,macOk,dataSha:dSha||'',codeSha:cSha||'',owner:seal.owner||'Alchimon-Code',locked:!!seal.locked};
+  if(ok){await launch();return;}
+  const g=document.getElementById('tamperGate'),hdr=document.getElementById('hdr'),wr=document.querySelector('.wrap');
+  if(hdr)hdr.hidden=true;if(wr)wr.hidden=true;
+  if(g){
+    g.hidden=false;
+    const det=document.getElementById('gateDet');
+    if(det)det.textContent=`data: ${dataOk?'OK':'ИЗМЕНЕНА'} · code: ${codeOk?'OK':'ИЗМЕНЁН'} · seal: ${macOk?'OK':'ПОВРЕЖДЕНА'}`;
+    const btn=document.getElementById('gateUnlockBtn'),inp=document.getElementById('gatePassIn'),msg=document.getElementById('gateMsg');
+    if(!seal.locked){if(inp)inp.hidden=true;if(btn)btn.hidden=true;}
+    const go=async()=>{
+      const pw=(inp&&inp.value)||'';
+      if(!pw){if(msg)msg.textContent='Введите пароль автора.';return;}
+      const h=await pbkdf2(pw,seal.salt,seal.iterations);
+      if(h===seal.pass_hash){
+        window.__OWNER_BYPASS__=true;
+        g.hidden=true;if(hdr)hdr.hidden=false;if(wr)wr.hidden=false;
+        await launch();
+      }else if(msg){msg.textContent='Неверный пароль автора. Запуск остаётся заблокирован.';}
+    };
+    if(btn)btn.onclick=go;
+    if(inp)inp.onkeydown=e=>{if(e.key==='Enter')go();};
+  }
+})();
+'''.strip()
+
+    packed_tail = (
+        f'<script type="text/plain" id="app-gz">{app_b64}</script>\n'
+        f'<script id="app-boot">{app_boot_js}</script>'
+    )
+    html = html[:m_code.start()] + packed_tail + html[m_code.end():]
     html = (html
             .replace('/*__DATA_GZ__*/', core_b64)
             .replace('/*__SPECS_GZ__*/', specs_b64)
             .replace('/*__SEAL_JSON__*/', seal_json))
     html_bytes = html.encode('utf-8')
     file_sha256 = hashlib.sha256(html_bytes).hexdigest()
-    # Если файл был ранее заблокирован (+R), сообщаем об этом честно
-    open(OUT, 'wb').write(html_bytes)
+    try:
+        open(OUT, 'wb').write(html_bytes)
+    except PermissionError:
+        print('ОШИБКА: файл konfigurator.html защищён от записи (Read-Only / NTFS). '
+              'Выполните: py -3 configurator/protect_build.py --unlock-ntfs', file=sys.stderr)
+        sys.exit(2)
 
     # Файл метаданных версии для онлайн-проверки обновлений и целостности с GitHub
     ver_path = os.path.join(os.path.dirname(OUT), 'version.json')
@@ -1143,9 +1218,11 @@ def main():
         commit=git_rev,
         owner=owner_name,
         locked=locked,
+        packed=True,
         file_sha256=file_sha256,
         data_sha=data_sha,
         code_sha=code_sha,
+        seal_mac=seal_mac,
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
@@ -1157,11 +1234,12 @@ def main():
         changelog=CHANGELOG[:4],
     )
     open(ver_path, 'w', encoding='utf-8').write(json.dumps(ver_json, ensure_ascii=False, indent=2) + '\n')
-    print(f'записан {ver_path} (v{APP_VERSION}, rev={git_rev}, locked={locked}, sha256={file_sha256[:16]}…)')
+    print(f'записан {ver_path} (v{APP_VERSION}, rev={git_rev}, locked={locked}, packed=True, sha256={file_sha256[:16]}…)')
     c = collections.Counter((i['b'], i['c']) for i in ITEMS)
     print('по брендам и категориям (всего пар):', len(c))
     print(f'позиций {len(ITEMS)}, аксессуаров {len(ACC)}, профилей {len(PROF)}')
     print(f'core raw {len(core_raw)/1e6:.2f} MB → gz+b64 {len(core_b64)/1e6:.2f} MB | '
+          f'app raw {len(app_js.encode("utf-8"))/1e3:.0f} KB → gz+b64 {len(app_b64)/1e3:.0f} KB | '
           f'specs raw {len(specs_raw)/1e6:.2f} MB → gz+b64 {len(specs_b64)/1e6:.2f} MB | '
           f'итоговый HTML {len(html.encode("utf-8"))/1e6:.2f} MB')
 
