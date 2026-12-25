@@ -200,7 +200,7 @@ pub fn calc_drive(cat: &Catalog, req: &DriveReq) -> DriveResp {
         }
     } else {
         let is_ss = req.mode == "ss";
-        let drive_cats = ["v_vfd", "v_mcd", "o_drive", "m_drive", "eh_drv", "si_drv", "dl_drv", "l_motor", "i_auto", "k_ctrl", "n_other", "e_other", "psu"];
+        let drive_cats = ["v_vfd", "v_mcd", "o_drive", "m_drive", "eh_drv", "in_drv", "si_drv", "dl_drv", "l_motor", "i_auto", "k_ctrl", "n_other", "e_other", "psu"];
         let mut best_by_brand: HashMap<&str, &Item> = HashMap::new();
         for c in drive_cats {
             for &i in cat.cat_slice(c) {

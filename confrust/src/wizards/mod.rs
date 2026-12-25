@@ -1,5 +1,6 @@
 pub mod board;
 pub mod cable_bus;
+pub mod cablesched;
 pub mod calcs;
 pub mod drive;
 pub mod layout;

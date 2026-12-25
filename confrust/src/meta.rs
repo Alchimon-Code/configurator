@@ -76,19 +76,25 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "fn", name: "Finder", color: "#0369a1", price_src: "с НДС, дистрибьюторы РФ (findernet.com)", site: "https://www.findernet.com", phones: &["+7 (495) 229-49-29"], emails: &["info@finder.ru"] },
     BrandInfo { id: "tk", name: "НПК ТЕКО", color: "#0f766e", price_src: "с НДС, teko-com.ru (РФ, Челябинск)", site: "https://teko-com.ru", phones: &["+7 (351) 729-82-00", "8 (800) 333-70-75"], emails: &["sale@teko-com.ru"] },
     BrandInfo { id: "eh", name: "ELHART", color: "#4f46e5", price_src: "с НДС, elhart.ru / КИП-Сервис (РФ)", site: "https://elhart.ru", phones: &["8 (800) 775-46-82"], emails: &["info@elhart.ru"] },
+    BrandInfo { id: "ab", name: "ABB", color: "#dc2626", price_src: "ориентир РФ, параллельный импорт (new.abb.com)", site: "https://new.abb.com", phones: &["+7 (495) 777-22-20"], emails: &["info@abb-rus.ru"] },
+    BrandInfo { id: "rt", name: "Rittal", color: "#be185d", price_src: "ориентир РФ, параллельный импорт (rittal.com)", site: "https://www.rittal.com", phones: &["+7 (495) 775-02-30"], emails: &["info@rittal.ru"] },
+    BrandInfo { id: "kn", name: "КОНТАКТОР", color: "#1e3a8a", price_src: "с НДС, kontaktor.ru (Ульяновск, ГК IEK, РФ)", site: "https://www.kontaktor.ru", phones: &["+7 (8422) 24-21-77", "8 (800) 200-14-92"], emails: &["info@kontaktor.ru"] },
+    BrandInfo { id: "tdm", name: "TDM ELECTRIC", color: "#d97706", price_src: "РРЦ с НДС, tdme.ru (РФ)", site: "https://tdme.ru", phones: &["+7 (495) 727-32-14", "8 (800) 700-63-26"], emails: &["info@tdme.ru"] },
+    BrandInfo { id: "in", name: "INVT", color: "#0284c7", price_src: "с НДС, дистрибьюторы РФ (invt.com)", site: "https://www.invt.com", phones: &["+7 (495) 748-11-74"], emails: &["info@invt.ru"] },
+    BrandInfo { id: "wt", name: "Weintek", color: "#059669", price_src: "с НДС, rusavtomatika.com / склад РФ", site: "https://www.weintek.com", phones: &["+7 (812) 648-03-47", "+7 (495) 108-12-75"], emails: &["sales@rusavtomatika.com"] },
 ];
 
 pub const FAMILIES: &[FamilyDef] = &[
-    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "td_auto", "tk_sens", "eh_kip"] },
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "td_auto", "tk_sens", "eh_kip"] },
     FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire", "c_lug"] },
     FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
     FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "qt_eth", "es_tm"] },
-    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "eh_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
-    FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "mcb", "avdt", "k_power", "k_din", "sd_break", "i_modul", "wk_mod", "se_mod"] },
+    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "eh_drv", "in_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
+    FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "k_power", "kn_pwr", "mcb", "avdt", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod"] },
     FamilyDef { id: "uzo", title: "УЗО и дифзащита", cats: &["uzo", "sd_uzo", "surge"] },
     FamilyDef { id: "switch", title: "Коммутация и контакторы", cats: &["vn", "km", "k_switch", "k_ctrl", "sd_ctrl", "i_switch", "k_hv"] },
     FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "fn_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
-    FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "x_frame", "x_panel", "x_door", "fn_clim"] },
+    FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab", "x_frame", "x_panel", "x_door", "fn_clim"] },
     FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
     FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
     FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
@@ -176,14 +182,14 @@ pub fn param_labels_json() -> Value {
 
 pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
     match cat {
-        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "x_frame" | "x_panel" | "x_door" | "fn_clim" => {
+        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "x_frame" | "x_panel" | "x_door" | "fn_clim" => {
             &["h", "w", "d", "ip", "watts", "pwr", "material", "door", "color", "ik", "mount", "group"]
         }
-        "mccb" | "acb" | "k_power" => {
+        "mccb" | "acb" | "k_power" | "kn_pwr" => {
             &["cur", "poles", "icu", "trip", "frame", "mount", "mak", "group"]
         }
-        "mcb" | "avdt" | "uzo" | "sd_break" | "sd_uzo" | "k_din" | "i_modul" | "wk_mod"
-        | "se_mod" | "surge" => {
+        "mcb" | "avdt" | "uzo" | "sd_break" | "sd_uzo" | "k_din" | "i_modul" | "tdm_mod" | "wk_mod"
+        | "se_mod" | "ab_mod" | "surge" => {
             &["poles", "cur", "curve", "icu", "leak", "type", "group"]
         }
         "vn" | "km" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
@@ -195,12 +201,12 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
         "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire" => {
             &["group", "mount", "cs", "cur", "color", "levels", "pitch", "series"]
         }
-        "o_plc" | "o_pr" | "o_io" | "o_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
+        "o_plc" | "o_pr" | "o_io" | "o_hmi" | "wt_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
         | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
         | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" => {
             &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil", "ip"]
         }
-        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv"
+        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv"
         | "m_motor" | "l_motor" => {
             &["kw", "phs", "cur", "rpm", "ip", "group"]
         }
@@ -456,6 +462,62 @@ pub fn ru_suppliers_json() -> Value {
             "dealers": [
                 {"name": "ELHART", "url": "https://elhart.ru", "city": "РФ"},
                 {"name": "КИП-Сервис", "url": "https://kipservis.ru", "city": "Краснодар/РФ"}
+            ]
+        },
+        "ab": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Эталонные серии ABB S200, FH200, Tmax XT, AF, CP-E и CR-M. В 1 клик переводятся на КЭАЗ OptiDin/OptiMat, Systeme Electric, IEK, EKF и КОНТАКТОР.",
+            "dealers": [
+                {"name": "ABB Catalog", "url": "https://new.abb.com", "city": "Каталог"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
+            ]
+        },
+        "rt": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Шкафы Rittal AX/VX25 и климат SK TopTherm. В 1 клик переводятся на Провенто MES/MPM, DKC RAM block/CQE и Finder 7F/7H.",
+            "dealers": [
+                {"name": "Rittal Catalog", "url": "https://www.rittal.com", "city": "Каталог"},
+                {"name": "Провенто (аналог РФ)", "url": "https://provento.ru", "city": "Н.Новгород/РФ"}
+            ]
+        },
+        "kn": {
+            "mode": "official",
+            "badge": "Завод РФ (Ульяновск, ГК IEK)",
+            "note": "АО «Контактор» — отечественные силовые выключатели ВА50-39Про (до 630 А) и ВА50-43Про (до 1600 А) с электронными расцепителями МРТ (реестр Минпромторга).",
+            "dealers": [
+                {"name": "АО Контактор", "url": "https://www.kontaktor.ru", "city": "Ульяновск/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "tdm": {
+            "mode": "official",
+            "badge": "Официальные склады РФ",
+            "note": "TDM ELECTRIC — доступная модульная защита ВА47-29, УЗО ВД1-63, контакторы КМН и щиты ЩМП IP54 со складов по всей РФ.",
+            "dealers": [
+                {"name": "TDM ELECTRIC", "url": "https://tdme.ru", "city": "Мск/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Русский Свет", "url": "https://russvet.ru", "city": "РФ"}
+            ]
+        },
+        "in": {
+            "mode": "official",
+            "badge": "Официальные дистрибьюторы РФ",
+            "note": "Векторные частотные преобразователи INVT серий GD20 (компакт) и GD200A (насосы/вентиляторы/общепром 0.75–500 кВт) в наличии в РФ.",
+            "dealers": [
+                {"name": "INVT", "url": "https://www.invt.com", "city": "Каталог"},
+                {"name": "Промситех / РФ", "url": "https://drives-invt.ru", "city": "Мск/РФ"}
+            ]
+        },
+        "wt": {
+            "mode": "official",
+            "badge": "Официальный дистрибьютор РФ",
+            "note": "Панели оператора Weintek (MT8071iP, cMT2078X, cMT2108X2, cMT3102X, cMT-SVR) — стандарт HMI в российских проектах АСУ ТП.",
+            "dealers": [
+                {"name": "Русавтоматика", "url": "https://www.rusavtomatika.com", "city": "СПб/Мск"},
+                {"name": "Weintek Global", "url": "https://www.weintek.com", "city": "Каталог"}
             ]
         }
     })

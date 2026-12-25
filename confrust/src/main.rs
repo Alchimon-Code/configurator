@@ -263,7 +263,7 @@ mod tests {
     fn loads_full_catalog_and_searches_fast() {
         let cat = load_test_catalog();
         assert!(cat.items.len() >= 310_000, "items={}", cat.items.len());
-        assert_eq!(meta::BRANDS.len(), 56);
+        assert_eq!(meta::BRANDS.len(), 62);
 
         let res = cat.search(&models::SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),
@@ -682,5 +682,65 @@ mod tests {
         });
         assert!((c10.psu_load_w - 67.6).abs() < 0.2 && c10.psu_std_w == 100, "Card 9 wrong: {:?}", (c10.psu_load_w, c10.psu_std_w));
         assert!((c10.pe_min_cs - 25.0).abs() < 0.1 && c10.lsi_ir_a > 200.0 && c10.lsi_isd_a >= 850.0, "Card 10 wrong: {:?}", (c10.pe_min_cs, c10.lsi_ir_a, c10.lsi_isd_a));
+    }
+
+    #[test]
+    fn v060_62_brands_cablesched_door_bundle_and_variants() {
+        let cat = load_test_catalog();
+        // 1. 6 new brands (62 total) with official SKU URLs
+        for b in ["ab", "rt", "kn", "tdm", "in", "wt"] {
+            let cnt = cat.brand_counts.get(b).copied().unwrap_or(0);
+            assert!(cnt >= 9, "expected >=9 items for brand {b}, got {cnt}");
+        }
+        for c_id in ["ab_mod", "rt_cab", "kn_pwr", "tdm_mod", "in_drv", "wt_hmi"] {
+            assert!(!cat.cat_slice(c_id).is_empty(), "empty cat {c_id}");
+            for &i in cat.cat_slice(c_id) {
+                assert!(cat.items[i].u.as_deref().unwrap_or("").starts_with("http"), "missing URL for {c_id}:{}", cat.items[i].s);
+            }
+        }
+
+        // 2. ABB S201 C16 (2CDS251001R0164) -> RF analog; Rittal AX 1060.000 -> RF enclosure
+        let ab_an = analogs::find_item_analogs(&cat, "ab", "2CDS251001R0164", Some("rf_domestic"), 8);
+        assert!(!ab_an.is_empty(), "expected RF analog for ABB S201 C16");
+        let rt_an = analogs::find_item_analogs(&cat, "rt", "AX 1060.000", Some("rf_domestic"), 8);
+        assert!(!rt_an.is_empty(), "expected RF analog for Rittal AX 1060.000");
+
+        // 3. Door Facade SVG + AutoCAD R2010 DXF with Weintek 10" HMI cutout
+        let lreq = wizards::layout::LayoutReq {
+            rows: vec![
+                models::ExportRow { b: "wt".into(), s: "cMT2108X2".into(), n: "Панель оператора HMI Weintek cMT2108X2 (10.1\")".into(), role: "HMI".into(), q: 1.0, p: Some(52900.0), u: String::new() },
+                models::ExportRow { b: "in".into(), s: "GD20-004G-4".into(), n: "Преобразователь частоты INVT GD20-004G-4".into(), role: "Насос".into(), q: 1.0, p: Some(22900.0), u: String::new() },
+            ],
+            cab_h: 800.0, cab_w: 600.0, cab_d: 250.0, auto_size: true, ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+        };
+        let lay = wizards::layout::calc_layout(&cat, &lreq);
+        assert!(lay.door_svg.contains("PV1 (HMI)") && lay.door_cutouts.iter().any(|c| c.tag.contains("HMI")));
+        let meta = models::ProjectMeta { project: "ШУ-06".into(), object: "ЦТП".into(), customer: "ООО Тест".into(), author: "Инженер".into() };
+        let door_dxf = dxf::build_door_dxf(&cat, &lreq, &meta);
+        assert!(door_dxf.contains("AC1024") && door_dxf.contains("PV1 (HMI)"));
+
+        // 4. Cable Schedule + 2-sheet XLSX
+        let cs = wizards::cablesched::calc_cablesched(&cat, &wizards::cablesched::CableSchedReq {
+            rows: lreq.rows.clone(), title: "ШУ-06".into(), supply: "3P400".into(), fire: "ls".into(), mat: "cu".into(), default_len_m: 25.0, reserve_pct: 10, lengths: std::collections::HashMap::new(),
+        });
+        assert!(cs.lines.len() >= 3 && !cs.summary.is_empty() && cs.total_with_reserve_m > cs.total_m);
+        let cs_xlsx = wizards::cablesched::build_cablesched_xlsx(&cs, &meta).expect("cablesched xlsx");
+        assert!(cs_xlsx.len() > 1500 && &cs_xlsx[0..2] == b"PK");
+
+        // 5. Multi-variant КП comparison
+        let cv = analogs::compare_bom_variants(&cat, &analogs::CompareVariantsReq {
+            rows: vec![
+                models::ExportRow { b: "ab".into(), s: "2CDS251001R0164".into(), n: "ABB S201 C16".into(), role: String::new(), q: 6.0, p: Some(1390.0), u: String::new() },
+                models::ExportRow { b: "px".into(), s: "3209510".into(), n: "Phoenix PT 2,5".into(), role: String::new(), q: 20.0, p: Some(235.0), u: String::new() },
+            ],
+            mult: 1.0,
+        });
+        assert!(cv.variants.len() == 6 && cv.variants[1].total < cv.base_total, "expected savings in best_priced variant: {:?}", cv.variants);
+
+        // 6. Full 7-file Project Package ZIP bundle
+        let bundle = api::build_project_bundle_zip(&cat, &models::ExportXlsxRequest {
+            title: "ШУ-06".into(), mult: 1.0, rows: lreq.rows, meta,
+        }).expect("bundle zip");
+        assert!(bundle.len() > 8000 && &bundle[0..2] == b"PK");
     }
 }

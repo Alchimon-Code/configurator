@@ -1,6 +1,6 @@
 use crate::catalog::Catalog;
 use crate::models::ProjectMeta;
-use crate::wizards::layout::{compute_layout_plan, LayoutReq};
+use crate::wizards::layout::{compute_door_cutouts, compute_layout_plan, LayoutReq};
 use crate::wizards::sld::{calc_sld, SldReq};
 use crate::wizards::terminals::{calc_terminals, TerminalsReq};
 use std::fmt::Write;
@@ -122,7 +122,7 @@ impl DxfDoc {
         self.text("TEXT", tx + 100.0, ty + 25.0, title_h, title, 1, 0.0, None);
         self.text("TEXT", tx + 100.0, ty + 7.5, 3.0, cust, 1, 0.0, None);
         self.text("TEXT", tx + 160.0, ty + 25.0, 2.8, "Лист 1", 1, 0.0, None);
-        self.text("TEXT", tx + 160.0, ty + 7.5, 2.6, "ConfRust v0.5", 1, 0.0, None);
+        self.text("TEXT", tx + 160.0, ty + 7.5, 2.5, &format!("ConfRust v{}", env!("CARGO_PKG_VERSION")), 1, 0.0, None);
         self.text("TEXT", tx + 2.0, ty + 37.0, 2.4, "Разраб.", 0, 0.0, None);
         self.text("TEXT", tx + 22.0, ty + 37.0, 2.5, author, 0, 0.0, None);
         self.text("TEXT", tx + 2.0, ty + 27.0, 2.4, "Пров.", 0, 0.0, None);
@@ -588,6 +588,71 @@ pub fn build_terminals_dxf(cat: &Catalog, req: &TerminalsReq, meta: &ProjectMeta
     );
     if let Some(k) = resp.kits.first() {
         doc.text("TEXT", 26.0, 84.0, 2.6, &format!("Базовый комплект: {} ({})", k.title, k.sub), 0, 0.0, None);
+    }
+
+    doc.finish()
+}
+
+/// 4. Экспорт фасада двери шкафа НКУ с вырезами (HMI, приборы, кнопки Ø22.5, вентиляция) в AutoCAD R2010 DXF (А3).
+pub fn build_door_dxf(cat: &Catalog, req: &LayoutReq, meta: &ProjectMeta) -> String {
+    let plan = compute_layout_plan(cat, req);
+    let cutouts = compute_door_cutouts(cat, req, plan.cab_w, plan.cab_h, plan.needs_fan);
+    let mut doc = DxfDoc::new();
+    let (sw, sh) = (420.0, 297.0);
+    let title = format!("Фасад двери {:.0}x{:.0} ({} выр.)", plan.cab_h, plan.cab_w, cutouts.len());
+    doc.draw_gost_frame(sw, sh, &title, "НКУ-ФД-01", meta);
+
+    let area_x = 34.0;
+    let area_y = 66.0;
+    let area_w = 225.0;
+    let area_h = 212.0;
+    let scale = ((area_w / plan.cab_w).min(area_h / plan.cab_h)).min(0.45);
+    let dw = plan.cab_w * scale;
+    let dh = plan.cab_h * scale;
+    let ox = area_x + (area_w - dw) / 2.0;
+    let oy = area_y + (area_h - dh) / 2.0;
+
+    // Габариты корпуса и полотна двери
+    doc.rect("CABINET", ox, oy, dw, dh, Some(7));
+    doc.rect("CABINET", ox + 14.0 * scale, oy + 14.0 * scale, dw - 28.0 * scale, dh - 28.0 * scale, Some(8));
+    // Замок справа
+    doc.rect("DEVICES", ox + dw - 34.0 * scale, oy + dh * 0.52 - 29.0 * scale, 16.0 * scale, 58.0 * scale, Some(7));
+
+    // Размерные линии
+    doc.line("DIMS", ox, oy + dh + 8.0, ox + dw, oy + dh + 8.0, Some(2));
+    doc.text("DIMS", ox + dw / 2.0, oy + dh + 10.5, 3.2, &format!("Ш {:.0} мм", plan.cab_w), 1, 0.0, Some(2));
+    doc.line("DIMS", ox - 8.0, oy, ox - 8.0, oy + dh, Some(2));
+    doc.text("DIMS", ox - 11.5, oy + dh / 2.0, 3.2, &format!("В {:.0} мм", plan.cab_h), 1, 90.0, Some(2));
+
+    // Таблица вырезов справа
+    doc.text("TEXT", 272.0, 278.0, 3.8, "ТАБЛИЦА ВЫРЕЗОВ ДВЕРИ", 0, 0.0, None);
+    for (i, c) in cutouts.iter().enumerate() {
+        let cx = ox + c.cx_mm * scale;
+        let cy = oy + (plan.cab_h - c.cy_mm) * scale; // Y вверх в DXF
+        if c.shape == "circle" {
+            let r = (c.w_mm / 2.0) * scale;
+            doc.circle("DEVICES", cx, cy, r.max(2.0), Some(3));
+            doc.text("TEXT", cx, cy + r + 3.0, 2.2, &c.tag, 1, 0.0, Some(7));
+        } else {
+            let cw = c.w_mm * scale;
+            let ch = c.h_mm * scale;
+            doc.rect("DEVICES", cx - cw / 2.0, cy - ch / 2.0, cw, ch, Some(5));
+            doc.text("TEXT", cx, cy + 2.0, 2.5, &c.tag, 1, 0.0, Some(7));
+            doc.text("TEXT", cx, cy - 2.5, 2.0, &format!("{:.0}x{:.0}", c.w_mm, c.h_mm), 1, 0.0, Some(8));
+        }
+        if i < 16 {
+            let dim_s = if c.shape == "circle" { format!("Ø{:.1} мм", c.w_mm) } else { format!("{:.0}x{:.0} мм", c.w_mm, c.h_mm) };
+            doc.text(
+                "TEXT",
+                272.0,
+                266.0 - (i as f64) * 6.5,
+                2.4,
+                &format!("{}. {} ({}) — X={:.0}, Y={:.0}", i + 1, c.tag, dim_s, c.cx_mm, c.cy_mm),
+                0,
+                0.0,
+                None,
+            );
+        }
     }
 
     doc.finish()

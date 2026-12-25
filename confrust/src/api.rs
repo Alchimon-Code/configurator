@@ -1,9 +1,9 @@
-use crate::analogs::{self, MigrateBomReq};
+use crate::analogs::{self, CompareVariantsReq, MigrateBomReq};
 use crate::audit::{self, SpecAuditReq};
 use crate::catalog::Catalog;
 use crate::companion;
 use crate::docx::build_gost_docx;
-use crate::dxf::{build_layout_dxf, build_sld_dxf, build_terminals_dxf};
+use crate::dxf::{build_door_dxf, build_layout_dxf, build_sld_dxf, build_terminals_dxf};
 use crate::meta::{
     param_labels_json, ru_aggregators_json, ru_suppliers_json, trip_help_json, BRANDS, FAMILIES,
     RANGE_KEYS,
@@ -11,7 +11,7 @@ use crate::meta::{
 use crate::models::{BulkLookupRequest, ExportRow, ExportXlsxRequest, ProjectMeta, SearchParams};
 use crate::storage::{SharedProject, WorkspaceStore};
 use crate::tkp::{self, TkpRow};
-use crate::wizards::{board, cable_bus, calcs, drive, layout, led_eui, meter_cab, sec_net, signals, sld, terminals};
+use crate::wizards::{board, cable_bus, cablesched, calcs, drive, layout, led_eui, meter_cab, sec_net, signals, sld, terminals};
 use crate::xlsx::{build_xlsx, parse_tabular_file};
 use axum::extract::{Path, Query, State};
 use axum::http::{header, StatusCode};
@@ -52,6 +52,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/items/{brand}/{sku}/analogs", get(item_analogs))
         .route("/api/analogs/guide", get(analogs_guide))
         .route("/api/bom/migrate", post(bom_migrate))
+        .route("/api/bom/compare_variants", post(bom_compare_variants))
         .route("/api/bom/audit", post(bom_audit))
         .route("/api/bom/hints", post(bom_hints))
         .route("/api/lookup/bulk", post(bulk_lookup))
@@ -70,10 +71,13 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/wiz/terminals", post(wiz_terminals))
         .route("/api/wiz/layout", post(wiz_layout))
         .route("/api/wiz/sld", post(wiz_sld))
+        .route("/api/wiz/cablesched", post(wiz_cablesched))
         .route("/api/wiz/calcs", post(wiz_calcs))
         .route("/api/export/xlsx", post(export_xlsx))
         .route("/api/export/docx", post(export_docx))
         .route("/api/export/dxf", post(export_dxf))
+        .route("/api/export/cablesched_xlsx", post(export_cablesched_xlsx))
+        .route("/api/export/bundle", post(export_bundle))
         .route("/api/workspace", get(ws_get))
         .route("/api/workspace/projects", post(ws_upsert_project))
         .route("/api/workspace/projects/{id}", delete(ws_delete_project))
@@ -634,6 +638,10 @@ async fn export_dxf(State(st): State<AppState>, Json(req): Json<ExportDxfReq>) -
             let tr = req.terminals.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
             ("confrust_terminals_din.dxf", build_terminals_dxf(&st.cat, &tr, &req.meta))
         }
+        "door" => {
+            let lr = req.layout.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
+            ("confrust_door_facade.dxf", build_door_dxf(&st.cat, &lr, &req.meta))
+        }
         _ => {
             let lr = req.layout.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
             ("confrust_panel_layout.dxf", build_layout_dxf(&st.cat, &lr, &req.meta))
@@ -726,6 +734,154 @@ async fn tkp_export_docx(State(st): State<AppState>, Path(id): Path<String>) -> 
             [
                 (header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.wordprocessingml.document".to_string()),
                 (header::CONTENT_DISPOSITION, "attachment; filename=\"tkp_gost_21_1101.docx\"".to_string()),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e}))).into_response(),
+    }
+}
+
+async fn bom_compare_variants(State(st): State<AppState>, Json(req): Json<CompareVariantsReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(analogs::compare_bom_variants(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+async fn wiz_cablesched(State(st): State<AppState>, Json(req): Json<cablesched::CableSchedReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(cablesched::calc_cablesched(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+#[derive(Debug, Deserialize)]
+struct CableSchedXlsxReq {
+    #[serde(flatten)]
+    pub sched: cablesched::CableSchedReq,
+    #[serde(default)]
+    pub meta: ProjectMeta,
+}
+
+async fn export_cablesched_xlsx(State(st): State<AppState>, Json(req): Json<CableSchedXlsxReq>) -> Response {
+    let resp = cablesched::calc_cablesched(&st.cat, &req.sched);
+    match cablesched::build_cablesched_xlsx(&resp, &req.meta) {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".to_string()),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"confrust_cable_schedule.xlsx\"".to_string()),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e}))).into_response(),
+    }
+}
+
+/// Пакетный экспорт полного комплекта проектной документации в 1 ZIP-архив (7 файлов).
+pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Result<Vec<u8>, String> {
+    use std::io::{Cursor, Write};
+    use zip::write::SimpleFileOptions;
+    use zip::ZipWriter;
+
+    let xlsx_bytes = build_xlsx(req)?;
+    let docx_bytes = build_gost_docx(req)?;
+
+    let layout_req = layout::LayoutReq {
+        rows: req.rows.clone(),
+        cab_h: 800.0,
+        cab_w: 600.0,
+        cab_d: 250.0,
+        auto_size: true,
+        ip: "IP54".into(),
+        spare_pct: 25,
+        add_ducts: true,
+        add_terminals: true,
+    };
+    let dxf_panel = build_layout_dxf(cat, &layout_req, &req.meta);
+    let dxf_door = build_door_dxf(cat, &layout_req, &req.meta);
+
+    let title = if req.meta.project.trim().is_empty() { req.title.clone() } else { req.meta.project.clone() };
+    let sld_req = sld::SldReq {
+        rows: req.rows.clone(),
+        title: title.clone(),
+        supply: "3P400".into(),
+        earthing: "TN-S".into(),
+        ks: 0.75,
+        cos_phi: 0.90,
+    };
+    let dxf_sld = build_sld_dxf(cat, &sld_req, &req.meta);
+
+    let cs_resp = cablesched::calc_cablesched(
+        cat,
+        &cablesched::CableSchedReq {
+            rows: req.rows.clone(),
+            title: title.clone(),
+            supply: "3P400".into(),
+            fire: "ls".into(),
+            mat: "cu".into(),
+            default_len_m: 25.0,
+            reserve_pct: 10,
+            lengths: HashMap::new(),
+        },
+    );
+    let cs_xlsx = cablesched::build_cablesched_xlsx(&cs_resp, &req.meta)?;
+
+    let aud = audit::audit_spec(cat, &SpecAuditReq { rows: req.rows.clone(), mult: req.mult });
+    let hints = companion::analyze_spec_hints(cat, &req.rows);
+    let mut note = String::new();
+    note.push_str(&format!("КОМПЛЕКТ ПРОЕКТНОЙ ДОКУМЕНТАЦИИ — ConfRust v{}\n", env!("CARGO_PKG_VERSION")));
+    note.push_str(&format!("Проект: {}\nОбъект: {}\nЗаказчик: {}\nРазработал: {}\n\n", req.meta.project, req.meta.object, req.meta.customer, req.meta.author));
+    note.push_str(&format!("1. ЭКОНОМИКА И НАПОЛНЕНИЕ\n- Позиций с ценой: {} / без цены: {}\n- Итого с НДС (коэф. {}): {:.2} руб.\n- Расчётных модулей DIN: {} мод.\n- Оценка тепловыделения: {:.1} Вт\n\n", aud.priced_rows, aud.unpriced_rows, req.mult, aud.total_sum, aud.est_din_mods, aud.est_heat_w));
+    note.push_str("2. СТРУКТУРА ПО БРЕНДАМ\n");
+    for bs in &aud.brand_shares {
+        note.push_str(&format!("- {}: {} поз., {:.2} руб. ({:.1}%)\n", bs.brand_name, bs.items, bs.sum, bs.pct));
+    }
+    note.push_str("\n3. УМНЫЙ КОНТРОЛЬ И ЗАМЕЧАНИЯ АУДИТА\n");
+    if aud.findings.is_empty() && hints.is_empty() {
+        note.push_str("- Критических замечаний нет.\n");
+    } else {
+        for f in &aud.findings {
+            note.push_str(&format!("- [{}] {}: {}\n", f.severity.to_uppercase(), f.title, f.detail));
+        }
+        for h in &hints {
+            note.push_str(&format!("- [CO-PILOT {}] {}: {}\n", h.severity.to_uppercase(), h.title, h.why));
+        }
+    }
+
+    let mut buf = Cursor::new(Vec::new());
+    {
+        let mut zw = ZipWriter::new(&mut buf);
+        let opt = SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+        let files: &[(&str, &[u8])] = &[
+            ("01_Specifikaciya_KP_GOST.xlsx", &xlsx_bytes),
+            ("02_Specifikaciya_GOST_21_1101.docx", &docx_bytes),
+            ("03_Komponovka_Shkafa_2D.dxf", dxf_panel.as_bytes()),
+            ("04_Fasad_Dveri_Shkafa.dxf", dxf_door.as_bytes()),
+            ("05_Odnolineynaya_Shema_GOST.dxf", dxf_sld.as_bytes()),
+            ("06_Kabelnyy_Zhurnal.xlsx", &cs_xlsx),
+            ("07_Audit_i_Poyasnitelnaya.txt", note.as_bytes()),
+        ];
+        for &(name, data) in files {
+            zw.start_file(name, opt).map_err(|e| e.to_string())?;
+            zw.write_all(data).map_err(|e| e.to_string())?;
+        }
+        zw.finish().map_err(|e| e.to_string())?;
+    }
+    Ok(buf.into_inner())
+}
+
+async fn export_bundle(State(st): State<AppState>, Json(req): Json<ExportXlsxRequest>) -> Response {
+    match build_project_bundle_zip(&st.cat, &req) {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/zip".to_string()),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"confrust_project_package.zip\"".to_string()),
             ],
             bytes,
         )

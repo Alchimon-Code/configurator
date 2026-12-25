@@ -22,8 +22,9 @@
     { id: 'analogs', title: 'Подбор аналогов РФ', short: 'Аналоги РФ', dot: 'k', key: 'Alt+A' },
     { id: 'layout', title: 'Компоновка шкафа 2D', short: 'Эскиз 2D', dot: 'p', key: 'Alt+G' },
     { id: 'sld', title: 'Однолинейная схема ГОСТ', short: 'Схема 1-лин.', dot: 'k', key: 'Alt+S' },
+    { id: 'cablesched', title: 'Кабельный журнал ГОСТ', short: 'Каб. журнал', dot: 'y', key: 'Alt+J' },
     { id: 'terminals', title: 'Конфигуратор клемм DIN', short: 'Клеммы DIN', dot: 'cw', key: 'Alt+K' },
-    { id: 'tkp', title: 'Совместное ТКП под процесс', short: 'ТКП Процесс', dot: 'td', key: 'Alt+P' },
+    { id: 'tkp', title: 'Совместное ТКП под процесс', short: 'ТКП / LAN', dot: 'td', key: 'Alt+P' },
   ];
 
   const SIG_PRESETS = [
@@ -109,6 +110,7 @@
   let SHARED_PRICES = {};
   let LAST_MIGRATE = null;
   let LAST_LAYOUT_SVG = '';
+  let LAST_DOOR_SVG = '';
   let LAST_SLD_SVG = '';
   let LAST_ANALOGS = [];
   let LAST_AUDIT = null;
@@ -155,8 +157,9 @@
     sec: { smoke: 40, mcp: 4, os_zones: 8, doors: 4, turnstiles: 1, sounders: 6, pwr_v: 12, add_cable: true },
     net: { tab: 'eth', rj45: 8, sfp: 2, speed: '100', mgmt: 'managed', poe: false, ser_mode: 'mgate', ser_ports: 2, add_psu: true, psu_brand: 'mw', feeders: 6, proto: '104', tm_di: 32, tm_do: 16, add_enmi: true, tm_switch: 'ky' },
     analogs: { tab: 'migrate', target_brand: 'best_priced', only_priced: true },
-    layout: { auto_size: true, cab_h: 800, cab_w: 600, cab_d: 250, ip: 'IP54', spare_pct: 25, add_ducts: true, add_terminals: true },
+    layout: { view_mode: 'panel', auto_size: true, cab_h: 800, cab_w: 600, cab_d: 250, ip: 'IP54', spare_pct: 25, add_ducts: true, add_terminals: true },
     sld: { title: 'ЩР-1 / ШУ-1', supply: '3P400', earthing: 'TN-S', ks: 0.75, cos_phi: 0.9 },
+    cablesched: { title: 'ЩР-1 / ШУ-1', supply: '3P400', fire: 'ls', mat: 'cu', default_len_m: 25, reserve_pct: 10, lengths: {} },
     terminals: { mode: 'strip', tech: 'all', power_cs: 4, power_l: 3, power_n: 2, power_pe: 2, dc_pairs: 6, sig_feed: 12, sig_2lvl: false, sig_fuse: 2, sig_disc: 2, spare_pct: 20, di: 16, do_ch: 8, ai_2w: 4, ai_rtd: 2, ao: 2, in_cur: 100, poles: 4, out_feeders: 8, out_cs: 4 },
   };
 
@@ -605,7 +608,7 @@
     if (qa) qa.hidden = !spec.length;
     renderSpecTkpBar();
     if (!spec.length) {
-      body.innerHTML = '<div class="spec-empty">Добавьте позиции из каталога, карточки с аксессуарами или любого из 17 конфигураторов.</div>';
+      body.innerHTML = '<div class="spec-empty">Добавьте позиции из каталога, карточки с аксессуарами или любого из 18 конфигураторов.</div>';
       $('#specTotal').textContent = '0 ₽';
       updateCounters();
       scheduleHintsRefresh();
@@ -1480,14 +1483,14 @@
       const a = state.analogs;
       html = `${wizTabsHtml('analogs')}
         <section class="panel">
-          <div class="panel-head"><h2>Подбор аналогов и импортозамещение РФ</h2><span class="small muted">Перекрёстный подбор по 56 брендам · миграция всей спецификации</span></div>
+          <div class="panel-head"><h2>Подбор аналогов и импортозамещение РФ</h2><span class="small muted">Перекрёстный подбор по 62 брендам · миграция и сравнение вариантов КП</span></div>
           <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0">
-            <div class="opt-grp"><span class="opt-lbl">Режим</span>${segHtml('analogs', 'tab', a.tab, [['migrate', 'Миграция спецификации'], ['guide', 'Шпаргалка замены (ABB / SE / Siemens / Phoenix / WAGO / Finder)']], true)}</div>
+            <div class="opt-grp"><span class="opt-lbl">Режим</span>${segHtml('analogs', 'tab', a.tab, [['migrate', 'Миграция спецификации'], ['variants', 'Сравнение КП (бренды)'], ['guide', 'Шпаргалка замены (ABB / Rittal / SE / Siemens / Phoenix / WAGO)']], true)}</div>
             ${a.tab === 'migrate' ? `<div class="opt-grp"><span class="opt-lbl">Целевой бренд</span>
               <select id="analogTargetSel" style="height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);font-size:13px">
                 <option value="best_priced"${a.target_brand === 'best_priced' ? ' selected' : ''}>Выгодный с ценой</option>
                 <option value="rf_domestic"${a.target_brand === 'rf_domestic' ? ' selected' : ''}>Только бренды РФ / дружеств.</option>
-                ${[['st', 'СТЭЗ (РФ)'], ['cw', 'Connectwell'], ['kl', 'Klemsan'], ['dg', 'DEGSON'], ['mt', 'MEYERTEC (ОВЕН)'], ['kp', 'KIPPRIBOR'], ['td', 'ТДС-Прибор'], ['tk', 'НПК ТЕКО (РФ)'], ['eh', 'ELHART'], ['qt', 'QTECH (РФ)'], ['k', 'КЭАЗ'], ['e', 'EKF'], ['i', 'IEK'], ['s', 'Systeme Electric'], ['n', 'Chint'], ['d', 'Dekraft'], ['o', 'ОВЕН'], ['h', 'Shenler'], ['mw', 'Mean Well'], ['ky', 'Kyland'], ['dl', 'Delta']].map(([bid, nm]) => `<option value="${bid}"${a.target_brand === bid ? ' selected' : ''}>${nm}</option>`).join('')}
+                ${[['st', 'СТЭЗ (РФ)'], ['cw', 'Connectwell'], ['kl', 'Klemsan'], ['dg', 'DEGSON'], ['mt', 'MEYERTEC (ОВЕН)'], ['kp', 'KIPPRIBOR'], ['td', 'ТДС-Прибор'], ['tk', 'НПК ТЕКО (РФ)'], ['eh', 'ELHART'], ['qt', 'QTECH (РФ)'], ['kn', 'КОНТАКТОР (РФ)'], ['tdm', 'TDM ELECTRIC'], ['in', 'INVT'], ['wt', 'Weintek HMI'], ['k', 'КЭАЗ'], ['e', 'EKF'], ['i', 'IEK'], ['s', 'Systeme Electric'], ['n', 'Chint'], ['d', 'Dekraft'], ['o', 'ОВЕН'], ['h', 'Shenler'], ['mw', 'Mean Well'], ['ky', 'Kyland'], ['dl', 'Delta']].map(([bid, nm]) => `<option value="${bid}"${a.target_brand === bid ? ' selected' : ''}>${nm}</option>`).join('')}
               </select></div>
               <label class="chk"><input type="checkbox" data-wchk="analogs|only_priced"${a.only_priced ? ' checked' : ''}>Только с ценой</label>` : ''}
           </div>
@@ -1556,18 +1559,40 @@
             ${numFieldHtml('sld', 'cos_phi', 'cos φ', s.cos_phi, { step: 0.02, min: 0.6 })}
           </div>
         </section>`;
+    } else if (id === 'cablesched') {
+      const cs = state.cablesched;
+      html = `${wizTabsHtml('cablesched')}
+        <section class="panel">
+          <div class="panel-head"><h2>Кабельный журнал щита (ГОСТ 21.613)</h2>
+            <div class="row-gap">
+              <button type="button" class="btn sm primary" id="dlCableSchedXlsxBtn" title="Скачать 2-листовый Кабельный журнал и Сводную ведомость в Excel .xlsx">Скачать журнал .XLSX</button>
+            </div>
+          </div>
+          <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
+            <div class="opt-grp"><span class="opt-lbl">Сеть</span>${segHtml('cablesched', 'supply', cs.supply, [['3P400', '3Ф ~400 В'], ['1P230', '1Ф ~230 В']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">Исполнение</span>${segHtml('cablesched', 'fire', cs.fire, [['ls', 'нг(А)-LS'], ['frls', 'нг(А)-FRLS'], ['hf', 'нг(А)-HF']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">Жила</span>${segHtml('cablesched', 'mat', cs.mat, [['cu', 'Медь (Cu)'], ['al', 'Алюминий (Al)']])}</div>
+          </div>
+          <div class="wiz-form">
+            <div class="field"><label>Обозначение щита</label><input type="text" id="csTitleIn" value="${esc(cs.title)}" placeholder="ЩР-1 / ШУ-1"></div>
+            ${numFieldHtml('cablesched', 'default_len_m', 'Баз. длина трассы, м', cs.default_len_m, { step: 5, min: 2 })}
+            ${numFieldHtml('cablesched', 'reserve_pct', 'Запас на разделку, %', cs.reserve_pct, { step: 5, min: 0 })}
+          </div>
+        </section>`;
     } else if (id === 'layout') {
       const l = state.layout;
       html = `${wizTabsHtml('layout')}
         <section class="panel">
-          <div class="panel-head"><h2>2D компоновка монтажной панели шкафа НКУ</h2>
+          <div class="panel-head"><h2>2D компоновка шкафа НКУ и фасад двери</h2>
             <div class="row-gap">
-              <button type="button" class="btn sm dxf-btn" id="dlLayoutDxfBtn" title="Скачать чертёж компоновки в AutoCAD R2010 DXF (А3, штамп ГОСТ)">AutoCAD .DXF</button>
+              <button type="button" class="btn sm dxf-btn" id="dlLayoutDxfBtn" title="Скачать чертёж монтажной панели в AutoCAD R2010 DXF (А3, штамп ГОСТ)">Панель .DXF</button>
+              <button type="button" class="btn sm dxf-btn" id="dlDoorDxfBtn" title="Скачать чертёж фасада двери с таблицей вырезов в AutoCAD R2010 DXF">Фасад .DXF</button>
               <button type="button" class="btn sm" id="dlSvgBtn">Скачать .SVG</button>
               <button type="button" class="btn sm" id="printSvgBtn">Печать</button>
             </div>
           </div>
           <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
+            <div class="opt-grp"><span class="opt-lbl">Вид</span>${segHtml('layout', 'view_mode', l.view_mode, [['panel', 'Монтажная панель'], ['door', 'Фасад двери (вырезы)']])}</div>
             <div class="opt-grp"><span class="opt-lbl">Размер шкафа</span>${segHtml('layout', 'auto_size', l.auto_size ? '1' : '0', [['1', 'Авто по спец.'], ['0', 'Вручную']], true)}</div>
             <div class="opt-grp"><span class="opt-lbl">IP</span>${segHtml('layout', 'ip', l.ip, [['IP31', 'IP31'], ['IP54', 'IP54'], ['IP65', 'IP65'], ['IP66', 'IP66']])}</div>
             <label class="chk"><input type="checkbox" data-wchk="layout|add_ducts"${l.add_ducts ? ' checked' : ''}>+ Перфокороба</label>
@@ -1745,6 +1770,48 @@
               ${c.view ? `<button type="button" class="btn sm primary" data-view="${esc(c.view)}">Открыть мастер</button>` : `<button type="button" class="btn sm primary" data-gjump="${esc(c.cat || '')}|${esc(c.q || '')}">Найти в каталоге</button>`}
             </div>
           </article>`).join('')}</div>`;
+        } else if (state.analogs.tab === 'variants') {
+          if (!spec.length) {
+            box.innerHTML = '<div class="panel empty-row">Спецификация пуста — добавьте позиции (например ABB, Phoenix Contact, Rittal, Finder), чтобы сравнить 6 коммерческих вариантов КП.</div>';
+            return;
+          }
+          const data = await post('/api/bom/compare_variants', { rows: flattenSpecForExport(), mult: specMult });
+          const vars = data.variants || [];
+          const maxTot = Math.max(1, ...vars.map(v => v.total || 0));
+          const pricedVars = vars.filter(v => v.total > 0 && v.id !== 'source');
+          const minTot = pricedVars.length ? Math.min(...pricedVars.map(v => v.total)) : -1;
+          const bestVar = pricedVars.find(v => Math.abs(v.total - minTot) < 1);
+          const bestSave = bestVar && data.base_total > 0 ? Math.round(data.base_total - bestVar.total) : 0;
+          box.innerHTML = kpiHtml([
+            ['Исходная спецификация', rub(data.base_total), `${spec.length} поз. · коэф. ${specMult}`],
+            ['Лучший вариант КП', bestVar ? rub(bestVar.total) : '—', bestVar ? bestVar.title : ''],
+            ['Макс. экономия', bestSave > 0 ? `−${rub(bestSave)}` : (bestSave < 0 ? `+${rub(-bestSave)}` : '0 ₽'), bestVar ? `${bestVar.delta_pct > 0 ? '+' : ''}${bestVar.delta_pct}%` : ''],
+            ['Сравнено тиров', vars.length, `${(data.took_us / 1000).toFixed(2)} мс на Rust`],
+          ]) + `<div class="variant-grid">${vars.map(v => {
+            const isBest = bestVar && v.id === bestVar.id && v.total < data.base_total;
+            const barW = Math.max(4, Math.min(100, (v.total / maxTot) * 100)).toFixed(1);
+            const dTag = v.id === 'source'
+              ? '<span class="tag info">Исходная</span>'
+              : (v.delta_rub < -1
+                ? `<span class="tag ok">${nf.format(Math.round(v.delta_rub))} ₽ (${v.delta_pct}%)</span>`
+                : (v.delta_rub > 1 ? `<span class="tag warn">+${nf.format(Math.round(v.delta_rub))} ₽ (+${v.delta_pct}%)</span>` : '<span class="tag info">без изм.</span>'));
+            return `<article class="variant-card${isBest ? ' best' : ''}">
+              <div class="row-gap" style="justify-content:space-between;align-items:flex-start">
+                <strong style="font-size:14.5px">${esc(v.title)}</strong>
+                ${isBest ? '<span class="tag ok">★ Выгоднее</span>' : dTag}
+              </div>
+              <div class="row-gap" style="justify-content:space-between;align-items:baseline">
+                <strong class="mono" style="font-size:19px">${rub(v.total)}</strong>
+                ${isBest ? dTag : ''}
+              </div>
+              <div class="variant-bar"><div style="width:${barW}%"></div></div>
+              <div class="small muted">${esc(v.desc)}</div>
+              <div class="row-gap small muted" style="justify-content:space-between;margin-top:auto;padding-top:6px;border-top:1px solid var(--line-2)">
+                <span>Заменено: <b>${v.replaced_count}/${v.total_rows}</b>${v.unpriced_count ? ` · б/ц: ${v.unpriced_count}` : ''}</span>
+                ${v.target_brand ? `<button type="button" class="btn sm primary" data-applyvar="${esc(v.target_brand)}">Применить →</button>` : '<span class="small muted">текущая</span>'}
+              </div>
+            </article>`;
+          }).join('')}</div>`;
         } else {
           if (!spec.length) {
             box.innerHTML = '<div class="panel empty-row">Спецификация пуста — добавьте позиции, чтобы подобрать выгодные аналоги, либо откройте «Шпаргалка замены».</div>';
@@ -1817,15 +1884,62 @@
           ['Вводной аппарат', `${data.incomer.tag}: ${data.incomer.poles}P ${data.incomer.cur_a} А`, data.incomer_cable],
           ['Фидеров / перекос', `${data.feeders.length} гр.`, `перекос фаз ${data.imbalance_pct}%`],
         ]) + phBar + `<div class="layout-svg-wrap">${data.svg}</div>` + tbl;
+      } else if (id === 'cablesched') {
+        const data = await post('/api/wiz/cablesched', Object.assign({ rows: flattenSpecForExport() }, state.cablesched));
+        const duStatus = data.du_warnings > 0 ? `⚠ ${data.du_warnings} прев.` : 'Норма ≤ 5%';
+        const lineRows = (data.lines || []).map(ln => `<tr>
+          <td class="mono"><strong>${esc(ln.mark_id)}</strong></td>
+          <td class="small">${esc(ln.from)} → <strong>${esc(ln.to)}</strong></td>
+          <td class="mono small">${esc(ln.cable_mark)}</td>
+          <td class="num"><input type="number" class="cs-len-in" min="1" max="500" step="1" data-cslen="${esc(ln.mark_id)}" value="${ln.length_m}" aria-label="Длина ${esc(ln.mark_id)}"></td>
+          <td class="num mono small">${ln.i_a > 0 ? `${ln.i_a} А` : '—'}</td>
+          <td class="num">${ln.i_a > 0 ? `<span class="tag ${ln.du_ok ? 'ok' : 'err'}">${ln.du_pct}%</span>` : '<span class="small muted">сигн.</span>'}</td>
+          <td class="mono small">${esc(ln.wire_tags)}</td>
+          <td class="small muted">${esc(ln.lugs)} · ${esc(ln.conduit)}</td>
+        </tr>`).join('');
+        const sumRows = (data.summary || []).map(s => `<tr>
+          <td class="mono"><strong>${esc(s.cable_mark)}</strong></td>
+          <td class="num mono">${s.lines_count}</td>
+          <td class="num mono">${s.net_m} м</td>
+          <td class="num mono"><strong>${s.total_with_reserve_m} м</strong></td>
+        </tr>`).join('');
+        box.innerHTML = kpiHtml([
+          ['Кабельных линий', data.lines.length, data.is_demo ? 'демо-пример' : 'по спецификации'],
+          ['Длина по трассам', `${data.total_m} м`, 'нетто'],
+          ['С запасом', `${data.total_with_reserve_m} м`, `+${state.cablesched.reserve_pct}% на разделку`],
+          ['Контроль ΔU', duStatus, 'ГОСТ Р 50571.5.52'],
+        ]) + `<section class="tbl-panel" style="margin-bottom:14px">
+          <div class="tbl-toolbar"><strong>Кабельный журнал (${data.lines.length} линий)</strong><span class="small muted">Измените длину любой трассы — ΔU и сводная ведомость пересчитаются мгновенно</span></div>
+          <div class="tbl-wrap"><table class="data"><thead><tr><th>Марка</th><th>Трасса (Откуда → Куда)</th><th>Кабель</th><th class="num">L, м</th><th class="num">Iр</th><th class="num">ΔU</th><th>Маркировка жил</th><th>Наконечники и труба</th></tr></thead><tbody>${lineRows}</tbody></table></div>
+        </section>
+        <section class="tbl-panel" style="margin-bottom:14px">
+          <div class="tbl-toolbar"><strong>Сводная ведомость кабельной продукции</strong><span class="small muted">С учётом запаса +${state.cablesched.reserve_pct}%</span></div>
+          <div class="tbl-wrap"><table class="data"><thead><tr><th>Марка и сечение кабеля</th><th class="num">Линий</th><th class="num">По трассам</th><th class="num">Итого с запасом</th></tr></thead><tbody>${sumRows}</tbody></table></div>
+        </section>` + renderKitCards([data.kit]);
       } else if (id === 'layout') {
         const data = await post('/api/wiz/layout', Object.assign({ rows: flattenSpecForExport() }, state.layout));
         LAST_LAYOUT_SVG = data.svg || '';
+        LAST_DOOR_SVG = data.door_svg || '';
+        const isDoor = state.layout.view_mode === 'door';
+        const cutouts = data.door_cutouts || [];
+        const doorTbl = isDoor ? `<section class="tbl-panel" style="margin:14px 0">
+          <div class="tbl-toolbar"><strong>Таблица вырезов фасада двери (${cutouts.length})</strong><span class="small muted">Координаты центров от левого верхнего угла двери (петли слева, замок справа)</span></div>
+          <div class="tbl-wrap"><table class="data"><thead><tr><th>Поз.</th><th>Элемент / Назначение</th><th>Вырез</th><th class="num">Центр X, мм</th><th class="num">Центр Y, мм</th></tr></thead><tbody>
+            ${cutouts.map(c => `<tr>
+              <td class="mono"><strong>${esc(c.tag)}</strong></td>
+              <td>${esc(c.label)}</td>
+              <td class="mono small">${c.shape === 'circle' ? `Ø${c.w_mm} мм` : `${Math.round(c.w_mm)}×${Math.round(c.h_mm)} мм`}</td>
+              <td class="num mono">${Math.round(c.cx_mm)}</td>
+              <td class="num mono">${Math.round(c.cy_mm)}</td>
+            </tr>`).join('')}
+          </tbody></table></div>
+        </section>` : '';
         box.innerHTML = kpiHtml([
           ['Шкаф НКУ', `${data.cab_h}×${data.cab_w}×${data.cab_d}`, data.is_demo ? 'демо-пример' : 'по спецификации'],
-          ['Реек DIN / апп.', `${data.rails_count} / ${data.devices_count}`, `заполнение ${data.rail_fill_pct}%`],
+          isDoor ? ['Вырезов двери', `${cutouts.length} шт.`, 'HMI / арматура / вент.'] : ['Реек DIN / апп.', `${data.rails_count} / ${data.devices_count}`, `заполнение ${data.rail_fill_pct}%`],
           ['Тепловыделение', `${data.total_heat_w} Вт`, `отвод ${data.nat_cooling_w} Вт`],
           ['Охлаждение', data.needs_fan ? 'Нужен вентил.' : 'Естественное', data.needs_fan ? 'ΔT > 10°C' : 'норма'],
-        ]) + `<div class="layout-svg-wrap">${data.svg}</div>` + renderKitCards([data.kit]);
+        ]) + `<div class="layout-svg-wrap">${isDoor ? data.door_svg : data.svg}</div>` + doorTbl + renderKitCards([data.kit]);
       }
     } catch (e) {
       if (e.name === 'AbortError') return;
@@ -2350,15 +2464,16 @@
         <tr><th>Источник базы</th><td class="mono small">${esc(META.source)}</td></tr>
       </table>`;
     } else if (t === 'changelog') {
-      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.5.0 — 56 брендов, однолинейная схема ГОСТ, экспорт AutoCAD .DXF, 10 калькуляторов и ТКП+</h4>
+      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.6.0 — 62 бренда, Пакет проекта .ZIP (7 файлов), Кабельный журнал ГОСТ, Фасад двери и Сравнение КП</h4>
         <ul class="small" style="line-height:1.6;padding-left:18px">
-          <li><b>+6 брендов (всего 56 брендов)</b>: <b>Phoenix Contact</b> (PT/UT/PLC-RSC/TRIO/QUINT/VAL-MS), <b>WAGO</b> (TOPJOB S 2002–2016, 221, EPSITRON), <b>Weidmüller</b> (WDU/ZDU/TERMSERIES/PRO ECO), <b>Finder</b> (реле 40/55/38/80 и микроклимат шкафов 7T/7H/7F), <b>НПК ТЕКО</b> (индуктивные/ёмкостные/NAMUR датчики ISB/БСД, РФ) и <b>ELHART</b> (ПЧ EMD-MINI, ПИД-регуляторы ECD, датчики PTE/TRE) — с прямыми ссылками и 1-клик переводом на аналоги РФ.</li>
-          <li><b>Однолинейная схема ГОСТ 2.702 (<code>Alt+S</code>)</b>: автопостроение по спецификации, балансировка фаз L1/L2/L3 с расчётом перекоса %, УГО вводного/счётчика/УЗИП/фидеров и таблица нагрузок.</li>
-          <li><b>Прямой экспорт в AutoCAD R2010 <code>.DXF</code></b> прямо из Rust (без внешних библиотек): компоновка шкафа 2D, однолинейная схема ГОСТ и клеммник DIN TH35 с рамкой А3/А4, слоями ЕСКД и штампом Форма 1.</li>
-          <li><b>Умный Co-Pilot + микроклимат</b>: проверка бюджета мощности БП =24 В DC (<code>PSU_24V_BUDGET</code>), теплового баланса шкафа с автоподбором вентилятора/решётки/термостата Finder 7F/7T (<code>CAB_THERMAL_CLIMATE</code>), колодок Finder 95.05/94.04 и согласования автомата с кабелем 1.5 мм².</li>
-          <li><b>ТКП Процесс v2</b>: прямой экспорт всего ТКП с работами и НДС в <code>.xlsx</code> / ГОСТ <code>.docx</code>, шкала готовности узлов, встроенный быстрый поиск по каталогу прямо в узле и редактирование количества <code>−/+</code>.</li>
-          <li><b>10 инженерных калькуляторов</b>: добавлены №9 «Бюджет БП =24 В DC» и №10 «Сечение PE по ПУЭ-7 Табл. 1.7.5 + уставки L-S-I».</li>
+          <li><b>+6 мировых и российских брендов (всего 62 бренда)</b>: <b>ABB</b> (S200, Tmax XT, AF, CR-M, CP-E), <b>Rittal</b> (AX, VX25, SK TopTherm), <b>КОНТАКТОР</b> (силовые автоматы ВА50-39Про/ВА50-43Про, РФ), <b>TDM ELECTRIC</b> (ВА47-29, ВД1-63, КМН, ЩМП), <b>INVT</b> (ПЧ Goodrive20/GD200A + выносные пульты) и <b>Weintek</b> (панели оператора HMI MT8071iP–cMT3162X с точными вырезами двери).</li>
+          <li><b>Пакет проектной документации .ZIP (1 клик)</b>: кнопка «Пакет .ZIP» формирует 7-файловый архив на Rust — <code>01_Specifikaciya_KP_GOST.xlsx</code>, <code>02_Specifikaciya_GOST_21_1101.docx</code>, <code>03_Komponovka_Shkafa_2D.dxf</code>, <code>04_Fasad_Dveri_Shkafa.dxf</code>, <code>05_Odnolineynaya_Shema_GOST.dxf</code>, <code>06_Kabelnyy_Zhurnal.xlsx</code> и <code>07_Audit_i_Poyasnitelnaya.txt</code>.</li>
+          <li><b>Кабельный журнал ГОСТ 21.613 (<code>Alt+J</code>)</b>: автопостроение кабельных линий W0–Wn по спецификации, редактирование длин трасс в таблице с мгновенным пересчётом <code>ΔU%</code> по ГОСТ Р 50571.5.52, маркировка жил, подбор НШВИ/ТМЛ и гофротруб, сводная ведомость и 2-листовый экспорт в <code>.xlsx</code>.</li>
+          <li><b>Фасад двери шкафа (2D SVG + AutoCAD .DXF)</b>: переключение «Монтажная панель ↔ Фасад двери (вырезы)» с автоматической расстановкой HMI-панелей Weintek/ОВЕН, пультов ПЧ, светосигнальной арматуры Ø22.5 и фильтр-вентиляторов 125×125 мм + таблица координат вырезов.</li>
+          <li><b>Сравнение 6 коммерческих вариантов КП</b>: вкладка «Сравнение КП (бренды)» в мастере «Аналоги РФ» одновременно просчитывает экономию для тиров «Оптимальная по цене», «Импортозамещение РФ», IEK, КЭАЗ и Systeme Electric с применением в 1 клик (с Undo).</li>
         </ul>
+        <h4 style="margin:12px 0 6px">ConfRust v0.5.0</h4>
+        <p class="small muted">56 брендов (Phoenix Contact, WAGO, Weidmüller, Finder, НПК ТЕКО, ELHART), однолинейная схема ГОСТ 2.702, прямой экспорт AutoCAD R2010 .DXF, 10 инженерных калькуляторов и ТКП Процесс v2.</p>
         <h4 style="margin:12px 0 6px">ConfRust v0.4.0</h4>
         <p class="small muted">50 брендов (Connectwell, СТЭЗ, ТДС-Прибор, Klemsan, DEGSON, MEYERTEC, KIPPRIBOR, QTECH), конфигуратор клеммников DIN TH35, совместное ТКП LAN, умный Co-Pilot и 1-клик замена спецификации.</p>`;
     } else {
@@ -2367,7 +2482,7 @@
         <tr><th><kbd>/</kbd></th><td>Фокус в поиск</td></tr>
         <tr><th><kbd>↑</kbd> / <kbd>↓</kbd></th><td>Шаг значения в мастере (<code>Shift</code> ×10)</td></tr>
         <tr><th><kbd>Alt+0</kbd></th><td>Каталог</td></tr>
-        <tr><th><kbd>Alt+1…9, L, B, N, A, G, S, K, P</kbd></th><td>17 инженерных конфигураторов</td></tr>
+        <tr><th><kbd>Alt+1…9, L, B, N, A, G, S, J, K, P</kbd></th><td>18 инженерных конфигураторов</td></tr>
         <tr><th><kbd>Alt+F</kbd> / <kbd>Alt+C</kbd></th><td>Избранное / Сравнение</td></tr>
         <tr><th><kbd>Alt+T</kbd></th><td>Светлая / тёмная тема</td></tr>
       </table>`;
@@ -2521,6 +2636,17 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = 'confrust_spec.xlsx'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     toast('2-листовый .xlsx (КП + ГОСТ) сформирован на Rust');
+  };
+  if ($('#exportBundleBtn')) $('#exportBundleBtn').onclick = async () => {
+    if (!spec.length) { toast('Добавьте позиции в спецификацию для формирования пакета .ZIP'); return; }
+    const res = await fetch('/api/export/bundle', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'ConfRust', mult: specMult, rows: flattenSpecForExport(), meta: docMetaObj() }),
+    });
+    if (!res.ok) { toast('Ошибка формирования пакета .ZIP'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = 'confrust_project_package.zip'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    toast('Пакет проекта .ZIP (7 файлов: XLSX, DOCX, 3×DXF, Каб. журнал, Аудит) скачан');
   };
   $('#specAuditBtn').onclick = openAudit;
   $('#specDocBtn').onclick = openDocModal;
@@ -2691,9 +2817,9 @@
       if (ci) { addToSpec({ b: ci.item.b, s: ci.item.s, n: ci.item.n, q: ci.rec_qty, p: ci.item.p, u: ci.item.u || '', k: ci.item.k || '', role: ci.role }); toast(`Добавлено: ${ci.item.s} × ${ci.rec_qty}`); }
       return;
     }
-    if (el.id === 'specQuickAnalogBtn') {
+    if (el.id === 'specQuickAnalogBtn' || ds.applyvar) {
       if (!spec.length) return;
-      const target = $('#specQuickAnalogTarget')?.value || 'best_priced';
+      const target = ds.applyvar || $('#specQuickAnalogTarget')?.value || 'best_priced';
       const prev = JSON.parse(JSON.stringify(spec));
       api('/api/bom/migrate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: flattenSpecForExport(), target_brand: target, only_priced: true }) })
         .then(res => {
@@ -2711,8 +2837,9 @@
           });
           if (!replaced) { toast('Аналоги для замены не найдены'); return; }
           spec = next; saveJson('spec', spec); renderSpec();
+          if (state.view === 'analogs') refreshWizardResults('analogs');
           const delta = Math.round(res.new_total - res.old_total);
-          toast(`Заменено в 1 клик: ${replaced} поз. (${delta > 0 ? '+' : ''}${nf.format(delta)} ₽)`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); } });
+          toast(`Заменено в 1 клик: ${replaced} поз. (${delta > 0 ? '+' : ''}${nf.format(delta)} ₽)`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); if (state.view === 'analogs') refreshWizardResults('analogs'); } });
         }).catch(e => toast(`Ошибка замены: ${e.message}`));
       return;
     }
@@ -2844,13 +2971,21 @@
       toast(`Заменено позиций: ${replaced}`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); } });
       return;
     }
-    if (el.id === 'dlLayoutDxfBtn' || el.id === 'dlSldDxfBtn' || el.id === 'dlTermDxfBtn') {
-      const mode = el.id === 'dlSldDxfBtn' ? 'sld' : el.id === 'dlTermDxfBtn' ? 'terminals' : 'layout';
+    if (el.id === 'dlCableSchedXlsxBtn') {
+      fetch('/api/export/cablesched_xlsx', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ rows: flattenSpecForExport(), meta: docMetaObj() }, state.cablesched)),
+      })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'confrust_cable_schedule.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast('Кабельный журнал .xlsx (2 листа) сформирован на Rust'); });
+      return;
+    }
+    if (el.id === 'dlLayoutDxfBtn' || el.id === 'dlDoorDxfBtn' || el.id === 'dlSldDxfBtn' || el.id === 'dlTermDxfBtn') {
+      const mode = el.id === 'dlSldDxfBtn' ? 'sld' : el.id === 'dlTermDxfBtn' ? 'terminals' : el.id === 'dlDoorDxfBtn' ? 'door' : 'layout';
       const body = { mode, meta: docMetaObj() };
       if (mode === 'sld') body.sld = Object.assign({ rows: flattenSpecForExport() }, state.sld);
       else if (mode === 'terminals') body.terminals = state.terminals;
       else body.layout = Object.assign({ rows: flattenSpecForExport() }, state.layout);
-      const fname = mode === 'sld' ? 'confrust_sld_gost.dxf' : mode === 'terminals' ? 'confrust_terminals_din.dxf' : 'confrust_panel_layout.dxf';
+      const fname = mode === 'sld' ? 'confrust_sld_gost.dxf' : mode === 'terminals' ? 'confrust_terminals_din.dxf' : mode === 'door' ? 'confrust_door_facade.dxf' : 'confrust_panel_layout.dxf';
       fetch('/api/export/dxf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast(`AutoCAD R2010 ${fname} сформирован на Rust`); });
       return;
@@ -2865,14 +3000,18 @@
       if (w) { w.document.write(`<!doctype html><meta charset="utf-8"><title>Однолинейная схема</title><body style="margin:0;padding:12px">${LAST_SLD_SVG}<script>window.print();<\/script></body>`); w.document.close(); }
       return;
     }
-    if (el.id === 'dlSvgBtn' && LAST_LAYOUT_SVG) {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([LAST_LAYOUT_SVG], { type: 'image/svg+xml' })); a.download = 'confrust_layout.svg'; a.click();
+    if (el.id === 'dlSvgBtn' && (LAST_LAYOUT_SVG || LAST_DOOR_SVG)) {
+      const isDoor = state.layout.view_mode === 'door';
+      const svgText = isDoor ? LAST_DOOR_SVG : LAST_LAYOUT_SVG;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml' })); a.download = isDoor ? 'confrust_door_facade.svg' : 'confrust_layout.svg'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      toast('Чертёж .SVG скачан'); return;
+      toast(isDoor ? 'Фасад двери .SVG скачан' : 'Чертёж .SVG скачан'); return;
     }
-    if (el.id === 'printSvgBtn' && LAST_LAYOUT_SVG) {
+    if (el.id === 'printSvgBtn' && (LAST_LAYOUT_SVG || LAST_DOOR_SVG)) {
+      const isDoor = state.layout.view_mode === 'door';
+      const svgText = isDoor ? LAST_DOOR_SVG : LAST_LAYOUT_SVG;
       const w = window.open('', '_blank');
-      if (w) { w.document.write(`<!doctype html><meta charset="utf-8"><title>Эскиз шкафа</title><body style="margin:0;padding:12px">${LAST_LAYOUT_SVG}<script>window.print();<\/script></body>`); w.document.close(); }
+      if (w) { w.document.write(`<!doctype html><meta charset="utf-8"><title>${isDoor ? 'Фасад двери шкафа' : 'Эскиз шкафа'}</title><body style="margin:0;padding:12px">${svgText}<script>window.print();<\/script></body>`); w.document.close(); }
       return;
     }
     if (ds.docmode) { DOC_MODE = ds.docmode; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); renderDocPreview(); return; }
@@ -3018,6 +3157,11 @@
       scheduleWizRefresh('sld');
       return;
     }
+    if (t.id === 'csTitleIn') {
+      state.cablesched.title = t.value;
+      scheduleWizRefresh('cablesched');
+      return;
+    }
     if (t.id === 'tkpInlineQ') {
       TKP_STATE.q = t.value;
       clearTimeout(tkpSearchTimer);
@@ -3106,6 +3250,12 @@
       if (state.ranges[k].lo == null && state.ranges[k].hi == null) delete state.ranges[k];
       state.page = 1; renderCatalog(); return;
     }
+    if (t.dataset.cslen) {
+      const v = Math.max(1, Math.min(500, parseFloat(String(t.value).replace(',', '.')) || 25));
+      state.cablesched.lengths[t.dataset.cslen] = v;
+      refreshWizardResults('cablesched');
+      return;
+    }
     if (t.dataset.sqty != null) {
       const i = Number(t.dataset.sqty);
       if (spec[i]) { spec[i].q = Math.max(1, parseInt(t.value, 10) || 1); saveJson('spec', spec); renderSpec(); }
@@ -3146,7 +3296,7 @@
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); openCmd(); return; }
     if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#globalSearch').focus(); return; }
     if (e.altKey) {
-      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyS: 'sld', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
+      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyS: 'sld', KeyJ: 'cablesched', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
       if (map[e.code]) { e.preventDefault(); navigate(map[e.code]); return; }
       if (e.code === 'KeyT') { e.preventDefault(); $('#themeBtn').click(); return; }
     }

@@ -4,15 +4,15 @@ use crate::wizards::{has_voltage_token, parse_num_before_units};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx", "px", "wg", "wm", "fn"];
+const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx", "px", "wg", "wm", "fn", "ab", "rt"];
 
 pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
     match cat_id {
-        "mcb" | "k_din" | "sd_break" | "i_modul" | "wk_mod" | "se_mod" => {
-            &["mcb", "k_din", "sd_break", "i_modul", "wk_mod", "se_mod"]
+        "mcb" | "k_din" | "sd_break" | "i_modul" | "tdm_mod" | "wk_mod" | "se_mod" | "ab_mod" => {
+            &["mcb", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod"]
         }
-        "uzo" | "avdt" | "sd_uzo" => &["uzo", "avdt", "sd_uzo"],
-        "mccb" | "acb" | "k_power" => &["mccb", "acb", "k_power"],
+        "uzo" | "avdt" | "sd_uzo" => &["uzo", "avdt", "sd_uzo", "tdm_mod", "ab_mod"],
+        "mccb" | "acb" | "k_power" | "kn_pwr" => &["mccb", "acb", "k_power", "kn_pwr"],
         "km" | "vn" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["km", "vn", "k_switch", "k_ctrl", "sd_ctrl", "i_switch"]
         }
@@ -22,25 +22,25 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire" => {
             &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire"]
         }
-        "v_vfd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv" => {
-            &["v_vfd", "o_drive", "m_drive", "eh_drv", "si_drv", "dl_drv"]
+        "v_vfd" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv" => {
+            &["v_vfd", "o_drive", "m_drive", "eh_drv", "in_drv", "si_drv", "dl_drv"]
         }
         "v_mcd" => &["v_mcd"],
         "m_motor" | "l_motor" => &["m_motor", "l_motor"],
         "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu" => {
             &["mw_din", "mw_psu", "psu", "o_comm", "ar_psu"]
         }
-        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" => {
-            &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab"]
+        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" => {
+            &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab"]
         }
-        "fn_clim" => &["fn_clim", "p_acc", "dk_ram"],
+        "fn_clim" => &["fn_clim", "rt_cab", "p_acc", "dk_ram"],
         "mx_eth" | "ky_eth" | "qt_eth" => &["mx_eth", "ky_eth", "qt_eth"],
         "mx_com" => &["mx_com", "ky_eth", "qt_eth"],
         "o_plc" | "r_plc" | "b_plc" | "m_plc" | "w_plc" | "g_plc" | "si_plc" | "dl_plc" => {
             &["o_plc", "r_plc", "b_plc", "m_plc", "w_plc", "g_plc", "si_plc", "dl_plc"]
         }
         "o_pr" => &["o_pr", "m_plc", "si_plc"],
-        "o_hmi" | "m_hmi" => &["o_hmi", "m_hmi"],
+        "o_hmi" | "m_hmi" | "wt_hmi" => &["o_hmi", "m_hmi", "wt_hmi"],
         "o_io" | "r_io" | "b_io" | "w_io" => &["o_io", "r_io", "b_io", "w_io", "si_plc"],
         "o_sens" | "el_kip" | "rs_kip" | "m_kip" | "tk_sens" | "eh_kip" => {
             &["o_sens", "el_kip", "rs_kip", "m_kip", "tk_sens", "eh_kip"]
@@ -135,8 +135,8 @@ fn detect_psu_w(x: &Item) -> Option<f64> {
 fn is_breaker_like(cat_id: &str) -> bool {
     matches!(
         cat_id,
-        "mcb" | "k_din" | "sd_break" | "i_modul" | "wk_mod" | "se_mod" | "uzo" | "avdt" | "sd_uzo"
-            | "mccb" | "acb" | "k_power" | "vn" | "k_switch"
+        "mcb" | "k_din" | "sd_break" | "i_modul" | "tdm_mod" | "wk_mod" | "se_mod" | "ab_mod" | "uzo" | "avdt" | "sd_uzo"
+            | "mccb" | "acb" | "k_power" | "kn_pwr" | "vn" | "k_switch"
     )
 }
 
@@ -150,11 +150,11 @@ fn is_psu_like(cat_id: &str) -> bool {
 }
 
 fn is_cab_like(cat_id: &str) -> bool {
-    matches!(cat_id, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab")
+    matches!(cat_id, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab")
 }
 
 fn is_drive_like(cat_id: &str) -> bool {
-    matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv" | "m_motor" | "l_motor")
+    matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv" | "m_motor" | "l_motor")
 }
 
 fn is_term_cat(cat_id: &str) -> bool {
@@ -707,6 +707,105 @@ pub fn migrate_bom(cat: &Catalog, req: &MigrateBomReq) -> MigrateBomResp {
         new_total: (new_total * 100.0).round() / 100.0,
         replaced_count,
     }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CompareVariantsReq {
+    #[serde(default)]
+    pub rows: Vec<ExportRow>,
+    #[serde(default = "d_one_m")]
+    pub mult: f64,
+}
+fn d_one_m() -> f64 { 1.0 }
+
+#[derive(Debug, Serialize)]
+pub struct VariantSummary {
+    pub id: String,
+    pub title: String,
+    pub desc: String,
+    pub target_brand: String,
+    pub total: f64,
+    pub delta_rub: f64,
+    pub delta_pct: f64,
+    pub replaced_count: usize,
+    pub total_rows: usize,
+    pub unpriced_count: usize,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CompareVariantsResp {
+    pub base_total: f64,
+    pub variants: Vec<VariantSummary>,
+}
+
+/// Одновременный расчёт 5 коммерческих вариантов КП по текущей спецификации.
+pub fn compare_bom_variants(cat: &Catalog, req: &CompareVariantsReq) -> CompareVariantsResp {
+    let mult = if req.mult.is_finite() && req.mult > 0.0 { req.mult } else { 1.0 };
+    let mut base_total = 0.0;
+    let mut base_unp = 0usize;
+    for r in &req.rows {
+        let p = r.p.or_else(|| cat.find_bs(&r.b, &r.s).and_then(|x| x.p));
+        if let Some(v) = p {
+            base_total += v * mult * r.q;
+        } else {
+            base_unp += 1;
+        }
+    }
+    base_total = (base_total * 100.0).round() / 100.0;
+
+    let mut variants = vec![VariantSummary {
+        id: "source".into(),
+        title: "Исходная спецификация".into(),
+        desc: "Текущий состав оборудования без замен".into(),
+        target_brand: String::new(),
+        total: base_total,
+        delta_rub: 0.0,
+        delta_pct: 0.0,
+        replaced_count: 0,
+        total_rows: req.rows.len(),
+        unpriced_count: base_unp,
+    }];
+
+    let presets: &[(&str, &str, &str, &str)] = &[
+        ("best_priced", "Оптимальная по цене", "Минимальная цена среди всех 62 брендов с наличием цены", "best_priced"),
+        ("rf_domestic", "Импортозамещение РФ", "Только бренды РФ и дружественных стран (СТЭЗ, КЭАЗ, ОВЕН, КОНТАКТОР, ТДС, ТЕКО)", "rf_domestic"),
+        ("tier_iek", "Бюджетная (IEK / EKF / TDM)", "Перевод силовой и модульной части на IEK", "i"),
+        ("tier_keaz", "Промышленная РФ (КЭАЗ)", "Перевод коммутации и защиты на завод КЭАЗ (Курск)", "k"),
+        ("tier_se", "Проектная (Systeme Electric)", "Перевод на Systeme Electric (прямой преемник Schneider)", "s"),
+    ];
+
+    for &(vid, title, desc, target) in presets {
+        let mig = migrate_bom(
+            cat,
+            &MigrateBomReq {
+                rows: req.rows.clone(),
+                target_brand: target.into(),
+                only_priced: true,
+            },
+        );
+        let tot = (mig.new_total * mult * 100.0).round() / 100.0;
+        let dr = ((tot - base_total) * 100.0).round() / 100.0;
+        let dp = if base_total > 0.01 { ((dr / base_total) * 1000.0).round() / 10.0 } else { 0.0 };
+        let unp = mig
+            .rows
+            .iter()
+            .filter(|r| r.best.as_ref().and_then(|b| b.item.p).or(r.src_p).is_none())
+            .count();
+        variants.push(VariantSummary {
+            id: vid.into(),
+            title: title.into(),
+            desc: desc.into(),
+            target_brand: target.into(),
+            total: tot,
+            delta_rub: dr,
+            delta_pct: dp,
+            replaced_count: mig.replaced_count,
+            total_rows: req.rows.len(),
+            unpriced_count: unp,
+        });
+    }
+
+    CompareVariantsResp { base_total, variants }
 }
 
 pub fn western_guide_json() -> Value {

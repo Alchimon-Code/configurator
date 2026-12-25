@@ -32,6 +32,19 @@ fn d_true() -> bool { true }
 fn d_ip() -> String { "IP54".into() }
 fn d_25() -> u32 { 25 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct DoorCutout {
+    pub tag: String,
+    pub label: String,
+    pub shape: &'static str, // "rect" | "circle"
+    pub cx_mm: f64,          // от левого края двери
+    pub cy_mm: f64,          // от верхнего края двери
+    pub w_mm: f64,           // ширина выреза (или диаметр)
+    pub h_mm: f64,           // высота выреза (или диаметр)
+    pub fill: &'static str,
+    pub stroke: &'static str,
+}
+
 #[derive(Debug, Serialize)]
 pub struct LayoutResp {
     pub cab_h: f64,
@@ -45,6 +58,8 @@ pub struct LayoutResp {
     pub is_demo: bool,
     pub devices_count: usize,
     pub svg: String,
+    pub door_svg: String,
+    pub door_cutouts: Vec<DoorCutout>,
     pub kit: Kit,
 }
 
@@ -99,7 +114,7 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
     let cid = db.map(|x| x.c.as_str()).unwrap_or("");
 
     // Пропускаем сами шкафы, кабели, наконечники и крепёж
-    if matches!(cid, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "fn_clim" | "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "tk_sens")
+    if matches!(cid, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "fn_clim" | "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "tk_sens" | "wt_hmi" | "o_hmi" | "m_hmi")
         || nl.contains("шкаф")
         || nl.contains("кабель")
         || nl.contains("наконеч")
@@ -118,9 +133,9 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
         .map(|p| if p.contains('4') { 4.0 } else if p.contains('3') { 3.0 } else if p.contains('2') || p.contains("+N") { 2.0 } else { 1.0 })
         .unwrap_or(1.0);
 
-    let (prefix, width, height, heat, fill, stroke, order) = if matches!(cid, "mccb" | "acb" | "k_power") || nl.contains("литом корпусе") {
+    let (prefix, width, height, heat, fill, stroke, order) = if matches!(cid, "mccb" | "acb" | "k_power" | "kn_pwr") || nl.contains("литом корпусе") {
         ("QF", 105.0, 155.0, 9.0, "#fee2e2", "#b91c1c", 1)
-    } else if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
+    } else if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
         let kw = db.and_then(|x| x.attr_f64("kw")).unwrap_or(2.2);
         ("UZ", if kw >= 11.0 { 160.0 } else { 118.0 }, 190.0, kw * 35.0, "#ede9fe", "#6d28d9", 2)
     } else if matches!(cid, "o_io" | "r_io" | "b_io" | "w_io")
@@ -575,6 +590,9 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         None,
     );
 
+    let door_cutouts = compute_door_cutouts(cat, req, cab_w, cab_h, needs_fan);
+    let door_svg = render_door_svg(cab_w, cab_h, &door_cutouts);
+
     LayoutResp {
         cab_h,
         cab_w,
@@ -587,6 +605,240 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         is_demo,
         devices_count,
         svg,
+        door_svg,
+        door_cutouts,
         kit,
     }
+}
+
+pub fn compute_door_cutouts(cat: &Catalog, req: &LayoutReq, cab_w: f64, cab_h: f64, needs_fan: bool) -> Vec<DoorCutout> {
+    let mut out = Vec::new();
+    let mut has_hmi = false;
+    let mut has_btn = false;
+    let mut has_fan_cut = false;
+    let mut meter_n = 0u32;
+    let mut btn_n = 0u32;
+
+    for r in &req.rows {
+        let nl = r.n.to_lowercase();
+        let db = cat.find_bs(&r.b, &r.s);
+        let c = db.map(|x| x.c.as_str()).unwrap_or("");
+        if matches!(c, "wt_hmi" | "o_hmi" | "m_hmi") || nl.contains("панель оператора") || nl.contains("hmi") {
+            if !nl.contains("сервер") && !nl.contains("шлюз") && !has_hmi {
+                has_hmi = true;
+                let (w, h) = if nl.contains("15") {
+                    (352.0_f64.min(cab_w - 110.0), 279.0)
+                } else if nl.contains("10") {
+                    (260.0_f64.min(cab_w - 100.0), 202.0)
+                } else {
+                    (192.0_f64.min(cab_w - 90.0), 138.0)
+                };
+                out.push(DoorCutout {
+                    tag: "PV1 (HMI)".into(),
+                    label: trunc_chars(&r.s, 14),
+                    shape: "rect",
+                    cx_mm: cab_w * 0.48,
+                    cy_mm: (cab_h * 0.28).max(115.0),
+                    w_mm: w.max(120.0),
+                    h_mm: h,
+                    fill: "#dbeafe",
+                    stroke: "#1d4ed8",
+                });
+            }
+        } else if nl.contains("выносной пульт") || r.s.contains("-RCP") || r.s.contains("-KP") {
+            meter_n += 1;
+            out.push(DoorCutout {
+                tag: format!("UZ-P{meter_n}"),
+                label: trunc_chars(&r.s, 12),
+                shape: "rect",
+                cx_mm: (cab_w * 0.25 + (meter_n as f64 - 1.0) * 110.0).min(cab_w - 90.0),
+                cy_mm: (cab_h * 0.24).max(95.0),
+                w_mm: 85.0,
+                h_mm: 115.0,
+                fill: "#ede9fe",
+                stroke: "#6d28d9",
+            });
+        } else if nl.contains("индикатор") || nl.contains("энми") || nl.contains("amb-ld") || nl.contains("ecd110") || nl.contains("ecd2") {
+            meter_n += 1;
+            let sz = if nl.contains("48×48") || nl.contains("ecd110") { 45.0 } else { 92.0 };
+            out.push(DoorCutout {
+                tag: format!("PI{meter_n}"),
+                label: trunc_chars(&r.s, 10),
+                shape: "rect",
+                cx_mm: (cab_w * 0.28 + (meter_n as f64 - 1.0) * 115.0).min(cab_w - 95.0),
+                cy_mm: (cab_h * 0.22).max(85.0),
+                w_mm: sz,
+                h_mm: sz,
+                fill: "#fef3c7",
+                stroke: "#b45309",
+            });
+        } else if nl.contains("кнопка") || nl.contains("лампа") || nl.contains("переключатель") || nl.contains("mtb2") {
+            has_btn = true;
+            let cnt = (r.q.max(1.0).ceil() as u32).min(6);
+            for _ in 0..cnt {
+                btn_n += 1;
+                if btn_n > 8 { break; }
+                let row_y = cab_h * 0.54;
+                let step = ((cab_w - 130.0) / 5.0).clamp(44.0, 68.0);
+                let col_x = 76.0 + ((btn_n - 1) % 5) as f64 * step;
+                let extra_y = ((btn_n - 1) / 5) as f64 * 54.0;
+                out.push(DoorCutout {
+                    tag: if nl.contains("ламп") { format!("HL{btn_n}") } else { format!("SB{btn_n}") },
+                    label: "Ø22.5".into(),
+                    shape: "circle",
+                    cx_mm: col_x,
+                    cy_mm: row_y + extra_y,
+                    w_mm: 22.5,
+                    h_mm: 22.5,
+                    fill: if nl.contains("красн") || nl.contains("стоп") { "#fee2e2" } else if nl.contains("зелен") || nl.contains("пуск") { "#dcfce7" } else { "#fef9c3" },
+                    stroke: if nl.contains("красн") || nl.contains("стоп") { "#dc2626" } else if nl.contains("зелен") || nl.contains("пуск") { "#15803d" } else { "#a16207" },
+                });
+            }
+        } else if (c == "fn_clim" || nl.contains("вентилятор")) && nl.contains("вентилятор") {
+            has_fan_cut = true;
+        }
+    }
+
+    // Базовый комплект светосигнальной арматуры двери ШУ (если не задан явно)
+    if !has_btn {
+        let base_y = if has_hmi { (cab_h * 0.56).max(cab_h * 0.28 + 135.0) } else { cab_h * 0.42 };
+        let items: &[(&str, &str, &str, &str)] = &[
+            ("HL1", "Сеть", "#fef9c3", "#a16207"),
+            ("HL2", "Работа", "#dcfce7", "#15803d"),
+            ("HL3", "Авария", "#fee2e2", "#dc2626"),
+            ("SB1", "Пуск", "#dcfce7", "#15803d"),
+            ("SB2", "Стоп", "#fee2e2", "#dc2626"),
+        ];
+        let step = ((cab_w - 140.0) / 4.0).clamp(44.0, 74.0);
+        let start_x = (cab_w - step * 4.0) / 2.0;
+        for (i, &(tag, lbl, fill, stroke)) in items.iter().enumerate() {
+            out.push(DoorCutout {
+                tag: tag.into(),
+                label: lbl.into(),
+                shape: "circle",
+                cx_mm: start_x + (i as f64) * step,
+                cy_mm: base_y.min(cab_h - 170.0),
+                w_mm: 22.5,
+                h_mm: 22.5,
+                fill,
+                stroke,
+            });
+        }
+    }
+
+    // Принудительная вентиляция двери (фильтр-вентилятор снизу + выходная решётка сверху)
+    if needs_fan || has_fan_cut {
+        out.push(DoorCutout {
+            tag: "M1 (Вент.)".into(),
+            label: "125×125 IP54".into(),
+            shape: "rect",
+            cx_mm: 105.0,
+            cy_mm: cab_h - 105.0,
+            w_mm: 125.0,
+            h_mm: 125.0,
+            fill: "#e0f2fe",
+            stroke: "#0369a1",
+        });
+        out.push(DoorCutout {
+            tag: "Решётка".into(),
+            label: "125×125 IP54".into(),
+            shape: "rect",
+            cx_mm: cab_w - 115.0,
+            cy_mm: 95.0,
+            w_mm: 125.0,
+            h_mm: 125.0,
+            fill: "#f1f5f9",
+            stroke: "#475569",
+        });
+    }
+
+    out
+}
+
+fn render_door_svg(cab_w: f64, cab_h: f64, cutouts: &[DoorCutout]) -> String {
+    let pad_l = 64.0;
+    let pad_t = 48.0;
+    let pad_r = 44.0;
+    let pad_b = 58.0;
+    let vb_w = cab_w + pad_l + pad_r;
+    let vb_h = cab_h + pad_t + pad_b;
+    let mut svg = String::with_capacity(6144);
+    svg.push_str(&format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vb_w:.0} {vb_h:.0}" width="100%" style="max-height:560px;background:#f8fafc;border-radius:8px;font-family:Segoe UI,Arial,sans-serif">
+        <defs><pattern id="dgrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.6"/></pattern></defs>
+        <rect x="0" y="0" width="{vb_w:.0}" height="{vb_h:.0}" fill="url(#dgrid)"/>"##
+    ));
+
+    // Размерные линии Ш и В
+    svg.push_str(&format!(
+        r##"<line x1="{pad_l:.0}" y1="22" x2="{:.0}" y2="22" stroke="#334155" stroke-width="1.2"/>
+        <line x1="{pad_l:.0}" y1="14" x2="{pad_l:.0}" y2="32" stroke="#334155"/>
+        <line x1="{:.0}" y1="14" x2="{:.0}" y2="32" stroke="#334155"/>
+        <text x="{:.0}" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Фасад двери · Ш {cab_w:.0} мм</text>
+        <line x1="26" y1="{pad_t:.0}" x2="26" y2="{:.0}" stroke="#334155" stroke-width="1.2"/>
+        <line x1="18" y1="{pad_t:.0}" x2="36" y2="{pad_t:.0}" stroke="#334155"/>
+        <line x1="18" y1="{:.0}" x2="36" y2="{:.0}" stroke="#334155"/>
+        <text x="16" y="{:.0}" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a" transform="rotate(-90 16 {:.0})">В {cab_h:.0} мм</text>"##,
+        pad_l + cab_w, pad_l + cab_w, pad_l + cab_w, pad_l + cab_w / 2.0,
+        pad_t + cab_h, pad_t + cab_h, pad_t + cab_h, pad_t + cab_h / 2.0, pad_t + cab_h / 2.0
+    ));
+
+    // Корпус, полотно двери (RAL 7035), петли слева, замок справа, карман для схем А4
+    svg.push_str(&format!(
+        r##"<rect x="{pad_l:.0}" y="{pad_t:.0}" width="{cab_w:.0}" height="{cab_h:.0}" rx="4" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.4"/>
+        <rect x="{:.0}" y="{:.0}" width="{:.0}" height="{:.0}" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+        <rect x="{:.0}" y="{:.0}" width="10" height="42" rx="2" fill="#475569"/>
+        <rect x="{:.0}" y="{:.0}" width="10" height="42" rx="2" fill="#475569"/>
+        <rect x="{:.0}" y="{:.0}" width="16" height="58" rx="3" fill="#334155" stroke="#0f172a"/>
+        <rect x="{:.0}" y="{:.0}" width="{:.0}" height="110" rx="2" fill="none" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="1.1"/>
+        <text x="{:.0}" y="{:.0}" text-anchor="middle" font-size="11" fill="#64748b">Карман схем А4 (внутри двери)</text>"##,
+        pad_l + 14.0, pad_t + 14.0, cab_w - 28.0, cab_h - 28.0,
+        pad_l + 4.0, pad_t + 70.0,
+        pad_l + 4.0, pad_t + cab_h - 112.0,
+        pad_l + cab_w - 34.0, pad_t + cab_h * 0.48 - 29.0,
+        pad_l + cab_w - 220.0, pad_t + cab_h - 140.0, (190.0_f64).min(cab_w * 0.45),
+        pad_l + cab_w - 220.0 + (190.0_f64).min(cab_w * 0.45) / 2.0, pad_t + cab_h - 80.0
+    ));
+
+    // Вырезы двери с осевыми линиями и размерами
+    for c in cutouts {
+        let x = pad_l + c.cx_mm;
+        let y = pad_t + c.cy_mm;
+        if c.shape == "circle" {
+            let r = c.w_mm / 2.0;
+            svg.push_str(&format!(
+                r##"<circle cx="{x:.1}" cy="{y:.1}" r="{r:.1}" fill="{}" stroke="{}" stroke-width="1.8"/>
+                <line x1="{:.1}" y1="{y:.1}" x2="{:.1}" y2="{y:.1}" stroke="{}" stroke-width="0.7" opacity="0.6"/>
+                <line x1="{x:.1}" y1="{:.1}" x2="{x:.1}" y2="{:.1}" stroke="{}" stroke-width="0.7" opacity="0.6"/>
+                <text x="{x:.1}" y="{:.1}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">{}</text>
+                <text x="{x:.1}" y="{:.1}" text-anchor="middle" font-size="9" fill="#475569">{}</text>"##,
+                c.fill, c.stroke,
+                x - r - 4.0, x + r + 4.0, c.stroke,
+                y - r - 4.0, y + r + 4.0, c.stroke,
+                y - r - 6.0, xml_esc(&c.tag),
+                y + r + 13.0, xml_esc(&c.label)
+            ));
+        } else {
+            let rx = x - c.w_mm / 2.0;
+            let ry = y - c.h_mm / 2.0;
+            svg.push_str(&format!(
+                r##"<rect x="{rx:.1}" y="{ry:.1}" width="{:.1}" height="{:.1}" rx="3" fill="{}" stroke="{}" stroke-width="1.8"/>
+                <rect x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" fill="none" stroke="{}" stroke-dasharray="4 3" stroke-width="0.9"/>
+                <text x="{x:.1}" y="{:.1}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">{}</text>
+                <text x="{x:.1}" y="{:.1}" text-anchor="middle" font-size="10" fill="#334155">{}</text>
+                <text x="{x:.1}" y="{:.1}" text-anchor="middle" font-size="9.5" fill="#475569">вырез {:.0}×{:.0} мм</text>"##,
+                c.w_mm, c.h_mm, c.fill, c.stroke,
+                rx + 6.0, ry + 6.0, (c.w_mm - 12.0).max(8.0), (c.h_mm - 12.0).max(8.0), c.stroke,
+                y - 10.0, xml_esc(&c.tag),
+                y + 6.0, xml_esc(&c.label),
+                y + 21.0, c.w_mm, c.h_mm
+            ));
+        }
+    }
+
+    svg.push_str(&format!(
+        r##"<text x="{pad_l:.0}" y="{:.0}" font-size="11.5" fill="#475569">Вырезов на двери: {} · Отверстия арматуры Ø22.5 мм · Петли слева, замок справа</text></svg>"##,
+        pad_t + cab_h + 32.0, cutouts.len()
+    ));
+    svg
 }
