@@ -1,11 +1,16 @@
+mod analogs;
 mod api;
+mod audit;
 mod catalog;
+mod docx;
 mod meta;
 mod models;
+mod storage;
 mod wizards;
 mod xlsx;
 
 use catalog::{resolve_data_path, Catalog};
+use storage::WorkspaceStore;
 use std::env;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
@@ -18,6 +23,7 @@ struct CliArgs {
     host: String,
     port: u16,
     data: Option<String>,
+    workspace: Option<String>,
     no_browser: bool,
 }
 
@@ -25,6 +31,7 @@ fn parse_args() -> CliArgs {
     let mut host = "127.0.0.1".to_string();
     let mut port = 8080u16;
     let mut data = None;
+    let mut workspace = None;
     let mut no_browser = false;
 
     let args: Vec<String> = env::args().skip(1).collect();
@@ -51,6 +58,12 @@ fn parse_args() -> CliArgs {
                     i += 1;
                 }
             }
+            "--workspace" | "-w" => {
+                if let Some(v) = args.get(i + 1) {
+                    workspace = Some(v.clone());
+                    i += 1;
+                }
+            }
             "--no-browser" => no_browser = true,
             "--help" | "-h" => {
                 println!(
@@ -73,6 +86,7 @@ fn parse_args() -> CliArgs {
         host,
         port,
         data,
+        workspace,
         no_browser,
     }
 }
@@ -210,7 +224,9 @@ async fn main() {
         open_browser(&url);
     }
 
-    let app = api::build_router(cat);
+    let ws_path = WorkspaceStore::resolve_path(cli.workspace.as_deref());
+    let ws = Arc::new(WorkspaceStore::load(ws_path));
+    let app = api::build_router(api::AppState { cat, ws });
     if let Err(e) = axum::serve(listener, app)
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;
@@ -424,7 +440,84 @@ mod tests {
                 n: "CPU 1214C".into(), role: "ЦПУ".into(), q: 1.0,
                 p: Some(51219.0), u: "https://www.siemens-pro.ru".into(),
             }],
+            meta: models::ProjectMeta::default(),
         }).expect("xlsx ok");
         assert_eq!(&xbytes[0..2], b"PK");
+    }
+
+    #[test]
+    fn v030_analogs_audit_layout_docx_and_xlsx_roundtrip() {
+        let cat = load_test_catalog();
+
+        // 1. Cross-brand analog finder for Mean Well HDR-60-24 or Schneider MCB
+        let mw_an = analogs::find_item_analogs(&cat, "mw", "HDR-60-24", None, 5);
+        assert!(!mw_an.is_empty(), "expected analogs for HDR-60-24");
+
+        let sch_mcb = cat.cat_slice("mcb").iter().map(|&i| &cat.items[i]).find(|x| x.b == "s" && x.attr_f64("cur") == Some(16.0) && x.attr_str("poles").as_deref() == Some("1P"));
+        if let Some(m) = sch_mcb {
+            let m_an = analogs::find_item_analogs(&cat, &m.b, &m.s, Some("best_priced"), 5);
+            assert!(!m_an.is_empty(), "expected analogs for 1P 16A MCB");
+        }
+
+        // 2. BOM migration
+        let mig = analogs::migrate_bom(
+            &cat,
+            &analogs::MigrateBomReq {
+                rows: vec![models::ExportRow {
+                    b: "mw".into(), s: "HDR-60-24".into(), n: "HDR-60-24 БП 24В 60Вт".into(),
+                    role: String::new(), q: 2.0, p: Some(3000.0), u: String::new(),
+                }],
+                target_brand: "rf_domestic".into(),
+                only_priced: true,
+            },
+        );
+        assert_eq!(mig.rows.len(), 1);
+
+        // 3. Engineering audit (missing 24V PSU & cabinet)
+        let aud = audit::audit_spec(
+            &cat,
+            &audit::SpecAuditReq {
+                rows: vec![models::ExportRow {
+                    b: "si".into(), s: "6ES7214-1AG40-0XB0".into(), n: "CPU 1214C DC/DC/DC".into(),
+                    role: "ЦПУ".into(), q: 1.0, p: Some(51219.0), u: String::new(),
+                }],
+                mult: 1.0,
+            },
+        );
+        assert!(aud.findings.iter().any(|f| f.code == "MISSING_PSU_24V"));
+
+        // 4. 2D SVG panel layout
+        let lay = wizards::layout::calc_layout(
+            &cat,
+            &wizards::layout::LayoutReq {
+                rows: vec![models::ExportRow {
+                    b: "si".into(), s: "6ES7214-1AG40-0XB0".into(), n: "CPU 1214C".into(),
+                    role: String::new(), q: 1.0, p: Some(51219.0), u: String::new(),
+                }],
+                cab_h: 800.0, cab_w: 600.0, cab_d: 250.0, auto_size: true,
+                ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+            },
+        );
+        assert!(lay.svg.contains("<svg") && lay.svg.contains("</svg>"));
+        assert!(!lay.is_demo && lay.rails_count >= 1);
+
+        // 5. ГОСТ .docx & 2-sheet .xlsx + round-trip parse
+        let req = models::ExportXlsxRequest {
+            title: "КП".into(),
+            mult: 1.0,
+            rows: vec![
+                models::ExportRow { b: "si".into(), s: "6ES7214-1AG40-0XB0".into(), n: "CPU 1214C".into(), role: "ЦПУ".into(), q: 2.0, p: Some(51219.0), u: "https://example.com".into() },
+                models::ExportRow { b: "mw".into(), s: "HDR-60-24".into(), n: "HDR-60-24 БП 24В".into(), role: "БП".into(), q: 1.0, p: Some(3200.0), u: String::new() },
+            ],
+            meta: models::ProjectMeta {
+                project: "АСУ-01".into(), object: "ЦТП".into(), customer: "ООО Тест".into(), author: "Инженер".into(),
+            },
+        };
+        let dbytes = docx::build_gost_docx(&req).expect("docx ok");
+        assert_eq!(&dbytes[0..2], b"PK");
+        let xbytes = xlsx::build_xlsx(&req).expect("xlsx ok");
+        let parsed = xlsx::parse_tabular_file("spec.xlsx", &xbytes).expect("parse xlsx ok");
+        assert!(parsed.contains("6ES7214-1AG40-0XB0\t2"), "parsed={parsed}");
+        assert!(parsed.contains("HDR-60-24\t1"), "parsed={parsed}");
     }
 }

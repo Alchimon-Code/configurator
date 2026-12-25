@@ -378,6 +378,18 @@ pub struct BulkLookupResponse {
     pub took_us: u128,
 }
 
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+pub struct ProjectMeta {
+    #[serde(default)]
+    pub project: String,
+    #[serde(default)]
+    pub object: String,
+    #[serde(default)]
+    pub customer: String,
+    #[serde(default)]
+    pub author: String,
+}
+
 #[derive(Debug, Deserialize)]
 pub struct ExportXlsxRequest {
     #[serde(default = "default_sheet")]
@@ -386,6 +398,8 @@ pub struct ExportXlsxRequest {
     pub mult: f64,
     #[serde(default)]
     pub rows: Vec<ExportRow>,
+    #[serde(default)]
+    pub meta: ProjectMeta,
 }
 
 fn default_sheet() -> String {
@@ -395,7 +409,7 @@ fn default_mult() -> f64 {
     1.0
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct ExportRow {
     pub b: String,
     pub s: String,

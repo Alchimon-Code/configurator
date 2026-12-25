@@ -65,7 +65,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Навигация">
     <div class="side-scroll">
       <div class="side-sec">
-        <div class="side-label">Конфигураторы (12)</div>
+        <div class="side-label">Конфигураторы (14)</div>
         <div class="wiz-grid-nav" id="wizNav"></div>
       </div>
       <div class="side-sec">
@@ -102,6 +102,10 @@
       </div>
     </div>
     <div class="proj-drawer" id="projDrawer" hidden>
+      <div class="seg" style="width:100%;margin-bottom:6px">
+        <button type="button" class="on" data-projtab="local" style="flex:1">Личные</button>
+        <button type="button" data-projtab="lan" style="flex:1">Общие LAN</button>
+      </div>
       <div class="proj-save-row">
         <input type="text" id="projNameInput" placeholder="Название проекта…" maxlength="48">
         <button type="button" class="btn sm primary" id="projSaveBtn">Сохранить</button>
@@ -110,8 +114,15 @@
       <div class="row-gap" style="margin-top:6px">
         <button type="button" class="btn sm" id="projExportBtn">Экспорт .json</button>
         <button type="button" class="btn sm" id="projImportBtn">Импорт .json</button>
+        <button type="button" class="btn sm" id="projShareLanBtn" title="Опубликовать текущую спецификацию на сервере для коллег в сети">В LAN</button>
         <input type="file" id="projImportFile" accept=".json,application/json" hidden>
       </div>
+    </div>
+    <div class="spec-tools-bar">
+      <button type="button" class="btn sm" id="specAuditBtn" title="Инженерный аудит спецификации">✓ Аудит</button>
+      <button type="button" class="btn sm" data-view="analogs" title="Подбор аналогов и замена западных брендов">Аналоги</button>
+      <button type="button" class="btn sm" data-view="layout" title="2D SVG эскиз компоновки шкафа">Эскиз 2D</button>
+      <button type="button" class="btn sm primary" id="specDocBtn" title="Печать КП, ГОСТ Р 21.1101 (.docx и .xlsx)">КП / ГОСТ</button>
     </div>
     <div class="spec-filter-wrap" id="specFilterWrap" hidden>
       <input type="search" id="specQ" class="spec-filter" placeholder="Фильтр в спецификации…" aria-label="Фильтр в спецификации">
@@ -181,7 +192,12 @@
     <button type="button" class="icon-btn" data-close="bulkDlg" aria-label="Закрыть">×</button>
   </div>
   <div class="modal-body">
-    <p class="muted small" style="margin-top:0">Вставьте строки вида <code>артикул количество</code> или из Excel (через табуляцию / точку с запятой). Точный и нечёткий поиск по всем 310 909 позициям выполняется на Rust.</p>
+    <p class="muted small" style="margin-top:0">Вставьте строки вида <code>артикул количество</code> или перетащите файл <code>.xlsx</code> / <code>.csv</code>. Точный и нечёткий поиск по всем 310 909 позициям выполняется на Rust.</p>
+    <div class="drop-zone" id="bulkDropZone">
+      <span>Перетащите Excel <b>.xlsx</b> или <b>.csv</b> сюда</span>
+      <button type="button" class="btn sm" id="bulkFileBtn">Выбрать файл</button>
+      <input type="file" id="bulkFileInput" accept=".xlsx,.csv,.tsv,.txt" hidden>
+    </div>
     <textarea id="bulkText" class="textarea" rows="6" placeholder="6ES7214-1AG40-0XB0;1&#10;HDR-60-24&#9;2&#10;A9F73101 4"></textarea>
     <div class="row-gap" style="margin-top:10px">
       <button type="button" class="btn primary" id="bulkRunBtn">Найти на сервере</button>
@@ -189,6 +205,22 @@
     </div>
     <div id="bulkResult" style="margin-top:12px"></div>
   </div>
+</dialog>
+
+<dialog class="modal wide" id="auditDlg" aria-label="Инженерный аудит спецификации">
+  <div class="modal-head">
+    <h3>Инженерный аудит спецификации</h3>
+    <button type="button" class="icon-btn" data-close="auditDlg" aria-label="Закрыть">×</button>
+  </div>
+  <div class="modal-body" id="auditBody"></div>
+</dialog>
+
+<dialog class="modal wide doc-modal" id="docDlg" aria-label="Печать КП и ГОСТ Р 21.1101">
+  <div class="modal-head no-print">
+    <h3>Документы: КП и спецификация ГОСТ Р 21.1101</h3>
+    <button type="button" class="icon-btn" data-close="docDlg" aria-label="Закрыть">×</button>
+  </div>
+  <div class="modal-body" id="docBody"></div>
 </dialog>
 
 <dialog class="modal cmd-modal" id="cmdDlg" aria-label="Быстрый переход">

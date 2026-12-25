@@ -2,6 +2,7 @@ pub mod board;
 pub mod cable_bus;
 pub mod calcs;
 pub mod drive;
+pub mod layout;
 pub mod led_eui;
 pub mod meter_cab;
 pub mod sec_net;

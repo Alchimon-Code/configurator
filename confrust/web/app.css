@@ -1102,3 +1102,120 @@ table.data tbody tr.diff-row th { color: var(--warn); font-weight: 700; }
   .toast-wrap { left: 12px; right: 12px; bottom: 12px; }
 }
 
+/* ========== ConfRust v0.3.0: Analogs, Audit, 2D SVG Layout, ГОСТ/КП Print ========== */
+.spec-tools-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.spec-tools-bar .btn.sm {
+  height: 26px;
+  padding: 0 4px;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 1.5px dashed var(--accent-line);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.drop-zone.drag { border-color: var(--accent); background: var(--surface-hover); }
+
+.analog-box {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.analog-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.analog-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface);
+}
+.analog-score {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 42px; height: 22px; padding: 0 6px;
+  border-radius: var(--r-pill); font: 700 11px var(--font-mono);
+  background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-ln);
+}
+.analog-score.mid { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-ln); }
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--sp-3);
+}
+.guide-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.guide-card strong { font-size: 14px; }
+.guide-card .g-reps { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.layout-svg-wrap {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 12px;
+  overflow: auto;
+  text-align: center;
+  margin-bottom: var(--sp-4);
+}
+.layout-svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+.share-bar {
+  display: flex; height: 12px; border-radius: var(--r-pill); overflow: hidden;
+  background: var(--surface-2); margin: 8px 0; border: 1px solid var(--line-2);
+}
+.share-seg { height: 100%; }
+.audit-item {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--line); margin-bottom: 8px;
+}
+.audit-item.err { background: var(--err-bg); border-color: var(--err-ln); }
+.audit-item.warn { background: var(--warn-bg); border-color: var(--warn-ln); }
+.audit-item.info { background: var(--info-bg); border-color: var(--info-ln); }
+
+dialog.doc-modal { width: min(1040px, calc(100vw - 24px)); }
+.doc-preview {
+  background: #fff; color: #111827;
+  border: 1px solid #cbd5e1; border-radius: 6px;
+  padding: 18px 22px; margin-top: 12px; overflow-x: auto;
+}
+.doc-preview table { width: 100%; border-collapse: collapse; font-size: 11.5px; color: #111827; }
+.doc-preview th, .doc-preview td { border: 1px solid #334155; padding: 5px 6px; text-align: left; }
+.doc-preview th { background: #e2e8f0; text-align: center; font-weight: 700; }
+.doc-preview h4 { margin: 0 0 6px; font-size: 14px; color: #0f172a; }
+.doc-preview p { margin: 0 0 10px; font-size: 11.5px; color: #334155; }
+
+@media print {
+  body > *:not(#docDlg) { display: none !important; }
+  #docDlg {
+    position: static !important; inset: auto !important;
+    width: 100% !important; max-height: none !important;
+    border: 0 !important; box-shadow: none !important; overflow: visible !important;
+  }
+  #docDlg .no-print { display: none !important; }
+  #docDlg .modal-body { padding: 0 !important; overflow: visible !important; }
+  .doc-preview { border: 0 !important; padding: 0 !important; }
+  @page { size: A4 landscape; margin: 10mm 10mm 10mm 18mm; }
+}
+

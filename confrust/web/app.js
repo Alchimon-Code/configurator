@@ -19,6 +19,8 @@
     { id: 'eui', title: 'ЭУИ и LED', short: 'ЭУИ/LED', dot: 'wk', key: 'Alt+L' },
     { id: 'sec', title: 'АПС / СКУД', short: 'АПС/СКУД', dot: 'rb', key: 'Alt+B' },
     { id: 'net', title: 'Сети / ТМ', short: 'Сети/ТМ', dot: 'mx', key: 'Alt+N' },
+    { id: 'analogs', title: 'Подбор аналогов РФ', short: 'Аналоги РФ', dot: 'k', key: 'Alt+A' },
+    { id: 'layout', title: 'Компоновка шкафа 2D', short: 'Эскиз 2D', dot: 'p', key: 'Alt+G' },
   ];
 
   const SIG_PRESETS = [
@@ -99,6 +101,15 @@
   let showZeroBrands = false;
   let moreParams = false;
   let projDrawerOpen = false;
+  let projTab = 'local';
+  let SHARED_PROJECTS = [];
+  let SHARED_PRICES = {};
+  let LAST_MIGRATE = null;
+  let LAST_LAYOUT_SVG = '';
+  let LAST_ANALOGS = [];
+  let LAST_AUDIT = null;
+  let DOC_META = (() => { try { return JSON.parse(localStorage.getItem('confrust-doc-meta') || '{}') || {}; } catch { return {}; } })();
+  let DOC_MODE = 'kp';
 
   const state = {
     view: 'catalog',
@@ -133,6 +144,8 @@
     eui: { tab: 'led', mount: 'in', sock: 12, sock_usb: 0, sw1: 4, sw2: 2, sw_pass: 0, dim: 0, therm: 0, f1: 6, f2: 4, f3: 0, f4: 0, color: 'white', led_len: 15, led_wpm: 14.4, led_v: 24, led_res: 25, psu_type: 'din', led_dim: 'none' },
     sec: { smoke: 40, mcp: 4, os_zones: 8, doors: 4, turnstiles: 1, sounders: 6, pwr_v: 12, add_cable: true },
     net: { tab: 'eth', rj45: 8, sfp: 2, speed: '100', mgmt: 'managed', poe: false, ser_mode: 'mgate', ser_ports: 2, add_psu: true, psu_brand: 'mw', feeders: 6, proto: '104', tm_di: 32, tm_do: 16, add_enmi: true, tm_switch: 'mx' },
+    analogs: { tab: 'migrate', target_brand: 'best_priced', only_priced: true },
+    layout: { auto_size: true, cab_h: 800, cab_w: 600, cab_d: 250, ip: 'IP54', spare_pct: 25, add_ducts: true, add_terminals: true },
   };
 
   /* ---------- Profile-scoped Storage ---------- */
@@ -157,9 +170,11 @@
   function effPrice(b, s, baseP) {
     const k1 = `${b}:${s}`.toLowerCase();
     const k2 = String(s || '').toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(CUSTOM_PRICES, k1)) return { p: CUSTOM_PRICES[k1], custom: true };
-    if (Object.prototype.hasOwnProperty.call(CUSTOM_PRICES, k2)) return { p: CUSTOM_PRICES[k2], custom: true };
-    return { p: baseP, custom: false };
+    if (Object.prototype.hasOwnProperty.call(CUSTOM_PRICES, k1)) return { p: CUSTOM_PRICES[k1], custom: true, shared: false };
+    if (Object.prototype.hasOwnProperty.call(CUSTOM_PRICES, k2)) return { p: CUSTOM_PRICES[k2], custom: true, shared: false };
+    if (Object.prototype.hasOwnProperty.call(SHARED_PRICES, k1)) return { p: SHARED_PRICES[k1], custom: true, shared: true };
+    if (Object.prototype.hasOwnProperty.call(SHARED_PRICES, k2)) return { p: SHARED_PRICES[k2], custom: true, shared: true };
+    return { p: baseP, custom: false, shared: false };
   }
 
   let spec = [];
@@ -203,7 +218,10 @@
   const rubHtml = (b, s, baseP) => {
     const ep = effPrice(b, s, baseP);
     if (ep.p == null) return '<span class="muted small">по запросу</span>';
-    return `${nf.format(Math.round(ep.p))} ₽${ep.custom ? '<span class="custom-p-badge" title="Пользовательская цена">своя</span>' : ''}`;
+    const badge = ep.shared
+      ? '<span class="custom-p-badge" title="Общая цена LAN">LAN</span>'
+      : (ep.custom ? '<span class="custom-p-badge" title="Пользовательская цена">своя</span>' : '');
+    return `${nf.format(Math.round(ep.p))} ₽${badge}`;
   };
   const brandBadge = id => {
     const b = BRAND_MAP[id];
@@ -218,7 +236,10 @@
     return `<span class="tag info">${esc(st.toLowerCase())}</span>`;
   };
   const flagTag = o => (o.f || []).some(f => f[0] === 'err') ? '<span class="tag err">⚠ проверить</span>' : (o.f || []).some(f => f[0] === 'warn') ? '<span class="tag warn">⚠ примечание</span>' : '';
-  const itemTagsHtml = it => statusTag(it.st) + (it.alt ? '<span class="tag info">замена</span>' : '') + (it.inf ? '<span class="tag warn">расчётный код</span>' : '') + flagTag(it);
+  const itemTagsHtml = it => {
+    const hideReq = /запрос/i.test(it.st || '') && effPrice(it.b, it.s, it.p).p != null;
+    return (hideReq ? '' : statusTag(it.st)) + (it.alt ? '<span class="tag info">замена</span>' : '') + (it.inf ? '<span class="tag warn">расчётный код</span>' : '') + flagTag(it);
+  };
 
   function itemSummary(x) {
     const a = x.a || {}, p = [];
@@ -384,6 +405,16 @@
     const dr = $('#projDrawer');
     dr.hidden = !projDrawerOpen;
     if (!projDrawerOpen) return;
+    dr.querySelectorAll('[data-projtab]').forEach(b => b.classList.toggle('on', b.dataset.projtab === projTab));
+    if (projTab === 'lan') {
+      $('#projList').innerHTML = SHARED_PROJECTS.length
+        ? SHARED_PROJECTS.map(p => `<div class="proj-item">
+            <button type="button" class="name" data-lanload="${esc(p.id)}" title="${esc(p.author || 'LAN')} · ${(p.rows || []).length} поз.">${esc(p.name)} <span class="muted">(${(p.rows || []).length})</span></button>
+            <button type="button" class="icon-btn" style="width:22px;height:22px;font-size:14px" data-landel="${esc(p.id)}" title="Удалить с сервера">×</button>
+          </div>`).join('')
+        : '<div class="small muted" style="padding:4px 2px">На сервере LAN пока нет общих проектов. Нажмите «В LAN».</div>';
+      return;
+    }
     const names = Object.keys(projects).sort();
     $('#projList').innerHTML = names.length
       ? names.map(nm => {
@@ -394,6 +425,113 @@
           </div>`;
         }).join('')
       : '<div class="small muted" style="padding:4px 2px">Нет сохранённых проектов</div>';
+  }
+
+  async function refreshWorkspace() {
+    try {
+      const ws = await api('/api/workspace');
+      SHARED_PROJECTS = ws.shared_projects || [];
+      SHARED_PRICES = ws.shared_prices || {};
+      renderSpec();
+      if (projDrawerOpen && projTab === 'lan') renderProjectsDrawer();
+    } catch {}
+  }
+
+  function docMetaObj() {
+    return {
+      project: DOC_META.project || '',
+      object: DOC_META.object || '',
+      customer: DOC_META.customer || '',
+      author: DOC_META.author || $('#profName')?.textContent || '',
+    };
+  }
+
+  async function openAudit() {
+    const dlg = $('#auditDlg');
+    $('#auditBody').innerHTML = '<div class="loading-row">Выполняю инженерный аудит на Rust…</div>';
+    if (!dlg.open) dlg.showModal();
+    if (!spec.length) {
+      $('#auditBody').innerHTML = '<div class="empty-row">Добавьте позиции в спецификацию для запуска аудита.</div>';
+      return;
+    }
+    const d = await api('/api/bom/audit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rows: flattenSpecForExport(), mult: specMult }),
+    });
+    LAST_AUDIT = d;
+    const shareBar = d.brand_shares.length ? `<div class="share-bar">${d.brand_shares.map(s => `<div class="share-seg" style="width:${Math.max(2, s.pct)}%;background:${s.color}" title="${esc(s.brand_name)}: ${rub(s.sum)} (${s.pct}%)"></div>`).join('')}</div>
+      <div class="row-gap small">${d.brand_shares.map(s => `<span><span class="dot" style="background:${s.color};margin-right:4px"></span>${esc(s.brand_name)}: <b>${s.pct}%</b> (${s.items})</span>`).join('')}</div>` : '';
+    const findingsHtml = d.findings.length ? d.findings.map((f, i) => `
+      <div class="audit-item ${f.severity}">
+        <div style="flex:1;min-width:220px">
+          <strong style="font-size:13.5px">${esc(f.title)}</strong>
+          <div class="small" style="margin-top:2px;color:var(--ink-2)">${esc(f.detail)}</div>
+        </div>
+        <div class="row-gap">
+          ${f.suggest_item ? `<button type="button" class="btn sm primary" data-audadd="${i}">＋ Добавить ${esc(f.suggest_item.s)} (${f.suggest_qty} шт.)</button>` : ''}
+          ${f.action_view ? `<button type="button" class="btn sm" data-audgo="${esc(f.action_view)}">Открыть</button>` : ''}
+        </div>
+      </div>`).join('') : '<div class="flag-box ok" style="margin-top:10px">Критичных замечаний не выявлено! Состав спецификации сбалансирован.</div>';
+
+    $('#auditBody').innerHTML = kpiHtml([
+      ['Итого с НДС', rub(d.total_sum), `с ценой: ${d.priced_rows} · б/ц: ${d.unpriced_rows}`],
+      ['Загрузка DIN', `~${d.est_din_mods} мод.`, 'оценка'],
+      ['Тепловыделение', `${d.est_heat_w} Вт`, 'оценка'],
+      ['Замечаний', d.findings.length, d.findings.some(f => f.severity === 'err') ? 'есть критичные' : 'проверка'],
+    ]) + (shareBar ? `<div class="panel" style="padding:10px 12px;margin-bottom:12px"><div class="small muted" style="font-weight:600">Распределение стоимости по брендам</div>${shareBar}</div>` : '') + findingsHtml;
+  }
+
+  function renderDocPreview() {
+    const m = docMetaObj();
+    const exp = flattenSpecForExport();
+    let tot = 0;
+    const bodyHtml = DOC_MODE === 'gost'
+      ? `<h4>СПЕЦИФИКАЦИЯ ОБОРУДОВАНИЯ, ИЗДЕЛИЙ И МАТЕРИАЛОВ (ГОСТ Р 21.1101-2013, Форма 7)</h4>
+         <p>${[m.project && `Шифр: ${m.project}`, m.object && `Объект: ${m.object}`, m.customer && `Заказчик: ${m.customer}`, m.author && `Разработал: ${m.author}`].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ')}</p>
+         <table><thead><tr><th>Поз.</th><th>Наименование и техническая характеристика</th><th>Тип, марка</th><th>Код</th><th>Изготовитель</th><th>Ед.</th><th>Кол.</th><th>Масса, кг</th><th>Примечание</th></tr></thead><tbody>
+         ${exp.map((r, i) => `<tr><td style="text-align:center">${i + 1}</td><td>${esc(r.n)}</td><td>${esc(BRAND_MAP[r.b]?.name || r.b)} ${esc(r.s)}</td><td style="text-align:center">${esc(r.s)}</td><td style="text-align:center">${esc(BRAND_MAP[r.b]?.name || r.b)}</td><td style="text-align:center">${/кабель|гофротруб/i.test(r.n) ? 'м' : 'шт.'}</td><td style="text-align:center">${r.q}</td><td></td><td>${esc(r.role)}</td></tr>`).join('')}
+         </tbody></table>`
+      : `<h4>КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ</h4>
+         <p>${[m.project && `Проект: ${m.project}`, m.object && `Объект: ${m.object}`, m.customer && `Заказчик: ${m.customer}`, m.author && `Менеджер/инженер: ${m.author}`, `Коэф.: ${specMult}`].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ')}</p>
+         <table><thead><tr><th>№</th><th>Бренд</th><th>Артикул</th><th>Наименование</th><th>Кол.</th><th>Цена с НДС, ₽</th><th>Сумма, ₽</th></tr></thead><tbody>
+         ${exp.map((r, i) => {
+           const unit = r.p != null ? r.p * specMult : null;
+           const sum = unit != null ? unit * r.q : null;
+           if (sum != null) tot += sum;
+           return `<tr><td style="text-align:center">${i + 1}</td><td>${esc(BRAND_MAP[r.b]?.name || r.b)}</td><td>${esc(r.s)}</td><td>${esc(r.n)}</td><td style="text-align:center">${r.q}</td><td style="text-align:right">${unit != null ? nf.format(Math.round(unit)) : 'по запросу'}</td><td style="text-align:right">${sum != null ? nf.format(Math.round(sum)) : '—'}</td></tr>`;
+         }).join('')}
+         <tr><td colspan="6" style="text-align:right;font-weight:700">ИТОГО с НДС (в т.ч. НДС 20%: ${nf.format(Math.round(tot * 20 / 120))} ₽):</td><td style="text-align:right;font-weight:700">${nf.format(Math.round(tot))} ₽</td></tr>
+         </tbody></table>`;
+    const el = $('#docPreviewBox');
+    if (el) el.innerHTML = bodyHtml;
+  }
+
+  function openDocModal() {
+    const dlg = $('#docDlg');
+    const m = docMetaObj();
+    $('#docBody').innerHTML = `
+      <div class="no-print">
+        <div class="wiz-form" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:10px">
+          <div class="field"><label>Проект / Шифр</label><input type="text" id="dmProject" value="${esc(m.project)}" placeholder="АСУ-01/2026"></div>
+          <div class="field"><label>Объект</label><input type="text" id="dmObject" value="${esc(m.object)}" placeholder="Щит автоматики ЦТП"></div>
+          <div class="field"><label>Заказчик</label><input type="text" id="dmCustomer" value="${esc(m.customer)}" placeholder="ООО «...»"></div>
+          <div class="field"><label>Разработал</label><input type="text" id="dmAuthor" value="${esc(m.author)}" placeholder="Инженер"></div>
+        </div>
+        <div class="row-gap" style="justify-content:space-between;margin-bottom:6px">
+          <div class="seg">
+            <button type="button" class="${DOC_MODE === 'kp' ? 'on' : ''}" data-docmode="kp">КП (с ценами и НДС)</button>
+            <button type="button" class="${DOC_MODE === 'gost' ? 'on' : ''}" data-docmode="gost">ГОСТ Р 21.1101 (Форма 7)</button>
+          </div>
+          <div class="row-gap">
+            <button type="button" class="btn sm primary" id="docDocxBtn">Word .docx (ГОСТ)</button>
+            <button type="button" class="btn sm primary" id="docXlsxBtn">Excel .xlsx (2 листа)</button>
+            <button type="button" class="btn sm" id="docPrintBtn">🖨 Печать / PDF</button>
+          </div>
+        </div>
+      </div>
+      <div class="doc-preview" id="docPreviewBox"></div>`;
+    renderDocPreview();
+    if (!dlg.open) dlg.showModal();
   }
 
   function renderSpec() {
@@ -1213,6 +1351,42 @@
               <label class="chk"><input type="checkbox" data-wchk="net|add_enmi"${n.add_enmi ? ' checked' : ''}>+ Индикатор ЭНМИ</label>
             </div>`}
         </section>`;
+    } else if (id === 'analogs') {
+      const a = state.analogs;
+      html = `${wizTabsHtml('analogs')}
+        <section class="panel">
+          <div class="panel-head"><h2>Подбор аналогов и импортозамещение РФ</h2><span class="small muted">Перекрёстный подбор по 42 брендам · миграция всей спецификации</span></div>
+          <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0">
+            <div class="opt-grp"><span class="opt-lbl">Режим</span>${segHtml('analogs', 'tab', a.tab, [['migrate', 'Миграция спецификации'], ['guide', 'Шпаргалка замены (ABB / SE / Siemens)']], true)}</div>
+            ${a.tab === 'migrate' ? `<div class="opt-grp"><span class="opt-lbl">Целевой бренд</span>
+              <select id="analogTargetSel" style="height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);font-size:13px">
+                <option value="best_priced"${a.target_brand === 'best_priced' ? ' selected' : ''}>Выгодный с ценой</option>
+                <option value="rf_domestic"${a.target_brand === 'rf_domestic' ? ' selected' : ''}>Только бренды РФ / дружеств.</option>
+                ${[['k', 'КЭАЗ'], ['e', 'EKF'], ['i', 'IEK'], ['s', 'Systeme Electric'], ['n', 'Chint'], ['d', 'Dekraft'], ['o', 'ОВЕН'], ['mw', 'Mean Well'], ['ky', 'Kyland'], ['dl', 'Delta']].map(([bid, nm]) => `<option value="${bid}"${a.target_brand === bid ? ' selected' : ''}>${nm}</option>`).join('')}
+              </select></div>
+              <label class="chk"><input type="checkbox" data-wchk="analogs|only_priced"${a.only_priced ? ' checked' : ''}>Только с ценой</label>` : ''}
+          </div>
+        </section>`;
+    } else if (id === 'layout') {
+      const l = state.layout;
+      html = `${wizTabsHtml('layout')}
+        <section class="panel">
+          <div class="panel-head"><h2>2D компоновка монтажной панели шкафа НКУ</h2>
+            <div class="row-gap">
+              <button type="button" class="btn sm" id="dlSvgBtn">Скачать .SVG</button>
+              <button type="button" class="btn sm" id="printSvgBtn">Печать</button>
+            </div>
+          </div>
+          <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
+            <div class="opt-grp"><span class="opt-lbl">Размер шкафа</span>${segHtml('layout', 'auto_size', l.auto_size ? '1' : '0', [['1', 'Авто по спец.'], ['0', 'Вручную']], true)}</div>
+            <div class="opt-grp"><span class="opt-lbl">IP</span>${segHtml('layout', 'ip', l.ip, [['IP31', 'IP31'], ['IP54', 'IP54'], ['IP65', 'IP65'], ['IP66', 'IP66']])}</div>
+            <label class="chk"><input type="checkbox" data-wchk="layout|add_ducts"${l.add_ducts ? ' checked' : ''}>+ Перфокороба</label>
+            <label class="chk"><input type="checkbox" data-wchk="layout|add_terminals"${l.add_terminals ? ' checked' : ''}>+ Клеммы XT1</label>
+          </div>
+          <div class="wiz-form">
+            ${l.auto_size ? numFieldHtml('layout', 'spare_pct', 'Запас высоты, %', l.spare_pct, { step: 5 }) : `${numFieldHtml('layout', 'cab_h', 'Высота В, мм', l.cab_h, { step: 100, min: 300 })}${numFieldHtml('layout', 'cab_w', 'Ширина Ш, мм', l.cab_w, { step: 100, min: 250 })}${numFieldHtml('layout', 'cab_d', 'Глубина Г, мм', l.cab_d, { step: 50, min: 150 })}`}
+          </div>
+        </section>`;
     }
 
     $('#mainView').innerHTML = `<div id="wizShell">${html}</div>${id === 'calcs' ? '' : '<div id="wizResults"><div class="loading-row">Расчёт…</div></div>'}`;
@@ -1343,6 +1517,59 @@
       } else if (id === 'net') {
         const data = await post('/api/wiz/net', state.net);
         box.innerHTML = renderKitCards(data.kits);
+      } else if (id === 'analogs') {
+        if (state.analogs.tab === 'guide') {
+          const g = await api('/api/analogs/guide', { signal });
+          box.innerHTML = `<div class="guide-grid">${(g.guide || []).map(c => `<article class="guide-card">
+            <span class="tag info">${esc(c.type)}</span>
+            <strong>${esc(c.western)}</strong>
+            <div class="g-reps">${c.replacements.map(r => `<span class="chip" style="height:24px;font-size:11.5px;pointer-events:none">${esc(r)}</span>`).join('')}</div>
+            <p class="small muted" style="margin:0">${esc(c.note)}</p>
+            <div style="margin-top:auto">
+              ${c.view ? `<button type="button" class="btn sm primary" data-view="${esc(c.view)}">Открыть мастер</button>` : `<button type="button" class="btn sm primary" data-gjump="${esc(c.cat || '')}|${esc(c.q || '')}">Найти в каталоге</button>`}
+            </div>
+          </article>`).join('')}</div>`;
+        } else {
+          if (!spec.length) {
+            box.innerHTML = '<div class="panel empty-row">Спецификация пуста — добавьте позиции, чтобы подобрать выгодные аналоги, либо откройте «Шпаргалка замены».</div>';
+            return;
+          }
+          const data = await post('/api/bom/migrate', { rows: flattenSpecForExport(), target_brand: state.analogs.target_brand, only_priced: state.analogs.only_priced });
+          LAST_MIGRATE = data;
+          const diff = data.new_total - data.old_total;
+          const diffPct = data.old_total > 0 ? Math.round((diff / data.old_total) * 100) : 0;
+          box.innerHTML = kpiHtml([
+            ['Исходная сумма', rub(data.old_total), `${spec.length} поз.`],
+            ['После замены', rub(data.new_total), `найдено замен: ${data.replaced_count}`],
+            ['Экономия / Δ', `${diff > 0 ? '+' : ''}${rub(diff)}`, `${diffPct > 0 ? '+' : ''}${diffPct}%`],
+            ['Время Rust', `${(data.took_us / 1000).toFixed(2)} мс`, ''],
+          ]) + `<section class="tbl-panel">
+            <div class="tbl-toolbar"><strong>План замены позиций</strong>
+              <button type="button" class="btn sm primary" id="applyMigBtn">Заменить выбранные в спецификации</button>
+            </div>
+            <div class="tbl-wrap"><table class="data"><thead><tr><th></th><th>Исходная позиция</th><th>Предлагаемый аналог</th><th class="num">Совп.</th><th class="num">Δ цены</th></tr></thead><tbody>
+              ${data.rows.map((r, i) => {
+                if (!r.alts.length) return `<tr><td></td><td>${brandBadge(r.src_b)} <span class="mono small">${esc(r.src_s)}</span><div class="t-sub">${esc(r.src_n)}</div></td><td colspan="3" class="small muted">Точный аналог не найден</td></tr>`;
+                const b = r.best;
+                return `<tr><td><input type="checkbox" data-migchk="${i}" checked></td>
+                  <td>${brandBadge(r.src_b)} <span class="mono small">${esc(r.src_s)}</span><div class="t-sub">${esc(r.src_n.slice(0, 48))} · ${r.qty} шт. (${rub(r.src_p)})</div></td>
+                  <td><select data-migsel="${i}" style="max-width:340px;height:28px;font-size:12px">${r.alts.map((a, j) => `<option value="${j}">${esc(BRAND_MAP[a.item.b]?.name || a.item.b)} · ${esc(a.item.s)} — ${rub(a.item.p)} (${a.score}%)</option>`).join('')}</select>
+                    <div class="t-sub">${esc((b.matched || []).join(' · '))}${b.diffs?.length ? ` · ⚠ ${esc(b.diffs.join(', '))}` : ''}</div></td>
+                  <td class="num"><span class="analog-score${b.score < 70 ? ' mid' : ''}">${b.score}%</span></td>
+                  <td class="num mono small">${b.price_delta_pct != null ? `${b.price_delta_pct > 0 ? '+' : ''}${b.price_delta_pct}%` : '—'}</td></tr>`;
+              }).join('')}
+            </tbody></table></div>
+          </section>`;
+        }
+      } else if (id === 'layout') {
+        const data = await post('/api/wiz/layout', Object.assign({ rows: flattenSpecForExport() }, state.layout));
+        LAST_LAYOUT_SVG = data.svg || '';
+        box.innerHTML = kpiHtml([
+          ['Шкаф НКУ', `${data.cab_h}×${data.cab_w}×${data.cab_d}`, data.is_demo ? 'демо-пример' : 'по спецификации'],
+          ['Реек DIN / апп.', `${data.rails_count} / ${data.devices_count}`, `заполнение ${data.rail_fill_pct}%`],
+          ['Тепловыделение', `${data.total_heat_w} Вт`, `отвод ${data.nat_cooling_w} Вт`],
+          ['Охлаждение', data.needs_fan ? 'Нужен вентил.' : 'Естественное', data.needs_fan ? 'ΔT > 10°C' : 'норма'],
+        ]) + `<div class="layout-svg-wrap">${data.svg}</div>` + renderKitCards([data.kit]);
       }
     } catch (e) {
       if (e.name === 'AbortError') return;
@@ -1593,12 +1820,35 @@
       </div>
       ${flagsHtml}${cpHtml}${repHtml}${usedHtml}
       <div id="dlgAccWrap"></div>
+      <div id="dlgAnalogWrap"></div>
       ${attrs ? `<h4 style="margin:14px 0 4px">Параметры</h4><table class="kv-tbl">${attrs}</table>` : ''}
       ${specsBlock}
       ${ru}${contactHtml}`;
 
     renderKspecRows();
     renderDetailAccSection();
+    // Асинхронная подгрузка перекрёстных аналогов в карточке
+    api(`/api/items/${encodeURIComponent(it.b)}/${encodeURIComponent(it.s)}/analogs?limit=6`).then(res => {
+      const box = $('#dlgAnalogWrap');
+      if (!box || !DLG_CTX || DLG_CTX.detail.item.s !== it.s) return;
+      LAST_ANALOGS = res.analogs || [];
+      if (!LAST_ANALOGS.length) return;
+      box.innerHTML = `<div class="analog-box">
+        <div class="row-gap" style="justify-content:space-between"><strong>🔄 Аналоги других брендов (${LAST_ANALOGS.length})</strong><span class="small muted">${(res.took_us / 1000).toFixed(2)} мс</span></div>
+        <div class="analog-list">${LAST_ANALOGS.map((a, i) => `<div class="analog-card">
+          <div style="min-width:0;flex:1">
+            <div class="row-gap" style="gap:6px">${brandBadge(a.item.b)}<button type="button" class="name-btn" style="font-size:13px" data-open="${esc(a.item.b)}|${esc(a.item.s)}">${esc(a.item.n)}</button></div>
+            <div class="small muted" style="margin-top:2px"><span class="mono">${esc(a.item.s)}</span> · ${esc(a.matched.join(' · '))}${a.diffs.length ? ` · ⚠ ${esc(a.diffs.join(', '))}` : ''}</div>
+          </div>
+          <div class="row-gap">
+            <span class="analog-score${a.score < 70 ? ' mid' : ''}">${a.score}%</span>
+            <strong class="mono small">${rubHtml(a.item.b, a.item.s, a.item.p)}</strong>
+            ${a.price_delta_pct != null ? `<span class="tag ${a.price_delta_pct <= 0 ? 'ok' : 'warn'}">${a.price_delta_pct > 0 ? '+' : ''}${a.price_delta_pct}%</span>` : ''}
+            <button type="button" class="btn sm primary" data-anadd="${i}">＋</button>
+          </div>
+        </div>`).join('')}</div>
+      </div>`;
+    }).catch(() => {});
   }
 
   /* ---------- Info Dialog (Suppliers, Brands, Custom Prices, Profile, Server, Changelog, Keys) ---------- */
@@ -1623,6 +1873,7 @@
         <textarea id="customPricesText" class="textarea" rows="7" placeholder="HDR-60-24;3150&#10;si;6ES7214-1AG40-0XB0;49500"></textarea>
         <div class="row-gap" style="margin-top:10px">
           <button type="button" class="btn primary" id="applyPricesBtn">Применить цены</button>
+          <button type="button" class="btn" id="publishPricesLanBtn" title="Опубликовать пользовательские цены на сервере для всех в локальной сети">Опубликовать в LAN (${Object.keys(SHARED_PRICES).length})</button>
           <button type="button" class="btn danger" id="clearPricesBtn"${cnt ? '' : ' disabled'}>Сбросить все</button>
         </div>`;
     } else if (t === 'profile') {
@@ -1649,22 +1900,24 @@
         <tr><th>Источник базы</th><td class="mono small">${esc(META.source)}</td></tr>
       </table>`;
     } else if (t === 'changelog') {
-      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.2.0 — полный паритет с HTML v3.6.0</h4>
+      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.3.0 — Инженерные суперсилы сверх HTML</h4>
         <ul class="small" style="line-height:1.6;padding-left:18px">
-          <li><b>Живой ввод без потери фокуса</b> и кнопки <code>− / +</code> + стрелки (<code>Shift</code> ×10) во всех 12 конфигураторах.</li>
-          <li><b>Интерактивный конфигуратор аксессуаров</b> для 353 профилей (правила слотов, взаимоисключения, комплекты, редактирование в спецификации).</li>
-          <li><b>Кросс-совместимость Провенто (cp)</b>, кликабельные замены, фильтр по характеристикам КЭАЗ/EKF, копирование «Строка КП».</li>
-          <li><b>Каталог</b>: переключатель Список/Таблица, поиск с учётом похожей кириллицы (<code>С16 3Р</code>), поиск аксессуаров, числовые диапазоны, раскрытие всех значений и <code>⚠ Замечания</code>.</li>
-          <li><b>DP-оптимизация ОВЕН</b>, сводная матрица сравнения 8 платформ ПЛК, расширенные контролы во всех 12 мастерах, 6 отдельных карточек калькуляторов.</li>
-          <li><b>Спецификация</b>: сохранённые проекты, экспорт/импорт <code>.json</code> (совместим с HTML v2), Undo, пользовательские цены CSV/JSON, <code>.xlsx</code> и <code>.csv</code>.</li>
-        </ul>`;
+          <li><b>Подбор аналогов РФ и миграция спецификации</b> (инструмент #13): аналоги прямо в карточке товара, пакетная замена всей спецификации на выгодный / отечественный бренд и шпаргалка замены 12 западных серий (ABB, Schneider, Siemens, Legrand, Rittal, Moxa).</li>
+          <li><b>2D SVG компоновка шкафа НКУ</b> (инструмент #14): автоматическая расстановка аппаратов спецификации на DIN-рейках, перфокороба, клеммный ряд XT1, расчёт потерь тепла и экспорт <code>.svg</code>.</li>
+          <li><b>Инженерный аудит спецификации</b> (<code>✓ Аудит</code>): проверка снятых/проблемных позиций, забытого БП =24 В, коммутатора Ethernet, шкафа, клемм и позиций без цены с добавлением в 1 клик.</li>
+          <li><b>ГОСТ Р 21.1101 Word <code>.docx</code> и 2-листовый Excel <code>.xlsx</code></b> (КП + ГОСТ + НДС 20% + печать/PDF).</li>
+          <li><b>Импорт Excel <code>.xlsx</code> и <code>.csv</code></b> (UTF-8 / CP1251) перетаскиванием в окно массовой вставки.</li>
+          <li><b>Командный LAN-режим</b>: общие проекты и общие прайсы, сохраняемые на сервере (<code>confrust_workspace.json</code>).</li>
+        </ul>
+        <h4 style="margin:12px 0 6px">ConfRust v0.2.0</h4>
+        <p class="small muted">Полный паритет UX/UI с HTML v3.6.0: живой ввод без потери фокуса, степперы, интерактивный конфигуратор 353 профилей аксессуаров, поиск с учётом похожей кириллицы, диапазоны, DP-оптимизация ОВЕН, 6 карточек калькуляторов.</p>`;
     } else {
       body.innerHTML = `<table class="kv-tbl">
         <tr><th><kbd>Ctrl+K</kbd></th><td>Быстрый переход</td></tr>
         <tr><th><kbd>/</kbd></th><td>Фокус в поиск</td></tr>
         <tr><th><kbd>↑</kbd> / <kbd>↓</kbd></th><td>Шаг значения в мастере (<code>Shift</code> ×10)</td></tr>
         <tr><th><kbd>Alt+0</kbd></th><td>Каталог</td></tr>
-        <tr><th><kbd>Alt+1…9, L, B, N</kbd></th><td>12 инженерных конфигураторов</td></tr>
+        <tr><th><kbd>Alt+1…9, L, B, N, A, G</kbd></th><td>14 инженерных конфигураторов</td></tr>
         <tr><th><kbd>Alt+F</kbd> / <kbd>Alt+C</kbd></th><td>Избранное / Сравнение</td></tr>
         <tr><th><kbd>Alt+T</kbd></th><td>Светлая / тёмная тема</td></tr>
       </table>`;
@@ -1811,13 +2064,50 @@
     if (!spec.length) { toast('Добавьте позиции в спецификацию'); return; }
     const res = await fetch('/api/export/xlsx', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: 'ConfRust', mult: specMult, rows: flattenSpecForExport() }),
+      body: JSON.stringify({ title: 'ConfRust', mult: specMult, rows: flattenSpecForExport(), meta: docMetaObj() }),
     });
     if (!res.ok) { toast('Ошибка экспорта .xlsx'); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = 'confrust_spec.xlsx'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    toast('Файл .xlsx сформирован на Rust');
+    toast('2-листовый .xlsx (КП + ГОСТ) сформирован на Rust');
   };
+  $('#specAuditBtn').onclick = openAudit;
+  $('#specDocBtn').onclick = openDocModal;
+  $('#projShareLanBtn').onclick = async () => {
+    if (!spec.length) { toast('Спецификация пуста'); return; }
+    const nm = ($('#projNameInput').value || '').trim() || `Проект ${new Date().toLocaleDateString('ru-RU')}`;
+    await api('/api/workspace/projects', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: '', name: nm, author: $('#profName').textContent || '', customer: DOC_META.customer || '', mult: specMult, rows: spec }),
+    });
+    $('#projNameInput').value = '';
+    projTab = 'lan';
+    await refreshWorkspace();
+    renderProjectsDrawer();
+    toast(`Проект «${nm}» опубликован в LAN`);
+  };
+  const handleBulkFile = async file => {
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    let bin = ''; const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    const b64 = btoa(bin);
+    try {
+      const res = await api('/api/lookup/file', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: file.name, b64 }),
+      });
+      $('#bulkText').value = res.text || '';
+      toast(`Файл «${file.name}» разобран на Rust`);
+      $('#bulkRunBtn').click();
+    } catch (e) { toast(`Ошибка чтения файла: ${e.message}`); }
+  };
+  $('#bulkFileBtn').onclick = () => $('#bulkFileInput').click();
+  $('#bulkFileInput').addEventListener('change', e => { handleBulkFile(e.target.files?.[0]); e.target.value = ''; });
+  const dz = $('#bulkDropZone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleBulkFile(e.dataTransfer?.files?.[0]); });
   $('#specToCabBtn').onclick = () => {
     if (!spec.length) { toast('Спецификация пуста'); return; }
     let mod18 = 0, plc = 0, drives = 0, mccb = 0;
@@ -1925,6 +2215,81 @@
     if (ds.mult) { specMult = Number(ds.mult) || 1; $('#specMult').value = specMult; saveJson('mult', specMult); renderSpec(); return; }
     if (ds.projload) { spec = JSON.parse(JSON.stringify(projects[ds.projload] || [])); saveJson('spec', spec); renderSpec(); toast(`Загружен проект «${ds.projload}»`); return; }
     if (ds.projdel) { delete projects[ds.projdel]; saveJson('proj', projects); renderProjectsDrawer(); updateCounters(); return; }
+    if (ds.projtab) { projTab = ds.projtab; if (projTab === 'lan') refreshWorkspace(); else renderProjectsDrawer(); return; }
+    if (ds.lanload) {
+      const p = SHARED_PROJECTS.find(x => x.id === ds.lanload);
+      if (p) { spec = JSON.parse(JSON.stringify(p.rows || [])); specMult = Number(p.mult) || 1; $('#specMult').value = specMult; saveJson('spec', spec); saveJson('mult', specMult); renderSpec(); toast(`Загружен общий проект «${p.name}»`); }
+      return;
+    }
+    if (ds.landel) {
+      api(`/api/workspace/projects/${encodeURIComponent(ds.landel)}`, { method: 'DELETE' }).then(() => { refreshWorkspace(); toast('Общий проект удалён'); });
+      return;
+    }
+    if (ds.audadd != null && LAST_AUDIT) {
+      const f = LAST_AUDIT.findings[Number(ds.audadd)];
+      if (f && f.suggest_item) { addToSpec({ b: f.suggest_item.b, s: f.suggest_item.s, n: f.suggest_item.n, q: f.suggest_qty || 1, p: f.suggest_item.p, u: f.suggest_item.u || '' }); toast(`Добавлено: ${f.suggest_item.s}`); openAudit(); }
+      return;
+    }
+    if (ds.audgo) { $('#auditDlg').close(); navigate(ds.audgo); return; }
+    if (ds.anadd != null) {
+      const a = LAST_ANALOGS[Number(ds.anadd)];
+      if (a) { addToSpec({ b: a.item.b, s: a.item.s, n: a.item.n, q: 1, p: a.item.p, u: a.item.u || '', k: a.item.k || '' }); toast(`Добавлен аналог: ${a.item.s}`); }
+      return;
+    }
+    if (ds.gjump) {
+      const [cat, q] = ds.gjump.split('|');
+      if (cat) state.cat = cat;
+      state.q = q || ''; state.qInCat = Boolean(cat); state.used_acc = ''; state.page = 1;
+      $('#globalSearch').value = state.q; $('#searchClear').hidden = !state.q;
+      navigate('catalog'); return;
+    }
+    if (el.id === 'applyMigBtn' && LAST_MIGRATE) {
+      const prev = JSON.parse(JSON.stringify(spec));
+      let replaced = 0;
+      const flat = flattenSpecForExport();
+      const next = [];
+      LAST_MIGRATE.rows.forEach((r, i) => {
+        const cb = document.querySelector(`[data-migchk="${i}"]`);
+        const selEl = document.querySelector(`[data-migsel="${i}"]`);
+        if (cb && cb.checked && r.alts.length) {
+          const pick = r.alts[selEl ? Number(selEl.value) : 0].item;
+          next.push({ b: pick.b, s: pick.s, n: pick.n, q: r.qty, p: pick.p ?? null, u: pick.u || '', k: pick.k || '', role: `замена ${r.src_s}` });
+          replaced += 1;
+        } else if (flat[i]) {
+          next.push(Object.assign({}, flat[i], { n: flat[i].n.replace(/^\s+↳\s+/, '') }));
+        }
+      });
+      spec = next; saveJson('spec', spec); renderSpec(); refreshWizardResults('analogs');
+      toast(`Заменено позиций: ${replaced}`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); } });
+      return;
+    }
+    if (el.id === 'dlSvgBtn' && LAST_LAYOUT_SVG) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([LAST_LAYOUT_SVG], { type: 'image/svg+xml' })); a.download = 'confrust_layout.svg'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast('Чертёж .SVG скачан'); return;
+    }
+    if (el.id === 'printSvgBtn' && LAST_LAYOUT_SVG) {
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(`<!doctype html><meta charset="utf-8"><title>Эскиз шкафа</title><body style="margin:0;padding:12px">${LAST_LAYOUT_SVG}<script>window.print();<\/script></body>`); w.document.close(); }
+      return;
+    }
+    if (ds.docmode) { DOC_MODE = ds.docmode; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); renderDocPreview(); return; }
+    if (el.id === 'docPrintBtn') { window.print(); return; }
+    if (el.id === 'docDocxBtn') {
+      fetch('/api/export/docx', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'ГОСТ', mult: specMult, rows: flattenSpecForExport(), meta: docMetaObj() }) })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'confrust_gost_spec.docx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast('ГОСТ .docx сформирован на Rust'); });
+      return;
+    }
+    if (el.id === 'docXlsxBtn') {
+      fetch('/api/export/xlsx', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'КП', mult: specMult, rows: flattenSpecForExport(), meta: docMetaObj() }) })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'confrust_kp_gost.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast('2-листовый .xlsx сформирован на Rust'); });
+      return;
+    }
+    if (el.id === 'publishPricesLanBtn') {
+      api('/api/workspace/prices', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prices: CUSTOM_PRICES, replace: false }) })
+        .then(r => { refreshWorkspace(); renderInfo(); toast(`Опубликовано общих цен в LAN: ${r.count}`); });
+      return;
+    }
     if (ds.addkit) { const k = LAST_KITS.get(ds.addkit); if (k) { for (const r of k.bom) addToSpec(r); toast(`Комплект «${k.title}» добавлен (${k.bom.length} поз.)`); } return; }
     if (ds.copykit) { const k = LAST_KITS.get(ds.copykit); if (k) { navigator.clipboard?.writeText(`${k.title}\n` + k.bom.map(r => `${r.q}× ${r.s} — ${r.n}`).join('\n')); toast('Комплект скопирован'); } return; }
 
@@ -1951,7 +2316,7 @@
     }
     if (ds.seg) {
       const [st, k, v] = ds.seg.split('|');
-      const numVal = ['res', 'led_v', 'strips', 'cur', 'phases', 'rpm', 'uzo_leak', 'pwr_v'].includes(k) && !isNaN(Number(v)) ? Number(v) : v;
+      const numVal = k === 'auto_size' ? (v === '1' || v === 'true') : (['res', 'led_v', 'strips', 'cur', 'phases', 'rpm', 'uzo_leak', 'pwr_v'].includes(k) && !isNaN(Number(v)) ? Number(v) : v);
       state[st][k] = numVal;
       if (ds.shell === '1') renderWizardShell(state.view);
       else { el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); refreshWizardResults(state.view); }
@@ -2068,6 +2433,17 @@
       DLG_CTX.qty = Math.max(1, parseInt(t.value, 10) || 1);
       return;
     }
+    if (['dmProject', 'dmObject', 'dmCustomer', 'dmAuthor'].includes(t.id)) {
+      DOC_META = {
+        project: $('#dmProject')?.value || '',
+        object: $('#dmObject')?.value || '',
+        customer: $('#dmCustomer')?.value || '',
+        author: $('#dmAuthor')?.value || '',
+      };
+      try { localStorage.setItem('confrust-doc-meta', JSON.stringify(DOC_META)); } catch {}
+      renderDocPreview();
+      return;
+    }
   });
 
   document.addEventListener('change', e => {
@@ -2077,6 +2453,7 @@
     if (t.id === 'chkIssues') { state.issues_only = t.checked; state.page = 1; renderCatalog(); return; }
     if (t.id === 'chkCmpDiff') { state.cmpDiffOnly = t.checked; renderCompare(); return; }
     if (t.id === 'sortSel') { state.sort = t.value; state.page = 1; renderCatalog(); return; }
+    if (t.id === 'analogTargetSel') { state.analogs.target_brand = t.value; refreshWizardResults('analogs'); return; }
     if (t.dataset.rlo) {
       const k = t.dataset.rlo;
       state.ranges[k] = Object.assign({}, state.ranges[k], { lo: t.value === '' ? null : Number(t.value) });
@@ -2129,7 +2506,7 @@
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); openCmd(); return; }
     if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#globalSearch').focus(); return; }
     if (e.altKey) {
-      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyF: 'favs', KeyC: 'cmp' };
+      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyF: 'favs', KeyC: 'cmp' };
       if (map[e.code]) { e.preventDefault(); navigate(map[e.code]); return; }
       if (e.code === 'KeyT') { e.preventDefault(); $('#themeBtn').click(); return; }
     }
@@ -2145,6 +2522,7 @@
     $('#brandSub').textContent = `${META.totals.brands} бренда · ${nf.format(META.totals.items)} поз.`;
     readHash();
     reloadProfileState();
+    await refreshWorkspace();
     await render();
   }
 
