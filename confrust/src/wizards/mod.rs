@@ -7,6 +7,7 @@ pub mod led_eui;
 pub mod meter_cab;
 pub mod sec_net;
 pub mod signals;
+pub mod terminals;
 
 use crate::catalog::Catalog;
 use crate::models::Item;

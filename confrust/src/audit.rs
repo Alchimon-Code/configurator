@@ -113,14 +113,17 @@ pub fn audit_spec(cat: &Catalog, req: &SpecAuditReq) -> SpecAuditResp {
             }
             est_din_mods += q_u * 4;
             est_heat_w += 6.0 * (q_u as f64);
-        } else if matches!(cat_id, "mx_eth" | "ky_eth") || nl.contains("коммутатор") || nl.contains("eds-") || nl.contains("sicom") {
+        } else if matches!(cat_id, "mx_eth" | "ky_eth" | "qt_eth") || nl.contains("коммутатор") || nl.contains("eds-") || nl.contains("sicom") || nl.contains("qsw-") {
             switch_qty += q_u;
             est_din_mods += q_u * 3;
             est_heat_w += 7.0 * (q_u as f64);
         } else if matches!(cat_id, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab") || nl.contains("шкаф") || nl.contains("корпус щр") {
             cab_qty += q_u;
-        } else if cat_id == "o_term" || nl.contains("клемм") {
+        } else if matches!(cat_id, "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term") || nl.contains("клемм") {
             term_qty += q_u;
+        } else if cat_id == "kp_ssr" && nl.contains("твердотельн") {
+            est_din_mods += q_u * 3;
+            est_heat_w += 22.0 * (q_u as f64);
         } else if matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
             drives_qty += q_u;
             let kw = db_it.and_then(|x| x.attr_f64("kw")).unwrap_or(2.2);

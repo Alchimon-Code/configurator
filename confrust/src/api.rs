@@ -1,14 +1,16 @@
 use crate::analogs::{self, MigrateBomReq};
 use crate::audit::{self, SpecAuditReq};
 use crate::catalog::Catalog;
+use crate::companion;
 use crate::docx::build_gost_docx;
 use crate::meta::{
     param_labels_json, ru_aggregators_json, ru_suppliers_json, trip_help_json, BRANDS, FAMILIES,
     RANGE_KEYS,
 };
-use crate::models::{BulkLookupRequest, ExportXlsxRequest, SearchParams};
+use crate::models::{BulkLookupRequest, ExportRow, ExportXlsxRequest, SearchParams};
 use crate::storage::{SharedProject, WorkspaceStore};
-use crate::wizards::{board, cable_bus, calcs, drive, layout, led_eui, meter_cab, sec_net, signals};
+use crate::tkp::{self, TkpRow};
+use crate::wizards::{board, cable_bus, calcs, drive, layout, led_eui, meter_cab, sec_net, signals, terminals};
 use crate::xlsx::{build_xlsx, parse_tabular_file};
 use axum::extract::{Path, Query, State};
 use axum::http::{header, StatusCode};
@@ -50,6 +52,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/analogs/guide", get(analogs_guide))
         .route("/api/bom/migrate", post(bom_migrate))
         .route("/api/bom/audit", post(bom_audit))
+        .route("/api/bom/hints", post(bom_hints))
         .route("/api/lookup/bulk", post(bulk_lookup))
         .route("/api/lookup/file", post(bulk_lookup_file))
         .route("/api/wiz/signals", post(wiz_signals))
@@ -63,6 +66,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/wiz/net", post(wiz_net))
         .route("/api/wiz/meter", post(wiz_meter))
         .route("/api/wiz/cabinet", post(wiz_cabinet))
+        .route("/api/wiz/terminals", post(wiz_terminals))
         .route("/api/wiz/layout", post(wiz_layout))
         .route("/api/wiz/calcs", post(wiz_calcs))
         .route("/api/export/xlsx", post(export_xlsx))
@@ -71,6 +75,11 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/workspace/projects", post(ws_upsert_project))
         .route("/api/workspace/projects/{id}", delete(ws_delete_project))
         .route("/api/workspace/prices", post(ws_set_prices))
+        .route("/api/tkp", get(tkp_list).post(tkp_create))
+        .route("/api/tkp/{id}", get(tkp_get).delete(tkp_delete))
+        .route("/api/tkp/{id}/meta", post(tkp_update_meta))
+        .route("/api/tkp/{id}/items", post(tkp_mutate_items))
+        .route("/api/tkp/{id}/comment", post(tkp_add_comment))
         .with_state(state)
 }
 
@@ -205,6 +214,18 @@ async fn bom_audit(State(st): State<AppState>, Json(req): Json<SpecAuditReq>) ->
     timed(t0, audit::audit_spec(&st.cat, &req))
 }
 
+#[derive(Debug, Deserialize)]
+struct HintsReq {
+    #[serde(default)]
+    rows: Vec<ExportRow>,
+}
+
+async fn bom_hints(State(st): State<AppState>, Json(req): Json<HintsReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let hints = companion::analyze_spec_hints(&st.cat, &req.rows);
+    Json(json!({ "hints": hints, "took_us": t0.elapsed().as_micros() }))
+}
+
 async fn bulk_lookup(
     State(st): State<AppState>,
     Json(req): Json<BulkLookupRequest>,
@@ -296,6 +317,10 @@ async fn wiz_cabinet(State(st): State<AppState>, Json(req): Json<meter_cab::Cabi
     let t0 = Instant::now();
     timed(t0, meter_cab::calc_cabinet(&st.cat, &req))
 }
+async fn wiz_terminals(State(st): State<AppState>, Json(req): Json<terminals::TerminalsReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    timed(t0, terminals::calc_terminals(&st.cat, &req))
+}
 async fn wiz_layout(State(st): State<AppState>, Json(req): Json<layout::LayoutReq>) -> Json<Value> {
     let t0 = Instant::now();
     timed(t0, layout::calc_layout(&st.cat, &req))
@@ -384,4 +409,191 @@ struct WsPricesReq {
 async fn ws_set_prices(State(st): State<AppState>, Json(req): Json<WsPricesReq>) -> Json<Value> {
     let count = st.ws.set_prices(req.prices, req.replace);
     Json(json!({ "count": count }))
+}
+
+/* ---------- Collaborative Process-Driven TKP ---------- */
+async fn tkp_list(State(st): State<AppState>) -> Json<Value> {
+    let (projects, revision) = st.ws.list_tkp();
+    let summaries: Vec<Value> = projects
+        .into_iter()
+        .map(|p| {
+            let total_rows: usize = p.sections.iter().map(|s| s.rows.len()).sum();
+            let done_sec = p.sections.iter().filter(|s| s.status == "done").count();
+            json!({
+                "id": p.id,
+                "name": p.name,
+                "process_type": p.process_type,
+                "stage": p.stage,
+                "customer": p.customer,
+                "object": p.object,
+                "author": p.author,
+                "revision": p.revision,
+                "updated_at": p.updated_at,
+                "sections_count": p.sections.len(),
+                "done_sections": done_sec,
+                "total_rows": total_rows,
+            })
+        })
+        .collect();
+    Json(json!({
+        "templates": tkp::tkp_templates_json(),
+        "projects": summaries,
+        "revision": revision,
+    }))
+}
+
+#[derive(Debug, Deserialize)]
+struct TkpCreateReq {
+    #[serde(default)]
+    name: String,
+    #[serde(default = "d_pump_tpl")]
+    process_type: String,
+    #[serde(default)]
+    customer: String,
+    #[serde(default)]
+    object: String,
+    #[serde(default)]
+    author: String,
+    #[serde(default = "d_works20")]
+    works_pct: f64,
+    #[serde(default = "d_one_f")]
+    mult: f64,
+    #[serde(default)]
+    seed_rows: Vec<ExportRow>,
+}
+fn d_pump_tpl() -> String { "pump_avr".into() }
+fn d_works20() -> f64 { 20.0 }
+fn d_one_f() -> f64 { 1.0 }
+
+async fn tkp_create(State(st): State<AppState>, Json(req): Json<TkpCreateReq>) -> Json<Value> {
+    let p = tkp::create_project(
+        req.name,
+        req.process_type,
+        req.customer,
+        req.object,
+        req.author.clone(),
+        req.works_pct,
+        req.mult,
+        req.seed_rows,
+    );
+    let saved = st.ws.create_tkp(p);
+    let online = st.ws.heartbeat(&saved.id, &req.author, "Автор");
+    Json(serde_json::to_value(tkp::build_detail(&st.cat, saved, online)).unwrap_or(Value::Null))
+}
+
+#[derive(Debug, Deserialize)]
+struct TkpGetQuery {
+    #[serde(default)]
+    user: String,
+    #[serde(default)]
+    role: String,
+}
+
+async fn tkp_get(
+    State(st): State<AppState>,
+    Path(id): Path<String>,
+    Query(q): Query<TkpGetQuery>,
+) -> Response {
+    let Some(proj) = st.ws.get_tkp(&id) else {
+        return (StatusCode::NOT_FOUND, Json(json!({"error": "ТКП не найдено"}))).into_response();
+    };
+    let online = st.ws.heartbeat(&id, &q.user, &q.role);
+    Json(tkp::build_detail(&st.cat, proj, online)).into_response()
+}
+
+async fn tkp_delete(State(st): State<AppState>, Path(id): Path<String>) -> Json<Value> {
+    Json(json!({ "removed": st.ws.delete_tkp(&id) }))
+}
+
+#[derive(Debug, Deserialize)]
+struct TkpMetaReq {
+    name: Option<String>,
+    customer: Option<String>,
+    object: Option<String>,
+    stage: Option<String>,
+    mult: Option<f64>,
+    works_pct: Option<f64>,
+    sec_id: Option<String>,
+    sec_status: Option<String>,
+    sec_assignee: Option<String>,
+    add_sec_title: Option<String>,
+    add_sec_role: Option<String>,
+    add_sec_hint: Option<String>,
+    #[serde(default)]
+    user: String,
+    #[serde(default)]
+    role: String,
+}
+
+async fn tkp_update_meta(
+    State(st): State<AppState>,
+    Path(id): Path<String>,
+    Json(req): Json<TkpMetaReq>,
+) -> Response {
+    let add_sec = req
+        .add_sec_title
+        .filter(|t| !t.trim().is_empty())
+        .map(|t| (t, req.add_sec_role.unwrap_or_else(|| "Электрика НКУ".into()), req.add_sec_hint.unwrap_or_default()));
+    let Some(proj) = st.ws.update_tkp_meta(
+        &id, req.name, req.customer, req.object, req.stage, req.mult, req.works_pct,
+        req.sec_id, req.sec_status, req.sec_assignee, add_sec,
+    ) else {
+        return (StatusCode::NOT_FOUND, Json(json!({"error": "ТКП не найдено"}))).into_response();
+    };
+    let online = st.ws.heartbeat(&id, &req.user, &req.role);
+    Json(tkp::build_detail(&st.cat, proj, online)).into_response()
+}
+
+#[derive(Debug, Deserialize)]
+struct TkpItemsReq {
+    sec_id: String,
+    #[serde(default = "d_add")]
+    action: String,
+    #[serde(default)]
+    rows: Vec<ExportRow>,
+    sku: Option<String>,
+    qty: Option<f64>,
+    #[serde(default)]
+    user: String,
+    #[serde(default)]
+    role: String,
+}
+fn d_add() -> String { "add".into() }
+
+async fn tkp_mutate_items(
+    State(st): State<AppState>,
+    Path(id): Path<String>,
+    Json(req): Json<TkpItemsReq>,
+) -> Response {
+    let tkp_rows: Vec<TkpRow> = req
+        .rows
+        .into_iter()
+        .map(|r| TkpRow::from_export(r, &req.user))
+        .collect();
+    let Some(proj) = st.ws.mutate_tkp_items(&id, &req.sec_id, &req.action, tkp_rows, req.sku.as_deref(), req.qty) else {
+        return (StatusCode::NOT_FOUND, Json(json!({"error": "ТКП или узел не найден"}))).into_response();
+    };
+    let online = st.ws.heartbeat(&id, &req.user, &req.role);
+    Json(tkp::build_detail(&st.cat, proj, online)).into_response()
+}
+
+#[derive(Debug, Deserialize)]
+struct TkpCommentReq {
+    #[serde(default)]
+    user: String,
+    #[serde(default)]
+    section_title: String,
+    text: String,
+}
+
+async fn tkp_add_comment(
+    State(st): State<AppState>,
+    Path(id): Path<String>,
+    Json(req): Json<TkpCommentReq>,
+) -> Response {
+    let Some(proj) = st.ws.add_tkp_comment(&id, req.user.clone(), req.section_title, req.text) else {
+        return (StatusCode::NOT_FOUND, Json(json!({"error": "ТКП не найдено"}))).into_response();
+    };
+    let online = st.ws.heartbeat(&id, &req.user, "");
+    Json(tkp::build_detail(&st.cat, proj, online)).into_response()
 }

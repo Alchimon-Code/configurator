@@ -65,7 +65,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Навигация">
     <div class="side-scroll">
       <div class="side-sec">
-        <div class="side-label">Конфигураторы (14)</div>
+        <div class="side-label">Конфигураторы (16)</div>
         <div class="wiz-grid-nav" id="wizNav"></div>
       </div>
       <div class="side-sec">
@@ -124,6 +124,21 @@
       <button type="button" class="btn sm" data-view="layout" title="2D SVG эскиз компоновки шкафа">Эскиз 2D</button>
       <button type="button" class="btn sm primary" id="specDocBtn" title="Печать КП, ГОСТ Р 21.1101 (.docx и .xlsx)">КП / ГОСТ</button>
     </div>
+    <div class="spec-quick-analog" id="specQuickAnalog" hidden>
+      <select id="specQuickAnalogTarget" aria-label="Целевой бренд для замены">
+        <option value="best_priced">Выгодные</option>
+        <option value="rf_domestic">Бренды РФ</option>
+        <option value="st">СТЭЗ (РФ)</option>
+        <option value="cw">Connectwell</option>
+        <option value="kl">Klemsan</option>
+        <option value="k">КЭАЗ</option>
+        <option value="i">IEK</option>
+        <option value="e">EKF</option>
+      </select>
+      <button type="button" class="btn sm" id="specQuickAnalogBtn" title="Заменить всю спецификацию на аналоги в один клик (с отменой Undo)">⚡ В 1 клик → Аналоги</button>
+    </div>
+    <div class="spec-tkp-bar" id="specTkpBar" hidden></div>
+    <div class="spec-smart-hints" id="specSmartHints" hidden></div>
     <div class="spec-filter-wrap" id="specFilterWrap" hidden>
       <input type="search" id="specQ" class="spec-filter" placeholder="Фильтр в спецификации…" aria-label="Фильтр в спецификации">
     </div>
@@ -176,7 +191,7 @@
   </div>
   <div class="modal-tabs" id="infoTabs">
     <button type="button" class="tab on" data-itab="suppliers">Поставщики РФ</button>
-    <button type="button" class="tab" data-itab="brands">Бренды (42)</button>
+    <button type="button" class="tab" data-itab="brands" id="brandsTabBtn">Бренды (50)</button>
     <button type="button" class="tab" data-itab="prices">Цены CSV/JSON</button>
     <button type="button" class="tab" data-itab="profile">Профиль</button>
     <button type="button" class="tab" data-itab="server">Сервер Rust</button>
@@ -192,7 +207,7 @@
     <button type="button" class="icon-btn" data-close="bulkDlg" aria-label="Закрыть">×</button>
   </div>
   <div class="modal-body">
-    <p class="muted small" style="margin-top:0">Вставьте строки вида <code>артикул количество</code> или перетащите файл <code>.xlsx</code> / <code>.csv</code>. Точный и нечёткий поиск по всем 310 909 позициям выполняется на Rust.</p>
+    <p class="muted small" style="margin-top:0">Вставьте строки вида <code>артикул количество</code> или перетащите файл <code>.xlsx</code> / <code>.csv</code>. Точный и нечёткий поиск по всем 311 000+ позициям выполняется на Rust.</p>
     <div class="drop-zone" id="bulkDropZone">
       <span>Перетащите Excel <b>.xlsx</b> или <b>.csv</b> сюда</span>
       <button type="button" class="btn sm" id="bulkFileBtn">Выбрать файл</button>

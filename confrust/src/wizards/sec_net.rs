@@ -196,11 +196,15 @@ pub fn calc_net(cat: &Catalog, req: &NetReq) -> Vec<Kit> {
             push_item(&mut bom, x, 1, format!("УСПД {proto_lbl}"));
         }
         if req.add_enmi { if let Some(x) = find("энми") { push_item(&mut bom, x, 1, "Панельный индикатор ЭНМИ"); } }
-        let sw_b = if req.tm_switch == "ky" { "ky" } else { "mx" };
-        let sw_c = if sw_b == "ky" { "ky_eth" } else { "mx_eth" };
+        let sw_b = match req.tm_switch.as_str() { "ky" => "ky", "qt" => "qt", _ => "mx" };
+        let sw_c = match sw_b { "ky" => "ky_eth", "qt" => "qt_eth", _ => "mx_eth" };
         if let Some(sw) = cat.cat_slice(sw_c).iter().map(|&i| &cat.items[i]).find(|x| {
             let t = format!("{} {}", x.n, x.s).to_lowercase();
-            if sw_b == "ky" { t.contains("sicom3000") } else { t.contains("eds-408") || t.contains("eds-508") }
+            match sw_b {
+                "ky" => t.contains("sicom3000"),
+                "qt" => t.contains("qsw-2130") || t.contains("qsw-2100"),
+                _ => t.contains("eds-408") || t.contains("eds-508"),
+            }
         }) {
             push_item(&mut bom, sw, 1, format!("Пром. коммутатор {}", crate::meta::brand_name(sw_b)));
         }
@@ -216,8 +220,8 @@ pub fn calc_net(cat: &Catalog, req: &NetReq) -> Vec<Kit> {
     }
 
     let mut kits = Vec::new();
-    for b in ["mx", "ky"] {
-        let pool: Vec<&Item> = cat.cat_slice(if b == "mx" { "mx_eth" } else { "ky_eth" }).iter().map(|&i| &cat.items[i]).collect();
+    for b in ["mx", "ky", "qt"] {
+        let pool: Vec<&Item> = cat.cat_slice(match b { "mx" => "mx_eth", "ky" => "ky_eth", _ => "qt_eth" }).iter().map(|&i| &cat.items[i]).collect();
         let com: Vec<&Item> = cat.cat_slice(if b == "mx" { "mx_com" } else { "ky_eth" }).iter().map(|&i| &cat.items[i]).collect();
         let mut bom = Vec::new();
         let sw = pool.iter().copied().find(|x| {

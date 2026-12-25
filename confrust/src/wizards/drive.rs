@@ -42,10 +42,21 @@ pub struct DriveResp {
 }
 
 fn motor_current(kw: f64, phs: &str) -> f64 {
-    if phs == "1Ф 220В" {
-        kw * 1000.0 / (220.0 * 0.85 * 0.8)
+    let (cos, eta) = if kw <= 1.1 {
+        (0.76, 0.78)
+    } else if kw <= 4.0 {
+        (0.82, 0.84)
+    } else if kw <= 15.0 {
+        (0.85, 0.89)
+    } else if kw <= 45.0 {
+        (0.87, 0.92)
     } else {
-        kw * 1000.0 / (1.732 * 380.0 * 0.85 * 0.88)
+        (0.88, 0.94)
+    };
+    if phs == "1Ф 220В" {
+        kw * 1000.0 / (230.0 * cos * eta)
+    } else {
+        kw * 1000.0 / (3.0_f64.sqrt() * 400.0 * cos * eta)
     }
 }
 

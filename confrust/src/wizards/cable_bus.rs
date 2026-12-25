@@ -153,13 +153,15 @@ pub fn calc_cable(cat: &Catalog, req: &CableReq) -> CableResp {
     }
 
     // Силовой кабель
+    let sqrt3 = 3.0_f64.sqrt();
     let is_3p = req.phs == "3p";
     let u = req.u.max(12.0);
     let cos = req.cosphi.clamp(0.3, 1.0);
+    let sin_p = (1.0 - cos * cos).max(0.0).sqrt();
     let current = if req.mode == "amp" {
         req.amp.max(0.5)
     } else if is_3p {
-        req.kw * 1000.0 / (1.732 * u * cos)
+        req.kw * 1000.0 / (sqrt3 * u * cos)
     } else {
         req.kw * 1000.0 / (u * cos)
     };
@@ -176,13 +178,15 @@ pub fn calc_cable(cat: &Catalog, req: &CableReq) -> CableResp {
             break;
         }
     }
-    let rho = if req.mat == "al" { 0.029 } else { 0.0175 };
-    let k_ph = if is_3p { 1.732 } else { 2.0 };
-    let du_v_max = u * (req.du_max.max(0.5) / 100.0);
-    let s_du_raw = k_ph * rho * current * len_m / du_v_max;
-    let s_du = STD_S.iter().copied().find(|&s| s >= s_du_raw).unwrap_or(240.0);
+    let rho = if req.mat == "al" { 0.0285 } else { 0.0175 };
+    let k_ph = if is_3p { sqrt3 } else { 2.0 };
+    let du_pct_for = |sec: f64| -> f64 {
+        let r0 = rho / sec.max(0.5);
+        (k_ph * current * len_m * (r0 * cos + 0.00008 * sin_p)) / u * 100.0
+    };
+    let s_du = STD_S.iter().copied().find(|&s| du_pct_for(s) <= req.du_max.max(0.5)).unwrap_or(240.0);
     let s_rec = s_heat.max(s_du);
-    let du_pct = (k_ph * rho * current * len_m / s_rec) / u * 100.0;
+    let du_pct = du_pct_for(s_rec);
 
     let cores = if is_3p { 5 } else { 3 };
     let base = if req.armor {

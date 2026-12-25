@@ -2,10 +2,13 @@ mod analogs;
 mod api;
 mod audit;
 mod catalog;
+mod companion;
 mod docx;
 mod meta;
 mod models;
 mod storage;
+mod supplement;
+mod tkp;
 mod wizards;
 mod xlsx;
 
@@ -259,7 +262,7 @@ mod tests {
     fn loads_full_catalog_and_searches_fast() {
         let cat = load_test_catalog();
         assert!(cat.items.len() >= 310_000, "items={}", cat.items.len());
-        assert_eq!(meta::BRANDS.len(), 42);
+        assert_eq!(meta::BRANDS.len(), 50);
 
         let res = cat.search(&models::SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),
@@ -425,10 +428,12 @@ mod tests {
         let c_out = wizards::calcs::calc_engineering(&wizards::calcs::CalcsReq {
             p_mode: "kw_to_i".into(), p_phs: "3p".into(), kw: 15.0, amp: 32.0,
             u: 400.0, cos: 0.85, eta: 0.92, du_phs: "3p".into(), du_mat: "cu".into(),
-            du_i: 32.0, du_u: 400.0, len: 50.0, s: 6.0, uk_kw: 100.0, cos2: 0.95,
+            du_i: 32.0, du_u: 400.0, len: 50.0, s: 6.0, uk_kw: 100.0, uk_cos1: 0.78, cos2: 0.95,
             h: 1800.0, w: 800.0, d: 500.0, cab_mount: "free".into(), p_loss: 350.0,
             dt: 10.0, kva: 630.0, uk_pct: 4.5, sc_len: 50.0, sc_s: 50.0, sc_mat: "cu".into(),
             cab_n: 4.0, d_cab: 12.0, d_pipe: 40.0, tray_w: 200.0, tray_h: 50.0,
+            sig_ma: 20.0, scale_lo: 0.0, scale_hi: 100.0, psu_v: 24.0, u_drop_dev: 10.0, r_shunt: 250.0,
+            bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
         });
         assert!(c_out.rec_cb_a >= 25 && c_out.ukrm_std_kvar >= 25 && c_out.rec_icu_ka >= 6);
 
@@ -519,5 +524,83 @@ mod tests {
         let parsed = xlsx::parse_tabular_file("spec.xlsx", &xbytes).expect("parse xlsx ok");
         assert!(parsed.contains("6ES7214-1AG40-0XB0\t2"), "parsed={parsed}");
         assert!(parsed.contains("HDR-60-24\t1"), "parsed={parsed}");
+    }
+
+    #[test]
+    fn v040_brands_terminals_companions_tkp_and_exact_math() {
+        let cat = load_test_catalog();
+        assert_eq!(meta::BRANDS.len(), 50, "expected 50 brands");
+
+        // 1. Every item in the 8 new brands has an official http URL
+        for b in ["cw", "st", "td", "kl", "dg", "mt", "kp", "qt"] {
+            let idxs = cat.by_brand.get(b).expect("brand items present");
+            assert!(!idxs.is_empty(), "brand {b} should have items");
+            for &i in idxs {
+                let u = cat.items[i].u.as_deref().unwrap_or("");
+                assert!(u.starts_with("http"), "missing SKU URL for {b}:{}", cat.items[i].s);
+            }
+        }
+
+        // 2. Cross-brand terminal analogs for Connectwell CTS2.5UN
+        let cw_an = analogs::find_item_analogs(&cat, "cw", "CTS2.5UN", None, 10);
+        assert!(cw_an.iter().any(|h| h.item.b == "st" || h.item.b == "kl" || h.item.b == "mt" || h.item.b == "dg"), "expected terminal analogs across brands: {cw_an:?}");
+
+        // 3. Universal item_detail companions & interactive prof
+        let hdr_d = cat.item_detail("mw", "HDR-60-24").expect("HDR-60-24 detail");
+        assert!(!hdr_d.companions.is_empty(), "expected universal companions for HDR-60-24");
+        let cw_d = cat.item_detail("cw", "CTS2.5UN").expect("CTS2.5UN detail");
+        assert!(!cw_d.prof_sections.is_empty(), "expected interactive prof for CTS2.5UN");
+
+        // 4. Smart dependency hints
+        let hints = companion::analyze_spec_hints(
+            &cat,
+            &[
+                models::ExportRow { b: "cw".into(), s: "CTS2.5UN".into(), n: "Клемма CTS2.5UN".into(), role: String::new(), q: 10.0, p: Some(48.0), u: String::new() },
+                models::ExportRow { b: "kp".into(), s: "HD-4044.ZD3".into(), n: "Твердотельное реле 1Ф HD-4044.ZD3".into(), role: String::new(), q: 1.0, p: Some(2290.0), u: String::new() },
+            ],
+        );
+        assert!(hints.iter().any(|h| h.id == "TERM_END_KIT"), "expected TERM_END_KIT hint");
+        assert!(hints.iter().any(|h| h.id == "SSR_HEATSINK"), "expected SSR_HEATSINK hint");
+
+        // 5. Terminal wizard (strip, plc_xt, dist)
+        let t_out = wizards::terminals::calc_terminals(&cat, &wizards::terminals::TerminalsReq {
+            mode: "plc_xt".into(), tech: "all".into(), power_cs: 4.0,
+            power_l: 3, power_n: 2, power_pe: 2, dc_pairs: 6, sig_feed: 12,
+            sig_2lvl: false, sig_fuse: 2, sig_disc: 2, spare_pct: 20,
+            di: 16, do_ch: 8, ai_2w: 4, ai_rtd: 2, ao: 2,
+            in_cur: 100, poles: 4, out_feeders: 8, out_cs: 4.0,
+        });
+        assert!(t_out.kits.len() >= 5 && t_out.svg.contains("<svg") && t_out.end_stops >= 2);
+
+        // 6. Exact math identities in calcs.rs
+        let c = wizards::calcs::calc_engineering(&wizards::calcs::CalcsReq {
+            p_mode: "kw_to_i".into(), p_phs: "3p".into(), kw: 15.0, amp: 32.0,
+            u: 400.0, cos: 0.85, eta: 0.92, du_phs: "3p".into(), du_mat: "cu".into(),
+            du_i: 32.0, du_u: 400.0, len: 50.0, s: 6.0, uk_kw: 100.0, uk_cos1: 0.78, cos2: 0.95,
+            h: 1800.0, w: 800.0, d: 500.0, cab_mount: "wall".into(), p_loss: 350.0,
+            dt: 10.0, kva: 630.0, uk_pct: 4.5, sc_len: 50.0, sc_s: 50.0, sc_mat: "cu".into(),
+            cab_n: 4.0, d_cab: 12.0, d_pipe: 40.0, tray_w: 200.0, tray_h: 50.0,
+            sig_ma: 20.0, scale_lo: 0.0, scale_hi: 100.0, psu_v: 24.0, u_drop_dev: 10.0, r_shunt: 250.0,
+            bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
+        });
+        let s_check = (c.p_elec_kw * c.p_elec_kw + c.q_kvar * c.q_kvar).sqrt();
+        assert!((c.s_kva - s_check).abs() < 0.15, "S^2 != P^2 + Q^2: {} vs {}", c.s_kva, s_check);
+        assert!((c.pt100_ohm - 138.51).abs() < 0.05, "Pt100 at 100C wrong: {}", c.pt100_ohm);
+        assert!(c.bat_std_ah >= 17 && c.bat_12v_qty == 2);
+
+        // 7. TKP collaborative CRUD
+        let tmp = std::env::temp_dir().join("confrust_tkp_test.json");
+        let _ = std::fs::remove_file(&tmp);
+        let ws = storage::WorkspaceStore::load(tmp.clone());
+        let p = ws.create_tkp(tkp::create_project(
+            "ШУН-Тест".into(), "pump_avr".into(), "ООО Тест".into(), "ЦТП".into(), "Инженер".into(), 22.0, 1.0, vec![],
+        ));
+        let sid = p.sections[0].id.clone();
+        let p2 = ws.mutate_tkp_items(&p.id, &sid, "add", vec![tkp::TkpRow {
+            b: "td".into(), s: "БУЭП-1".into(), n: "БУЭП-1".into(), role: "Блок".into(), q: 1.0, p: Some(18900.0), u: String::new(), added_by: "Инженер".into(),
+        }], None, None).expect("mutate tkp");
+        let det = tkp::build_detail(&cat, p2, vec![]);
+        assert!(det.financials.grand_total > det.financials.equip_sum);
+        let _ = std::fs::remove_file(&tmp);
     }
 }

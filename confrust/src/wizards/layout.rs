@@ -86,12 +86,16 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
     let cid = db.map(|x| x.c.as_str()).unwrap_or("");
 
     // Пропускаем сами шкафы, кабели, наконечники и крепёж
-    if matches!(cid, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "o_term")
+    if matches!(cid, "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term")
         || nl.contains("шкаф")
         || nl.contains("кабель")
         || nl.contains("наконеч")
         || nl.contains("гофротруб")
         || nl.contains("лоток")
+        || nl.contains("термопаст")
+        || nl.contains("крышка")
+        || nl.contains("перемычк")
+        || nl.contains("маркиров")
     {
         return Vec::new();
     }
@@ -123,8 +127,12 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
         ("A", 92.0, 108.0, 8.0, "#dcfce7", "#047857", 3)
     } else if matches!(cid, "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu") || nl.contains("блок питания") || nl.contains("hdr-") || nl.contains("ndr-") || nl.contains("бп") {
         ("G", 54.0, 98.0, 8.0, "#fef3c7", "#b45309", 2)
-    } else if matches!(cid, "mx_eth" | "ky_eth" | "mx_com") || nl.contains("коммутатор") || nl.contains("eds-") || nl.contains("sicom") || nl.contains("mgate") {
+    } else if matches!(cid, "mx_eth" | "ky_eth" | "qt_eth" | "mx_com") || nl.contains("коммутатор") || nl.contains("eds-") || nl.contains("sicom") || nl.contains("qsw-") || nl.contains("mgate") {
         ("U", 54.0, 102.0, 7.0, "#e0f2fe", "#0369a1", 5)
+    } else if cid == "kp_ssr" && nl.contains("твердотельн") {
+        ("K", 45.0, 92.0, 18.0, "#ffe4e6", "#be123c", 6)
+    } else if cid == "td_auto" && nl.contains("буэп") {
+        ("A", 92.0, 106.0, 7.0, "#fee2e2", "#991b1b", 3)
     } else if matches!(cid, "uzo" | "avdt" | "sd_uzo") || nl.contains("узо") || nl.contains("авдт") {
         ("QFD", poles * 18.0, 86.0, poles * 1.6, "#ffedd5", "#c2410c", 1)
     } else if cid == "surge" || nl.contains("узип") {
@@ -135,7 +143,7 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
         ("KM", 45.0, 88.0, 4.0, "#dbeafe", "#1d4ed8", 6)
     } else if matches!(cid, "q_meter" | "mr_meter") || nl.contains("счетчик") || nl.contains("счётчик") {
         ("PV", 120.0, 105.0, 2.0, "#f1f5f9", "#475569", 0)
-    } else if matches!(cid, "relay" | "sh_rel" | "k_rel" | "z_prot" | "nv_rel") || nl.contains("реле") || nl.contains("узм") {
+    } else if matches!(cid, "relay" | "sh_rel" | "st_rel" | "k_rel" | "z_prot" | "nv_rel") || nl.contains("реле") || nl.contains("узм") || nl.contains("рнл-") {
         ("KV", 18.0, 84.0, 1.5, "#fae8ff", "#86198f", 7)
     } else {
         ("QF", poles * 18.0, 86.0, poles * 1.5, "#dbeafe", "#1e40af", 1)

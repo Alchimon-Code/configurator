@@ -62,21 +62,30 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "f", name: "Паритет", color: "#0e7490", price_src: "цена по запросу (paritet.su)", site: "https://paritet.su", phones: &["+7 (495) 995-99-55"], emails: &["sales@paritet.su"] },
     BrandInfo { id: "y", name: "Кабель ГОСТ", color: "#4338ca", price_src: "биржевая цена по запросу", site: "https://podolskkabel.ru", phones: &["+7 (495) 926-44-00"], emails: &[] },
     BrandInfo { id: "u", name: "Промрукав", color: "#ea580c", price_src: "базовая с НДС, b2b.promrukav.ru", site: "https://www.promrukav.ru", phones: &["+7 (495) 969-27-20"], emails: &["info@promrukav.ru"] },
+    BrandInfo { id: "cw", name: "Connectwell", color: "#0284c7", price_src: "ориентир с НДС, connectwell.com / дилеры РФ", site: "https://connectwell.com", phones: &["+7 (495) 640-42-62"], emails: &["info@anpcontact.ru"] },
+    BrandInfo { id: "st", name: "СТЭЗ", color: "#0f766e", price_src: "с НДС, stez.su / АвалонЭлектроТех (РФ)", site: "https://www.avalonelectrotech.ru", phones: &["+7 (495) 989-16-66"], emails: &["info@avalonelectrotech.ru"] },
+    BrandInfo { id: "td", name: "ТДС-Прибор", color: "#b91c1c", price_src: "с НДС, tdspribor.ru (РФ)", site: "https://tdspribor.ru", phones: &["+7 (812) 448-64-71"], emails: &["info@tdspribor.ru"] },
+    BrandInfo { id: "kl", name: "Klemsan", color: "#ea580c", price_src: "с НДС, klemsan.com.tr / склад РФ", site: "https://www.klemsan.com.tr", phones: &["+7 (495) 988-09-59"], emails: &["info@klemsan-rus.ru"] },
+    BrandInfo { id: "dg", name: "DEGSON", color: "#059669", price_src: "с НДС, degson.com / дистрибьюторы РФ", site: "https://www.degson.com", phones: &["+7 (812) 327-86-40"], emails: &["sales@degson.com"] },
+    BrandInfo { id: "mt", name: "MEYERTEC", color: "#047857", price_src: "с НДС, прайс owen.ru (MEYERTEC)", site: "https://meyertec.owen.ru", phones: &["+7 (495) 641-11-56", "8 (800) 775-63-83"], emails: &["sales@owen.ru"] },
+    BrandInfo { id: "kp", name: "KIPPRIBOR", color: "#be123c", price_src: "с НДС, прайс kippribor.ru", site: "https://kippribor.ru", phones: &["+7 (495) 641-11-56", "8 (800) 775-63-83"], emails: &["sales@kippribor.ru"] },
+    BrandInfo { id: "qt", name: "QTECH", color: "#1d4ed8", price_src: "с НДС / проектная, qtech.ru (ТОРП РФ)", site: "https://www.qtech.ru", phones: &["+7 (495) 797-33-11", "8 (800) 775-33-11"], emails: &["sales@qtech.ru"] },
 ];
 
 pub const FAMILIES: &[FamilyDef] = &[
-    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_term", "o_sens", "el_kip", "rs_kip"] },
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "td_auto"] },
+    FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "o_term", "dk_wire", "c_lug"] },
     FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
-    FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "es_tm"] },
+    FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "qt_eth", "es_tm"] },
     FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "si_drv", "dl_drv", "m_motor", "l_motor"] },
     FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "mcb", "avdt", "k_power", "k_din", "sd_break", "i_modul", "wk_mod", "se_mod"] },
     FamilyDef { id: "uzo", title: "УЗО и дифзащита", cats: &["uzo", "sd_uzo", "surge"] },
     FamilyDef { id: "switch", title: "Коммутация и контакторы", cats: &["vn", "km", "k_switch", "k_ctrl", "sd_ctrl", "i_switch", "k_hv"] },
-    FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
+    FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
     FamilyDef { id: "cab", title: "Шкафы и корпуса", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "x_frame", "x_panel", "x_door"] },
     FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
     FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
-    FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "c_lug", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount", "dk_wire"] },
+    FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
     FamilyDef { id: "mount", title: "Монтаж и освещение", cats: &["ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
     FamilyDef { id: "other", title: "Прочее и инструмент", cats: &["dk_lv", "dk_ex", "i_other", "sd_other", "dk_other", "k_nosec", "k_other", "e_other", "n_other", "x_acc", "l_other", "tool"] },
 ];
@@ -89,13 +98,13 @@ pub fn brand_name(id: &str) -> &str {
     brand_info(id).map(|b| b.name).unwrap_or(id)
 }
 
-pub const RANGE_KEYS: &[&str] = &["cur", "kw", "leak", "h", "w", "d"];
+pub const RANGE_KEYS: &[&str] = &["cur", "kw", "cs", "leak", "h", "w", "d"];
 
 pub const ALL_PARAM_KEYS: &[&str] = &[
     "series", "group", "cur", "poles", "icu", "trip", "curve", "leak", "type", "coil", "range",
     "cnt", "kind", "frame", "mount", "mak", "ip", "ik", "color", "material", "door", "h", "w",
     "d", "env", "bus", "pwr", "io_type", "ch", "di", "do", "out_t", "ai", "ao", "scr", "kw",
-    "phs", "rpm", "cores", "cs", "fire", "bolt", "rmin", "rmax", "watts",
+    "phs", "rpm", "cores", "cs", "fire", "bolt", "rmin", "rmax", "watts", "pitch", "levels",
 ];
 
 pub fn param_label(k: &str) -> &'static str {
@@ -145,6 +154,8 @@ pub fn param_label(k: &str) -> &'static str {
         "rmin" => "Уставка мин., А",
         "rmax" => "Уставка макс., А",
         "watts" => "Мощность, Вт",
+        "pitch" => "Шаг / ширина, мм",
+        "levels" => "Ярусов / выводов",
         _ => "Параметр",
     }
 }
@@ -172,20 +183,23 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
         "vn" | "km" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["cur", "poles", "coil", "mount", "mak", "group"]
         }
-        "relay" | "sh_rel" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" => {
-            &["kind", "cur", "coil", "cnt", "range", "poles", "group"]
+        "relay" | "sh_rel" | "st_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" => {
+            &["kind", "cur", "coil", "cnt", "range", "poles", "mount", "group"]
+        }
+        "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "o_term" | "dk_wire" => {
+            &["group", "mount", "cs", "cur", "color", "levels", "pitch", "series"]
         }
         "o_plc" | "o_pr" | "o_io" | "o_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
         | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
-        | "o_kip" | "o_comm" | "m_kip" | "o_term" | "o_sens" | "el_kip" | "rs_kip" => {
-            &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr"]
+        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "td_auto" | "qt_eth" => {
+            &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil"]
         }
         "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "si_drv" | "dl_drv"
         | "m_motor" | "l_motor" => {
             &["kw", "phs", "cur", "rpm", "ip", "group"]
         }
         "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "u_box" | "i_cable"
-        | "i_mount" | "dk_wire" => {
+        | "i_mount" => {
             &["group", "cores", "cs", "fire", "material", "bolt", "w", "h", "d", "ip"]
         }
         _ => &[
@@ -302,6 +316,82 @@ pub fn ru_suppliers_json() -> Value {
                 {"name": "F&F (fif.by)", "url": "https://fif.by", "city": "РБ/РФ"},
                 {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
                 {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"}
+            ]
+        },
+        "cw": {
+            "mode": "official",
+            "badge": "Официальные дилеры РФ",
+            "note": "Клеммные блоки Connectwell (CTS, CP Push-in, CDL, CF, CDTTU) и аксессуары со складов РФ.",
+            "dealers": [
+                {"name": "АНП Контакт", "url": "https://anpcontact.ru", "city": "Мск/РФ"},
+                {"name": "Connectwell", "url": "https://connectwell.com", "city": "Производитель"},
+                {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"}
+            ]
+        },
+        "st": {
+            "mode": "official",
+            "badge": "Производитель РФ (ГК СТЭЗ)",
+            "note": "Ступинский электротехнический завод (STEZ / КНВ, КНЗ, PTU, РПМ, УЗИП) — российская замена Phoenix Contact, реестр Минпромторга.",
+            "dealers": [
+                {"name": "АвалонЭлектроТех", "url": "https://www.avalonelectrotech.ru", "city": "Мск/РФ"},
+                {"name": "СТЭЗ (stez.su)", "url": "https://stez.su", "city": "Ступино"},
+                {"name": "IPC2U", "url": "https://ipc2u.ru", "city": "Мск/РФ"}
+            ]
+        },
+        "td": {
+            "mode": "official",
+            "badge": "Производитель РФ",
+            "note": "ООО «ТДС-Прибор»: блоки БУЭП, реле контроля фаз и обрыва линии РНЛ-1, реле RL, индикаторы AMB и шкафы ШУН/АВР.",
+            "dealers": [
+                {"name": "ТДС-Прибор", "url": "https://tdspribor.ru", "city": "СПб/РФ"},
+                {"name": "ТДС Щиты", "url": "https://www.tds-spb.com", "city": "Гатчина"}
+            ]
+        },
+        "kl": {
+            "mode": "official",
+            "badge": "Склад РФ / локализация",
+            "note": "Клеммы Klemsan серий AVK (винтовые) и PYK (Push-in), торцевые крышки NPP и фиксаторы KD.",
+            "dealers": [
+                {"name": "Klemsan (сайт)", "url": "https://www.klemsan.com.tr", "city": "Производитель"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"}
+            ]
+        },
+        "dg": {
+            "mode": "official",
+            "badge": "Официальные дистрибьюторы РФ",
+            "note": "Клеммы на DIN-рейку DEGSON серий DS (Push-in), WS (пружинные), ZT (винтовые) и разъёмы.",
+            "dealers": [
+                {"name": "DEGSON", "url": "https://www.degson.com", "city": "Производитель"},
+                {"name": "ЭФО", "url": "https://www.efo.ru", "city": "СПб/РФ"},
+                {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"}
+            ]
+        },
+        "mt": {
+            "mode": "official",
+            "badge": "Официальный бренд ОВЕН (РФ)",
+            "note": "Клеммы MEYERTEC серии MTU, кабельные вводы IP68 MG и светосигнальная арматура MTB2.",
+            "dealers": [
+                {"name": "MEYERTEC (ОВЕН)", "url": "https://meyertec.owen.ru", "city": "Мск/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "kp": {
+            "mode": "official",
+            "badge": "Официальные поставки РФ",
+            "note": "Твердотельные реле KIPPRIBOR (MD/HD/HT), радиаторы РТР, термопаста, варисторы и реле RP.",
+            "dealers": [
+                {"name": "KIPPRIBOR", "url": "https://kippribor.ru", "city": "Мск/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "qt": {
+            "mode": "official",
+            "badge": "Российский бренд / ТОРП РФ",
+            "note": "Индустриальные коммутаторы QTECH серии QSW на DIN-рейку (-40…+75 °C, PoE+, L2/L3) и SFP-модули.",
+            "dealers": [
+                {"name": "QTECH", "url": "https://www.qtech.ru", "city": "Мск/РФ"},
+                {"name": "Treolan", "url": "https://www.treolan.ru", "city": "РФ"}
             ]
         }
     })

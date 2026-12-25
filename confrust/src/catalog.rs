@@ -205,8 +205,9 @@ impl Catalog {
         let mut data_bytes = Vec::new();
         dec.read_to_end(&mut data_bytes)
             .map_err(|e| format!("Ошибка gzip data-gz: {e}"))?;
-        let raw: RawCore = serde_json::from_slice(&data_bytes)
+        let mut raw: RawCore = serde_json::from_slice(&data_bytes)
             .map_err(|e| format!("Ошибка разбора JSON каталога: {e}"))?;
+        crate::supplement::inject_supplement(&mut raw);
 
         let (specs_k, specs_e) = match specs_gz {
             Some(sgz) => {
@@ -294,11 +295,16 @@ impl Catalog {
                 Value::Number(n) => Some(n.to_string()),
                 _ => None,
             });
-            for k in ["series", "group", "poles", "trip", "coil", "frame", "icu", "ip", "color", "material", "mount", "kind", "cnt", "mak", "type", "door", "env", "bus"] {
+            for k in ["series", "group", "poles", "trip", "coil", "frame", "icu", "ip", "color", "material", "mount", "kind", "cnt", "mak", "type", "door", "env", "bus", "levels"] {
                 if let Some(v) = get_a(k) {
                     attr_extra.push(' ');
                     attr_extra.push_str(&v);
                 }
+            }
+            if let Some(cs) = get_a("cs") {
+                attr_extra.push(' ');
+                attr_extra.push_str(&cs);
+                attr_extra.push_str("мм");
             }
             if let Some(cur) = get_a("cur") {
                 attr_extra.push(' ');
@@ -858,6 +864,8 @@ impl Catalog {
             })
         });
 
+        let companions = crate::companion::recommend_companions(self, &item);
+
         Some(ItemDetailResponse {
             brand_name: brand_name(&item.b).to_string(),
             cat_name: self
@@ -878,6 +886,7 @@ impl Catalog {
             prof_raw,
             prof_acc,
             cp_groups,
+            companions,
             used_as_acc_key,
             used_in_count,
             replacements,

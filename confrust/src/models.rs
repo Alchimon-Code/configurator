@@ -330,6 +330,20 @@ pub struct ProfSection {
     pub items: Vec<Accessory>,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct CompanionItem {
+    pub item: Item,
+    pub rec_qty: u32,
+    pub role: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CompanionGroup {
+    pub title: String,
+    pub reason: String,
+    pub items: Vec<CompanionItem>,
+}
+
 #[derive(Debug, Serialize)]
 pub struct ItemDetailResponse {
     pub item: Item,
@@ -344,6 +358,8 @@ pub struct ItemDetailResponse {
     pub prof_raw: Option<Value>,
     pub prof_acc: HashMap<String, Accessory>,
     pub cp_groups: Vec<CpGroupResolved>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub companions: Vec<CompanionGroup>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub used_as_acc_key: Option<String>,
     pub used_in_count: usize,

@@ -16,8 +16,11 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "km" | "vn" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["km", "vn", "k_switch", "k_ctrl", "sd_ctrl", "i_switch"]
         }
-        "relay" | "sh_rel" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" => {
-            &["relay", "sh_rel", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"]
+        "relay" | "sh_rel" | "st_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "td_auto" => {
+            &["relay", "sh_rel", "st_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel", "td_auto"]
+        }
+        "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "o_term" | "dk_wire" => {
+            &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "o_term", "dk_wire"]
         }
         "v_vfd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv" => {
             &["v_vfd", "o_drive", "m_drive", "si_drv", "dl_drv"]
@@ -30,16 +33,26 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" => {
             &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab"]
         }
-        "mx_eth" | "ky_eth" => &["mx_eth", "ky_eth"],
-        "mx_com" => &["mx_com", "ky_eth"],
+        "mx_eth" | "ky_eth" | "qt_eth" => &["mx_eth", "ky_eth", "qt_eth"],
+        "mx_com" => &["mx_com", "ky_eth", "qt_eth"],
         "o_plc" | "r_plc" | "b_plc" | "m_plc" | "w_plc" | "g_plc" | "si_plc" | "dl_plc" => {
             &["o_plc", "r_plc", "b_plc", "m_plc", "w_plc", "g_plc", "si_plc", "dl_plc"]
         }
+        "o_pr" => &["o_pr", "m_plc", "si_plc"],
+        "o_hmi" | "m_hmi" => &["o_hmi", "m_hmi"],
         "o_io" | "r_io" | "b_io" | "w_io" => &["o_io", "r_io", "b_io", "w_io", "si_plc"],
-        "q_meter" | "mr_meter" => &["q_meter", "mr_meter"],
+        "o_sens" | "el_kip" | "rs_kip" | "m_kip" => &["o_sens", "el_kip", "rs_kip", "m_kip"],
+        "o_kip" => &["o_kip", "rs_kip", "el_kip", "td_auto"],
+        "q_meter" | "mr_meter" | "meas" | "w_meas" => &["q_meter", "mr_meter", "meas", "w_meas"],
         "wk_mech" | "ar_eui" | "se_eui" | "sd_socket" | "i_elec" => {
             &["wk_mech", "ar_eui", "se_eui", "sd_socket", "i_elec"]
         }
+        "e_ctl" | "n_ctl" => &["e_ctl", "n_ctl", "mt_term"],
+        "surge" | "dk_ground" => &["surge", "st_rel", "dk_ground"],
+        "c_power" | "i_cable" => &["c_power", "i_cable"],
+        "u_pipe" | "sd_mount" | "i_mount" => &["u_pipe", "sd_mount", "i_mount"],
+        "bl_orion" | "rb_aps" => &["bl_orion", "rb_aps"],
+        "rb_skud" | "pc_skud" => &["rb_skud", "pc_skud"],
         _ => &[],
     }
 }
@@ -141,6 +154,70 @@ fn is_drive_like(cat_id: &str) -> bool {
     matches!(cat_id, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "si_drv" | "dl_drv" | "m_motor" | "l_motor")
 }
 
+fn is_term_cat(cat_id: &str) -> bool {
+    matches!(cat_id, "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "o_term" | "dk_wire")
+}
+
+fn term_func(x: &Item) -> &'static str {
+    let g = x.attr_str("group").unwrap_or_default().to_lowercase();
+    let nl = x.n.to_lowercase();
+    if g.contains("крыш") || nl.contains("торцевая крышка") || nl.contains("торцевая заглушка") || nl.contains("концевая крышка") {
+        "endplate"
+    } else if g.contains("стопор") || nl.contains("концевой стопор") || nl.contains("концевой фиксатор") {
+        "endstop"
+    } else if g.contains("перемыч") || nl.contains("перемычка") {
+        "jumper"
+    } else if g.contains("маркир") || nl.contains("маркиров") {
+        "marker"
+    } else if g.contains("ввод") || nl.contains("сальник") {
+        "gland"
+    } else if g.contains("кнопк") || nl.contains("кнопка") {
+        "button"
+    } else if g.contains("заземл") || nl.contains("заземлен") || nl.contains("земля") || nl.contains(" pe ") || x.s.ends_with("PE") {
+        "pe"
+    } else if g.contains("предохр") || nl.contains("предохранител") {
+        "fuse"
+    } else if g.contains("размык") || nl.contains("размыкател") || nl.contains("размыкаем") || nl.contains("измерит") {
+        "disc"
+    } else if g.contains("двухуровн") || nl.contains("двухуровн") || nl.contains("2-уровн") {
+        "2lvl"
+    } else if nl.contains("клемма") {
+        "feed"
+    } else {
+        "other"
+    }
+}
+
+fn term_tech(x: &Item) -> &'static str {
+    let m = x.attr_str("mount").unwrap_or_default().to_lowercase();
+    let nl = x.n.to_lowercase();
+    if m.contains("push") || nl.contains("push-in") {
+        "Push-in"
+    } else if m.contains("пружин") || nl.contains("пружин") {
+        "Пружинный"
+    } else {
+        "Винтовой"
+    }
+}
+
+fn term_cs(x: &Item) -> Option<f64> {
+    x.attr_f64("cs").or_else(|| parse_num_before_units(&x.n, &["мм²", "мм2", "mm2"]))
+}
+
+fn term_color(x: &Item) -> &'static str {
+    let c = x.attr_str("color").unwrap_or_default().to_lowercase();
+    let nl = x.n.to_lowercase();
+    if c.contains("сини") || nl.contains("синяя") || nl.contains("синий") {
+        "Синий"
+    } else if c.contains("жёлт") || c.contains("желт") || nl.contains("ж/з") {
+        "Жёлто-зелёный"
+    } else if c.contains("красн") || nl.contains("красная") || nl.contains("красный") {
+        "Красный"
+    } else {
+        "Серый"
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct AnalogHit {
     pub item: Item,
@@ -167,6 +244,12 @@ pub fn find_item_analogs(
     let src_is_psu = is_psu_like(&src.c);
     let src_is_cab = is_cab_like(&src.c);
     let src_is_drv = is_drive_like(&src.c);
+    let src_is_term = is_term_cat(&src.c);
+    let src_t_fn = if src_is_term { term_func(src) } else { "" };
+    let src_t_cs = if src_is_term { term_cs(src) } else { None };
+    let src_t_tech = if src_is_term { term_tech(src) } else { "" };
+    let src_t_col = if src_is_term { term_color(src) } else { "" };
+    let src_is_ssr = src.n.to_lowercase().contains("твердотельн") || src.c == "kp_ssr";
 
     let src_poles = src.attr_str("poles");
     let src_cur = src.attr_f64("cur");
@@ -229,8 +312,17 @@ pub fn find_item_analogs(
             {
                 continue;
             }
-            if !src_is_acc && is_accessory_name(&cand.n) {
+            if !src_is_term && !src_is_acc && is_accessory_name(&cand.n) {
                 continue;
+            }
+            if src_is_term {
+                if !is_term_cat(&cand.c) {
+                    continue;
+                }
+                let cf = term_func(cand);
+                if cf != src_t_fn || cf == "other" {
+                    continue;
+                }
             }
             if src_is_rcd != is_rcd_like(&cand.c, &cand.n) && (src_is_brk || src_is_rcd) {
                 continue;
@@ -416,10 +508,10 @@ pub fn find_item_analogs(
             }
 
             // Сетевые коммутаторы и шлюзы
-            if matches!(src.c.as_str(), "mx_eth" | "ky_eth" | "mx_com") {
+            if matches!(src.c.as_str(), "mx_eth" | "ky_eth" | "qt_eth" | "mx_com") {
                 let sn = src.n.to_lowercase();
                 let cn = cand.n.to_lowercase();
-                if sn.contains("sfp") && cn.contains("sfp") {
+                if sn.contains("sfp") && cn.contains("sfp") && !sn.contains("коммутатор") {
                     score += 28;
                     matched.push("SFP".into());
                 } else if sn.contains("коммутатор") && cn.contains("коммутатор") {
@@ -433,6 +525,56 @@ pub fn find_item_analogs(
                 } else {
                     continue;
                 }
+            }
+
+            // Клеммные блоки и их аксессуары
+            if src_is_term {
+                if let Some(scs) = src_t_cs {
+                    if let Some(ccs) = term_cs(cand) {
+                        if (ccs - scs).abs() < 0.25 {
+                            score += 34;
+                            matched.push(format!("{ccs} мм²"));
+                        } else if ccs > scs && ccs <= scs * 1.65 {
+                            score += 22;
+                            diffs.push(format!("сечение {scs} → {ccs} мм²"));
+                        } else {
+                            continue;
+                        }
+                    } else if matches!(src_t_fn, "feed" | "pe" | "2lvl" | "fuse" | "disc") {
+                        continue;
+                    }
+                }
+                if matches!(src_t_fn, "feed" | "pe" | "2lvl" | "fuse" | "disc") {
+                    let ct = term_tech(cand);
+                    if ct == src_t_tech {
+                        score += 18;
+                        matched.push(ct.to_string());
+                    } else {
+                        score -= 6;
+                        diffs.push(format!("зажим {src_t_tech} → {ct}"));
+                    }
+                    let cc = term_color(cand);
+                    if cc == src_t_col {
+                        score += 10;
+                        matched.push(cc.to_string());
+                    } else if src_t_fn != "pe" {
+                        diffs.push(format!("цвет {src_t_col} → {cc}"));
+                    }
+                } else {
+                    score += 32;
+                    matched.push(src_t_fn.to_string());
+                }
+            }
+
+            // Твердотельные реле ТТР
+            if src_is_ssr && (src.n.to_lowercase().contains("твердотельн") || cand.n.to_lowercase().contains("твердотельн")) {
+                let s3 = src.n.to_lowercase().contains("3ф");
+                let c3 = cand.n.to_lowercase().contains("3ф");
+                if s3 != c3 {
+                    continue;
+                }
+                score += 16;
+                matched.push(if c3 { "3Ф ТТР".into() } else { "1Ф ТТР".into() });
             }
 
             // Бонус за наличие цены (при прочих равных)
@@ -655,6 +797,20 @@ pub fn western_guide_json() -> Value {
             "replacements": ["Werkel", "Systeme Electric AtlasDesign", "Arlight", "IEK BRITE"],
             "view": "eui",
             "note": "Подбор комплектов с рамками 1–4 поста, USB-C и диммерами."
+        },
+        {
+            "western": "Phoenix Contact UT / PT / UK",
+            "type": "Винтовые и Push-in клеммы DIN",
+            "replacements": ["СТЭЗ КНВ / PTU (РФ)", "Connectwell CTS / CP", "Klemsan AVK / PYK", "MEYERTEC MTU"],
+            "view": "terminals",
+            "note": "СТЭЗ выпускается в РФ (реестр Минпромторга) на бывшей линии Phoenix Contact."
+        },
+        {
+            "western": "WAGO TOPJOB S (2002) / Weidmüller WDU",
+            "type": "Пружинные и многоуровневые клеммы",
+            "replacements": ["СТЭЗ КНЗ / PTU", "Connectwell CP Push-in", "DEGSON DS Push-in", "Klemsan PYK"],
+            "view": "terminals",
+            "note": "В конфигураторе клемм автоматически добавляются крышки, стопоры и перемычки."
         }
     ])
 }
