@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конфигуратор электрооборудования и ПЛК — 38 брендов</title>
+<title>Конфигуратор электрооборудования и ПЛК — 42 бренда</title>
 <style>
 /* ===== Единая система дизайн-токенов (App Mode) ===== */
 :root{
@@ -53,6 +53,7 @@
   --z:#7c3aed;--u:#ea580c;--j:#0284c7;
   --nv:#0369a1;--q:#15803d;--mr:#b91c1c;--bl:#be123c;--el:#0f766e;--wk:#0d9488;--ar:#d97706;--rs:#2563eb;
   --rb:#dc2626;--pc:#0369a1;--es:#4338ca;--mx:#007a5a;--ky:#0e7490;
+  --mw:#0284c7;--si:#009999;--se:#16a34a;--dl:#2563eb;
 }
 
 body.dark{
@@ -93,6 +94,7 @@ body.dark{
   --z:#a78bfa;--u:#fb923c;--j:#38bdf8;
   --nv:#38bdf8;--q:#4ade80;--mr:#f87171;--bl:#fb7185;--el:#2dd4bf;--wk:#2dd4bf;--ar:#fbbf24;--rs:#60a5fa;
   --rb:#f87171;--pc:#38bdf8;--es:#818cf8;--mx:#34d399;--ky:#22d3ee;
+  --mw:#38bdf8;--si:#2dd4bf;--se:#4ade80;--dl:#60a5fa;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -329,7 +331,8 @@ table.sig-matrix tr:last-child td{border-bottom:0}
 .gate-row{display:flex;gap:8px;flex-wrap:wrap}
 .gate-row input{flex:1 1 200px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);color:var(--ink)}
 .gate-msg{font-size:12.5px;color:var(--err);font-weight:600;min-height:16px}
-.about-tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.about-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.about-tabs .chip{padding:4px 9px;font-size:12px}
 .upd-box{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin:10px 0 14px;display:flex;flex-direction:column;gap:8px}
 .upd-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .upd-row input{flex:1 1 220px;min-width:0;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font:12.5px var(--font-mono)}
@@ -501,6 +504,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .br.z{background:#7c3aed}.br.u{background:#ea580c}.br.j{background:#0284c7}
 .br.nv{background:#0369a1}.br.q{background:#15803d}.br.mr{background:#b91c1c}.br.bl{background:#be123c}.br.el{background:#0f766e}.br.wk{background:#0f766e}.br.ar{background:#b45309}.br.rs{background:#1d4ed8}
 .br.rb{background:#dc2626}.br.pc{background:#0369a1}.br.es{background:#4338ca}.br.mx{background:#007a5a}.br.ky{background:#0e7490}
+.br.mw{background:#0284c7}.br.si{background:#009999}.br.se{background:#16a34a}.br.dl{background:#2563eb}
 .brand-jump{border:0;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center}
 .brand-jump:hover .br{filter:brightness(1.1);transform:translateY(-1px)}
 
@@ -633,6 +637,21 @@ table.tbl-res .t-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
 .cbody{display:flex;flex-wrap:wrap;gap:4px var(--sp-3);font-size:12.5px;color:var(--ink-2)}
 .cacts{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-2)}
 .cacts a{text-decoration:none}
+/* Где купить в РФ (поставщики / параллельный импорт) */
+.ru-buy{margin-top:var(--sp-3);padding:var(--sp-3);border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--line)}
+.ru-buy-head{display:flex;flex-wrap:wrap;gap:6px var(--sp-2);align-items:center;margin-bottom:6px;font-size:13px}
+.ru-buy-note{font-size:12px;color:var(--ink-2);margin:0 0 8px;line-height:1.4}
+.ru-buy-lbl{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 4px}
+.ru-buy-links{display:flex;flex-wrap:wrap;gap:6px}
+.ru-buy-links a{text-decoration:none}
+.sup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:8px}
+.sup-card{border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px}
+.sup-card-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.sup-card p{margin:0;font-size:12px;color:var(--ink-2);line-height:1.4}
+.sup-dealers{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}
+.sup-dealers a{color:var(--accent);text-decoration:none}
+.sup-dealers a:hover{text-decoration:underline}
+.sup-aggr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 
 /* Аксессуары */
 .ahead{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:baseline;margin-bottom:var(--sp-2)}
@@ -907,7 +926,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.5.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>38 брендов · АПС/СКУД, Сети, ПЛК, ЭУИ</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.6.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>42 бренда · Siemens, Mean Well, ПЛК, АПС</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -916,7 +935,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <button type="button" class="search-clr" id="qClr" aria-label="Очистить поиск">×</button>
   </div>
   <div class="hbtns">
-    <button type="button" class="btn" id="sigBtn" data-navview="signals" title="Калькулятор сигналов ПЛК (7 платформ: ОВЕН, Regul, АБАК К2/К3, ONI, Wiren Board, Segnetics)" aria-label="Сигналы и ПЛК"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg><span class="wide-only">Сигналы и ПЛК</span></button>
+    <button type="button" class="btn" id="sigBtn" data-navview="signals" title="Калькулятор сигналов ПЛК (8 платформ: ОВЕН, Regul, АБАК К2/К3, ONI, Wiren Board, Segnetics, Siemens)" aria-label="Сигналы и ПЛК"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg><span class="wide-only">Сигналы и ПЛК</span></button>
     <button type="button" class="btn" id="oplcBtn" data-navview="drive" title="Подбор привода (ПЧ, УПП, прямой пуск) и шкафов НКУ" aria-label="Привод и шкафы"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg><span class="wide-only">Привод и шкафы</span></button>
     <button type="button" class="btn" id="cmpBtn" data-cmpview title="Сравнение аппаратов (до 4) — Alt+C" aria-label="Сравнение аппаратов"><span aria-hidden="true">⇄</span><span class="wide-only">Сравнение</span><span class="badge" id="cmpCount">0</span></button>
     <button type="button" class="btn ico" id="themeBtn" data-theme title="Сменить тему (Alt+T)" aria-label="Сменить тему">
@@ -936,7 +955,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 <div class="wrap">
   <nav id="side" aria-label="Категории оборудования">
     <div class="side-wizards">
-      <button type="button" class="wiz-navbtn" data-navview="signals" title="Сигналы ПЛК (7 платформ) — Alt+1"><span class="dot r"></span>Сигналы ПЛК</button>
+      <button type="button" class="wiz-navbtn" data-navview="signals" title="Сигналы ПЛК (8 платформ) — Alt+1"><span class="dot r"></span>Сигналы ПЛК</button>
       <button type="button" class="wiz-navbtn" data-navview="plc_owen" title="Подбор ПЛК ОВЕН — Alt+2"><span class="dot o"></span>ПЛК ОВЕН</button>
       <button type="button" class="wiz-navbtn" data-navview="drive" title="Привод и пуск двигателя — Alt+3"><span class="dot v"></span>Привод и ПЧ</button>
       <button type="button" class="wiz-navbtn" data-navview="board" title="Щит распределения (ЩР / ВРУ) — Alt+4"><span class="dot i"></span>Щит ЩР</button>
@@ -1018,9 +1037,9 @@ async function gunzipJson(id) {
 }
 
 /* ---------- константы интерфейса ---------- */
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F', nv:'Новатек-Электро', q:'Энергомера', mr:'Меркурий', bl:'Болид', el:'ЭЛЕМЕР', wk:'Werkel', ar:'Arlight', rs:'РЭЛСИБ', rb:'Рубеж', pc:'PERCo', es:'Энергосервис', mx:'Moxa', ky:'Kyland'};
-const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','nv','bl','rb','pc','el','rs','es','mx','ky','q','mr','wk','ar','t','f','y','u'];
-const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, nv:21, bl:22, rb:23, pc:24, el:25, rs:26, es:27, mx:28, ky:29, q:30, mr:31, wk:32, ar:33, t:34, f:35, y:36, u:37};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F', nv:'Новатек-Электро', q:'Энергомера', mr:'Меркурий', bl:'Болид', el:'ЭЛЕМЕР', wk:'Werkel', ar:'Arlight', rs:'РЭЛСИБ', rb:'Рубеж', pc:'PERCo', es:'Энергосервис', mx:'Moxa', ky:'Kyland', mw:'Mean Well', si:'Siemens', se:'Schneider', dl:'Delta'};
+const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','nv','bl','rb','pc','el','rs','es','mx','ky','mw','si','se','dl','q','mr','wk','ar','t','f','y','u'];
+const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, nv:21, bl:22, rb:23, pc:24, el:25, rs:26, es:27, mx:28, ky:29, mw:30, si:31, se:32, dl:33, q:34, mr:35, wk:36, ar:37, t:38, f:39, y:40, u:41};
 const PRICE_SRC = {
   e:'РРЦ с НДС, ekfgroup.com',
   k:'с НДС, keaz.ru',
@@ -1060,6 +1079,10 @@ const PRICE_SRC = {
   es:'цена по запросу (enip2.ru)',
   mx:'цена по запросу (moxa.ru.com)',
   ky:'цена по запросу (kyland.com.ru)',
+  mw:'цена по запросу (дистрибьюторы РФ)',
+  si:'ориентир РФ, siemens-pro.ru (парал. импорт)',
+  se:'ориентир РФ, schneider-pro.ru (парал. импорт)',
+  dl:'цена по запросу (deltronics.ru)',
 };
 const CONTACTS = {
   e: {site:'https://ekfgroup.com', phones:['+7 (495) 788-88-15', '8 (800) 333-88-15'], emails:['info@ekf.su']},
@@ -1100,7 +1123,111 @@ const CONTACTS = {
   es: {site:'https://enip2.ru', phones:['+7 (8182) 20-34-15'], emails:['enip2@enip2.ru']},
   mx: {site:'https://moxa.ru.com', phones:['+7 (495) 797-11-36', '+7 (812) 326-59-24'], emails:['support@moxa.ru']},
   ky: {site:'https://kyland.com.ru', phones:['+7 (495) 128-92-12'], emails:['info@kyland.com.ru']},
+  mw: {site:'https://www.mean-well.ru', phones:['+7 (495) 727-07-08', '8 (800) 555-39-44'], emails:['info@mean-well.ru']},
+  si: {site:'https://www.siemens-pro.ru', phones:['+7 (495) 137-05-05'], emails:['sales@siemens-pro.ru']},
+  se: {site:'https://schneider-pro.ru', phones:['+7 (495) 128-90-15'], emails:['zakaz@schneider-pro.ru']},
+  dl: {site:'https://deltronics.ru', phones:['+7 (495) 661-20-62'], emails:['info@deltronics.ru']},
 };
+const RU_SUPPLIERS = {
+  si: {
+    mode: 'parallel',
+    badge: 'Параллельный импорт РФ',
+    note: 'Поставки через профильных поставщиков (склад РФ / под заказ 3–10 нед.). Проверяйте серийный номер MLFB, заводскую пломбу и возможность замены на ОВЕН / Regul / АБАК / UNIMAT.',
+    dealers: [
+      {name:'Симэкс', url:'https://www.simecs.ru', city:'СПб'},
+      {name:'Электрозип', url:'https://elzipshop.ru', city:'Мск/Казань'},
+      {name:'Siemens-Pro', url:'https://www.siemens-pro.ru', city:'Мск'},
+      {name:'Симатик-Маркет', url:'https://simatic-market.ru', city:'Мск'},
+    ],
+  },
+  se: {
+    mode: 'parallel',
+    badge: 'Параллельный импорт РФ',
+    note: 'Оригинальные серии Acti 9 / TeSys / Compact NSX доступны через параллельный импорт. Для официальных гарантийных проектов рассмотрите Systeme Electric (локализованный преемник).',
+    dealers: [
+      {name:'Schneider-Pro', url:'https://schneider-pro.ru', city:'Мск'},
+      {name:'Электрозип', url:'https://elzipshop.ru', city:'Мск/Казань'},
+      {name:'ЭТМ iPRO', url:'https://www.etm.ru', city:'РФ'},
+      {name:'Русский Свет', url:'https://russvet.ru', city:'РФ'},
+    ],
+  },
+  mw: {
+    mode: 'official',
+    badge: 'Официальные дистрибьюторы РФ',
+    note: 'Широкое наличие на складах в РФ (HDR/EDR/NDR/SDR/LRS/HLG). Проверяйте официальный дилерский канал во избежание подделок.',
+    dealers: [
+      {name:'ЭЛТЕХ', url:'https://www.eltech.spb.ru', city:'СПб/РФ'},
+      {name:'Микро-Чип', url:'https://www.mean-well.ru', city:'Мск'},
+      {name:'Промэлектроника', url:'https://www.promelec.ru', city:'Екб/РФ'},
+      {name:'Чип и Дип', url:'https://www.chipdip.ru', city:'РФ'},
+    ],
+  },
+  dl: {
+    mode: 'official',
+    badge: 'Официальный дистрибьютор РФ',
+    note: 'Оборудование Delta Electronics (DVP, AS, DOP, VFD, CliQ/Chrome) поставляется со складов РФ и под заказ 2–6 нед.',
+    dealers: [
+      {name:'Стоик (Deltronics)', url:'https://deltronics.ru', city:'Мск/РФ'},
+      {name:'ЭЛТЕХ', url:'https://www.eltech.spb.ru', city:'СПб/РФ'},
+      {name:'Чип и Дип', url:'https://www.chipdip.ru', city:'РФ'},
+    ],
+  },
+  mx: {
+    mode: 'parallel',
+    badge: 'Параллельный импорт / проектные поставки',
+    note: 'Коммутаторы EDS/PT, NPort и MGate доступны через специализированных дистрибьюторов пром. сетей (срок 2–8 нед.).',
+    dealers: [
+      {name:'Moxa.ru.com', url:'https://moxa.ru.com', city:'Мск/СПб'},
+      {name:'IPC2U', url:'https://ipc2u.ru', city:'Мск/РФ'},
+      {name:'ННЗ-IPC', url:'https://nnz-ipc.ru', city:'СПб/РФ'},
+    ],
+  },
+  ky: {
+    mode: 'official',
+    badge: 'Официальные поставки РФ',
+    note: 'Промышленный Ethernet Kyland (SICOM, Opal, KIEN, KPS) — популярная альтернатива Moxa и Hirschmann для энергетики и АСУ ТП.',
+    dealers: [
+      {name:'Kyland.com.ru', url:'https://kyland.com.ru', city:'Мск'},
+      {name:'IPC2U', url:'https://ipc2u.ru', city:'Мск/РФ'},
+      {name:'Авеон', url:'https://aveon.ru', city:'Екб/РФ'},
+    ],
+  },
+  n: {
+    mode: 'official',
+    badge: 'Официальные дистрибьюторы РФ',
+    note: 'Официальное представительство и крупные склады электротехники по всей России.',
+    dealers: [
+      {name:'CHINT Россия', url:'https://chint.ru', city:'Мск/РФ'},
+      {name:'ЭТМ iPRO', url:'https://www.etm.ru', city:'РФ'},
+      {name:'Русский Свет', url:'https://russvet.ru', city:'РФ'},
+    ],
+  },
+  h: {
+    mode: 'official',
+    badge: 'Официальные поставки РФ',
+    note: 'Промышленные реле и колодки Shenler поставляются через официального партнёра и дилеров.',
+    dealers: [
+      {name:'Bonpet.tech', url:'https://bonpet.tech/nizkovoltnye-izdeliya/proizvoditel_shenler', city:'РФ'},
+      {name:'Промэлектроника', url:'https://www.promelec.ru', city:'Екб/РФ'},
+    ],
+  },
+  j: {
+    mode: 'official',
+    badge: 'Поставки ЕАЭС / РФ',
+    note: 'Евроавтоматика F&F (Беларусь) — свободные поставки в РФ через электротехнические сети.',
+    dealers: [
+      {name:'F&F (fif.by)', url:'https://fif.by', city:'РБ/РФ'},
+      {name:'ЭТМ iPRO', url:'https://www.etm.ru', city:'РФ'},
+      {name:'Чип и Дип', url:'https://www.chipdip.ru', city:'РФ'},
+    ],
+  },
+};
+const RU_AGGREGATORS = [
+  {name:'eFind.ru', desc:'Агрегатор наличия по складам РФ и СНГ', url: s => `https://efind.ru/offer/${encodeURIComponent(s)}`},
+  {name:'ЭТМ iPRO', desc:'Крупнейший электротехнический дистрибьютор', url: s => `https://www.etm.ru/catalog?searchValue=${encodeURIComponent(s)}`},
+  {name:'Чип и Дип', desc:'Склады РФ, быстрая отгрузка с НДС', url: s => `https://www.chipdip.ru/search?searchtext=${encodeURIComponent(s)}`},
+  {name:'Промэлектроника', desc:'Электронные компоненты и БП со склада', url: s => `https://www.promelec.ru/search/?query=${encodeURIComponent(s)}`},
+];
 const CATSHORT = {
   mccb:'Литой корпус (MCCB)', acb:'Воздушные (ACB)', mcb:'Модульные (MCB)', avdt:'АВДТ (дифавтоматы)',
   uzo:'УЗО и дифблоки', vn:'Выключатели нагрузки', km:'Контакторы', relay:'Реле (все виды)', acc:'Аксессуары и компл.',
@@ -1165,6 +1292,14 @@ const CATSHORT = {
   mx_eth:'Moxa: Ethernet EDS / PT / SFP',
   mx_com:'Moxa: NPort, MGate, ioLogik',
   ky_eth:'Kyland: SICOM, Opal, KIEN, KPS',
+  mw_din:'Mean Well: БП на DIN-рейку и DC-UPS',
+  mw_psu:'Mean Well: БП LRS/RSP и LED HLG/ELG',
+  si_plc:'Siemens: SIMATIC S7-1200/1500, LOGO!, HMI',
+  si_drv:'Siemens: SINAMICS V20/G120, SITOP, SIRIUS',
+  se_mod:'Schneider: Acti 9 и Easy9',
+  se_eui:'Schneider: розетки, рамки и прочее',
+  dl_plc:'Delta: ПЛК DVP/AS, HMI DOP, модули',
+  dl_drv:'Delta: ПЧ VFD/MS300 и БП DIN',
 };
 const PARAMS = {
   mccb:['cur','poles','icu','trip','frame','mak','mount','h','w','d'],
@@ -1293,6 +1428,14 @@ const PARAMS = {
   mx_eth:['series','group'],
   mx_com:['series','group','bus'],
   ky_eth:['series','group','bus'],
+  mw_din:['series','group','pwr','cur','ip'],
+  mw_psu:['series','group','pwr','cur','ip'],
+  si_plc:['series','group','pwr','di','do','ai','ao'],
+  si_drv:['series','group','pwr','kw','phs','cur'],
+  se_mod:['series','group','poles','cur','curve','leak'],
+  se_eui:['series','group'],
+  dl_plc:['series','group'],
+  dl_drv:['series','group','pwr','kw','phs'],
 };
 const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind','door','trip','frame','env','bus','pwr','io_type','ch','di','do','out_t','ai','ao','scr','kw','phs','rpm','cores','cs','fire','bolt']);
 const PLABEL = {
@@ -1340,17 +1483,17 @@ function tripHelpFor(trip, series) {
   return TRIPHELP[trip] || '';
 }
 const FAMILIES = [
-  ['plc', 'ПЛК, АСУ ТП и КИПиА', ['o_plc', 'o_pr', 'o_io', 'o_hmi', 'r_plc', 'r_io', 'b_plc', 'b_io', 'm_plc', 'm_hmi', 'w_plc', 'w_io', 'w_meas', 'g_plc', 'v_plc', 'o_kip', 'o_comm', 'm_kip', 'o_term', 'o_sens', 'el_kip', 'rs_kip']],
+  ['plc', 'ПЛК, АСУ ТП и КИПиА', ['o_plc', 'o_pr', 'o_io', 'o_hmi', 'r_plc', 'r_io', 'b_plc', 'b_io', 'm_plc', 'm_hmi', 'w_plc', 'w_io', 'w_meas', 'g_plc', 'v_plc', 'si_plc', 'dl_plc', 'o_kip', 'o_comm', 'm_kip', 'o_term', 'o_sens', 'el_kip', 'rs_kip']],
   ['sec', 'АПС, ОС и СКУД', ['bl_orion', 'bl_rip', 'rb_aps', 'rb_skud', 'pc_skud']],
   ['net', 'Пром. сети и телемеханика', ['mx_eth', 'mx_com', 'ky_eth', 'es_tm']],
-  ['drive', 'Привод, ПЧ, УПП и двигатели', ['v_vfd', 'v_mcd', 'v_opt', 'v_mech', 'o_drive', 'm_drive', 'm_motor', 'l_motor']],
-  ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul', 'wk_mod']],
+  ['drive', 'Привод, ПЧ, УПП и двигатели', ['v_vfd', 'v_mcd', 'v_opt', 'v_mech', 'o_drive', 'm_drive', 'si_drv', 'dl_drv', 'm_motor', 'l_motor']],
+  ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul', 'wk_mod', 'se_mod']],
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
   ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
   ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto', 'z_prot', 'z_relay', 'j_auto', 'nv_rel']],
   ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_cab', 'x_frame', 'x_panel', 'x_door']],
-  ['acc', 'Розетки, ЭУИ и аксессуары', ['wk_mech', 'wk_frame', 'ar_eui', 'acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
-  ['ctl', 'ИБП, приборы и автоматика', ['ar_psu', 'ar_ctrl', 'i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'q_meter', 'mr_meter', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
+  ['acc', 'Розетки, ЭУИ и аксессуары', ['wk_mech', 'wk_frame', 'ar_eui', 'se_eui', 'acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
+  ['ctl', 'ИБП, приборы и автоматика', ['mw_din', 'mw_psu', 'ar_psu', 'ar_ctrl', 'i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'q_meter', 'mr_meter', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
   ['cable', 'Кабель, шины и арматура', ['c_power', 'c_ctrl', 'c_lug', 'u_pipe', 'u_tray', 'u_chan', 'u_box', 'i_cable', 'i_mount', 'dk_wire']],
   ['mount', 'Монтаж и освещение', ['ar_led', 'i_light', 'sd_mount', 'dk_fire', 'dk_ground', 'dk_work']],
   ['other', 'Прочее и инструмент', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc', 'l_other', 'tool']],
@@ -1393,6 +1536,14 @@ const CATWORDS = {
   bl_orion:'болид орион с2000 кдл м3000 апс скуд сигнал аспт бки',
   bl_rip:'болид рип 12 24 48 мип ибп шпс дип извещатель датчик аккумулятор',
   el_kip:'элемер аир ирт тсп тсм тха бк барьер искрозащиты кипиа датчик давления температуры',
+  mw_din:'mean well минвелл бп блок питания din дин рейка hdr mdr edr ndr sdr wdr tdr drc dups ибп 24в 12в',
+  mw_psu:'mean well минвелл lrs rsp hlg elg xlg lpv led драйвер кожух ip67 ip20 12в 24в 48в',
+  si_plc:'siemens сименс simatic s7-1200 s7-1500 et200sp logo8 hmi ktp tp плк cpu sm 6es7 6ed1 6av2',
+  si_drv:'siemens сименс sinamics v20 g120 sitop sirius 3rt 3rv 6sl3210 6ep1 частотник пч бп контактор',
+  se_mod:'schneider electric шнайдер acti9 easy9 resi9 tesys compact nsx a9f a9r a9d lc1 автомат узо дифавтомат',
+  se_eui:'schneider electric шнайдер unica sedna atlasdesign glossa розетка выключатель рамка',
+  dl_plc:'delta electronics дельта dvp as200 as300 ah500 dop-100 hmi плк контроллер панель оператора',
+  dl_drv:'delta electronics дельта vfd ms300 me300 cp2000 cfp2000 cliq chrome drc drl частотник пч бп din',
 };
 const RANGE_KEYS = ['cur', 'kw', 'icu', 'leak', 'frame', 'coil', 'h', 'w', 'd'];
 const PAGE = 30;
@@ -1455,7 +1606,7 @@ const state = {
   fold:window.innerWidth > 639, rng:{}, rngOpen:{},
   showZeroBrands:false, expParam:{}, pFilter:{}, kspecQ:'', moreParams:false,
   editingSpecIdx:null, sideQ:'', specQ:'', listMode:'list',
-  sig:{di:60, do:0, ai:0, ait:0, ao:0, fdi:0, res:0, out:'trans', max16:false, onboard:true, owenArch:'eth', regulMode:'r500', red:false, paz:false, group:'all'},
+  sig:{di:60, do:0, ai:0, ait:0, ao:0, fdi:0, res:0, out:'trans', max16:false, onboard:true, owenArch:'eth', regulMode:'r500', siMode:'s1200', red:false, paz:false, group:'all'},
   oplc:{type:'all', env:'all', pwr:'all', scr:'all', out:'all', eth:false, rs485:false, rs2:false, web:false, di:0, do:0, ai:0, ao:0, fdi:0, expand:true, addPsu:true, addPm:false},
   drv:{kw:11, phs:'3Ф 380В', duty:'norm', mode:'vfd', coil:'230AC', addCb:true, addMotor:false, rpm:1500},
   brd:{phs:'3p', inType:'mcb', inCur:32, rcd:true, uzoLeak:30, spd:false, l16:6, l10:4, l3p:1, avdt:2, spare:25},
@@ -1465,7 +1616,7 @@ const state = {
   mtr:{phs:'3p', cur:63, tariff:'multi', rs485:false, prot:'meandr', avr:'none', addBox:true},
   eui:{tab:'eui', color:'white', mount:'in', sock:12, sockUsb:2, sw1:4, sw2:2, swPass:2, dim:1, therm:1, f1:6, f2:4, f3:2, f4:1, ledLen:15, ledWpm:14.4, ledV:24, ledRes:25, psuType:'din', ledDim:'none'},
   sec:{smoke:40, mcp:4, osZones:12, doors:4, turnstiles:1, sounders:6, pwrV:12, addCable:true},
-  net:{tab:'eth', rj45:8, sfp:2, speed:'100', mgmt:'managed', poe:false, serMode:'mgate', serPorts:2, addPsu:true, feeders:6, proto:'104', tmDi:32, tmDo:16, addEnmi:true, tmSwitch:'mx'},
+  net:{tab:'eth', rj45:8, sfp:2, speed:'100', mgmt:'managed', poe:false, serMode:'mgate', serPorts:2, addPsu:true, psuBrand:'mw', feeders:6, proto:'104', tmDi:32, tmDo:16, addEnmi:true, tmSwitch:'mx'},
   calc:{
     p:{phs:'3p', mode:'kw', kw:15, u:400, cos:0.85, i:25},
     du:{phs:'3p', mat:'cu', i:25, len:50, s:4, u:400},
@@ -2334,7 +2485,15 @@ function contactHtml(x) {
   const body = encodeURIComponent(`Здравствуйте!\n\nПрошу уточнить цену и срок поставки.\nАртикул: ${x.s}\nНаименование: ${x.n}\n${x.u ? 'Ссылка: ' + x.u + '\n' : ''}Количество: \n\nС уважением,\n`);
   const tel = C.phones[0] ? `<a class="btn sm" href="tel:${C.phones[0].replace(/[^+\d]/g, '')}">Позвонить</a>` : '';
   const mail = C.emails[0] ? `<a class="btn sm primary" href="mailto:${C.emails[0]}?subject=${subj}&body=${body}">Написать запрос</a>` : '';
-  return `<div class="contact"><div class="chead"><span class="br ${x.b}">${BR[x.b]}</span><b>Контакты производителя</b></div><div class="cbody">${C.phones.map(p => `<span>${esc(p)}</span>`).join('')}${C.emails.map(e => `<span>${esc(e)}</span>`).join('')}<a href="${C.site}" target="_blank" rel="noopener">сайт ↗</a></div><div class="cacts">${tel}${mail}</div></div>`;
+  let out = `<div class="contact"><div class="chead"><span class="br ${x.b}">${BR[x.b]}</span><b>Контакты производителя / источника</b></div><div class="cbody">${C.phones.map(p => `<span>${esc(p)}</span>`).join('')}${C.emails.map(e => `<span>${esc(e)}</span>`).join('')}<a href="${C.site}" target="_blank" rel="noopener">сайт ↗</a></div><div class="cacts">${tel}${mail}</div></div>`;
+  const RS = RU_SUPPLIERS[x.b];
+  if (RS) {
+    const badge = RS.mode === 'official' ? tag('ok', RS.badge) : tag('warn', RS.badge);
+    const dealers = RS.dealers.map(d => `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}${d.city ? ` (${esc(d.city)})` : ''} ↗</a>`).join('');
+    const aggr = RU_AGGREGATORS.map(a => `<a class="btn sm" href="${esc(a.url(x.s))}" target="_blank" rel="noopener" title="${esc(a.desc)}">${esc(a.name)} ↗</a>`).join('');
+    out += `<div class="ru-buy"><div class="ru-buy-head"><b>Где купить в РФ</b>${badge}</div><p class="ru-buy-note">${esc(RS.note)}</p><div class="ru-buy-lbl">Поставщики и дистрибьюторы</div><div class="sup-dealers">${dealers}</div><div class="ru-buy-lbl">Поиск артикула ${esc(x.s)} на складах РФ</div><div class="ru-buy-links">${aggr}</div></div>`;
+  }
+  return out;
 }
 
 function kspecHtml(sku, S) {
@@ -3588,6 +3747,164 @@ function calcSegneticsKit(tgt, opts) {
   };
 }
 
+function calcSiemensKit(tgt, opts) {
+  const siPool = (BY_CAT.get('si_plc') || []).filter(x => !/разъем|кабель|шина|монтажн|крышк|заглушк|лиценз|карта памяти|аксессуар/i.test(x.n));
+  const drvPool = BY_CAT.get('si_drv') || [];
+  const mwPool = BY_CAT.get('mw_din') || [];
+  if (!siPool.length) return null;
+  const mode = opts.siMode || 's1200';
+  const bom = [];
+  const notes = [];
+  const push = (it, q, role) => {
+    if (!it || q <= 0) return;
+    bom.push({b:it.b, s:it.s, n:it.n, q, p:it.p, idx:indexOfItem.get(it), u:it.u, role});
+  };
+  const pickBy = (pred) => siPool.filter(pred).sort((a, b) => ((a.p == null) - (b.p == null)) || ((a.p || 1e9) - (b.p || 1e9)))[0];
+  let remDI = tgt.di + tgt.fdi, remDO = tgt.do, remAI = tgt.ai, remAIT = tgt.ait, remAO = tgt.ao;
+  let pDI = 0, pDO = 0, pAI = 0, pAIT = 0, pAO = 0, mods = 0, title = 'Siemens SIMATIC S7-1200', sub = 'TIA Portal · параллельный импорт РФ';
+
+  if (mode === 's1500') {
+    title = 'Siemens SIMATIC S7-1500';
+    sub = 'TIA Portal · АСУ ТП (парал. импорт)';
+    const cpu = pickBy(x => /^6ES7511-1AK02/i.test(x.s)) || pickBy(x => /^6ES751[135]/i.test(x.s));
+    if (cpu) { push(cpu, opts.red ? 2 : 1, 'CPU S7-1500 (PROFINET)'); mods += opts.red ? 2 : 1; }
+    if (remDI > 0) {
+      const mDi = pickBy(x => /^6ES7521-1BL00/i.test(x.s)) || pickBy(x => /^6ES7521/i.test(x.s) && (x.a && x.a.di >= 16 || /32\s*di|16\s*di/i.test(x.n)));
+      if (mDi) {
+        const cap = /32/.test(mDi.n) || (mDi.a && mDi.a.di === 32) ? 32 : 16;
+        const n = Math.ceil(remDI / cap);
+        push(mDi, n, `Модуль DI ${cap} кан.`); pDI += n * cap; mods += n;
+      }
+    }
+    if (remDO > 0) {
+      const wantRel = opts.out === 'relay';
+      const mDo = (wantRel ? pickBy(x => /^6ES7522-5HF00/i.test(x.s)) : pickBy(x => /^6ES7522-1BL01/i.test(x.s))) || pickBy(x => /^6ES7522/i.test(x.s));
+      if (mDo) {
+        const cap = /32/.test(mDo.n) || (mDo.a && mDo.a.do === 32) ? 32 : (/8/.test(mDo.n) ? 8 : 16);
+        const n = Math.ceil(remDO / cap);
+        push(mDo, n, `Модуль DQ ${cap} кан.`); pDO += n * cap; mods += n;
+      }
+    }
+    if (remAI + remAIT > 0) {
+      const mAi = pickBy(x => /^6ES7531-7KF00/i.test(x.s)) || pickBy(x => /^6ES7531/i.test(x.s));
+      if (mAi) {
+        const cap = (mAi.a && mAi.a.ai) || (/8/.test(mAi.n) ? 8 : 4);
+        const n = Math.ceil((remAI + remAIT) / cap);
+        push(mAi, n, `Модуль AI ${cap} кан.`); pAI += Math.min(remAI, n * cap); pAIT += Math.max(0, n * cap - remAI); mods += n;
+      }
+    }
+    if (remAO > 0) {
+      const mAo = pickBy(x => /^6ES7532-5HD00/i.test(x.s)) || pickBy(x => /^6ES7532/i.test(x.s));
+      if (mAo) {
+        const cap = (mAo.a && mAo.a.ao) || (/8/.test(mAo.n) ? 8 : 4);
+        const n = Math.ceil(remAO / cap);
+        push(mAo, n, `Модуль AQ ${cap} кан.`); pAO += n * cap; mods += n;
+      }
+    }
+  } else if (mode === 'logo') {
+    title = 'Siemens LOGO! 8';
+    sub = 'LOGO! Soft Comfort · малая автоматика';
+    const cpu = pickBy(x => /^6ED1052-1MD08/i.test(x.s)) || pickBy(x => /^6ED1052/i.test(x.s) && (x.a && x.a.di >= 8));
+    if (cpu) {
+      push(cpu, 1, 'Логический модуль LOGO! 8 (8 DI / 4 DO)');
+      mods += 1;
+      if (opts.onboard) {
+        pDI += 8; pDO += 4;
+        remDI = Math.max(0, remDI - 8);
+        remDO = Math.max(0, remDO - 4);
+      }
+    }
+    if (remDI > 0 || remDO > 0) {
+      const dm = pickBy(x => /^6ED1055-1NB10/i.test(x.s)) || pickBy(x => /^6ED1055-1MB00/i.test(x.s)) || pickBy(x => /^6ED1055/i.test(x.s) && /di/i.test(x.n));
+      if (dm) {
+        const dCap = (dm.a && dm.a.di) || (/8\s*di/i.test(dm.n) ? 8 : 4);
+        const oCap = (dm.a && dm.a.do) || (/8\s*(?:do|dq)/i.test(dm.n) ? 8 : 4);
+        const n = Math.min(8, Math.max(remDI > 0 ? Math.ceil(remDI / dCap) : 0, remDO > 0 ? Math.ceil(remDO / oCap) : 0));
+        if (n > 0) { push(dm, n, `Модуль расширения LOGO! DM (${dCap} DI / ${oCap} DO)`); pDI += n * dCap; pDO += n * oCap; mods += n; }
+      }
+    }
+    if (remAI + remAIT > 0) {
+      const am = pickBy(x => /^6ED1055-1MA00/i.test(x.s)) || pickBy(x => /^6ED1055/i.test(x.s) && /ai|am2/i.test(x.n));
+      if (am) { const n = Math.ceil((remAI + remAIT) / 2); push(am, n, 'Аналоговый модуль AM2 (2 AI)'); pAI += n * 2; mods += n; }
+    }
+    if (remAO > 0) {
+      const aq = pickBy(x => /^6ED1055-1MM00/i.test(x.s)) || pickBy(x => /^6ED1055/i.test(x.s) && /ao|aq/i.test(x.n));
+      if (aq) { const n = Math.ceil(remAO / 2); push(aq, n, 'Аналоговый выход AM2 AQ (2 AO)'); pAO += n * 2; mods += n; }
+    }
+    if (remDI > 24 || remDO > 20) notes.push('Превышен лимит входов/выходов одного LOGO! 8 (макс. 24 DI / 20 DO) — переключитесь на S7-1200.');
+  } else {
+    const cpu = pickBy(x => (opts.out === 'relay' ? /^6ES7214-1HG40-0XB0/i : /^6ES7214-1AG40-0XB0/i).test(x.s))
+      || pickBy(x => /^6ES721[45]-1/i.test(x.s));
+    if (cpu) {
+      push(cpu, 1, `CPU ${/1215/.test(cpu.n) ? '1215C' : '1214C'} (встр. 14 DI / 10 DO / 2 AI)`);
+      mods += 1;
+      if (opts.onboard) {
+        const bDI = (cpu.a && cpu.a.di) || 14, bDO = (cpu.a && cpu.a.do) || 10, bAI = (cpu.a && cpu.a.ai) || 2;
+        pDI += bDI; pDO += bDO; pAI += Math.min(remAI, bAI);
+        remDI = Math.max(0, remDI - bDI);
+        remDO = Math.max(0, remDO - bDO);
+        remAI = Math.max(0, remAI - bAI);
+      }
+    }
+    if (remDI > 0) {
+      const mDi = (!opts.max16 && remDI >= 24 ? pickBy(x => /^6ES7221-1BL32/i.test(x.s)) : null)
+        || pickBy(x => /^6ES7221-1BH32-0XB0/i.test(x.s))
+        || pickBy(x => /^6ES7221/i.test(x.s) && /16\s*di/i.test(x.n));
+      if (mDi) {
+        const cap = /32/.test(mDi.n) ? 32 : 16;
+        const n = Math.ceil(remDI / cap);
+        push(mDi, n, `SM 1221 (${cap} DI =24 В)`); pDI += n * cap; mods += n;
+      }
+    }
+    if (remDO > 0) {
+      const wantRel = opts.out === 'relay';
+      const mDo = (wantRel ? pickBy(x => /^6ES7222-1HF32-0XB0/i.test(x.s)) : pickBy(x => /^6ES7222-1BH32-0XB0/i.test(x.s)))
+        || pickBy(x => /^6ES7222/i.test(x.s) && /16\s*(?:do|dq)|8\s*(?:do|dq)/i.test(x.n));
+      if (mDo) {
+        const cap = /16/.test(mDo.n) || (mDo.a && mDo.a.do === 16) ? 16 : 8;
+        const n = Math.ceil(remDO / cap);
+        push(mDo, n, `SM 1222 (${cap} DO${wantRel ? ' реле' : ' транз.'})`); pDO += n * cap; mods += n;
+      }
+    }
+    if (remAI > 0) {
+      const mAi = (remAI > 4 ? pickBy(x => /^6ES7231-4HF32-0XB0/i.test(x.s)) : null)
+        || pickBy(x => /^6ES7231-4HD32-0XB0/i.test(x.s))
+        || pickBy(x => /^6ES7231-4/i.test(x.s));
+      if (mAi) {
+        const cap = (mAi.a && mAi.a.ai) || (/8/.test(mAi.n) ? 8 : 4);
+        const n = Math.ceil(remAI / cap);
+        push(mAi, n, `SM 1231 (${cap} AI U/I)`); pAI += n * cap; mods += n;
+      }
+    }
+    if (remAIT > 0) {
+      const mRtd = pickBy(x => /^6ES7231-5PD32-0XB0/i.test(x.s)) || pickBy(x => /^6ES7231-5/i.test(x.s));
+      if (mRtd) {
+        const cap = (mRtd.a && mRtd.a.ai) || 4;
+        const n = Math.ceil(remAIT / cap);
+        push(mRtd, n, `SM 1231 RTD (${cap} AI)`); pAIT += n * cap; mods += n;
+      }
+    }
+    if (remAO > 0) {
+      const mAo = pickBy(x => /^6ES7232-4HD32-0XB0/i.test(x.s)) || pickBy(x => /^6ES7232-4HB32-0XB0/i.test(x.s)) || pickBy(x => /^6ES7232/i.test(x.s));
+      if (mAo) {
+        const cap = (mAo.a && mAo.a.ao) || (/4/.test(mAo.n) ? 4 : 2);
+        const n = Math.ceil(remAO / cap);
+        push(mAo, n, `SM 1232 (${cap} AO)`); pAO += n * cap; mods += n;
+      }
+    }
+    if (mods > 9) notes.push('У CPU 1214C/1215C макс. 8 модулей SM справа — для большей станции выберите S7-1500 или ET 200SP.');
+  }
+  const psu = drvPool.find(x => /^6EP1333-2BA20/i.test(x.s)) || drvPool.find(x => /^6EP133[234]/i.test(x.s)) || mwPool.find(x => /^NDR-120-24|^HDR-60-24/i.test(x.s));
+  if (psu) push(psu, opts.red ? 2 : 1, psu.b === 'si' ? 'БП SITOP =24 В' : 'БП Mean Well =24 В');
+  notes.push('Поставки Siemens в РФ идут по параллельному импорту (Симэкс, Электрозип, Siemens-Pro, Симатик-Маркет; ориентир цен — siemens-pro.ru, срок 3–10 нед.). На карточке товара доступны 1-клик ссылки поиска MLFB на складах РФ.');
+  return {
+    id:'siemens', brand:'si', grp:'import', title, sub,
+    bom, notes, racks: 1,
+    prov:{di:pDI, do:pDO, ai:pAI, ait:pAIT, ao:pAO, fdi:0},
+    ...kitTotals(bom),
+  };
+}
+
 function sigTargets(sg) {
   const mult = 1 + (sg.res || 0) / 100;
   return {
@@ -3608,7 +3925,7 @@ function signalsResultsHtml(sg, tgt) {
   LAST_KITS.clear();
   const anyReq = Object.values(tgt).some(v => v > 0);
   if (!anyReq) {
-    return `<section class="panel"><div class="empty">Укажите хотя бы один сигнал (например, нажмите «60 DI (пример)»), чтобы рассчитать спецификацию для 7 платформ.</div></section>`;
+    return `<section class="panel"><div class="empty">Укажите хотя бы один сигнал (например, нажмите «60 DI (пример)»), чтобы рассчитать спецификацию для 8 платформ.</div></section>`;
   }
 
   const allKits = [
@@ -3616,6 +3933,7 @@ function signalsResultsHtml(sg, tgt) {
     Object.assign(calcRegulKit(tgt, sg), {grp:'asu'}),
     Object.assign(calcAbakK2Kit(tgt, sg), {grp:'asu'}),
     Object.assign(calcAbakK3Kit(tgt, sg), {grp:'asu'}),
+    calcSiemensKit(tgt, sg),
     calcOniKit(tgt, sg),
     calcWbKit(tgt, sg),
     calcSegneticsKit(tgt, sg),
@@ -3625,14 +3943,15 @@ function signalsResultsHtml(sg, tgt) {
   const kits = allKits.filter(k =>
     g === 'all' ? true :
     g === 'priced' ? !k.unpriced :
-    g === 'asu' ? (k.id === 'regul' || k.id === 'abak2' || k.id === 'abak3' || k.id === 'owen') :
+    g === 'import' ? k.id === 'siemens' :
+    g === 'asu' ? (k.id === 'regul' || k.id === 'abak2' || k.id === 'abak3' || k.id === 'owen' || k.id === 'siemens') :
     (k.grp === 'hvac' || k.id === 'owen')
   );
   for (const k of allKits) LAST_KITS.set('sig:' + k.id, k);
 
   const grpFilter = `<div class="wiz-presets" style="margin-bottom:8px">
     <span>Платформы:</span>
-    ${[['all',`Все (${allKits.length})`],['priced','С ценой'],['asu','АСУ ТП и ПАЗ'],['hvac','ОВиК и диспетчеризация']].map(([id, lbl]) => `<button type="button" class="chip${g === id ? ' on' : ''}" data-sigopt="group|${id}">${lbl}</button>`).join('')}
+    ${[['all',`Все (${allKits.length})`],['priced','С ценой'],['asu','АСУ ТП и ПАЗ'],['import','Импорт (Siemens)'],['hvac','ОВиК и диспетчеризация']].map(([id, lbl]) => `<button type="button" class="chip${g === id ? ' on' : ''}" data-sigopt="group|${id}">${lbl}</button>`).join('')}
   </div>`;
 
   const matrix = `<section class="panel">
@@ -3707,8 +4026,8 @@ function signalsView() {
   <section class="panel">
     <div class="wiz-head">
       <div>
-        <h2>Конфигуратор сигналов ПЛК (7 платформ)</h2>
-        <p>Мгновенный расчёт комплектов для <b>ОВЕН</b>, <b>Regul</b>, <b>АБАК К2</b>, <b>АБАК К3</b>, <b>ONI</b>, <b>Wiren Board</b> и <b>Segnetics</b> (ЦПУ, модули ввода-вывода, питание, шасси, терминаторы и кроссы).</p>
+        <h2>Конфигуратор сигналов ПЛК (8 платформ)</h2>
+        <p>Мгновенный расчёт комплектов для <b>ОВЕН</b>, <b>Regul</b>, <b>АБАК К2/К3</b>, <b>Siemens SIMATIC</b>, <b>ONI</b>, <b>Wiren Board</b> и <b>Segnetics</b> (ЦПУ, модули ввода-вывода, питание, шасси, терминаторы и кроссы).</p>
       </div>
       <button type="button" class="btn sm" data-reset>← к каталогу</button>
     </div>
@@ -3722,6 +4041,7 @@ function signalsView() {
       <div class="wiz-opt"><span class="wiz-opt-lbl">Выходы DO</span>${seg('out', [['trans','Транзистор'],['relay','Реле']])}</div>
       <div class="wiz-opt"><span class="wiz-opt-lbl">Архитектура ОВЕН</span>${seg('owenArch', [['eth','Мх210 Ethernet'],['485','Мх110 RS-485'],['pr','ПР + ПРМ']])}</div>
       <div class="wiz-opt"><span class="wiz-opt-lbl">Линейка Regul</span>${seg('regulMode', [['r500','R500'],['r400','R400+R500'],['r050','R050'],['r200','R200']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Линейка Siemens</span>${seg('siMode', [['s1200','S7-1200'],['s1500','S7-1500'],['logo','LOGO! 8']])}</div>
       <div class="wiz-opt" style="flex-direction:row;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-top:12px">
         <label class="wiz-check"><input type="checkbox" data-sigchk="onboard"${sg.onboard ? ' checked' : ''}>Учитывать входы/выходы ПЛК</label>
         <label class="wiz-check"><input type="checkbox" data-sigchk="max16"${sg.max16 ? ' checked' : ''}>Не более 16 кан./модуль</label>
@@ -3941,9 +4261,13 @@ function driveResultsHtml(d) {
     const isSS = d.mode === 'ss';
     const rx = isSS ? /плавного пуска|\bупп\b/i : /преобразователь частоты|\bпчв\b|\bпч\b/i;
     const pool = [...(BY_CAT.get('v_vfd') || []), ...(BY_CAT.get('v_mcd') || []), ...(BY_CAT.get('o_drive') || []),
-      ...(BY_CAT.get('m_drive') || []), ...(BY_CAT.get('l_motor') || []), ...(BY_CAT.get('i_auto') || []), ...(BY_CAT.get('k_ctrl') || []),
+      ...(BY_CAT.get('m_drive') || []), ...(BY_CAT.get('si_drv') || []), ...(BY_CAT.get('dl_drv') || []), ...(BY_CAT.get('l_motor') || []), ...(BY_CAT.get('i_auto') || []), ...(BY_CAT.get('k_ctrl') || []),
       ...(BY_CAT.get('n_other') || []), ...(BY_CAT.get('e_other') || []), ...(BY_CAT.get('psu') || [])]
-      .filter(x => x.a && x.a.kw != null && rx.test(x.n) && !/опци|дроссел|фильтр|резистор|пульт|плата|кабел|модуль|рамк|крышк|тормозн|реле/i.test(x.n));
+      .filter(x => {
+        if (!x.a || x.a.kw == null || !rx.test(x.n)) return false;
+        const cleaned = x.n.replace(/(?:с(?:о)?\s+(?:встроенным|встр\.?)|без)\s+(?:э[мс]+-?\s*)?фильтр[а-я]*/gi, '');
+        return !/опци|дроссел|фильтр|резистор|пульт|плата|кабел|модуль управлен|рамк|крышк|тормозн|реле/i.test(cleaned);
+      });
 
     const byBrand = new Map();
     for (const x of pool) {
@@ -4032,7 +4356,7 @@ function driveView() {
     <div class="wiz-head">
       <div>
         <h2>Конфигуратор электропривода и пуска двигателя</h2>
-        <p>Подбор <b>ПЧ</b> (VEDA MC, ОВЕН, ONI, КЭАЗ, EKF, Chint, Systeme Electric, Selectric), <b>УПП</b> или <b>прямого пуска</b> (автомат + контактор + тепловое реле) с опцией вводного автомата и двигателя АИР/АИС.</p>
+        <p>Подбор <b>ПЧ</b> (VEDA MC, ОВЕН, ONI, Siemens SINAMICS, Delta VFD, КЭАЗ, EKF, Chint, Systeme Electric, Selectric), <b>УПП</b> или <b>прямого пуска</b> (автомат + контактор + тепловое реле) с опцией вводного автомата и двигателя АИР/АИС.</p>
       </div>
       <button type="button" class="btn sm" data-reset>← к каталогу</button>
     </div>
@@ -5294,11 +5618,11 @@ function calcLedPsuKits(e) {
   const stdS = [0.5, 0.75, 1.0, 1.5, 2.5, 4, 6, 10, 16];
   const sRec = stdS.find(s => s >= sMin) || 16;
   const parseW = n => {
-    const m = String(n || '').match(/(\d+(?:[.,]\d+)?)\s*(?:W|Вт)\b/i);
+    const m = String(n || '').match(/(\d+(?:[.,]\d+)?)\s*(?:W|Вт)(?![A-Za-zА-Яа-яЁё])/i);
     return m ? parseFloat(m[1].replace(',', '.')) : null;
   };
-  const vRe = u === 12 ? /\b12\s*[VВ]\b/i : /\b24\s*[VВ]\b/i;
-  const typeRe = e.psuType === 'din' ? /din|дин-?рейк/i : (e.psuType === 'ip67' ? /ip6[5678]|гермет/i : /ip20/i);
+  const vRe = u === 12 ? /(?<![0-9])12\s*[VВ](?![A-Za-zА-Яа-яЁё])/i : /(?<![0-9])24\s*[VВ](?![A-Za-zА-Яа-яЁё])/i;
+  const typeRe = e.psuType === 'din' ? /din|дин-?рейк|\b(?:hdr|mdr|edr|ndr|sdr|wdr|tdr)\b/i : (e.psuType === 'ip67' ? /ip6[5678]|гермет|\b(?:hlg|elg|xlg|lpv)\b/i : /ip20|кожух|\b(?:lrs|rsp)\b/i);
   const pickPsuFrom = (pool, requireType) => {
     const cands = [];
     const allMatch = [];
@@ -5324,6 +5648,7 @@ function calcLedPsuKits(e) {
     return null;
   };
   const arPsuPool = BY_CAT.get('ar_psu') || [];
+  const mwPsuPool = [...(BY_CAT.get('mw_din') || []), ...(BY_CAT.get('mw_psu') || [])];
   const otherPsuPool = [...(BY_CAT.get('psu') || []), ...(BY_CAT.get('o_comm') || [])].filter(x => x.b !== 'ar');
   const arCtrlPool = BY_CAT.get('ar_ctrl') || [];
   const arLedPool = BY_CAT.get('ar_led') || [];
@@ -5364,6 +5689,7 @@ function calcLedPsuKits(e) {
     calc: {pLed, pReq, iLoad, sRec, sRecTxt, u},
     kits: [
       mkKit('led_ar', 'ar', 'Arlight (профильный свет)', arPsuPool),
+      mkKit('led_mw', 'mw', 'Mean Well (промышленный БП)', mwPsuPool),
       mkKit('led_alt', 'o', 'ОВЕН / IEK / EKF (щитовой БП)', otherPsuPool),
     ],
   };
@@ -5465,7 +5791,7 @@ function euiView() {
     <div class="wiz-head">
       <div>
         <h2>ЭУИ (Werkel / Arlight / IEK / EKF) и расчёт БП 12/24В</h2>
-        <p>Подбор розеток, выключателей и рамок по брендам с учётом цвета и монтажа, а также расчёт блоков питания <b>Arlight</b> для LED-подсветки с запасом, током и сечением кабеля.</p>
+        <p>Подбор розеток, выключателей и рамок по брендам с учётом цвета и монтажа, а также расчёт блоков питания <b>Arlight</b>, <b>Mean Well</b> и <b>ОВЕН / IEK / EKF</b> для LED-подсветки с запасом, током и сечением кабеля.</p>
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         ${seg('tab', [['eui','Розетки и рамки'],['led','БП 12/24В для LED']])}
@@ -5702,8 +6028,9 @@ function calcNetKit(brandKey, n) {
     if (ser) push(ser, 1, n.serMode === 'mgate' ? 'Шлюз Modbus RTU↔TCP' : 'Сервер COM→Ethernet');
   }
   if (n.addPsu) {
-    const psu = [...(BY_CAT.get('o_comm') || []), ...(BY_CAT.get('psu') || [])].filter(x => /\b24\s*[VВ]/i.test(x.n) && /din|дин/i.test(x.n) && x.p != null).sort((a, b) => a.p - b.p)[0];
-    if (psu) push(psu, 1, 'БП =24 В на DIN-рейку');
+    const mwDin = n.psuBrand === 'mw' ? (BY_CAT.get('mw_din') || []).find(x => /^NDR-120-24|^HDR-60-24|^MDR-60-24/i.test(x.s)) : null;
+    const psu = mwDin || [...(BY_CAT.get('o_comm') || []), ...(BY_CAT.get('psu') || [])].filter(x => /\b24\s*[VВ]/i.test(x.n) && /din|дин/i.test(x.n) && x.p != null).sort((a, b) => a.p - b.p)[0];
+    if (psu) push(psu, 1, psu.b === 'mw' ? 'БП Mean Well =24 В (DIN)' : 'БП =24 В на DIN-рейку');
   }
   const tot = kitTotals(bom);
   return {
@@ -5739,8 +6066,9 @@ function calcTmKit(n) {
   const swPool = BY_CAT.get(swBrand === 'ky' ? 'ky_eth' : 'mx_eth') || [];
   const sw = swPool.find(x => (swBrand === 'ky' ? /sicom3000/i : /eds-408|eds-508|eds-308/i).test(x.n + ' ' + x.s)) || swPool[0];
   if (sw) push(sw, 1, `Пром. коммутатор ${BR[swBrand]}`);
-  const psu = [...(BY_CAT.get('o_comm') || []), ...(BY_CAT.get('psu') || [])].filter(x => /\b24\s*[VВ]/i.test(x.n) && /din|дин/i.test(x.n) && x.p != null).sort((a, b) => a.p - b.p)[0];
-  if (psu) push(psu, 1, 'БП =24 В на DIN-рейку');
+  const mwDin = n.psuBrand === 'mw' ? (BY_CAT.get('mw_din') || []).find(x => /^NDR-120-24|^HDR-60-24|^MDR-60-24/i.test(x.s)) : null;
+  const psu = mwDin || [...(BY_CAT.get('o_comm') || []), ...(BY_CAT.get('psu') || [])].filter(x => /\b24\s*[VВ]/i.test(x.n) && /din|дин/i.test(x.n) && x.p != null).sort((a, b) => a.p - b.p)[0];
+  if (psu) push(psu, 1, psu.b === 'mw' ? 'БП Mean Well =24 В (DIN)' : 'БП =24 В на DIN-рейку');
   const tot = kitTotals(bom);
   return {
     id: 'tm_es',
@@ -5814,6 +6142,7 @@ function netView() {
       <div class="wiz-opts">
         <div class="wiz-opt"><span class="wiz-opt-lbl">Протокол</span>${seg('proto', [['104','МЭК 104'],['61850','МЭК 61850'],['modbus','Modbus TCP']])}</div>
         <div class="wiz-opt"><span class="wiz-opt-lbl">Коммутатор</span>${seg('tmSwitch', [['mx','Moxa'],['ky','Kyland']])}</div>
+        <div class="wiz-opt"><span class="wiz-opt-lbl">БП =24 В</span>${seg('psuBrand', [['mw','Mean Well'],['rf','ОВЕН/EKF']])}</div>
         <div class="wiz-opt" style="justify-content:flex-end"><label class="wiz-check"><input type="checkbox" data-netchk="addEnmi"${n.addEnmi ? ' checked' : ''}> Индикатор ЭНМИ на дверь</label></div>
       </div>`
     : `<div class="wiz-presets"><span>Пресеты сети:</span>${NET_PRESETS.map(p => `<button type="button" class="chip" data-netpreset="${p.id}">${p.lbl}</button>`).join('')}</div>
@@ -5826,9 +6155,10 @@ function netView() {
         <div class="wiz-opt"><span class="wiz-opt-lbl">Управление</span>${seg('mgmt', [['unmanaged','Неуправл.'],['managed','Управл. L2/L3']])}</div>
         <div class="wiz-opt"><span class="wiz-opt-lbl">Скорость</span>${seg('speed', [['100','100 Мбит/с'],['1000','1 Гбит/с']])}</div>
         <div class="wiz-opt"><span class="wiz-opt-lbl">Преобразование COM</span>${seg('serMode', [['none','Нет'],['nport','NPort'],['mgate','MGate Modbus']])}</div>
+        <div class="wiz-opt"><span class="wiz-opt-lbl">БП =24 В</span>${seg('psuBrand', [['mw','Mean Well'],['rf','ОВЕН/EKF']])}</div>
         <div class="wiz-opt" style="flex-direction:row;gap:12px;align-items:flex-end">
           <label class="wiz-check"><input type="checkbox" data-netchk="poe"${n.poe ? ' checked' : ''}> PoE</label>
-          <label class="wiz-check"><input type="checkbox" data-netchk="addPsu"${n.addPsu ? ' checked' : ''}> БП =24 В</label>
+          <label class="wiz-check"><input type="checkbox" data-netchk="addPsu"${n.addPsu ? ' checked' : ''}> Добавить БП</label>
         </div>
       </div>`;
   return `${wizTabsHtml('net')}
@@ -6394,6 +6724,7 @@ function renderAboutContent() {
     <button type="button" class="chip${aboutTab === 'profile' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'profile'}" data-abouttab="profile">Профиль</button>
     <button type="button" class="chip${aboutTab === 'prices' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'prices'}" data-abouttab="prices">Обновление цен</button>
     <button type="button" class="chip${aboutTab === 'data' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'data'}" data-abouttab="data">Каталог и бренды</button>
+    <button type="button" class="chip${aboutTab === 'suppliers' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'suppliers'}" data-abouttab="suppliers">Поставщики РФ</button>
     <button type="button" class="chip${aboutTab === 'help' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'help'}" data-abouttab="help">Справка</button>
   </div>`;
 
@@ -6529,6 +6860,17 @@ function renderAboutContent() {
     body = `<p class="muted small" style="margin-top:0">Самодостаточный офлайн-файл (${esc(D.date)}). Позиций: <b>${nf.format(ITEMS.length)}</b>, аксессуаров: <b>${nf.format(ACCKEYS.length)}</b>, профилей совместимости: <b>${nf.format(Object.keys(PROF).length)}</b>. Нажмите на любой бренд в таблице, чтобы перейти к его позициям.</p>
     <table class="about-tbl"><thead><tr><th>Бренд</th><th style="text-align:right">Позиций</th><th style="text-align:right">С ценой</th><th style="text-align:right">С подбором аксесс.</th></tr></thead><tbody>${rows}</tbody></table>
     <p><button type="button" class="btn sm" data-issues>Показать позиции с замечаниями (${nf.format(st.issues)})</button></p>`;
+  } else if (aboutTab === 'suppliers') {
+    const aggrBtns = RU_AGGREGATORS.map(a => `<a class="btn sm" href="${esc(a.url(''))}" target="_blank" rel="noopener" title="${esc(a.desc)}">${esc(a.name)} ↗</a>`).join('');
+    const cards = Object.entries(RU_SUPPLIERS).map(([b, info]) => {
+      const badge = info.mode === 'official' ? tag('ok', info.badge) : tag('warn', info.badge);
+      const dLinks = info.dealers.map(d => `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}${d.city ? ` (${esc(d.city)})` : ''} ↗</a>`).join('');
+      return `<div class="sup-card"><div class="sup-card-h"><button type="button" class="brand-jump" data-brandjump="${b}"><span class="br ${b}">${BR[b]}</span></button>${badge}</div><p>${esc(info.note)}</p><div class="sup-dealers">${dLinks}</div></div>`;
+    }).join('');
+    body = `<p class="muted small" style="margin-top:0">Справочник проверенных российских дистрибьюторов и каналов параллельного импорта. На карточке любого импортного товара есть прямые кнопки поиска артикула на складах РФ.</p>
+    <div class="sup-aggr"><span class="muted small" style="align-self:center">Агрегаторы наличия:</span>${aggrBtns}</div>
+    <div class="sup-grid">${cards}</div>
+    <p class="muted small" style="margin:12px 0 0"><b>Совет:</b> для Siemens, Schneider Electric и Moxa всегда запрашивайте серийный номер, заводскую пломбу, сертификат происхождения и срок гарантии поставщика; при жёстких сроках или госзакупках проверяйте отечественные аналоги в разделе «Сигналы ПЛК» (ОВЕН, Regul, АБАК К2/К3) и каталоге Systeme Electric / Kyland.</p>`;
   } else {
     body = `<h3>Пометки в каталоге</h3>
     <ul>
@@ -6551,7 +6893,7 @@ function renderAboutContent() {
         <tr><td><kbd>Alt+U</kbd></td><td>Версия и обновление с GitHub</td></tr>
       </table>
       <table class="kbd-tbl"><caption>12 конфигураторов</caption>
-        <tr><td><kbd>Alt+1</kbd></td><td>Сигналы ПЛК (7 платформ)</td></tr>
+        <tr><td><kbd>Alt+1</kbd></td><td>Сигналы ПЛК (8 платформ)</td></tr>
         <tr><td><kbd>Alt+2</kbd></td><td>ПЛК ОВЕН и ПР</td></tr>
         <tr><td><kbd>Alt+3</kbd></td><td>Привод и пуск двигателя</td></tr>
         <tr><td><kbd>Alt+4</kbd></td><td>Щит распределения (ЩР / ВРУ)</td></tr>
@@ -6585,7 +6927,7 @@ function renderAboutContent() {
   ${tabsHtml}${body}`;
 }
 function openAbout(tab) {
-  if (tab && ['ver','profile','prices','data','help'].includes(tab)) aboutTab = tab;
+  if (tab && ['ver','profile','prices','data','suppliers','help'].includes(tab)) aboutTab = tab;
   const dlg = $('#about');
   lastAboutTrigger = document.activeElement;
   renderAboutContent();
@@ -6717,7 +7059,7 @@ function buildCmdEntries(rawQ) {
   const out = [];
   const push = (grp, icon, label, meta, act) => out.push({grp, icon, label, meta, act});
   const tools = [
-    ['signals', 'r', 'Сигналы ПЛК (7 платформ)', 'Конфигуратор', 'сигналы плк овен regul абак oni wiren segnetics di do ai ao'],
+    ['signals', 'r', 'Сигналы ПЛК (8 платформ)', 'Конфигуратор', 'сигналы плк овен regul абак siemens сименс simatic s7-1200 s7-1500 logo oni wiren segnetics di do ai ao'],
     ['plc_owen', 'o', 'ПЛК ОВЕН и ПР', 'Конфигуратор', 'плк овен пр спк codesys owen logic'],
     ['drive', 'v', 'Привод и пуск двигателя (ПЧ/УПП)', 'Конфигуратор', 'привод частотник пч упп двигатель пуск veda oni'],
     ['board', 'i', 'Щит распределения (ЩР / ВРУ)', 'Конфигуратор', 'щит щр вру автоматы узо узип авдт распределительный'],

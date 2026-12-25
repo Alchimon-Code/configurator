@@ -1,23 +1,34 @@
 {
-  "version": "3.5.0",
+  "version": "3.6.0",
   "date": "25.12.2026",
-  "commit": "06db7a2",
+  "commit": "de266fc",
   "owner": "Alchimon-Code",
   "locked": true,
   "packed": true,
-  "file_sha256": "f9c0c9ade49338bce5bec974b045aa3e197632dad0e4b8a251c93a5b45a3610d",
-  "data_sha": "13b6c918b61d03b5a08e53221f12be8a949d6c6443922c0a33ccd0a22557d3ab",
-  "code_sha": "923c96c6b8d3a3b2f039a1acd0e81f295e89993736876e0b3a46af436b69ca5e",
-  "seal_mac": "9cd5c57e1caca4389c5facb25b8797248b34deee7f17c17747301cef4e41e494",
-  "items": 309171,
+  "file_sha256": "4acd50f704b510572f1f28ded02af8937e910b4ec00dcd82c4075357b2c25726",
+  "data_sha": "a96e4195814c5c4ced0282c565e5fd279bc570209f3fb7d2ac5eddcd176d1908",
+  "code_sha": "433f402a21ab6604c7c928d3823e5c32c1b709ecb8bf5cc5ec8ac893ab5899df",
+  "seal_mac": "a907936340aa91d87a2c0bdd85c3cc349c253365777312680f2e63cdf8943615",
+  "items": 310909,
   "acc": 1488,
   "prof": 353,
-  "brands": 38,
-  "size_mb": 9.71,
+  "brands": 42,
+  "size_mb": 9.79,
   "repo": "Alchimon-Code/configurator",
   "branch": "main",
   "download_url": "https://raw.githubusercontent.com/Alchimon-Code/configurator/main/configurator/konfigurator.html",
   "changelog": [
+    {
+      "v": "3.6.0",
+      "d": "25.12.2026",
+      "t": "Mean Well, Siemens (SIMATIC/SINAMICS), Schneider, Delta и поставщики РФ (42 бренда)",
+      "items": [
+        "Добавлены 4 новых бренда (итого 42): Mean Well (432 поз.: БП на DIN-рейку HDR/MDR/EDR/NDR/SDR/DRC/DR-UPS, LRS/RSP и LED HLG/ELG/XLG/LPV — mean-well.ru), Siemens (603 поз., 353 с ориентир. ценами РФ: SIMATIC S7-1200/1500, ET 200SP, LOGO! 8, HMI KTP/TP, SINAMICS V20/G120, SITOP, SIRIUS — siemens-pro.ru), Schneider Electric (316 поз., 316 с ориентир. ценами РФ: Acti 9, Easy9 — schneider-pro.ru) и Delta Electronics (387 поз.: ПЛК DVP/AS/AH, HMI DOP-100, 142 ПЧ VFD/MS300/ME300/C2000 и БП DIN — deltronics.ru).",
+        "Подбор Siemens в «Сигналы ПЛК» (#view=signals, 8-я платформа): переключатель линейки S7-1200 / S7-1500 / LOGO! 8, автоматический подбор CPU + модулей SM DI/DO/AI/AO + БП SITOP/Mean Well =24 В с реальными артикулами MLFB и сравнением с ОВЕН, Regul и АБАК К2/К3. Добавлен фильтр «Импорт (Siemens)».",
+        "Интеграция Siemens SINAMICS и Delta VFD в «Привод и ПЧ» (#view=drive), БП Mean Well в «ЭУИ и LED-питание» (#view=eui, 3-я карточка LED БП) и в «Пром. Ethernet и ТМ» (#view=net, выбор БП Mean Well / ОВЕН-EKF).",
+        "Блок «Где купить в РФ» в карточках импортных брендов (Siemens, Schneider, Mean Well, Delta, Moxa, Kyland, Chint, Shenler, F&F): статус поставки (официальные дистрибьюторы / параллельный импорт), проверенные поставщики РФ и 1-клик поиск артикула на eFind.ru, ЭТМ iPRO, Чип и Дип и Промэлектроника. Добавлена вкладка «Поставщики РФ» в окне информации."
+      ]
+    },
     {
       "v": "3.5.0",
       "d": "25.12.2026",
@@ -50,17 +61,6 @@
         "Полный перенос профиля в JSON (v2, совместим со старым v1): сохраняет спецификацию, проекты, избранное, недавние, коэффициент и режим отображения.",
         "Оптимизация ОЗУ и старта для многопользовательской работы: полные характеристики КЭАЗ/EKF (18,7 МБ) и индекс поиска по 304k позиций больше не греются в фоне при открытии каждой вкладки — всё грузится строго по требованию; indexOfItem переведён с 304k Map на свойство _i.",
         "Ускорен Pre-boot SHA-256 Gate: параллельная проверка data_sha и code_sha через Promise.all и нативный Uint8Array.fromBase64 при поддержке браузером."
-      ]
-    },
-    {
-      "v": "3.2.0",
-      "d": "25.12.2026",
-      "t": "Жёсткая блокировка подмены, упаковка кода и защита NTFS",
-      "items": [
-        "Весь JS-код в собранном konfigurator.html упакован в gzip+base64 (#app-gz), а комментарии CSS удалены — в текстовом редакторе нет открытого исходного кода (файл стал компактнее).",
-        "Pre-boot SHA-256 Gate (#app-boot): проверка data_sha, code_sha и seal_mac выполняется ДО запуска приложения. При любой несанкционированной правке запуск блокируется экраном #tamperGate со ссылкой на оригинал с GitHub и аварийным входом только по паролю автора.",
-        "Реальные права NTFS Windows в protect_build.py: команды --lock-ntfs (владелец/админы: полный доступ, все остальные: только чтение RX) и --unlock-ntfs через icacls по универсальным SID.",
-        "Добавлен GitHub Actions workflow .github/workflows/pages.yml для автопубликации на GitHub Pages (читать могут все, менять код — только владелец репозитория)."
       ]
     }
   ]

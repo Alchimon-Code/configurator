@@ -10,11 +10,20 @@ import secrets
 import subprocess
 import sys
 
-APP_VERSION = '3.5.0'
+APP_VERSION = '3.6.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '3.6.0', 'd': '25.12.2026', 't': 'Mean Well, Siemens (SIMATIC/SINAMICS), Schneider, Delta и поставщики РФ (42 бренда)',
+        'items': [
+            'Добавлены 4 новых бренда (итого 42): Mean Well (432 поз.: БП на DIN-рейку HDR/MDR/EDR/NDR/SDR/DRC/DR-UPS, LRS/RSP и LED HLG/ELG/XLG/LPV — mean-well.ru), Siemens (603 поз., 353 с ориентир. ценами РФ: SIMATIC S7-1200/1500, ET 200SP, LOGO! 8, HMI KTP/TP, SINAMICS V20/G120, SITOP, SIRIUS — siemens-pro.ru), Schneider Electric (316 поз., 316 с ориентир. ценами РФ: Acti 9, Easy9 — schneider-pro.ru) и Delta Electronics (387 поз.: ПЛК DVP/AS/AH, HMI DOP-100, 142 ПЧ VFD/MS300/ME300/C2000 и БП DIN — deltronics.ru).',
+            'Подбор Siemens в «Сигналы ПЛК» (#view=signals, 8-я платформа): переключатель линейки S7-1200 / S7-1500 / LOGO! 8, автоматический подбор CPU + модулей SM DI/DO/AI/AO + БП SITOP/Mean Well =24 В с реальными артикулами MLFB и сравнением с ОВЕН, Regul и АБАК К2/К3. Добавлен фильтр «Импорт (Siemens)».',
+            'Интеграция Siemens SINAMICS и Delta VFD в «Привод и ПЧ» (#view=drive), БП Mean Well в «ЭУИ и LED-питание» (#view=eui, 3-я карточка LED БП) и в «Пром. Ethernet и ТМ» (#view=net, выбор БП Mean Well / ОВЕН-EKF).',
+            'Блок «Где купить в РФ» в карточках импортных брендов (Siemens, Schneider, Mean Well, Delta, Moxa, Kyland, Chint, Shenler, F&F): статус поставки (официальные дистрибьюторы / параллельный импорт), проверенные поставщики РФ и 1-клик поиск артикула на eFind.ru, ЭТМ iPRO, Чип и Дип и Промэлектроника. Добавлена вкладка «Поставщики РФ» в окне информации.',
+        ],
+    },
     {
         'v': '3.5.0', 'd': '25.12.2026', 't': 'ПС/ОС/СКУД (Рубеж, PERCo), пром. сети (Moxa, Kyland) и Энергосервис (38 брендов)',
         'items': [
@@ -215,6 +224,10 @@ import data_perco as PC          # noqa: E402
 import data_energoservis as ES   # noqa: E402
 import data_moxa as MX           # noqa: E402
 import data_kyland as KY         # noqa: E402
+import data_meanwell as MW       # noqa: E402
+import data_siemens as SI        # noqa: E402
+import data_schneider as SE      # noqa: E402
+import data_delta as DL          # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -892,6 +905,10 @@ def main():
     CATS.extend(ES.CATS_EXTRA)
     CATS.extend(MX.CATS_EXTRA)
     CATS.extend(KY.CATS_EXTRA)
+    CATS.extend(MW.CATS_EXTRA)
+    CATS.extend(SI.CATS_EXTRA)
+    CATS.extend(SE.CATS_EXTRA)
+    CATS.extend(DL.CATS_EXTRA)
     print('КВТ: позиций', KV.items(add_item))
     print('Паритет: позиций', PR.items(add_item))
     print('Кабель ГОСТ РФ: позиций', CB.items(add_item))
@@ -911,6 +928,10 @@ def main():
     print('Энергосервис: позиций', ES.items(add_item))
     print('Moxa: позиций', MX.items(add_item))
     print('Kyland: позиций', KY.items(add_item))
+    print('Mean Well: позиций', MW.items(add_item))
+    print('Siemens: позиций', SI.items(add_item))
+    print('Schneider Electric: позиций', SE.items(add_item))
+    print('Delta Electronics: позиций', DL.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -969,7 +990,7 @@ def main():
     kw_k_re = re.compile(r'-(\d+)[KК](\d)(?:[-/\s]|$)')
     kw_k75_re = re.compile(r'(?:^|[\s\-_])[KК](\d{2})(?:[-/\s]|$)')
     kw_vfd_re = re.compile(r'VFD\d+-(\d+(?:[.,]\d+)?)[KК]\b', re.I)
-    drive_cats = {'o_drive', 'v_vfd', 'v_mcd', 'm_drive', 'm_motor', 'l_motor', 'i_auto', 'psu', 'k_ctrl', 'k_auto', 'sd_ctrl', 'n_other', 'e_other'}
+    drive_cats = {'o_drive', 'v_vfd', 'v_mcd', 'm_drive', 'm_motor', 'l_motor', 'i_auto', 'psu', 'k_ctrl', 'k_auto', 'sd_ctrl', 'n_other', 'e_other', 'si_drv', 'dl_drv'}
     drive_name_re = re.compile(r'преобразователь частоты|\bпчв\b|\bпч\b|плавного пуска|\bупп\b|электродвигатель|эл\.двиг', re.I)
     trel_name_re = re.compile(r'теплов|перегруз|ртл|рти|рт-|nr2|lr[d|e]|рэт', re.I)
     rng_re = re.compile(r'(\d+(?:[.,]\d+)?)\s*[-–…]\s*(\d+(?:[.,]\d+)?)\s*[АA]\b')
@@ -1278,7 +1299,7 @@ def main():
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
-        brands=38,
+        brands=42,
         size_mb=round(len(html_bytes) / 1e6, 2),
         repo=GH_REPO,
         branch=GH_BRANCH,
