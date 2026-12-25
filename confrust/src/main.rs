@@ -7,8 +7,11 @@ mod xlsx;
 
 use catalog::{resolve_data_path, Catalog};
 use std::env;
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpStream};
 use std::process::Command;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::net::TcpListener;
 
 struct CliArgs {
@@ -89,23 +92,69 @@ fn open_browser(url: &str) {
     }
 }
 
+fn is_confrust_running(host: &str, port: u16) -> bool {
+    let addr: SocketAddr = match format!("{host}:{port}").parse() {
+        Ok(a) => a,
+        Err(_) => return false,
+    };
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(150)) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(300)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(200)));
+    if stream
+        .write_all(b"GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n")
+        .is_err()
+    {
+        return false;
+    }
+    let mut buf = [0u8; 512];
+    if let Ok(n) = stream.read(&mut buf) {
+        let body = String::from_utf8_lossy(&buf[..n]);
+        return body.contains("\"ConfRust\"");
+    }
+    false
+}
+
 #[tokio::main]
 async fn main() {
     let cli = parse_args();
-    let data_path = match resolve_data_path(cli.data.as_deref()) {
-        Ok(p) => p,
-        Err(e) => {
-            eprintln!("[ConfRust] ОШИБКА: {e}");
-            std::process::exit(1);
-        }
-    };
 
-    println!("[ConfRust] Загрузка базы: {}", data_path.display());
-    let cat = match Catalog::load(&data_path) {
-        Ok(c) => Arc::new(c),
-        Err(e) => {
-            eprintln!("[ConfRust] ОШИБКА загрузки: {e}");
-            std::process::exit(1);
+    // Если ConfRust уже запущен на этом порту — просто открываем вкладку без дубля процесса
+    if !cli.no_browser && cli.host == "127.0.0.1" && is_confrust_running("127.0.0.1", cli.port) {
+        let url = format!("http://127.0.0.1:{}", cli.port);
+        println!("[ConfRust] Сервер уже запущен — открываю {url}");
+        open_browser(&url);
+        return;
+    }
+
+    let cat = match cli.data.as_deref() {
+        Some(explicit) => {
+            let data_path = match resolve_data_path(Some(explicit)) {
+                Ok(p) => p,
+                Err(e) => {
+                    eprintln!("[ConfRust] ОШИБКА: {e}");
+                    std::process::exit(1);
+                }
+            };
+            println!("[ConfRust] Загрузка внешней базы: {}", data_path.display());
+            match Catalog::load(&data_path) {
+                Ok(c) => Arc::new(c),
+                Err(e) => {
+                    eprintln!("[ConfRust] ОШИБКА загрузки: {e}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        None => {
+            println!("[ConfRust] Загрузка встроенной базы…");
+            match Catalog::load_embedded() {
+                Ok(c) => Arc::new(c),
+                Err(e) => {
+                    eprintln!("[ConfRust] ОШИБКА загрузки встроенной базы: {e}");
+                    std::process::exit(1);
+                }
+            }
         }
     };
 
@@ -179,8 +228,15 @@ mod tests {
     use super::*;
 
     fn load_test_catalog() -> Catalog {
-        let path = resolve_data_path(None).expect("konfigurator.html должен быть доступен");
-        Catalog::load(&path).expect("Каталог должен загружаться без ошибок")
+        Catalog::load_embedded().expect("Встроенный каталог должен загружаться без ошибок")
+    }
+
+    #[test]
+    fn external_html_loader_still_works() {
+        if let Ok(path) = resolve_data_path(None) {
+            let cat = Catalog::load(&path).expect("Внешний konfigurator.html должен грузиться");
+            assert!(cat.items.len() >= 310_000);
+        }
     }
 
     #[test]

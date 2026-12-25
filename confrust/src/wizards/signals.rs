@@ -70,7 +70,7 @@ fn calc_owen(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Kit {
     let mut r_di = t.di;
     let mut r_fdi = t.fdi;
     let mut r_do = t.d_o;
-    let mut r_ai = t.ai;
+    let r_ai = t.ai;
     let r_ait = t.ait;
     let r_ao = t.ao;
     let mut mod_cnt = 0u32;
@@ -400,7 +400,6 @@ fn calc_siemens(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Option<Kit> {
             {
                 let q = if req.red { 2 } else { 1 };
                 push_item(&mut bom, cpu, q, "CPU S7-1500 (PROFINET)");
-                mods += q;
             }
             if r_di > 0 {
                 if let Some(m) = pick(&|x| x.s.starts_with("6ES7521-1BL00"))
@@ -410,7 +409,6 @@ fn calc_siemens(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Option<Kit> {
                     let n = ceil_div(r_di, cap);
                     push_item(&mut bom, m, n, format!("Модуль DI ({cap} кан.)"));
                     prov.di += n * cap;
-                    mods += n;
                 }
             }
             if r_do > 0 {
@@ -425,7 +423,6 @@ fn calc_siemens(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Option<Kit> {
                     let n = ceil_div(r_do, cap);
                     push_item(&mut bom, m, n, format!("Модуль DQ ({cap} кан.)"));
                     prov.d_o += n * cap;
-                    mods += n;
                 }
             }
             if r_ai + r_ait > 0 {
@@ -437,7 +434,6 @@ fn calc_siemens(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Option<Kit> {
                     push_item(&mut bom, m, n, format!("Модуль AI ({cap} кан.)"));
                     prov.ai += (n * cap).min(r_ai);
                     prov.ait += (n * cap).saturating_sub(prov.ai);
-                    mods += n;
                 }
             }
             if r_ao > 0 {
@@ -448,7 +444,6 @@ fn calc_siemens(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Option<Kit> {
                     let n = ceil_div(r_ao, cap.max(1));
                     push_item(&mut bom, m, n, format!("Модуль AQ ({cap} кан.)"));
                     prov.ao += n * cap;
-                    mods += n;
                 }
             }
             ("Siemens SIMATIC S7-1500", "TIA Portal · АСУ ТП (парал. импорт)")
@@ -458,7 +453,6 @@ fn calc_siemens(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Option<Kit> {
                 .or_else(|| pick(&|x| x.s.starts_with("6ED1052")))
             {
                 push_item(&mut bom, cpu, 1, "Логический модуль LOGO! 8 (8 DI / 4 DO)");
-                mods += 1;
                 if req.onboard {
                     prov.di += 8;
                     prov.d_o += 4;
@@ -478,7 +472,6 @@ fn calc_siemens(cat: &Catalog, t: &Channels, req: &SignalsReq) -> Option<Kit> {
                         push_item(&mut bom, dm, n, format!("Модуль LOGO! DM ({d_cap} DI / {o_cap} DO)"));
                         prov.di += n * d_cap;
                         prov.d_o += n * o_cap;
-                        mods += n;
                     }
                 }
             }

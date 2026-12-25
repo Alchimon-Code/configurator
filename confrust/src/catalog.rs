@@ -14,6 +14,9 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+const EMBED_DATA_GZ: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/data.json.gz"));
+const EMBED_SPECS_GZ: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/specs.json.gz"));
+
 pub struct Catalog {
     pub items: Vec<Item>,
     pub cats: Vec<(String, String)>,
@@ -58,17 +61,6 @@ fn find_script_payload(html: &str, id: &str) -> Result<String, String> {
     Ok(html[gt..end].trim().to_string())
 }
 
-fn decode_gz_b64(raw: &str) -> Result<Vec<u8>, String> {
-    let compressed = B64
-        .decode(raw.as_bytes())
-        .map_err(|e| format!("Ошибка base64: {e}"))?;
-    let mut dec = GzDecoder::new(compressed.as_slice());
-    let mut out = Vec::new();
-    dec.read_to_end(&mut out)
-        .map_err(|e| format!("Ошибка gzip: {e}"))?;
-    Ok(out)
-}
-
 fn unpack_url(u: Option<String>, urls: &[String]) -> Option<String> {
     let s = u?;
     if s.is_empty() {
@@ -107,6 +99,7 @@ pub fn norm_ru(s: &str) -> String {
     s.to_lowercase().replace('ё', "е")
 }
 
+#[allow(dead_code)]
 pub fn resolve_data_path(explicit: Option<&str>) -> Result<PathBuf, String> {
     if let Some(p) = explicit {
         let pb = PathBuf::from(p);
@@ -144,25 +137,57 @@ pub fn resolve_data_path(explicit: Option<&str>) -> Result<PathBuf, String> {
 }
 
 impl Catalog {
+    pub fn load_embedded() -> Result<Self, String> {
+        Self::from_gz_bytes(
+            EMBED_DATA_GZ,
+            Some(EMBED_SPECS_GZ),
+            "встроенная база (ConfRust.exe)".to_string(),
+        )
+    }
+
     pub fn load(path: &Path) -> Result<Self, String> {
-        let t0 = Instant::now();
         let html = fs::read_to_string(path)
             .map_err(|e| format!("Не удалось прочитать {}: {e}", path.display()))?;
 
         let data_b64 = find_script_payload(&html, "data-gz")?;
-        let data_bytes = decode_gz_b64(&data_b64)?;
+        let data_gz = B64
+            .decode(data_b64.as_bytes())
+            .map_err(|e| format!("Ошибка base64 data-gz: {e}"))?;
+
+        let specs_gz = find_script_payload(&html, "specs-gz")
+            .ok()
+            .and_then(|sb64| B64.decode(sb64.as_bytes()).ok());
+
+        Self::from_gz_bytes(&data_gz, specs_gz.as_deref(), path.display().to_string())
+    }
+
+    pub fn from_gz_bytes(
+        data_gz: &[u8],
+        specs_gz: Option<&[u8]>,
+        source_path: String,
+    ) -> Result<Self, String> {
+        let t0 = Instant::now();
+        let mut dec = GzDecoder::new(data_gz);
+        let mut data_bytes = Vec::new();
+        dec.read_to_end(&mut data_bytes)
+            .map_err(|e| format!("Ошибка gzip data-gz: {e}"))?;
         let raw: RawCore = serde_json::from_slice(&data_bytes)
             .map_err(|e| format!("Ошибка разбора JSON каталога: {e}"))?;
 
-        let (specs_k, specs_e) = match find_script_payload(&html, "specs-gz") {
-            Ok(sb64) => match decode_gz_b64(&sb64) {
-                Ok(sb) => match serde_json::from_slice::<RawSpecs>(&sb) {
-                    Ok(rs) => (rs.k, rs.e),
-                    Err(_) => (None, None),
-                },
-                Err(_) => (None, None),
-            },
-            Err(_) => (None, None),
+        let (specs_k, specs_e) = match specs_gz {
+            Some(sgz) => {
+                let mut sdec = GzDecoder::new(sgz);
+                let mut sb = Vec::new();
+                if sdec.read_to_end(&mut sb).is_ok() {
+                    match serde_json::from_slice::<RawSpecs>(&sb) {
+                        Ok(rs) => (rs.k, rs.e),
+                        Err(_) => (None, None),
+                    }
+                } else {
+                    (None, None)
+                }
+            }
+            None => (None, None),
         };
 
         let mut acc = HashMap::with_capacity(raw.acc.len());
@@ -291,7 +316,7 @@ impl Catalog {
             haystack,
             sku_lc,
             load_ms: t0.elapsed().as_millis(),
-            source_path: path.display().to_string(),
+            source_path,
         })
     }
 
