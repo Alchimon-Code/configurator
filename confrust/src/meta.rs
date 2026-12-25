@@ -94,10 +94,16 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "sv", name: "Световые Технологии", color: "#ca8a04", price_src: "с НДС, ltcompany.com (Рязань, РФ)", site: "https://www.ltcompany.com", phones: &["+7 (495) 995-55-95"], emails: &["info@ltcompany.com"] },
     BrandInfo { id: "rd", name: "Ридан (Danfoss)", color: "#dc2626", price_src: "с НДС, ridan.ru (преемник Danfoss в РФ)", site: "https://ridan.ru", phones: &["+7 (495) 792-57-57", "8 (800) 700-88-85"], emails: &["info@ridan.ru"] },
     BrandInfo { id: "ea", name: "Eaton (Moeller)", color: "#0369a1", price_src: "ориентир РФ, параллельный импорт (eaton.com)", site: "https://www.eaton.com", phones: &["+7 (495) 981-37-70"], emails: &["info@eaton-rus.ru"] },
+    BrandInfo { id: "zz", name: "ZANDZ", color: "#b45309", price_src: "с НДС, zandz.com (РФ)", site: "https://zandz.com", phones: &["+7 (495) 790-75-91", "8 (800) 555-01-45"], emails: &["info@zandz.com"] },
+    BrandInfo { id: "tl", name: "ССТ / Теплолюкс", color: "#dc2626", price_src: "с НДС, sst.ru / teploluxe.ru (Мытищи, РФ)", site: "https://sst.ru", phones: &["+7 (495) 728-80-80", "8 (800) 333-80-80"], emails: &["info@sst.ru"] },
+    BrandInfo { id: "em", name: "ЭМИС", color: "#0f766e", price_src: "с НДС / по запросу, emis-kip.ru (Челябинск, РФ)", site: "https://emis-kip.ru", phones: &["+7 (351) 729-99-12"], emails: &["sales@emis-kip.ru"] },
+    BrandInfo { id: "ka", name: "НПФ КонтрАвт", color: "#4338ca", price_src: "с НДС, contravt.ru (Н.Новгород, РФ)", site: "https://contravt.ru", phones: &["+7 (831) 260-13-08"], emails: &["sales@contravt.ru"] },
+    BrandInfo { id: "im", name: "ИМПУЛЬС", color: "#0284c7", price_src: "РРЦ с НДС, impuls.energy (РФ)", site: "https://impuls.energy", phones: &["+7 (495) 921-40-50", "8 (800) 500-40-50"], emails: &["info@impuls.energy"] },
+    BrandInfo { id: "wi", name: "WIKA", color: "#1d4ed8", price_src: "ориентир РФ, параллельный импорт (wika.com)", site: "https://www.wika.com", phones: &["+7 (495) 648-01-80"], emails: &["info@wika.ru"] },
 ];
 
 pub const FAMILIES: &[FamilyDef] = &[
-    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "me_kip", "rd_kip", "td_auto", "tk_sens", "eh_kip", "om_auto"] },
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "me_kip", "em_kip", "ka_exi", "rd_kip", "wi_kip", "td_auto", "tk_sens", "eh_kip", "om_auto"] },
     FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire", "c_lug"] },
     FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
     FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "qt_eth", "es_tm"] },
@@ -108,9 +114,9 @@ pub const FAMILIES: &[FamilyDef] = &[
     FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "fn_rel", "ra_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
     FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab", "x_frame", "x_panel", "x_door", "fn_clim", "sg_clim"] },
     FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
-    FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["ba_ups", "mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
-    FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "sp_cab", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
-    FamilyDef { id: "mount", title: "Монтаж и освещение", cats: &["sv_led", "ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
+    FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["ba_ups", "im_ups", "mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
+    FamilyDef { id: "cable", title: "Кабель, обогрев и арматура", cats: &["c_power", "c_ctrl", "sp_cab", "tl_heat", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
+    FamilyDef { id: "mount", title: "Монтаж, заземление и свет", cats: &["zz_gnd", "sv_led", "ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
     FamilyDef { id: "other", title: "Прочее и инструмент", cats: &["dk_lv", "dk_ex", "i_other", "sd_other", "dk_other", "k_nosec", "k_other", "e_other", "n_other", "x_acc", "l_other", "tool"] },
 ];
 
@@ -215,7 +221,7 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
         }
         "o_plc" | "o_pr" | "o_io" | "o_hmi" | "wt_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
         | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
-        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "rd_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" | "ba_ups" => {
+        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "em_kip" | "ka_exi" | "rd_kip" | "wi_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" | "ba_ups" | "im_ups" => {
             &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil", "ip"]
         }
         "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "vs_drv" | "rd_drv" | "si_drv" | "dl_drv"
@@ -639,6 +645,59 @@ pub fn ru_suppliers_json() -> Value {
             "note": "Аппаратура Eaton (Moeller): автоматы FAZ, пускатели DILM, автоматы защиты двигателя PKZM0 и силовые NZM. Переводится на КЭАЗ, IEK, EKF и Systeme Electric в 1 клик.",
             "dealers": [
                 {"name": "Eaton Catalog", "url": "https://www.eaton.com", "city": "Каталог"},
+                {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
+            ]
+        },
+        "zz": {
+            "mode": "official",
+            "badge": "Производитель РФ (ZANDZ)",
+            "note": "ZANDZ — модульно-штыревое омеднённое заземление (медь 250 мкм) и стержневые молниеприёмники для промышленных и жилых объектов.",
+            "dealers": [
+                {"name": "ZANDZ (zandz.com)", "url": "https://zandz.com", "city": "Москва/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "tl": {
+            "mode": "official",
+            "badge": "Завод РФ (ГК ССТ, Мытищи)",
+            "note": "ГК «ССТ» (Теплолюкс) — промышленный и бытовой саморегулирующийся кабельный электрообогрев (НТМ2-БТ, Freezstop) и регуляторы РТМ-2000.",
+            "dealers": [
+                {"name": "ГК ССТ (sst.ru)", "url": "https://sst.ru", "city": "Мытищи/РФ"},
+                {"name": "Теплолюкс", "url": "https://teploluxe.ru", "city": "РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "em": {
+            "mode": "official",
+            "badge": "Завод РФ (Челябинск)",
+            "note": "АО «ЭМИС» — российские вихревые расходомеры ЭМИС-ВИХРЬ 200, кориолисовые ЭМИС-МАСС 260, ротаметры МЕТА 215 и датчики давления ЭМИС-БАР.",
+            "dealers": [
+                {"name": "АО ЭМИС (emis-kip.ru)", "url": "https://emis-kip.ru", "city": "Челябинск/РФ"}
+            ]
+        },
+        "ka": {
+            "mode": "official",
+            "badge": "Производитель РФ (Н.Новгород)",
+            "note": "НПФ «КонтрАвт» — барьеры искрозащиты серии КА5000Ex ([Ex ia Ga] IIC, HART/NAMUR) и нормирующие преобразователи НПСИ на DIN-рейку.",
+            "dealers": [
+                {"name": "НПФ КонтрАвт", "url": "https://contravt.ru", "city": "Н.Новгород/РФ"}
+            ]
+        },
+        "im": {
+            "mode": "official",
+            "badge": "Производитель РФ (ИМПУЛЬС)",
+            "note": "ИБП ИМПУЛЬС (Фристайл On-line Rack/Tower, Спринтер On-line, Слим Line-Interactive) — защита серверов, ЦОД и шкафов АСУ ТП.",
+            "dealers": [
+                {"name": "ИМПУЛЬС (impuls.energy)", "url": "https://impuls.energy", "city": "Москва/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "wi": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон КИПиА",
+            "note": "Приборы WIKA (датчики давления A-10/S-20, манометры 232.50, термометры TR10). Переводятся в 1 клик на российские ПГ Метран, Ридан, ЭМИС, ЭЛЕМЕР и ОВЕН.",
+            "dealers": [
+                {"name": "WIKA Catalog", "url": "https://www.wika.com", "city": "Каталог"},
                 {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
             ]
         }

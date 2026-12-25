@@ -1,6 +1,7 @@
 use crate::catalog::Catalog;
 use crate::models::ProjectMeta;
 use crate::wizards::avr::{calc_avr, AvrReq};
+use crate::wizards::grounding::{calc_grounding, GroundingReq};
 use crate::wizards::layout::{compute_door_cutouts, compute_layout_plan, LayoutReq};
 use crate::wizards::sld::{calc_sld, SldReq};
 use crate::wizards::terminals::{calc_terminals, TerminalsReq};
@@ -747,5 +748,122 @@ pub fn build_avr_dxf(cat: &Catalog, req: &AvrReq, meta: &ProjectMeta) -> String 
     }
 
     doc.text("TEXT", 28.0, 74.0, 2.5, &format!("Ввод / шины: {} | Время переключения: ~{} мс", resp.incomer_bus, resp.switch_time_ms), 0, 0.0, None);
+    doc.finish()
+}
+
+/// 6. Экспорт чертежа контура заземления и молниезащиты (ПУЭ-7 / СО 153-34.21.122) в AutoCAD R2010 DXF (А3).
+pub fn build_grounding_dxf(cat: &Catalog, req: &GroundingReq, meta: &ProjectMeta) -> String {
+    let resp = calc_grounding(cat, req);
+    let mut doc = DxfDoc::new();
+    let (sw, sh) = (420.0, 297.0);
+    let n = if req.layout == "deep" { 1 } else { req.rod_count.clamp(1, 20) };
+    let lv = req.rod_len_m.clamp(1.5, 30.0);
+    let a = req.spacing_m.clamp(2.0, 15.0);
+    let t0 = req.depth_m.clamp(0.5, 1.5);
+    let title = format!("Контур заземления R={:.2} Ом", resp.r_total);
+    doc.draw_gost_frame(sw, sh, &title, "ЭГ-01", meta);
+
+    doc.text(
+        "TEXT", 28.0, 280.0, 3.6,
+        &format!("Контур заземления ПУЭ-7 · RΣ = {:.2} Ом (норма ≤ {:.1} Ом · {})", resp.r_total, resp.target_r, if resp.pass { "OK" } else { "ПРЕВЫШЕНИЕ" }),
+        0, 0.0, None,
+    );
+    doc.text(
+        "TEXT", 28.0, 272.0, 2.5,
+        &format!("Грунт ρ={:.0} Ом·м · kс,в={:.1} · Штыри: {n}×{lv:.1} м (D{:.0} мм) · Шаг a={a:.1} м · Полоса 40×4 L={:.1} м", req.rho, resp.kc_v, req.rod_dia_mm, resp.strip_len_m),
+        0, 0.0, None,
+    );
+
+    // Левая зона (x: 28..210, y: 78..258): План контура
+    doc.rect("FRAME", 28.0, 78.0, 182.0, 180.0, Some(8));
+    doc.text("TEXT", 34.0, 250.0, 3.0, "1. План контура заземления", 0, 0.0, None);
+    // Ввод в здание / ГЗШ
+    doc.rect("DEVICES", 82.0, 224.0, 74.0, 16.0, Some(5));
+    doc.text("TEXT", 119.0, 232.0, 2.6, "Ввод в ВРУ / ГЗШ", 1, 0.0, Some(7));
+    doc.line("BUSBARS", 119.0, 224.0, 119.0, 196.0, Some(1));
+
+    let pts: Vec<(f64, f64)> = if req.layout == "deep" || n <= 1 {
+        vec![(119.0, 152.0)]
+    } else if req.layout == "triangle" && n == 3 {
+        vec![(119.0, 196.0), (68.0, 122.0), (170.0, 122.0)]
+    } else if req.layout == "triangle" && n >= 4 {
+        (0..n.min(12))
+            .map(|i| {
+                let ang = std::f64::consts::FRAC_PI_2 + 2.0 * std::f64::consts::PI * (i as f64) / (n.min(12) as f64);
+                (119.0 + 56.0 * ang.cos(), 154.0 + 42.0 * ang.sin())
+            })
+            .collect()
+    } else {
+        let cnt = n.min(8);
+        (0..cnt)
+            .map(|i| {
+                let t = if cnt <= 1 { 0.5 } else { (i as f64) / ((cnt - 1) as f64) };
+                (44.0 + t * 150.0, 156.0)
+            })
+            .collect()
+    };
+
+    if pts.len() >= 2 {
+        for i in 0..(pts.len() - 1) {
+            doc.line("BUSBARS", pts[i].0, pts[i].1, pts[i + 1].0, pts[i + 1].1, Some(1));
+        }
+        if req.layout == "triangle" && pts.len() >= 3 {
+            let last = pts[pts.len() - 1];
+            doc.line("BUSBARS", last.0, last.1, pts[0].0, pts[0].1, Some(1));
+        }
+        doc.line("BUSBARS", 119.0, 196.0, pts[0].0, pts[0].1, Some(1));
+    } else if let Some(p0) = pts.first() {
+        doc.line("BUSBARS", 119.0, 196.0, p0.0, p0.1, Some(1));
+    }
+    for (idx, &(px, py)) in pts.iter().enumerate() {
+        doc.circle("DEVICES", px, py, 5.5, Some(5));
+        doc.circle("DEVICES", px, py, 1.8, Some(1));
+        let (lx, ly) = if req.layout == "triangle" && pts.len() >= 4 {
+            let dx = px - 119.0;
+            let dy = py - 154.0;
+            let mag = (dx * dx + dy * dy).sqrt().max(1.0);
+            (px + dx / mag * 11.5, py + dy / mag * 11.5)
+        } else {
+            (px, py - 10.5)
+        };
+        doc.text("TEXT", lx, ly, 2.4, &format!("E{}", idx + 1), 1, 0.0, Some(7));
+    }
+    doc.text("TEXT", 119.0, 86.0, 2.4, &format!("Полоса 40×4 оцинк./омедн. · Шаг a={a:.1} м"), 1, 0.0, None);
+
+    // Правая зона (x: 222..408, y: 78..258): Разрез в грунте + молниеприёмник
+    doc.rect("FRAME", 222.0, 78.0, 186.0, 180.0, Some(8));
+    doc.text("TEXT", 228.0, 250.0, 3.0, "2. Разрез заглубления электродов", 0, 0.0, None);
+    let gy = if req.add_lps { 180.0 } else { 216.0 };
+    doc.line("DIMENSIONS", 232.0, gy, 398.0, gy, Some(3));
+    doc.text("TEXT", 234.0, gy + 3.5, 2.4, "Ур. земли 0.000", 0, 0.0, Some(3));
+
+    let sy = gy - 16.0;
+    let by = (gy - 86.0).max(96.0);
+    let vis_n = n.min(4).max(1);
+    if vis_n >= 2 {
+        doc.line("BUSBARS", 256.0, sy, 368.0, sy, Some(1));
+    }
+    for i in 0..vis_n {
+        let rx = if vis_n == 1 { 312.0 } else { 256.0 + (i as f64) * 112.0 / ((vis_n - 1) as f64) };
+        doc.line("DEVICES", rx, sy, rx, by, Some(5));
+        doc.rect("DEVICES", rx - 3.0, sy - 3.0, 6.0, 6.0, Some(7));
+    }
+    // Размер заглубления справа
+    doc.line("DIMENSIONS", 386.0, gy, 386.0, by, Some(7));
+    doc.line("DIMENSIONS", 383.0, gy, 389.0, gy, Some(7));
+    doc.line("DIMENSIONS", 383.0, by, 389.0, by, Some(7));
+    doc.text("TEXT", 382.0, (gy + by) * 0.5, 2.4, &format!("-{:.1} м", t0 + lv), 2, 0.0, Some(7));
+    doc.text("TEXT", 234.0, sy - 6.0, 2.2, &format!("t0=-{t0:.1} м"), 0, 0.0, None);
+
+    if req.add_lps {
+        let mx = 312.0;
+        let top_y = 236.0;
+        doc.line("DEVICES", mx, gy, mx, top_y, Some(5));
+        doc.line("WIRES_CTRL", mx, top_y, mx - 52.0, gy, Some(4));
+        doc.line("WIRES_CTRL", mx, top_y, mx + 52.0, gy, Some(4));
+        doc.text("TEXT", mx, top_y + 4.0, 2.3, &format!("Молниеприемник h={:.1}м (rx={:.1}м)", req.lps_mast_h_m, resp.lps_rx_m), 1, 0.0, Some(5));
+    }
+
+    doc.text("TEXT", 315.0, 86.0, 2.3, &format!("Штыри ZANDZ D14×1.5 м: {} секций (Cu ≥ 250 мкм)", resp.rod_sections_15m), 1, 0.0, None);
     doc.finish()
 }

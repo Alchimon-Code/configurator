@@ -4,6 +4,8 @@ pub mod cable_bus;
 pub mod cablesched;
 pub mod calcs;
 pub mod drive;
+pub mod grounding;
+pub mod heating;
 pub mod layout;
 pub mod led_eui;
 pub mod lighting;

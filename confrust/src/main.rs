@@ -265,7 +265,7 @@ mod tests {
     fn loads_full_catalog_and_searches_fast() {
         let cat = load_test_catalog();
         assert!(cat.items.len() >= 310_000, "items={}", cat.items.len());
-        assert_eq!(meta::BRANDS.len(), 74);
+        assert_eq!(meta::BRANDS.len(), 80);
 
         let res = cat.search(&models::SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),
@@ -846,5 +846,51 @@ mod tests {
         })).unwrap());
         assert!(c12.ht_req_w > 100.0 && c12.ht_std_w >= 150);
         assert!(c12.st_istart_a > 240.0 && c12.st_du_start_pct > 2.0);
+    }
+
+    #[test]
+    fn v090_80_brands_grounding_dxf_heating_copilot_and_10file_bundle() {
+        let cat = load_test_catalog();
+        // 1. 6 new brands (80 total) with verified official URLs
+        assert_eq!(meta::BRANDS.len(), 80);
+        for b in ["zz", "tl", "em", "ka", "im", "wi"] {
+            let cnt = cat.brand_counts.get(b).copied().unwrap_or(0);
+            assert!(cnt >= 5, "expected >=5 items for brand {b}, got {cnt}");
+        }
+        for c_id in ["zz_gnd", "tl_heat", "em_kip", "ka_exi", "im_ups", "wi_kip"] {
+            assert!(!cat.cat_slice(c_id).is_empty(), "empty cat {c_id}");
+            for &i in cat.cat_slice(c_id) {
+                assert!(cat.items[i].u.as_deref().unwrap_or("").starts_with("http"), "missing URL for {c_id}:{}", cat.items[i].s);
+            }
+        }
+        // WIKA A-10 -> RF analog (Метран / Ридан / ЭМИС / ЭЛЕМЕР / ОВЕН)
+        assert!(!analogs::find_item_analogs(&cat, "wi", "A-10-10BAR", Some("rf_domestic"), 6).is_empty());
+
+        // 2. Grounding PUE-7 + LPS + AutoCAD R2010 DXF
+        let g_req = wizards::grounding::GroundingReq {
+            rho: 100.0, climate_zone: 2, target_r: 4.0, layout: "triangle".into(),
+            rod_len_m: 6.0, rod_dia_mm: 14.0, rod_count: 6, spacing_m: 6.0, depth_m: 0.7,
+            add_lps: true, lps_mast_h_m: 15.0, lps_obj_h_m: 6.0,
+        };
+        let g = wizards::grounding::calc_grounding(&cat, &g_req);
+        assert!(g.r_total > 0.5 && g.r_total < 8.0 && g.lps_rx_m > 10.0 && g.svg.contains("<svg") && g.kits.len() >= 2);
+        let meta = models::ProjectMeta { project: "ЭГ-09".into(), object: "ТП-1".into(), customer: "ООО Энерго".into(), author: "Инженер".into() };
+        let g_dxf = dxf::build_grounding_dxf(&cat, &g_req, &meta);
+        assert!(g_dxf.contains("AC1024") && g_dxf.contains("ZANDZ") && g_dxf.trim_end().ends_with("EOF"));
+
+        // 3. Pipe Heat-Tracing wizard (SST / Teploluxe)
+        let h = wizards::heating::calc_heating(&cat, &wizards::heating::HeatingReq {
+            dn_mm: 89.0, length_m: 35.0, insul_mm: 40.0, insul_type: "mineral".into(),
+            t_maint_c: 5.0, t_amb_c: -30.0, kz: 1.25, valves: 3, flanges: 4, supports: 8, zone: "ind".into(),
+        });
+        assert!(h.q_loss_w_m > 12.0 && h.q_loss_w_m < 35.0 && h.cable_len_m >= 40 && h.kits.len() >= 2 && h.svg.contains("<svg"));
+
+        // 4. Smart Co-Pilot v0.9 rules: HEAT_TRACE_RCD + EXI_BARRIER_SUGGEST
+        let hints = companion::analyze_spec_hints(&cat, &[
+            models::ExportRow { b: "tl".into(), s: "25НТМ2-БТ".into(), n: "Кабель греющий промышленный саморегулирующийся ССТ 25НТМ2-БТ".into(), role: "".into(), q: 35.0, p: Some(820.0), u: "".into() },
+            models::ExportRow { b: "em".into(), s: "ЭМИС-МАСС 260-DN25".into(), n: "Расходомер массовый кориолисовый ЭМИС-МАСС 260 (Exd)".into(), role: "".into(), q: 1.0, p: Some(285000.0), u: "".into() },
+        ]);
+        assert!(hints.iter().any(|x| x.id == "HEAT_TRACE_RCD"), "expected HEAT_TRACE_RCD hint");
+        assert!(hints.iter().any(|x| x.id == "EXI_BARRIER_SUGGEST"), "expected EXI_BARRIER_SUGGEST hint");
     }
 }

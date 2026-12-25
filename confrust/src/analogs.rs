@@ -4,7 +4,7 @@ use crate::wizards::{has_voltage_token, parse_num_before_units};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx", "px", "wg", "wm", "fn", "ab", "rt", "lg", "sg", "om", "ea"];
+const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx", "px", "wg", "wm", "fn", "ab", "rt", "lg", "sg", "om", "ea", "wi"];
 
 pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
     match cat_id {
@@ -27,8 +27,8 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         }
         "v_mcd" => &["v_mcd"],
         "m_motor" | "l_motor" => &["m_motor", "l_motor"],
-        "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu" | "ba_ups" => {
-            &["mw_din", "mw_psu", "psu", "o_comm", "ar_psu", "ba_ups"]
+        "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu" | "ba_ups" | "im_ups" => {
+            &["mw_din", "mw_psu", "psu", "o_comm", "ar_psu", "ba_ups", "im_ups"]
         }
         "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" => {
             &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab"]
@@ -42,16 +42,16 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "o_pr" => &["o_pr", "m_plc", "si_plc"],
         "o_hmi" | "m_hmi" | "wt_hmi" => &["o_hmi", "m_hmi", "wt_hmi"],
         "o_io" | "r_io" | "b_io" | "w_io" => &["o_io", "r_io", "b_io", "w_io", "si_plc"],
-        "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "rd_kip" | "m_kip" | "tk_sens" | "eh_kip" => {
-            &["o_sens", "el_kip", "rs_kip", "me_kip", "rd_kip", "m_kip", "tk_sens", "eh_kip"]
+        "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "em_kip" | "rd_kip" | "wi_kip" | "m_kip" | "tk_sens" | "eh_kip" => {
+            &["o_sens", "el_kip", "rs_kip", "me_kip", "em_kip", "rd_kip", "wi_kip", "m_kip", "tk_sens", "eh_kip"]
         }
-        "o_kip" => &["o_kip", "eh_kip", "rs_kip", "el_kip", "me_kip", "rd_kip", "td_auto", "om_auto"],
+        "o_kip" | "ka_exi" => &["o_kip", "ka_exi", "eh_kip", "rs_kip", "el_kip", "me_kip", "em_kip", "rd_kip", "wi_kip", "td_auto", "om_auto"],
         "q_meter" | "mr_meter" | "meas" | "w_meas" => &["q_meter", "mr_meter", "meas", "w_meas"],
         "wk_mech" | "ar_eui" | "se_eui" | "sd_socket" | "i_elec" => {
             &["wk_mech", "ar_eui", "se_eui", "sd_socket", "i_elec"]
         }
         "e_ctl" | "n_ctl" => &["e_ctl", "n_ctl", "mt_term"],
-        "surge" | "dk_ground" => &["surge", "st_rel", "dk_ground"],
+        "surge" | "dk_ground" | "zz_gnd" => &["surge", "st_rel", "dk_ground", "zz_gnd"],
         "c_power" | "i_cable" => &["c_power", "i_cable"],
         "c_ctrl" | "sp_cab" => &["c_ctrl", "sp_cab"],
         "sv_led" | "i_light" => &["sv_led", "i_light"],
@@ -582,6 +582,53 @@ pub fn find_item_analogs(
                 matched.push(if c3 { "3Ф ТТР".into() } else { "1Ф ТТР".into() });
             }
 
+            // Датчики и приборы КИПиА (давление, температура, расход, манометры, индуктивные)
+            if matches!(src.c.as_str(), "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "em_kip" | "rd_kip" | "wi_kip" | "m_kip" | "tk_sens" | "eh_kip" | "ka_exi") {
+                let sn = src.n.to_lowercase();
+                let cn = cand.n.to_lowercase();
+                let kip_kind = |nl: &str| -> &'static str {
+                    if nl.contains("давлен") && nl.contains("реле") { "press_sw" }
+                    else if nl.contains("давлен") || nl.contains("mbs") || nl.contains("пд100") || nl.contains("аир") || nl.contains("метран-75") || nl.contains("метран-150") || nl.contains("эмис-бар") { "press" }
+                    else if nl.contains("манометр") { "mano" }
+                    else if nl.contains("расходомер") || nl.contains("ротаметр") { "flow" }
+                    else if nl.contains("барьер") || nl.contains("искрозащит") { "exi" }
+                    else if nl.contains("температур") || nl.contains("термопреобр") || nl.contains("pt100") || nl.contains("тсп") || nl.contains("дтс") { "temp" }
+                    else if nl.contains("индуктив") || nl.contains("namur") || nl.contains("емкост") || nl.contains("бесконтакт") { "prox" }
+                    else { "other" }
+                };
+                let sk = kip_kind(&sn);
+                let ck = kip_kind(&cn);
+                if sk != "other" {
+                    if sk != ck {
+                        continue;
+                    }
+                    score += 34;
+                    let lbl = match sk {
+                        "press" => "Датчик давления",
+                        "press_sw" => "Реле давления",
+                        "mano" => "Манометр",
+                        "flow" => "Расходомер",
+                        "exi" => "Барьер Exi",
+                        "temp" => "Датчик температуры",
+                        "prox" => "Бесконтактный датчик",
+                        _ => "КИПиА",
+                    };
+                    matched.push(lbl.into());
+                }
+                let s_420 = sn.contains("4–20") || sn.contains("4-20") || src.attr_str("bus").unwrap_or_default().contains("4-20");
+                let c_420 = cn.contains("4–20") || cn.contains("4-20") || cand.attr_str("bus").unwrap_or_default().contains("4-20");
+                if s_420 && c_420 {
+                    score += 18;
+                    matched.push("4–20 мА".into());
+                }
+                if (sn.contains("hart") || src.attr_str("bus").unwrap_or_default().contains("HART"))
+                    && (cn.contains("hart") || cand.attr_str("bus").unwrap_or_default().contains("HART"))
+                {
+                    score += 10;
+                    matched.push("HART".into());
+                }
+            }
+
             // Бонус за наличие цены (при прочих равных)
             if cand.p.is_some() {
                 score += 4;
@@ -931,6 +978,22 @@ pub fn western_guide_json() -> Value {
             "cat": "tk_sens",
             "q": "ISB",
             "note": "НПК ТЕКО (Челябинск) выпускает полную линейку PNP/NPN и искробезопасных датчиков NAMUR."
+        },
+        {
+            "western": "WIKA A-10 / S-20 / 232.50 / TR10",
+            "type": "Датчики давления, манометры и термопреобразователи",
+            "replacements": ["ПГ Метран-75/150 (РФ)", "Ридан MBS 3000R", "АО ЭМИС-БАР (РФ)", "ЭЛЕМЕР / ОВЕН ПД100"],
+            "cat": "wi_kip",
+            "q": "A-10",
+            "note": "Метран, ЭМИС и Ридан закрывают 95% применений WIKA с поверкой и сертификатами РФ."
+        },
+        {
+            "western": "Pepperl+Fuchs K-System / MTL (барьеры Exi)",
+            "type": "Барьеры искрозащиты [Ex ia Ga] IIC",
+            "replacements": ["НПФ КонтрАвт КА5131Ex / КА5241Ex (РФ)", "ЭЛЕМЕР-БРИЗ (РФ)"],
+            "cat": "ka_exi",
+            "q": "Ex",
+            "note": "Серия КонтрАвт КА5000Ex (12.5 мм DIN) поддерживает HART и датчики NAMUR с контролем обрыва линии."
         }
     ])
 }

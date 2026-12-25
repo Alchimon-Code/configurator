@@ -3,7 +3,7 @@ use crate::audit::{self, SpecAuditReq};
 use crate::catalog::Catalog;
 use crate::companion;
 use crate::docx::{build_gost_docx, build_passport_docx};
-use crate::dxf::{build_avr_dxf, build_door_dxf, build_layout_dxf, build_sld_dxf, build_terminals_dxf};
+use crate::dxf::{build_avr_dxf, build_door_dxf, build_grounding_dxf, build_layout_dxf, build_sld_dxf, build_terminals_dxf};
 use crate::meta::{
     param_labels_json, ru_aggregators_json, ru_suppliers_json, trip_help_json, BRANDS, FAMILIES,
     RANGE_KEYS,
@@ -11,7 +11,7 @@ use crate::meta::{
 use crate::models::{BulkLookupRequest, ExportRow, ExportXlsxRequest, ProjectMeta, SearchParams};
 use crate::storage::{SharedProject, WorkspaceStore};
 use crate::tkp::{self, TkpRow};
-use crate::wizards::{avr, board, cable_bus, cablesched, calcs, drive, layout, led_eui, lighting, meter_cab, sec_net, selectivity, signals, sld, terminals, wiring};
+use crate::wizards::{avr, board, cable_bus, cablesched, calcs, drive, grounding, heating, layout, led_eui, lighting, meter_cab, sec_net, selectivity, signals, sld, terminals, wiring};
 use crate::xlsx::{build_xlsx, parse_tabular_file};
 use axum::extract::{Path, Query, State};
 use axum::http::{header, StatusCode};
@@ -76,6 +76,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/wiz/selectivity", post(wiz_selectivity))
         .route("/api/wiz/wiring", post(wiz_wiring))
         .route("/api/wiz/lighting", post(wiz_lighting))
+        .route("/api/wiz/grounding", post(wiz_grounding))
+        .route("/api/wiz/heating", post(wiz_heating))
         .route("/api/wiz/calcs", post(wiz_calcs))
         .route("/api/export/xlsx", post(export_xlsx))
         .route("/api/export/docx", post(export_docx))
@@ -625,13 +627,14 @@ async fn wiz_sld(State(st): State<AppState>, Json(req): Json<sld::SldReq>) -> Js
 #[derive(Debug, Deserialize)]
 struct ExportDxfReq {
     #[serde(default = "d_dxf_mode")]
-    mode: String, // "layout" | "door" | "sld" | "terminals" | "avr"
+    mode: String, // "layout" | "door" | "sld" | "terminals" | "avr" | "grounding"
     #[serde(default)]
     meta: ProjectMeta,
     layout: Option<layout::LayoutReq>,
     sld: Option<sld::SldReq>,
     terminals: Option<terminals::TerminalsReq>,
     avr: Option<avr::AvrReq>,
+    grounding: Option<grounding::GroundingReq>,
 }
 fn d_dxf_mode() -> String { "layout".into() }
 
@@ -652,6 +655,10 @@ async fn export_dxf(State(st): State<AppState>, Json(req): Json<ExportDxfReq>) -
         "avr" => {
             let ar = req.avr.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
             ("confrust_avr_gost.dxf", build_avr_dxf(&st.cat, &ar, &req.meta))
+        }
+        "grounding" => {
+            let gr = req.grounding.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
+            ("confrust_grounding_gost.dxf", build_grounding_dxf(&st.cat, &gr, &req.meta))
         }
         _ => {
             let lr = req.layout.unwrap_or_else(|| serde_json::from_value(json!({})).unwrap());
@@ -807,6 +814,24 @@ async fn wiz_lighting(State(st): State<AppState>, Json(req): Json<lighting::Ligh
     Json(v)
 }
 
+async fn wiz_grounding(State(st): State<AppState>, Json(req): Json<grounding::GroundingReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(grounding::calc_grounding(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+async fn wiz_heating(State(st): State<AppState>, Json(req): Json<heating::HeatingReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(heating::calc_heating(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
 #[derive(Debug, Deserialize)]
 struct WiringExportReq {
     #[serde(flatten)]
@@ -929,6 +954,8 @@ pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Resul
     );
     let w_xlsx = wiring::build_wiring_xlsx(&w_resp, &req.meta)?;
     let psi_docx = build_passport_docx(&w_resp, &req.meta, req.rows.len())?;
+    let gnd_req: grounding::GroundingReq = serde_json::from_value(json!({})).unwrap();
+    let dxf_gnd = build_grounding_dxf(cat, &gnd_req, &req.meta);
 
     let aud = audit::audit_spec(cat, &SpecAuditReq { rows: req.rows.clone(), mult: req.mult });
     let hints = companion::analyze_spec_hints(cat, &req.rows);
@@ -966,6 +993,7 @@ pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Resul
             ("07_Audit_i_Poyasnitelnaya.txt", note.as_bytes()),
             ("08_Tablica_Soedineniy_E4.xlsx", &w_xlsx),
             ("09_Pasport_NKU_i_Protokol_PSI.docx", &psi_docx),
+            ("10_Kontur_Zazemleniya_GOST.dxf", dxf_gnd.as_bytes()),
         ];
         for &(name, data) in files {
             zw.start_file(name, opt).map_err(|e| e.to_string())?;

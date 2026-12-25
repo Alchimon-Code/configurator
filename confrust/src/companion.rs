@@ -437,6 +437,11 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
     let mut has_small_power_cable = false;
     let mut relay_fn: Vec<String> = Vec::new();
     let mut has_fn_sock = false;
+    let mut heat_skus: Vec<String> = Vec::new();
+    let mut has_rcd30 = false;
+    let mut has_thermo = false;
+    let mut ex_sens_skus: Vec<String> = Vec::new();
+    let mut has_exi_barrier = false;
 
     for r in rows {
         let q_f = r.q.max(1.0);
@@ -595,6 +600,30 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
         }
         if nl.contains("перфор") && (nl.contains("короб") || nl.contains("канал")) {
             has_duct = true;
+        }
+
+        // Греющий кабель и УЗО 30 мА / терморегулятор
+        if c == "tl_heat" && (nl.contains("кабель") || sl.contains("нтм2") || sl.contains("freezstop")) {
+            heat_skus.push(r.s.clone());
+        } else if nl.contains("греющий кабель") || nl.contains("саморегулирующ") {
+            heat_skus.push(r.s.clone());
+        }
+        if (matches!(c, "uzo" | "avdt" | "sd_uzo") || nl.contains("узо") || nl.contains("авдт") || nl.contains("дифавтомат"))
+            && (db.and_then(|x| x.attr_f64("leak")).map(|v| v <= 35.0).unwrap_or(false) || nl.contains("30ма") || nl.contains("30 ма"))
+        {
+            has_rcd30 = true;
+        }
+        if nl.contains("терморегулятор") || nl.contains("ртм-2000") || sl == "2214069" || sl == "тр-510" {
+            has_thermo = true;
+        }
+
+        // Ex / NAMUR датчики и барьеры искрозащиты
+        if c == "ka_exi" || nl.contains("барьер искрозащит") || nl.contains("бриз") {
+            has_exi_barrier = true;
+        } else if (nl.contains("namur") || nl.contains("exd") || nl.contains("exia") || nl.contains("взрывозащищ"))
+            && !matches!(c, "sv_led")
+        {
+            ex_sens_skus.push(r.s.clone());
         }
     }
 
@@ -913,6 +942,52 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
             why: "По ПУЭ-7 Табл. 1.3.4 для меди 1.5 мм² максимальный номинал автомата — 10 А (макс. 16 А). Убедитесь, что кабель 1.5 мм² защищён отдельным автоматом 10 А.".into(),
             fixes: Vec::new(),
         });
+    }
+
+    // 14. Греющий кабель без обязательного УЗО 30 мА (ПУЭ-7 / ГОСТ Р МЭК 62395)
+    if !heat_skus.is_empty() && (!has_rcd30 || !has_thermo) {
+        let mut fixes = Vec::new();
+        if !has_rcd30 {
+            if let Some(rcd) = cat.items.iter().find(|x| matches!(x.c.as_str(), "uzo" | "sd_uzo") && x.attr_str("poles").as_deref() == Some("2P") && x.attr_f64("leak") == Some(30.0) && x.p.is_some()) {
+                fixes.push(HintFix { item: rcd.clone(), qty: 1, label: format!("УЗО 30 мА {}", rcd.s) });
+            }
+        }
+        if !has_thermo {
+            if let Some(tr) = cat.find_bs("tl", "2214069") {
+                fixes.push(HintFix { item: tr.clone(), qty: 1, label: "Регулятор РТМ-2000".into() });
+            }
+        }
+        if !fixes.is_empty() {
+            hints.push(SmartHint {
+                id: "HEAT_TRACE_RCD".into(),
+                severity: "err",
+                trigger_skus: heat_skus.into_iter().take(2).collect(),
+                title: "Для греющего кабеля обязательно УЗО 30 мА и терморегулятор".into(),
+                why: "По ГОСТ Р МЭК 62395 и ПУЭ-7 каждая линия электрообогрева должна защищаться УЗО 30 мА, а терморегулятор снижает энергопотребление на 40–60%.".into(),
+                fixes,
+            });
+        }
+    }
+
+    // 15. Датчики NAMUR / Ex без барьера искрозащиты [Ex ia Ga] IIC
+    if !ex_sens_skus.is_empty() && !has_exi_barrier {
+        let mut fixes = Vec::new();
+        if let Some(b1) = cat.find_bs("ka", "КА5131Ex") {
+            fixes.push(HintFix { item: b1.clone(), qty: 1, label: "Барьер AI КА5131Ex".into() });
+        }
+        if let Some(b2) = cat.find_bs("ka", "КА5241Ex") {
+            fixes.push(HintFix { item: b2.clone(), qty: 1, label: "Барьер NAMUR КА5241Ex".into() });
+        }
+        if !fixes.is_empty() {
+            hints.push(SmartHint {
+                id: "EXI_BARRIER_SUGGEST".into(),
+                severity: "warn",
+                trigger_skus: ex_sens_skus.into_iter().take(2).collect(),
+                title: "Для датчиков Ex / NAMUR добавьте барьер искрозащиты".into(),
+                why: "Цепи из взрывоопасной зоны подключаются к ПЛК через искробезопасный барьер [Ex ia Ga] IIC с гальванической развязкой (НПФ КонтрАвт КА5000Ex).".into(),
+                fixes,
+            });
+        }
     }
 
     hints
