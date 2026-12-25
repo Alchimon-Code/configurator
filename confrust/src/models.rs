@@ -223,6 +223,10 @@ pub struct SearchParams {
     /// Фильтр аппаратов, совместимых с аксессуаром "brand:sku"
     #[serde(default)]
     pub used_acc: String,
+    #[serde(default)]
+    pub pmin: Option<f64>,
+    #[serde(default)]
+    pub pmax: Option<f64>,
 }
 
 fn default_sort() -> String {
@@ -281,6 +285,8 @@ pub struct SearchResponse {
     pub facets: SearchFacets,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub acc_hits: Vec<AccessoryWithUsage>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub auto_corrected_q: Option<String>,
 }
 
 #[derive(Debug, Serialize)]

@@ -1562,6 +1562,46 @@ html.dark .layout-svg-wrap svg {
 }
 .variant-card.best .variant-bar > div { background: var(--ok); }
 
+/* ConfRust v1.0.0: Smart Search v2, BOM Diff & Project Readiness Dashboard */
+.kbd-fix-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 10px; padding: 8px 12px; border-radius: var(--r-md);
+  background: var(--info-bg); border: 1px solid var(--info-ln); color: var(--info); font-size: 13px;
+}
+.dash-hero {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 14px 16px; border-radius: var(--r-lg);
+  background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 14px;
+}
+.dash-gauge { flex: none; position: relative; width: 92px; height: 92px; }
+.dash-gauge svg { width: 92px; height: 92px; transform: rotate(-90deg); }
+.dash-gauge-val {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-family: var(--font-mono);
+}
+.dash-gauge-val strong { font-size: 22px; line-height: 1; }
+.dash-gauge-val span { font-size: 10px; color: var(--ink-3); }
+.dash-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.dash-chk {
+  padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--surface); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+}
+.dash-chk.ok { border-left: 3px solid var(--ok); }
+.dash-chk.warn { border-left: 3px solid var(--warn); }
+.dash-chk.err { border-left: 3px solid var(--err); }
+.dash-bundle-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px;
+}
+.dash-bundle-item {
+  padding: 7px 10px; border-radius: var(--r-sm); border: 1px solid var(--line-2);
+  background: var(--surface-2); font-size: 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.dash-bundle-item code { font-size: 11px; color: var(--accent); font-family: var(--font-mono); }
+.diff-tr-added td { background: var(--ok-bg); }
+.diff-tr-removed td { background: var(--err-bg); }
+.diff-tr-changed td { background: var(--warn-bg); }
+.proj-item-acts { display: flex; align-items: center; gap: 3px; flex: none; }
+
 @media (max-width: 960px) {
   .tkp-grid { grid-template-columns: minmax(0, 1fr); }
 }

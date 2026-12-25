@@ -281,6 +281,8 @@ mod tests {
             filters: String::new(),
             ranges: String::new(),
             used_acc: String::new(),
+            pmin: None,
+            pmax: None,
         });
         assert!(res.total >= 1);
         assert_eq!(res.items[0].s, "6ES7214-1AG40-0XB0");
@@ -301,6 +303,8 @@ mod tests {
             filters: String::new(),
             ranges: r#"{"cur":{"lo":16,"hi":16}}"#.into(),
             used_acc: String::new(),
+            pmin: None,
+            pmax: None,
         });
         assert!(res_la.total > 5, "lookalike mcb C16 3P should match >5 items, got {}", res_la.total);
         assert!(!res_la.facets.params.is_empty());
@@ -892,5 +896,71 @@ mod tests {
         ]);
         assert!(hints.iter().any(|x| x.id == "HEAT_TRACE_RCD"), "expected HEAT_TRACE_RCD hint");
         assert!(hints.iter().any(|x| x.id == "EXI_BARRIER_SUGGEST"), "expected EXI_BARRIER_SUGGEST hint");
+    }
+
+    #[test]
+    fn v100_milestone_search_layout_fix_price_filter_bom_diff_and_dashboard() {
+        let cat = load_test_catalog();
+
+        // 1. Smart Search v2: RU -> EN keyboard layout recovery ("рвк-60-24" -> "hdr-60-24")
+        assert_eq!(catalog::flip_kbd_layout("рвк-60-24"), "hdr-60-24");
+        let res_fix = cat.search(&models::SearchParams {
+            q: "рвк-60-24".into(),
+            cat: String::new(), brand: String::new(), series: String::new(),
+            only_priced: false, hide_gone: false, issues_only: false,
+            sort: "def".into(), page: 1, limit: 10,
+            filters: String::new(), ranges: String::new(), used_acc: String::new(),
+            pmin: None, pmax: None,
+        });
+        assert_eq!(res_fix.auto_corrected_q.as_deref(), Some("hdr-60-24"));
+        assert!(res_fix.total >= 1 && res_fix.items.iter().any(|x| x.s == "HDR-60-24"));
+
+        // 2. Price range filter (pmin / pmax)
+        let res_pr = cat.search(&models::SearchParams {
+            q: String::new(),
+            cat: "mcb".into(), brand: String::new(), series: String::new(),
+            only_priced: true, hide_gone: false, issues_only: false,
+            sort: "price_asc".into(), page: 1, limit: 20,
+            filters: String::new(), ranges: String::new(), used_acc: String::new(),
+            pmin: Some(1000.0), pmax: Some(3000.0),
+        });
+        assert!(res_pr.total >= 5);
+        for it in &res_pr.items {
+            let p = it.p.expect("priced item");
+            assert!((1000.0..=3000.0).contains(&p), "price {p} out of [1000, 3000]");
+        }
+
+        // 3. BOM Revision Diff
+        let base_rows = vec![
+            models::ExportRow { b: "mw".into(), s: "HDR-60-24".into(), n: "БП Mean Well HDR-60-24".into(), role: "".into(), q: 1.0, p: Some(3200.0), u: "".into() },
+            models::ExportRow { b: "cw".into(), s: "CTS2.5UN".into(), n: "Клемма CTS2.5UN".into(), role: "".into(), q: 10.0, p: Some(50.0), u: "".into() },
+            models::ExportRow { b: "zz".into(), s: "ZZ-6".into(), n: "Заземление ZZ-6".into(), role: "".into(), q: 1.0, p: Some(14900.0), u: "".into() },
+        ];
+        let curr_rows = vec![
+            models::ExportRow { b: "mw".into(), s: "HDR-60-24".into(), n: "БП Mean Well HDR-60-24".into(), role: "".into(), q: 2.0, p: Some(3200.0), u: "".into() },
+            models::ExportRow { b: "cw".into(), s: "CTS2.5UN".into(), n: "Клемма CTS2.5UN".into(), role: "".into(), q: 10.0, p: Some(50.0), u: "".into() },
+            models::ExportRow { b: "ka".into(), s: "КА5131Ex".into(), n: "Барьер КА5131Ex".into(), role: "".into(), q: 2.0, p: Some(9850.0), u: "".into() },
+        ];
+        let diff = audit::diff_bom(&cat, &audit::BomDiffReq {
+            base_name: "Рев. 1".into(), curr_name: "Рев. 2".into(),
+            base_rows, curr_rows: curr_rows.clone(), base_mult: 1.0, curr_mult: 1.0,
+        });
+        assert_eq!(diff.added.len(), 1);
+        assert_eq!(diff.removed.len(), 1);
+        assert_eq!(diff.changed.len(), 1);
+        assert_eq!(diff.unchanged_count, 1);
+        assert!((diff.delta_total - (3200.0 + 19700.0 - 14900.0)).abs() < 0.1);
+        assert!(diff.summary_text.contains("КА5131Ex") && diff.summary_text.contains("ZZ-6"));
+
+        // 4. Project Readiness Dashboard (0-100% score + 10 bundle deliverables)
+        let dash = audit::project_dashboard(&cat, &audit::ProjectDashboardReq {
+            rows: curr_rows,
+            mult: 1.0,
+            meta: models::ProjectMeta { project: "АСУ-100".into(), object: "НПС-2".into(), customer: "ПАО Транснефть".into(), author: "ГИП".into() },
+        });
+        assert!(dash.score >= 50 && dash.score <= 100);
+        assert_eq!(dash.checks.len(), 6);
+        assert_eq!(dash.bundle_files.len(), 10);
+        assert!((dash.rf_share_pct - 100.0).abs() < 0.1);
     }
 }

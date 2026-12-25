@@ -133,6 +133,52 @@ pub fn norm_lookalike(s: &str) -> String {
     out
 }
 
+/// Исправление раскладки клавиатуры RU ↔ EN (ЙЦУКЕН ↔ QWERTY), например:
+/// «рвк-60-24» -> «hdr-60-24», «ы201» -> «s201», «jdty» -> «овен».
+pub fn flip_kbd_layout(s: &str) -> String {
+    let mut cyr = 0usize;
+    let mut lat = 0usize;
+    for ch in s.chars() {
+        for lc in ch.to_lowercase() {
+            if ('а'..='я').contains(&lc) || lc == 'ё' {
+                cyr += 1;
+            } else if lc.is_ascii_alphabetic() {
+                lat += 1;
+            }
+        }
+    }
+    let ru_to_en = cyr >= lat;
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        for lc in ch.to_lowercase() {
+            let mapped = if ru_to_en {
+                match lc {
+                    'й' => 'q', 'ц' => 'w', 'у' => 'e', 'к' => 'r', 'е' => 't',
+                    'н' => 'y', 'г' => 'u', 'ш' => 'i', 'щ' => 'o', 'з' => 'p',
+                    'ф' => 'a', 'ы' => 's', 'в' => 'd', 'а' => 'f', 'п' => 'g',
+                    'р' => 'h', 'о' => 'j', 'л' => 'k', 'д' => 'l', 'я' => 'z',
+                    'ч' => 'x', 'с' => 'c', 'м' => 'v', 'и' => 'b', 'т' => 'n',
+                    'ь' => 'm', 'б' => ',', 'ю' => '.',
+                    other => other,
+                }
+            } else {
+                match lc {
+                    'q' => 'й', 'w' => 'ц', 'e' => 'у', 'r' => 'к', 't' => 'е',
+                    'y' => 'н', 'u' => 'г', 'i' => 'ш', 'o' => 'щ', 'p' => 'з',
+                    '[' => 'х', ']' => 'ъ', 'a' => 'ф', 's' => 'ы', 'd' => 'в',
+                    'f' => 'а', 'g' => 'п', 'h' => 'р', 'j' => 'о', 'k' => 'л',
+                    'l' => 'д', ';' => 'ж', '\'' => 'э', 'z' => 'я', 'x' => 'ч',
+                    'c' => 'с', 'v' => 'м', 'b' => 'и', 'n' => 'т', 'm' => 'ь',
+                    ',' => 'б', '.' => 'ю',
+                    other => other,
+                }
+            };
+            out.push(mapped);
+        }
+    }
+    out
+}
+
 #[allow(dead_code)]
 pub fn resolve_data_path(explicit: Option<&str>) -> Result<PathBuf, String> {
     if let Some(p) = explicit {
@@ -471,8 +517,22 @@ impl Catalog {
     }
 
     pub fn search(&self, p: &SearchParams) -> SearchResponse {
+        let resp = self.search_with_query(p, &p.q, None);
+        if resp.total == 0 && resp.acc_hits.is_empty() && !p.q.trim().is_empty() {
+            let flipped = flip_kbd_layout(p.q.trim());
+            if flipped != p.q.trim().to_lowercase() {
+                let alt = self.search_with_query(p, &flipped, Some(flipped.clone()));
+                if alt.total > 0 || !alt.acc_hits.is_empty() {
+                    return alt;
+                }
+            }
+        }
+        resp
+    }
+
+    fn search_with_query(&self, p: &SearchParams, raw_q: &str, auto_corrected_q: Option<String>) -> SearchResponse {
         let t0 = Instant::now();
-        let q_norm = norm_lookalike(p.q.trim());
+        let q_norm = norm_lookalike(raw_q.trim());
         let tokens: Vec<&str> = q_norm.split_whitespace().filter(|t| !t.is_empty()).collect();
         let limit = p.limit.clamp(1, 200);
         let page = p.page.max(1);
@@ -536,6 +596,11 @@ impl Catalog {
             }
             if p.only_priced && it.p.is_none() {
                 continue;
+            }
+            if p.pmin.is_some() || p.pmax.is_some() {
+                let Some(pr) = it.p else { continue; };
+                if let Some(lo) = p.pmin { if pr < lo { continue; } }
+                if let Some(hi) = p.pmax { if pr > hi { continue; } }
             }
 
             // Text search
@@ -754,6 +819,7 @@ impl Catalog {
                 params,
             },
             acc_hits,
+            auto_corrected_q,
         }
     }
 

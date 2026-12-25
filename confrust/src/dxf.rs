@@ -819,10 +819,14 @@ pub fn build_grounding_dxf(cat: &Catalog, req: &GroundingReq, meta: &ProjectMeta
         doc.circle("DEVICES", px, py, 5.5, Some(5));
         doc.circle("DEVICES", px, py, 1.8, Some(1));
         let (lx, ly) = if req.layout == "triangle" && pts.len() >= 4 {
-            let dx = px - 119.0;
-            let dy = py - 154.0;
-            let mag = (dx * dx + dy * dy).sqrt().max(1.0);
-            (px + dx / mag * 11.5, py + dy / mag * 11.5)
+            if idx == 0 {
+                (px + 10.5, py + 2.5)
+            } else {
+                let dx = px - 119.0;
+                let dy = py - 154.0;
+                let mag = (dx * dx + dy * dy).sqrt().max(1.0);
+                (px + dx / mag * 11.5, py + dy / mag * 11.5)
+            }
         } else {
             (px, py - 10.5)
         };

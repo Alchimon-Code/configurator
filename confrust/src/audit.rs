@@ -1,10 +1,11 @@
 use crate::analogs::find_item_analogs;
 use crate::catalog::Catalog;
+use crate::companion;
 use crate::meta::{brand_info, brand_name};
-use crate::models::{ExportRow, Item};
+use crate::models::{ExportRow, Item, ProjectMeta};
 use crate::wizards::meter_cab::{calc_cabinet, CabinetReq};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 #[derive(Debug, Deserialize)]
 pub struct SpecAuditReq {
@@ -323,5 +324,410 @@ pub fn audit_spec(cat: &Catalog, req: &SpecAuditReq) -> SpecAuditResp {
         est_heat_w: (est_heat_w * 10.0).round() / 10.0,
         brand_shares,
         findings,
+    }
+}
+
+/* ---------- BOM Revision Diff (v1.0.0) ---------- */
+
+#[derive(Debug, Deserialize)]
+pub struct BomDiffReq {
+    #[serde(default)]
+    pub base_name: String,
+    #[serde(default)]
+    pub curr_name: String,
+    #[serde(default)]
+    pub base_rows: Vec<ExportRow>,
+    #[serde(default)]
+    pub curr_rows: Vec<ExportRow>,
+    #[serde(default = "d_mult")]
+    pub base_mult: f64,
+    #[serde(default = "d_mult")]
+    pub curr_mult: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DiffRow {
+    pub kind: String, // "added" | "removed" | "changed"
+    pub b: String,
+    pub brand_name: String,
+    pub s: String,
+    pub n: String,
+    pub old_q: f64,
+    pub new_q: f64,
+    pub old_sum: f64,
+    pub new_sum: f64,
+    pub delta_sum: f64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct BomDiffResp {
+    pub base_name: String,
+    pub curr_name: String,
+    pub base_count: usize,
+    pub curr_count: usize,
+    pub added: Vec<DiffRow>,
+    pub removed: Vec<DiffRow>,
+    pub changed: Vec<DiffRow>,
+    pub unchanged_count: usize,
+    pub base_total: f64,
+    pub curr_total: f64,
+    pub delta_total: f64,
+    pub delta_pct: f64,
+    pub summary_text: String,
+}
+
+pub fn diff_bom(cat: &Catalog, req: &BomDiffReq) -> BomDiffResp {
+    let bm = if req.base_mult.is_finite() && req.base_mult > 0.0 { req.base_mult } else { 1.0 };
+    let cm = if req.curr_mult.is_finite() && req.curr_mult > 0.0 { req.curr_mult } else { 1.0 };
+
+    let agg = |rows: &[ExportRow], m: f64| -> BTreeMap<(String, String), (String, f64, f64)> {
+        let mut map: BTreeMap<(String, String), (String, f64, f64)> = BTreeMap::new();
+        for r in rows {
+            let q = r.q.max(0.0);
+            let unit_p = r.p.or_else(|| cat.find_bs(&r.b, &r.s).and_then(|it| it.p)).unwrap_or(0.0) * m;
+            let entry = map
+                .entry((r.b.clone(), r.s.clone()))
+                .or_insert_with(|| (r.n.clone(), 0.0, 0.0));
+            entry.1 += q;
+            entry.2 += unit_p * q;
+        }
+        map
+    };
+
+    let bmap = agg(&req.base_rows, bm);
+    let cmap = agg(&req.curr_rows, cm);
+
+    let mut added = Vec::new();
+    let mut removed = Vec::new();
+    let mut changed = Vec::new();
+    let mut unchanged_count = 0usize;
+
+    let base_total: f64 = bmap.values().map(|x| x.2).sum();
+    let curr_total: f64 = cmap.values().map(|x| x.2).sum();
+
+    for (key, (cn, cq, csum)) in &cmap {
+        if let Some((_, bq, bsum)) = bmap.get(key) {
+            if (cq - bq).abs() > 1e-4 || (csum - bsum).abs() > 0.5 {
+                changed.push(DiffRow {
+                    kind: "changed".into(),
+                    brand_name: brand_name(&key.0).to_string(),
+                    b: key.0.clone(),
+                    s: key.1.clone(),
+                    n: cn.clone(),
+                    old_q: (bq * 100.0).round() / 100.0,
+                    new_q: (cq * 100.0).round() / 100.0,
+                    old_sum: (bsum * 100.0).round() / 100.0,
+                    new_sum: (csum * 100.0).round() / 100.0,
+                    delta_sum: ((csum - bsum) * 100.0).round() / 100.0,
+                });
+            } else {
+                unchanged_count += 1;
+            }
+        } else {
+            added.push(DiffRow {
+                kind: "added".into(),
+                brand_name: brand_name(&key.0).to_string(),
+                b: key.0.clone(),
+                s: key.1.clone(),
+                n: cn.clone(),
+                old_q: 0.0,
+                new_q: (cq * 100.0).round() / 100.0,
+                old_sum: 0.0,
+                new_sum: (csum * 100.0).round() / 100.0,
+                delta_sum: (csum * 100.0).round() / 100.0,
+            });
+        }
+    }
+    for (key, (bn, bq, bsum)) in &bmap {
+        if !cmap.contains_key(key) {
+            removed.push(DiffRow {
+                kind: "removed".into(),
+                brand_name: brand_name(&key.0).to_string(),
+                b: key.0.clone(),
+                s: key.1.clone(),
+                n: bn.clone(),
+                old_q: (bq * 100.0).round() / 100.0,
+                new_q: 0.0,
+                old_sum: (bsum * 100.0).round() / 100.0,
+                new_sum: 0.0,
+                delta_sum: (-bsum * 100.0).round() / 100.0,
+            });
+        }
+    }
+
+    let delta_total = ((curr_total - base_total) * 100.0).round() / 100.0;
+    let delta_pct = if base_total > 0.01 {
+        ((delta_total / base_total) * 1000.0).round() / 10.0
+    } else {
+        0.0
+    };
+    let bname = if req.base_name.trim().is_empty() { "Базовая ревизия".into() } else { req.base_name.trim().to_string() };
+    let cname = if req.curr_name.trim().is_empty() { "Текущая спецификация".into() } else { req.curr_name.trim().to_string() };
+
+    let mut summary = format!(
+        "Сравнение спецификаций: «{bname}» → «{cname}»\nИтого: {:.2} ₽ → {:.2} ₽ ({:+.2} ₽, {:+.1}%)\n+ Добавлено: {} | − Удалено: {} | Δ Изменено: {} | Без изменений: {}\n",
+        base_total, curr_total, delta_total, delta_pct, added.len(), removed.len(), changed.len(), unchanged_count
+    );
+    for r in &added {
+        summary.push_str(&format!("  [+] {} {} × {} ({:+.0} ₽)\n", r.brand_name, r.s, r.new_q, r.delta_sum));
+    }
+    for r in &removed {
+        summary.push_str(&format!("  [-] {} {} × {} ({:+.0} ₽)\n", r.brand_name, r.s, r.old_q, r.delta_sum));
+    }
+    for r in &changed {
+        summary.push_str(&format!("  [Δ] {} {}: {} → {} шт. ({:+.0} ₽)\n", r.brand_name, r.s, r.old_q, r.new_q, r.delta_sum));
+    }
+
+    BomDiffResp {
+        base_name: bname,
+        curr_name: cname,
+        base_count: bmap.len(),
+        curr_count: cmap.len(),
+        added,
+        removed,
+        changed,
+        unchanged_count,
+        base_total: (base_total * 100.0).round() / 100.0,
+        curr_total: (curr_total * 100.0).round() / 100.0,
+        delta_total,
+        delta_pct,
+        summary_text: summary,
+    }
+}
+
+/* ---------- Project Readiness Dashboard (v1.0.0) ---------- */
+
+#[derive(Debug, Deserialize)]
+pub struct ProjectDashboardReq {
+    #[serde(default)]
+    pub rows: Vec<ExportRow>,
+    #[serde(default = "d_mult")]
+    pub mult: f64,
+    #[serde(default)]
+    pub meta: ProjectMeta,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DashCheck {
+    pub id: String,
+    pub title: String,
+    pub status: &'static str, // "ok" | "warn" | "err"
+    pub detail: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub action_view: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct ProjectDashboardResp {
+    pub score: u32,
+    pub grade: String,
+    pub total_rows: usize,
+    pub total_sum: f64,
+    pub priced_pct: f64,
+    pub rf_share_pct: f64,
+    pub parallel_count: usize,
+    pub est_din_mods: u32,
+    pub est_heat_w: f64,
+    pub errors_count: usize,
+    pub warnings_count: usize,
+    pub brand_shares: Vec<BrandShare>,
+    pub checks: Vec<DashCheck>,
+    pub bundle_files: Vec<(&'static str, &'static str)>,
+}
+
+pub fn project_dashboard(cat: &Catalog, req: &ProjectDashboardReq) -> ProjectDashboardResp {
+    let aud = audit_spec(cat, &SpecAuditReq { rows: req.rows.clone(), mult: req.mult });
+    let hints = companion::analyze_spec_hints(cat, &req.rows);
+    let parallel_brands = ["si", "se", "mx", "px", "wg", "wm", "fn", "ab", "rt", "lg", "sg", "om", "ea", "wi"];
+
+    let total_rows = req.rows.len();
+    let priced_pct = if total_rows > 0 {
+        ((aud.priced_rows as f64 / total_rows as f64) * 1000.0).round() / 10.0
+    } else {
+        0.0
+    };
+    let parallel_count = req.rows.iter().filter(|r| parallel_brands.contains(&r.b.as_str())).count();
+    let rf_share_pct = if total_rows > 0 {
+        (((total_rows - parallel_count) as f64 / total_rows as f64) * 1000.0).round() / 10.0
+    } else {
+        100.0
+    };
+
+    let err_aud = aud.findings.iter().filter(|f| f.severity == "err").count();
+    let warn_aud = aud.findings.iter().filter(|f| f.severity == "warn").count();
+    let err_h = hints.iter().filter(|h| h.severity == "err").count();
+    let warn_h = hints.iter().filter(|h| h.severity == "warn").count();
+    let errors_count = err_aud + err_h;
+    let warnings_count = warn_aud + warn_h;
+
+    let mut score: i32 = 0;
+    let mut checks = Vec::new();
+
+    // 1. Наполнение спецификации (20 баллов)
+    if total_rows >= 3 {
+        score += 20;
+        checks.push(DashCheck {
+            id: "bom".into(), title: "Состав спецификации".into(), status: "ok",
+            detail: format!("{total_rows} поз. · ~{} мод. DIN · ~{:.0} Вт", aud.est_din_mods, aud.est_heat_w),
+            action_view: None,
+        });
+    } else if total_rows > 0 {
+        score += 10;
+        checks.push(DashCheck {
+            id: "bom".into(), title: "Состав спецификации".into(), status: "warn",
+            detail: format!("Только {total_rows} поз. — дополните обвязкой, шкафом и клеммами."),
+            action_view: Some("catalog".into()),
+        });
+    } else {
+        checks.push(DashCheck {
+            id: "bom".into(), title: "Состав спецификации".into(), status: "err",
+            detail: "Спецификация пуста — добавьте позиции из каталога или одного из 24 мастеров.".into(),
+            action_view: Some("signals".into()),
+        });
+    }
+
+    // 2. Полнота цен (15 баллов)
+    if total_rows > 0 && aud.unpriced_rows == 0 {
+        score += 15;
+        checks.push(DashCheck {
+            id: "pricing".into(), title: "Полнота ценообразования".into(), status: "ok",
+            detail: format!("100% позиций с ценой ({:.0} ₽ с НДС).", aud.total_sum),
+            action_view: None,
+        });
+    } else if total_rows > 0 && priced_pct >= 70.0 {
+        score += 9;
+        checks.push(DashCheck {
+            id: "pricing".into(), title: "Полнота ценообразования".into(), status: "warn",
+            detail: format!("{priced_pct:.0}% с ценой (без цены: {}). Подберите аналоги с ценой или загрузите прайс.", aud.unpriced_rows),
+            action_view: Some("analogs".into()),
+        });
+    } else {
+        checks.push(DashCheck {
+            id: "pricing".into(), title: "Полнота ценообразования".into(), status: if total_rows == 0 { "warn" } else { "err" },
+            detail: format!("Без цены: {} из {total_rows} поз.", aud.unpriced_rows),
+            action_view: Some("analogs".into()),
+        });
+    }
+
+    // 3. Умный контроль Co-Pilot (25 баллов)
+    if total_rows > 0 && err_h == 0 && warn_h == 0 {
+        score += 25;
+        checks.push(DashCheck {
+            id: "copilot".into(), title: "Умный контроль Co-Pilot (15 правил)".into(), status: "ok",
+            detail: "Замечаний по комплектности, БП =24В, УЗО, радиаторам, клеммам и Exi нет.".into(),
+            action_view: None,
+        });
+    } else if err_h == 0 {
+        score += 15;
+        checks.push(DashCheck {
+            id: "copilot".into(), title: "Умный контроль Co-Pilot (15 правил)".into(), status: "warn",
+            detail: format!("Предупреждений: {warn_h} — нажмите кнопки «＋» в правой панели."),
+            action_view: None,
+        });
+    } else {
+        score += 5;
+        checks.push(DashCheck {
+            id: "copilot".into(), title: "Умный контроль Co-Pilot (15 правил)".into(), status: "err",
+            detail: format!("Критичных пропусков: {err_h}, предупреждений: {warn_h}."),
+            action_view: None,
+        });
+    }
+
+    // 4. Инженерный аудит НКУ (15 баллов)
+    if total_rows > 0 && err_aud == 0 && warn_aud == 0 {
+        score += 15;
+        checks.push(DashCheck {
+            id: "audit".into(), title: "Инженерный аудит НКУ".into(), status: "ok",
+            detail: "Шкаф, питание, коммутация и тепловой режим согласованы.".into(),
+            action_view: Some("layout".into()),
+        });
+    } else if err_aud == 0 {
+        score += 9;
+        checks.push(DashCheck {
+            id: "audit".into(), title: "Инженерный аудит НКУ".into(), status: "warn",
+            detail: format!("Рекомендаций аудита: {warn_aud} (проверьте шкаф и схему 1-лин.)."),
+            action_view: Some("sld".into()),
+        });
+    } else {
+        checks.push(DashCheck {
+            id: "audit".into(), title: "Инженерный аудит НКУ".into(), status: "err",
+            detail: format!("Ошибок аудита: {err_aud} (например, снятые позиции или нет БП 24В)."),
+            action_view: Some("analogs".into()),
+        });
+    }
+
+    // 5. Импортозамещение / РФ-доступность (15 баллов)
+    if parallel_count == 0 {
+        score += 15;
+        checks.push(DashCheck {
+            id: "rf".into(), title: "Доступность в РФ / Импортозамещение".into(), status: "ok",
+            detail: "100% оборудования доступно по официальным каналам в РФ.".into(),
+            action_view: None,
+        });
+    } else {
+        score += if rf_share_pct >= 70.0 { 10 } else { 5 };
+        checks.push(DashCheck {
+            id: "rf".into(), title: "Доступность в РФ / Импортозамещение".into(), status: "warn",
+            detail: format!("Параллельный импорт: {parallel_count} поз. (РФ-доля {rf_share_pct:.0}%). Доступна замена в 1 клик."),
+            action_view: Some("analogs".into()),
+        });
+    }
+
+    // 6. Реквизиты проекта и штампа ЕСКД (10 баллов)
+    let filled_meta = [!req.meta.project.trim().is_empty(), !req.meta.object.trim().is_empty(), !req.meta.customer.trim().is_empty(), !req.meta.author.trim().is_empty()]
+        .into_iter().filter(|&x| x).count();
+    if filled_meta >= 3 {
+        score += 10;
+        checks.push(DashCheck {
+            id: "meta".into(), title: "Реквизиты штампа ГОСТ / КП".into(), status: "ok",
+            detail: format!("Заполнено {filled_meta}/4 полей штампа ({}).", req.meta.project.trim()),
+            action_view: None,
+        });
+    } else {
+        score += (filled_meta as i32) * 2;
+        checks.push(DashCheck {
+            id: "meta".into(), title: "Реквизиты штампа ГОСТ / КП".into(), status: "warn",
+            detail: format!("Заполнено {filled_meta}/4 полей — укажите Шифр, Объект и Заказчика в «КП / ГОСТ .docx»."),
+            action_view: None,
+        });
+    }
+
+    let final_score = score.clamp(0, 100) as u32;
+    let grade = if total_rows == 0 {
+        "Черновик (добавьте позиции)".into()
+    } else if final_score >= 85 && errors_count == 0 {
+        "Готов к выдаче заказчику".into()
+    } else if final_score >= 60 {
+        "Почти готов — закройте замечания".into()
+    } else {
+        "Требуется инженерная доработка".into()
+    };
+
+    ProjectDashboardResp {
+        score: final_score,
+        grade,
+        total_rows,
+        total_sum: aud.total_sum,
+        priced_pct,
+        rf_share_pct,
+        parallel_count,
+        est_din_mods: aud.est_din_mods,
+        est_heat_w: aud.est_heat_w,
+        errors_count,
+        warnings_count,
+        brand_shares: aud.brand_shares,
+        checks,
+        bundle_files: vec![
+            ("01_Specifikaciya_KP_GOST.xlsx", "КП + ГОСТ 21.1101 (2 листа Excel)"),
+            ("02_Specifikaciya_GOST_21_1101.docx", "Спецификация ГОСТ Word (.docx)"),
+            ("03_Komponovka_Shkafa_2D.dxf", "Монтажная панель 2D (AutoCAD R2010)"),
+            ("04_Fasad_Dveri_Shkafa.dxf", "Фасад двери с вырезами (AutoCAD R2010)"),
+            ("05_Odnolineynaya_Shema_GOST.dxf", "Однолинейная схема ГОСТ 2.702 (.dxf)"),
+            ("06_Kabelnyy_Zhurnal.xlsx", "Кабельный журнал ГОСТ 21.613 (.xlsx)"),
+            ("07_Audit_i_Poyasnitelnaya.txt", "Пояснительная записка + Аудит"),
+            ("08_Tablica_Soedineniy_E4.xlsx", "Таблица соединений Э4 + ПуГВ (.xlsx)"),
+            ("09_Pasport_NKU_i_Protokol_PSI.docx", "Паспорт НКУ + Протокол ПСИ (.docx)"),
+            ("10_Kontur_Zazemleniya_GOST.dxf", "Контур заземления ПУЭ-7 (AutoCAD R2010)"),
+        ],
     }
 }

@@ -49,6 +49,10 @@
       <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
+    <button type="button" class="btn ghost" id="dashBtn" title="Готовность проекта (0–100%), ревизии и Diff (Alt+D)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+      <span class="desktop-only">Проект</span>
+    </button>
     <button type="button" class="btn ghost" id="infoBtn" title="Поставщики РФ, бренды, цены, профиль и версия">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
       <span class="desktop-only">Справка</span>
@@ -109,6 +113,7 @@
       <div class="proj-save-row">
         <input type="text" id="projNameInput" placeholder="Название проекта…" maxlength="48">
         <button type="button" class="btn sm primary" id="projSaveBtn">Сохранить</button>
+        <button type="button" class="btn sm" id="projSnapBtn" title="Сохранить быстрый снимок ревизии для сравнения (BOM Diff)">📸 Рев.</button>
       </div>
       <div id="projList" class="proj-list"></div>
       <div class="row-gap" style="margin-top:6px">
@@ -260,6 +265,22 @@
     <button type="button" class="icon-btn" data-close="docDlg" aria-label="Закрыть">×</button>
   </div>
   <div class="modal-body" id="docBody"></div>
+</dialog>
+
+<dialog class="modal wide" id="dashDlg" aria-label="Панель готовности проекта">
+  <div class="modal-head">
+    <h3>Готовность проекта, аудит и пакет документации</h3>
+    <button type="button" class="icon-btn" data-close="dashDlg" aria-label="Закрыть">×</button>
+  </div>
+  <div class="modal-body" id="dashBody"></div>
+</dialog>
+
+<dialog class="modal wide" id="diffDlg" aria-label="Сравнение ревизий спецификации">
+  <div class="modal-head">
+    <h3>Сравнение ревизий спецификации (BOM Diff)</h3>
+    <button type="button" class="icon-btn" data-close="diffDlg" aria-label="Закрыть">×</button>
+  </div>
+  <div class="modal-body" id="diffBody"></div>
 </dialog>
 
 <dialog class="modal cmd-modal" id="cmdDlg" aria-label="Быстрый переход">

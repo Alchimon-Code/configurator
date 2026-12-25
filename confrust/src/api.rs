@@ -1,5 +1,5 @@
 use crate::analogs::{self, CompareVariantsReq, MigrateBomReq};
-use crate::audit::{self, SpecAuditReq};
+use crate::audit::{self, BomDiffReq, ProjectDashboardReq, SpecAuditReq};
 use crate::catalog::Catalog;
 use crate::companion;
 use crate::docx::{build_gost_docx, build_passport_docx};
@@ -54,7 +54,9 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/bom/migrate", post(bom_migrate))
         .route("/api/bom/compare_variants", post(bom_compare_variants))
         .route("/api/bom/audit", post(bom_audit))
+        .route("/api/bom/diff", post(bom_diff))
         .route("/api/bom/hints", post(bom_hints))
+        .route("/api/project/dashboard", post(project_dashboard))
         .route("/api/lookup/bulk", post(bulk_lookup))
         .route("/api/lookup/file", post(bulk_lookup_file))
         .route("/api/wiz/signals", post(wiz_signals))
@@ -826,6 +828,24 @@ async fn wiz_grounding(State(st): State<AppState>, Json(req): Json<grounding::Gr
 async fn wiz_heating(State(st): State<AppState>, Json(req): Json<heating::HeatingReq>) -> Json<Value> {
     let t0 = Instant::now();
     let mut v = serde_json::to_value(heating::calc_heating(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+async fn bom_diff(State(st): State<AppState>, Json(req): Json<BomDiffReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(audit::diff_bom(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+async fn project_dashboard(State(st): State<AppState>, Json(req): Json<ProjectDashboardReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(audit::project_dashboard(&st.cat, &req)).unwrap_or(Value::Null);
     if let Some(obj) = v.as_object_mut() {
         obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
     }
