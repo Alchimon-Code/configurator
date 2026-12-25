@@ -1,6 +1,7 @@
 """EKF: позиции из файла пользователя, замены и аксессуары (данные ekfgroup.com, 22.12.2026)."""
 import json
 import re
+import urllib.parse
 
 import os as _os
 E = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'sources', 'ekf') + _os.sep
@@ -11,6 +12,7 @@ S = json.load(open(E + 'slugs_extra.json'))
 X = json.load(open(E + 'extra2.json'))
 USERS = open(E + 'skus.txt').read().split()
 SITE = 'https://ekfgroup.com/ru/catalog/products/'
+EKF_SEARCH = 'https://ekfgroup.com/ru/search?q='
 
 # «аксессуары» на карточках, не относящиеся к аппарату (лампы, щитки, датчики…)
 JUNK = ('mcb4729', 'sb-v', 'UBA', 'sn0-', 'slwf', 'nhvi', 'pin-01', 'pb65', 'dd-ms', 'fr-ps')
@@ -27,8 +29,9 @@ def info(s):
     price = p.get('rrc') or c.get('rrc') or x.get('price') or q.get('price')
     if status == 'Снята с производства':
         price = None
-    slug = q.get('slug') or x.get('slug')
-    return name, price, status, (SITE + slug if slug else None)
+    slug = x.get('slug') or q.get('slug')
+    url = (SITE + slug) if slug else (EKF_SEARCH + urllib.parse.quote(s, safe='-_.'))
+    return name, price, status, url
 
 
 REPL = {}  # артикул -> [(замена, пояснение)]

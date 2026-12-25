@@ -5,15 +5,37 @@
 Позиции из списка пользователя (E.USERS, E.ALT) сюда не попадают: они собраны в data_ekf.py.
 Полные характеристики карточек — отдельным словарём (specs()), выводятся в карточке.
 """
+import gzip
 import json
 import os
 import re
+import urllib.parse
 
 import data_ekf as E
 
 _ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources')
 _MASTER = os.path.join(_ROOT, 'ekf', 'ekf_master_items.json')
 _PRICE = os.path.join(_ROOT, 'ekf', 'ekf_price.json')
+_URLS_GZ = os.path.join(_ROOT, 'ekf', 'ekf_urls.json.gz')
+_EKF_SEARCH = 'https://ekfgroup.com/ru/search?q='
+
+
+def _direct_urls():
+    if not os.path.exists(_URLS_GZ):
+        return {}
+    try:
+        d = json.load(gzip.open(_URLS_GZ, 'rt', encoding='utf-8'))
+        pref = d.get('prefix') or 'https://ekfgroup.com/ru/catalog/products/'
+        return {k: (v if str(v).startswith('http') else pref + v) for k, v in (d.get('urls') or {}).items()}
+    except Exception:
+        return {}
+
+
+def _ekf_url(sku, pr, direct):
+    u = pr.get('link') or direct.get(sku)
+    if u:
+        return u
+    return _EKF_SEARCH + urllib.parse.quote(sku, safe='-_.')
 # карточки сайта EKF (выгрузка crawl_ekf_site.py): копия в репозитории, либо рабочая папка выгрузки
 _SITE_CANDIDATES = [os.path.join(_ROOT, 'ekf', 'site', 'catalog_specs.jsonl'),
                     '/home/user/sources/ekf/site/catalog_all.jsonl']
@@ -151,6 +173,7 @@ def _norm_poles(v):
 def items(add):
     master = json.load(open(_MASTER, encoding='utf-8'))
     price = _price()
+    direct = _direct_urls()
     skip = set(E.USERS) | set(E.ALT) | {'acb-45-uvr-3200-6300-230ac'}
     n = 0
     for x in master:
@@ -177,7 +200,7 @@ def items(add):
         st = pr.get('status')
         add('e', _cat(sku, name, pr.get('h1')), sku, E_brand(name), a,
             p=rrc if rrc else None, st=st if st and st != 'Регулярная' else None,
-            u=pr.get('link') or None, d=name)
+            u=_ekf_url(sku, pr, direct), d=name)
         n += 1
     # позиции прайса сайта, которых нет в мастер-каталоге: раздел по h1, цена РРЦ, параметры из названия
     master_ids = {x['sku'] for x in master}
@@ -198,7 +221,7 @@ def items(add):
         if sku in site_sp:
             attrs.update(_site_attrs(site_sp[sku]))
         add('e', cat, sku, E_brand(name), attrs,
-            p=rrc if rrc else None, st=st, u=pr.get('link') or None, d=name)
+            p=rrc if rrc else None, st=st, u=_ekf_url(sku, pr, direct), d=name)
         n += 1
     return n
 

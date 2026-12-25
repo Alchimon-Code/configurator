@@ -798,7 +798,7 @@ def main():
         p = _prefix(av.get('u'))
         if p:
             pref_cnt[p] += 1
-    urls = [p for p, c in pref_cnt.most_common(24) if c >= 5]
+    urls = [p for p, c in pref_cnt.most_common(48) if c >= 5]
     # сортируем длинные префиксы первыми, чтобы совпадение было максимально точным
     urls.sort(key=len, reverse=True)
 

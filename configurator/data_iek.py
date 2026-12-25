@@ -1,14 +1,21 @@
-"""IEK (iek.ru): каталог товаров — модульное оборудование, коммутация, автоматика, монтаж, кабельная продукция и прочее.
+"""IEK (iek.ru): полный официальный каталог из прайс-листа IEK Group (с НДС) и карточек cards.jsonl.
 
-Источник: sources/brands/iek/cards.jsonl (выгрузка crawl_iek.py из sources/brands/iek/urls.txt).
-Публичных цен на сайте IEK нет: все позиции — «Цена по запросу». Размеры переводятся в миллиметры.
+Источники:
+- sources/brands/iek/iek_catalog.json.gz (fetch_iek_price.py, официальный прайс iek.ru/products/price/)
+- fallback: sources/brands/iek/cards.jsonl (crawl_iek.py)
+Ссылки ведут напрямую на карточки iek.ru (где есть в cards.jsonl) либо на официальный QR-редирект https://qr.iek.group/<SKU>.
 """
+import gzip
 import json
 import os
 import re
+import urllib.parse
 
-_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'brands', 'iek', 'cards.jsonl')
+_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'brands', 'iek')
+_GZ = os.path.join(_DIR, 'iek_catalog.json.gz')
+_PATH = os.path.join(_DIR, 'cards.jsonl')
 URL_BASE = 'https://www.iek.ru'
+QR_BASE = 'https://qr.iek.group/'
 
 # верхний раздел на сайте → раздел конфигуратора
 SECTION = {
@@ -66,6 +73,18 @@ def _dims(opts):
 
 def items(add):
     """add(b, c, s, n, a, **kw) — функция из build.py. Возвращает число добавленных позиций."""
+    if os.path.exists(_GZ):
+        data = json.load(gzip.open(_GZ, 'rt', encoding='utf-8'))
+        rows = data.get('items') or []
+        n = 0
+        for rec in rows:
+            s = rec['s']
+            u = rec.get('u') or (QR_BASE + urllib.parse.quote(s, safe='-_.'))
+            p = rec.get('p')
+            st = rec.get('st')
+            add('i', rec['c'], s, rec['n'], rec.get('a') or {}, u=u, p=p, st=st)
+            n += 1
+        return n
     if not os.path.exists(_PATH):
         return 0
     n = 0
@@ -113,7 +132,6 @@ def items(add):
         crv = opts.get('Характеристика срабатывания - кривая тока')
         if crv and str(crv).strip() in ('B', 'C', 'D', 'K', 'Z'):
             a['curve'] = str(crv).strip()
-        add('i', cat, s, name, a, u=card['url'], p=None, st='Цена по запросу',
-            f=[['info', 'Публичной цены на сайте IEK нет: уточняйте у производителя.']])
+        add('i', cat, s, name, a, u=card['url'], p=None, st='Цена по запросу')
         n += 1
     return n
