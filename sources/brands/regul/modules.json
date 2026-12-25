@@ -18,11 +18,11 @@
     {
       "s": "R050 AI 02 091",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R050 AI 02 091 (2 AI + HART, 12х111х79 мм)",
+      "n": "Модуль аналогового ввода Regul R050 AI 02 091 (2 AI, 12х111х79 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_02_091/",
       "a": {
         "series": "Regul R050",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 2,
         "ai": 2
@@ -44,11 +44,11 @@
     {
       "s": "R050 AI 04 081",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R050 AI 04 081 (4 AI + HART, 12х111х79 мм)",
+      "n": "Модуль аналогового ввода Regul R050 AI 04 081 (4 AI, 12х111х79 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r050_ai_04_081/",
       "a": {
         "series": "Regul R050",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 4,
         "ai": 4
@@ -293,11 +293,11 @@
     {
       "s": "R500 AI 08 022",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 022 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 022 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_022/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -319,11 +319,11 @@
     {
       "s": "R500 AI 08 041",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 041 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 041 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_041/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -332,11 +332,11 @@
     {
       "s": "R500 AI 08 042",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 042 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 042 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_042/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -345,11 +345,11 @@
     {
       "s": "R500 AI 08 051",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 051 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 051 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_051/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -358,11 +358,11 @@
     {
       "s": "R500 AI 08 052",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 052 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 052 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_052/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -384,11 +384,11 @@
     {
       "s": "R500 AI 08 061",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 061 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 061 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_061_/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -410,11 +410,11 @@
     {
       "s": "R500 AI 08 142",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 142 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 142 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_142/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -423,11 +423,11 @@
     {
       "s": "R500 AI 08 242",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 08 242 (8 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 08 242 (8 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_08_242/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -449,11 +449,11 @@
     {
       "s": "R500 AI 16 011",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 16 011 (16 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 16 011 (16 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_16_011/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 16,
         "ai": 16
@@ -475,11 +475,11 @@
     {
       "s": "R500 AI 16 081",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500 AI 16 081 (16 AI + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового ввода Regul R500 AI 16 081 (16 AI, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500_ai_16_081/",
       "a": {
         "series": "Regul R500",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 16,
         "ai": 16
@@ -488,11 +488,11 @@
     {
       "s": "R500 AO 08 011",
       "c": "r_io",
-      "n": "Модуль аналогового вывода Regul R500 AO 08 011 (8 AO + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового вывода Regul R500 AO 08 011 (8 AO, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r500_ao_08_011/",
       "a": {
         "series": "Regul R500",
-        "group": "AO (HART)",
+        "group": "AO",
         "io_type": "AO",
         "ch": 8,
         "ao": 8
@@ -514,11 +514,11 @@
     {
       "s": "R500 AO 08 031",
       "c": "r_io",
-      "n": "Модуль аналогового вывода Regul R500 AO 08 031 (8 AO + HART, 40х180х145 мм)",
+      "n": "Модуль аналогового вывода Regul R500 AO 08 031 (8 AO, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r500_ao_08_031/",
       "a": {
         "series": "Regul R500",
-        "group": "AO (HART)",
+        "group": "AO",
         "io_type": "AO",
         "ch": 8,
         "ao": 8
@@ -977,7 +977,7 @@
     {
       "s": "R500 DO 32 012",
       "c": "r_io",
-      "n": "Модуль дискретного вывода Regul R500 DO 32 012 (32 DO, реле, 40х180х145 мм)",
+      "n": "Модуль дискретного вывода Regul R500 DO 32 012 (32 DO, транзистор, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_32_012/",
       "a": {
         "series": "Regul R500",
@@ -985,13 +985,13 @@
         "io_type": "DO",
         "ch": 32,
         "do": 32,
-        "out_t": "Реле"
+        "out_t": "Транзистор"
       }
     },
     {
       "s": "R500 DO 32 013",
       "c": "r_io",
-      "n": "Модуль дискретного вывода Regul R500 DO 32 013 (32 DO, реле, 40х180х145 мм)",
+      "n": "Модуль дискретного вывода Regul R500 DO 32 013 (32 DO, транзистор, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_32_013/",
       "a": {
         "series": "Regul R500",
@@ -999,13 +999,13 @@
         "io_type": "DO",
         "ch": 32,
         "do": 32,
-        "out_t": "Реле"
+        "out_t": "Транзистор"
       }
     },
     {
       "s": "R500 DO 32 041",
       "c": "r_io",
-      "n": "Модуль дискретного вывода Regul R500 DO 32 041 (32 DO, реле, 40х180х145 мм)",
+      "n": "Модуль дискретного вывода Regul R500 DO 32 041 (32 DO, транзистор, 40х180х145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_diskretnogo_vyvoda/r500_do_32_041/",
       "a": {
         "series": "Regul R500",
@@ -1013,7 +1013,7 @@
         "io_type": "DO",
         "ch": 32,
         "do": 32,
-        "out_t": "Реле"
+        "out_t": "Транзистор"
       }
     },
     {
@@ -1196,11 +1196,11 @@
     {
       "s": "R500S AI 04 841",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500S AI 04 841 (4 AI + HART, ПАЗ SIL3)",
+      "n": "Модуль аналогового ввода Regul R500S AI 04 841 (4 AI, ПАЗ SIL3)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500s_ai_04_841/",
       "a": {
         "series": "Regul R500S",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 4,
         "ai": 4
@@ -1222,11 +1222,11 @@
     {
       "s": "R500S AI 08 851",
       "c": "r_io",
-      "n": "Модуль аналогового ввода Regul R500S AI 08 851 (8 AI + HART, ПАЗ SIL3)",
+      "n": "Модуль аналогового ввода Regul R500S AI 08 851 (8 AI, ПАЗ SIL3)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vvoda/r500s_ai_08_851/",
       "a": {
         "series": "Regul R500S",
-        "group": "AI (HART)",
+        "group": "AI",
         "io_type": "AI",
         "ch": 8,
         "ai": 8
@@ -1248,11 +1248,11 @@
     {
       "s": "R500S AO 04 831",
       "c": "r_io",
-      "n": "Модуль аналогового вывода Regul R500S AO 04 831 (4 AO + HART, ПАЗ SIL3, 40×180×145 мм)",
+      "n": "Модуль аналогового вывода Regul R500S AO 04 831 (4 AO, ПАЗ SIL3, 40×180×145 мм)",
       "u": "https://reglab.ru/modulegroup/moduli_analogovogo_vyvoda/r500s_ao_04_831/",
       "a": {
         "series": "Regul R500S",
-        "group": "AO (HART)",
+        "group": "AO",
         "io_type": "AO",
         "ch": 4,
         "ao": 4

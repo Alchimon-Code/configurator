@@ -49,6 +49,15 @@ def clean(s):
 CYR_TO_LAT = str.maketrans('АВЕКМНОРСТУХ', 'ABEKMHOPCTYX')
 
 
+def has_spec(specs, keywords):
+    for k, v in specs.items():
+        if any(kw in k for kw in keywords):
+            vt = str(v or '').strip().lower()
+            if vt not in ('', '-', '–', '—', 'нет', 'none'):
+                return True
+    return False
+
+
 def parse_module_page(url):
     time.sleep(0.1)
     html = fetch(url)
@@ -60,16 +69,14 @@ def parse_module_page(url):
     grp_slug = parts[-2] if len(parts) >= 2 else ''
     cat, grp = GROUP_MAP.get(grp_slug, ('r_io', 'Модуль'))
 
-    # Извлекаем пары «параметр: значение» из таблицы
+    # Извлекаем пары «параметр: значение» ТОЛЬКО из таблицы характеристик (не из SEO meta description!)
     specs = {}
     for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', html, re.S | re.I):
         cells = [clean(c) for c in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', tr, re.S | re.I)]
         if len(cells) >= 2 and cells[0] and cells[1]:
             specs[cells[0].lower()] = cells[1]
 
-    mdm = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']+)["\']', html, re.I)
-    mdesc = clean(mdm.group(1)) if mdm else ''
-    text_all = ' '.join([mdesc] + [f'{k}: {v}' for k, v in specs.items()]).lower()
+    text_all = ' '.join(f'{k}: {v}' for k, v in specs.items()).lower()
 
     ser_m = re.match(r'^(R\d{3}S?)', sku)
     ser_code = ser_m.group(1) if ser_m else 'R500'
@@ -110,11 +117,11 @@ def parse_module_page(url):
     if kind_code == 'DI':
         a.update(io_type='DI', ch=ch, di=ch)
         tags.append(f'{ch} DI')
-        if 'namur' in text_all:
+        if has_spec(specs, ('namur',)):
             a['group'] = 'DI (NAMUR)'
             tags.append('NAMUR')
     elif kind_code == 'DO':
-        is_relay = ('реле' in text_all) or ('механический ресурс переключений реле' in text_all)
+        is_relay = has_spec(specs, ('переключений реле', 'релейн'))
         out_t = 'Реле' if is_relay else 'Транзистор'
         a.update(io_type='DO', ch=ch, do=ch, out_t=out_t)
         tags.append(f'{ch} DO, {out_t.lower()}')
@@ -129,8 +136,8 @@ def parse_module_page(url):
         else:
             tags.append(f'{ch} DI/DO')
     elif kind_code == 'AI':
-        is_temp = any(k in text_all for k in ('термосопротивл', 'термопар', 'pt100', 'rtd', 'тха', 'тхк'))
-        is_hart = 'hart' in text_all
+        is_temp = has_spec(specs, ('термопреобразовател', 'термопар', 'термосопротивл'))
+        is_hart = has_spec(specs, ('hart',))
         a.update(io_type='AI (ТС/ТП)' if is_temp else 'AI', ch=ch, ai=ch)
         if is_temp:
             a['group'] = 'AI (ТС/ТП)'
@@ -138,7 +145,7 @@ def parse_module_page(url):
             a['group'] = 'AI (HART)'
         tags.append(f'{ch} AI' + (' (ТС/ТП)' if is_temp else (' + HART' if is_hart else '')))
     elif kind_code == 'AO':
-        is_hart = 'hart' in text_all
+        is_hart = has_spec(specs, ('hart',))
         a.update(io_type='AO', ch=ch, ao=ch)
         if is_hart:
             a['group'] = 'AO (HART)'

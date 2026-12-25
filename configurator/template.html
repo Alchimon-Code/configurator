@@ -794,7 +794,7 @@ const PRICE_SRC = {
   n:'с сайта CHINT',
   s:'с сайта systeme.ru',
   d:'с сайта dek.ru',
-  h:'с сайта shenler.pro',
+  h:'с сайта bonpet.tech / shenler.pro',
   l:'с сайта selectric.ru',
   a:'цен АКЭЛ нет',
   i:'цена по запросу (iek.ru)',
@@ -814,7 +814,7 @@ const CONTACTS = {
   g: {site:'https://segnetics.com', phones:['+7 (812) 677-00-57'], emails:['sales@segnetics.com']},
   n: {site:'https://chint.ru', phones:['+7 (495) 558-26-49', '+7 (800) 222-61-41'], emails:[]},
   x: {site:'https://ipex.pro', phones:['+7 (347) 222-84-22', '+7 (347) 222-85-22'], emails:['sale@ipex.pro', 'info@elkom.group']},
-  h: {site:'https://www.shenler.pro', phones:['+7 (495) 135-135-5'], emails:[]},
+  h: {site:'https://bonpet.tech/nizkovoltnye-izdeliya/proizvoditel_shenler', phones:['8 (800) 511-89-39'], emails:['zakaz@bonpet.tech']},
   p: {site:'https://provento.ru', phones:['8 (831) 437-44-44', '8 (800) 555-68-78'], emails:['info@provento.ru']},
   i: {site:'https://www.iek.ru', phones:['+7 (495) 542-22-22', '+7 (495) 542-22-27'], emails:['info@iek.ru']},
   c: {site:'https://www.dkc.ru', phones:['+7 (495) 777-77-79', '8 (800) 250-52-63'], emails:['info@dkc.ru']},
@@ -2686,14 +2686,14 @@ function calcAbakK3Kit(tgt, opts) {
     pushBom(bom, 'b', 'ATB.DO.16.20.01', do16, 'Релейная кросс-плата 16 DO');
   }
   pushBom(bom, 'b', 'K3.AI.14.16.00', ai16, '16 AI (ток/напр.)');
-  pushBom(bom, 'b', paz ? 'K3.AI.10.08.00 (ПАЗ)' : 'K3.AI.12.08.00', ai8, paz ? '8 AI ПАЗ (SIL)' : '8 AI (ток/напр.)');
-  pushBom(bom, 'b', 'K3.AI.10.08.00', ait8, '8 AI (термосопротивления ТС)');
+  pushBom(bom, 'b', 'K3.AI.12.08.00', ai8, '8 AI (ток/напр.)');
+  pushBom(bom, 'b', paz ? 'K3.AI.10.08.00 (ПАЗ)' : 'K3.AI.10.08.00', ait8, paz ? '8 AI ТС ПАЗ (SIL)' : '8 AI (термосопротивления ТС)');
   pushBom(bom, 'b', 'K3.AO.11.08.00', ao8, '8 AO (4–20 мА)');
   pushBom(bom, 'b', 'K3.AO.10.04.00 (ПАЗ)', ao4, '4 AO ПАЗ (SIL)');
   pushBom(bom, 'b', 'K3.FM.12.08.00', fdi8, '8 FDI (частота/имп.)');
 
   notes.push(paz
-    ? 'Официальные коды ПАЗ (SIL2/SIL3) с incomsystem.ru. Терминальный модуль K3.TM.12.00.00 (ПАЗ) обеспечивает питание сегмента шины TBUS.'
+    ? `Официальные коды ПАЗ (SIL2/SIL3) с incomsystem.ru. K3.AI.10.08.00 (ПАЗ) — термосопротивления ТС; K3.TM.12.00.00 (ПАЗ) питает шину TBUS.${ai16 || ai8 ? ' SIL-исполнение токового модуля AI (4–20 мА) уточняйте у НИЦ «ИНКОМСИСТЕМ».' : ''}`
     : `Официальные коды incomsystem.ru. В комплекте ${ioCnt} мод. I/O и ${tmCnt}×${opts.red ? 'K3.TM.12.00.00' : 'K3.TM.11.00.00'} (питание шины TBUS, до 16 мод./сегмент). Для термопар ТП используйте K3.AI.13.08.00.`);
   notes.push('Цены АБАК K3 предоставляются НИЦ «ИНКОМСИСТЕМ» по запросу.');
   return {
@@ -2759,7 +2759,7 @@ function wizTabsHtml(active) {
 function calcOniKit(tgt, opts) {
   const bom = [], notes = [];
   const cpu = ONI_PLC.cpu;
-  const ioList = ONI_PLC.io || [];
+  const ioList = (ONI_PLC.io || []).filter(m => !String(m.s || '').startsWith('PLR-S-') && m.pwr !== '~230 В');
   if (!cpu) return null;
   const onDI = opts.onboard ? (cpu.di || 0) : 0;
   const onDO = opts.onboard ? (cpu.do || 0) : 0;
@@ -2772,7 +2772,7 @@ function calcOniKit(tgt, opts) {
   let remAI = Math.max(0, tgt.ai + tgt.ait - onAI);
   const remAO = Math.max(0, tgt.ao - onAO);
 
-  let pDI = onDI, pDO = onDO, pAI = onAI;
+  let pDI = onDI, pDO = onDO, pAI = onAI, expMods = 0;
   const findIo = pred => ioList.filter(pred).sort((a, b) => (a.p || 1e9) - (b.p || 1e9))[0];
   const mDi16 = findIo(m => m.di >= 12 && m.do === 0);
   const mDo16 = findIo(m => m.do >= 16 && m.di === 0);
@@ -2784,8 +2784,8 @@ function calcOniKit(tgt, opts) {
   if (remDI > 0 && remDO > 0 && mMix) {
     const n = Math.min(Math.ceil(remDI / Math.max(1, mMix.di)), Math.ceil(remDO / Math.max(1, mMix.do)));
     if (n > 0 && mMix.di >= 4 && mMix.do >= 4) {
-      pushBom(bom, 'm', mMix.s, n, 'Комб. модуль I/O ONI');
-      pDI += mMix.di * n; pDO += mMix.do * n; pAI += (mMix.ai || 0) * n;
+      pushBom(bom, 'm', mMix.s, n, 'Комб. модуль I/O ONI (=24 В)');
+      pDI += mMix.di * n; pDO += mMix.do * n; pAI += (mMix.ai || 0) * n; expMods += n;
       remDI = Math.max(0, remDI - mMix.di * n);
       remDO = Math.max(0, remDO - mMix.do * n);
       remAI = Math.max(0, remAI - (mMix.ai || 0) * n);
@@ -2793,26 +2793,27 @@ function calcOniKit(tgt, opts) {
   }
   if (remDI > 0 && mDi16) {
     const n = Math.ceil(remDI / mDi16.di);
-    pushBom(bom, 'm', mDi16.s, n, `Дискретный ввод (${mDi16.di} DI)`);
-    pDI += mDi16.di * n; pAI += (mDi16.ai || 0) * n;
+    pushBom(bom, 'm', mDi16.s, n, `Дискретный ввод (${mDi16.di} DI, =24 В)`);
+    pDI += mDi16.di * n; pAI += (mDi16.ai || 0) * n; expMods += n;
     remAI = Math.max(0, remAI - (mDi16.ai || 0) * n);
   }
   if (remDO > 0 && mDo16) {
     const n = Math.ceil(remDO / mDo16.do);
-    pushBom(bom, 'm', mDo16.s, n, `Дискретный вывод (${mDo16.do} DO)`);
-    pDO += mDo16.do * n;
+    pushBom(bom, 'm', mDo16.s, n, `Дискретный вывод (${mDo16.do} DO, =24 В)`);
+    pDO += mDo16.do * n; expMods += n;
   }
   if (remAI > 0 && mAi4) {
     const n = Math.ceil(remAI / mAi4.ai);
-    pushBom(bom, 'm', mAi4.s, n, `Аналоговый ввод (${mAi4.ai} AI)`);
-    pAI += mAi4.ai * n;
+    pushBom(bom, 'm', mAi4.s, n, `Аналоговый ввод (${mAi4.ai} AI, =24 В)`);
+    pAI += mAi4.ai * n; expMods += n;
   }
   const pAIT = Math.min(tgt.ait, pAI);
   const pAIu = Math.max(0, pAI - pAIT);
   const psu = owenByW('БП60Б-Д4-24');
+  if (expMods > 16) notes.push(`Внимание: PLC-430 поддерживает до 16 модулей расширения на один ЦПУ (подобрано ${expMods} шт.) — разбейте на 2 контроллера.`);
   if (remAO > 0) notes.push(`В прайсе ONI не найден отдельный модуль AO (${remAO} кан.) — уточните в каталоге IEK/ONI или используйте внешний Modbus-модуль.`);
   if (psu) pushBom(bom, 'o', psu.s, 1, 'Внешний БП =24 В (кросс-бренд)');
-  notes.push('Линейка ONI PLC-430/PLR-430 (IEK Group): цены РРЦ с НДС из официального прайса oni-system.com.');
+  notes.push('Линейка ONI PLC-430/PLR-430 (IEK Group, актуальные модули =24 В без снятой PLR-S): цены РРЦ с НДС из официального прайса oni-system.com.');
   return {
     id:'oni', brand:'m', grp:'hvac', title:'ONI · PLC-430 / PLR-430', sub:'IEK Group · Modbus TCP/RTU',
     bom, notes, racks:1,
