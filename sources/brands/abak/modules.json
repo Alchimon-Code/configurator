@@ -1,0 +1,265 @@
+{
+  "date": "25.12.2026",
+  "source": "https://incomsystem.ru",
+  "modules": [
+    {
+      "s": "K2.CPU.00.00.00",
+      "c": "b_plc",
+      "n": "Модуль центрального процессора АБАК ПЛК K2.CPU.00.00.00 (CODESYS V3.5, до 100 модулей по CAN)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "ЦПУ", "env": "CODESYS V3.5", "bus": "Ethernet / RS-485 / CAN", "pwr": "=24 В"}
+    },
+    {
+      "s": "K2.PM.00.00.00",
+      "c": "b_plc",
+      "n": "Модуль питания внутренней шины АБАК ПЛК K2.PM.00.00.00 (=24 В DC)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "Модуль питания", "pwr": "=24 В"}
+    },
+    {
+      "s": "K2.DI.00.16.00",
+      "c": "b_io",
+      "n": "Модуль дискретного ввода АБАК ПЛК K2.DI.00.16.00 (16 DI, =24 В DC)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "DI", "io_type": "DI", "ch": 16, "di": 16, "pwr": "=24 В"}
+    },
+    {
+      "s": "K2.DI.00.16.00 LE",
+      "c": "b_io",
+      "n": "Модуль дискретного ввода АБАК ПЛК K2.DI.00.16.00 LE (16 DI, облегчённый)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "DI", "io_type": "DI", "ch": 16, "di": 16, "pwr": "=24 В"}
+    },
+    {
+      "s": "K2.DO.00.16.00",
+      "c": "b_io",
+      "n": "Модуль дискретного вывода АБАК ПЛК K2.DO.00.16.00 (16 DO, транзистор =24 В)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "DO", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Транзистор"}
+    },
+    {
+      "s": "K2.DO.00.16.00 LE",
+      "c": "b_io",
+      "n": "Модуль дискретного вывода АБАК ПЛК K2.DO.00.16.00 LE (16 DO, облегчённый, транзистор)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "DO", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Транзистор"}
+    },
+    {
+      "s": "K2.DO.01.08.00",
+      "c": "b_io",
+      "n": "Модуль дискретного вывода АБАК ПЛК K2.DO.01.08.00 (8 DO, релейные выходы)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "DO", "io_type": "DO", "ch": 8, "do": 8, "out_t": "Реле"}
+    },
+    {
+      "s": "K2.AI.00.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода АБАК ПЛК K2.AI.00.08.00 (8 AI, 4–20 мА / напряжение)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "AI", "io_type": "AI", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "K2.AI.00.08.01",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода АБАК ПЛК K2.AI.00.08.01 (8 AI, 4–20 мА + HART)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "AI (HART)", "io_type": "AI", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "K2.AI.02.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода АБАК ПЛК K2.AI.02.08.00 (8 AI, ТС / ТП: Pt100, 50М, 100П)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "AI (ТС/ТП)", "io_type": "AI (ТС/ТП)", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "K2.AO.00.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового вывода АБАК ПЛК K2.AO.00.08.00 (8 AO, 4–20 мА)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "AO", "io_type": "AO", "ch": 8, "ao": 8}
+    },
+    {
+      "s": "K2.AO.01.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового вывода АБАК ПЛК K2.AO.01.08.00 (8 AO, 4–20 мА + HART)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "AO (HART)", "io_type": "AO", "ch": 8, "ao": 8}
+    },
+    {
+      "s": "K2.FM.00.08.00",
+      "c": "b_io",
+      "n": "Модуль частотно-импульсного ввода АБАК ПЛК K2.FM.00.08.00 (8 FDI / частотных каналов)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "FDI / счётчики", "io_type": "FDI", "ch": 8, "di": 8}
+    },
+    {
+      "s": "K2.IM.01.00.00",
+      "c": "b_plc",
+      "n": "Интерфейсный модуль АБАК ПЛК K2.IM.01.00.00 (RS-485)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К2", "group": "Связь", "bus": "RS-485"}
+    },
+    {
+      "s": "K3.CPU.00.00.00.00",
+      "c": "b_plc",
+      "n": "Модуль центрального процессора АБАК ПЛК K3.CPU.00.00.00.00 (стандартный, CODESYS V3.5, до 100 модулей)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "ЦПУ", "env": "CODESYS V3.5", "bus": "Ethernet / RS-485 / CAN", "pwr": "=24 В"}
+    },
+    {
+      "s": "K3.CPU.11.00.00",
+      "c": "b_plc",
+      "n": "Модуль центрального процессора АБАК ПЛК K3.CPU.11.00.00 (ПАЗ, SIL2/SIL3, резервирование)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3 ПАЗ", "group": "ЦПУ (ПАЗ)", "env": "CODESYS V3.5 / SIL", "bus": "Ethernet / RS-485 / CAN", "pwr": "=24 В"}
+    },
+    {
+      "s": "K3.PM.01.00.00",
+      "c": "b_plc",
+      "n": "Модуль системного питания АБАК ПЛК K3.PM.01.00.00 (=24 В DC)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "Модуль питания", "pwr": "=24 В"}
+    },
+    {
+      "s": "K3.DI.12.32.00",
+      "c": "b_io",
+      "n": "Модуль дискретного ввода АБАК ПЛК K3.DI.12.32.00 (32 DI, =24 В DC)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "DI", "io_type": "DI", "ch": 32, "di": 32, "pwr": "=24 В"}
+    },
+    {
+      "s": "K3.DI.00.16.00",
+      "c": "b_io",
+      "n": "Модуль дискретного ввода АБАК ПЛК K3.DI.00.16.00 (16 DI, =24 В DC)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "DI", "io_type": "DI", "ch": 16, "di": 16, "pwr": "=24 В"}
+    },
+    {
+      "s": "K3.DI.10.16.00",
+      "c": "b_io",
+      "n": "Модуль дискретного ввода ПАЗ АБАК ПЛК K3.DI.10.16.00 (16 DI, SIL2/SIL3, диагностика линии)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3 ПАЗ", "group": "DI (ПАЗ)", "io_type": "DI", "ch": 16, "di": 16, "pwr": "=24 В"}
+    },
+    {
+      "s": "K3.DO.11.32.00",
+      "c": "b_io",
+      "n": "Модуль дискретного вывода АБАК ПЛК K3.DO.11.32.00 (32 DO, транзистор =24 В)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "DO", "io_type": "DO", "ch": 32, "do": 32, "out_t": "Транзистор"}
+    },
+    {
+      "s": "K3.DO.00.16.00",
+      "c": "b_io",
+      "n": "Модуль дискретного вывода АБАК ПЛК K3.DO.00.16.00 (16 DO, транзистор =24 В)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "DO", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Транзистор"}
+    },
+    {
+      "s": "K3.DO.10.16.00",
+      "c": "b_io",
+      "n": "Модуль дискретного вывода ПАЗ АБАК ПЛК K3.DO.10.16.00 (16 DO, SIL2/SIL3, диагностика)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3 ПАЗ", "group": "DO (ПАЗ)", "io_type": "DO", "ch": 16, "do": 16, "out_t": "Транзистор"}
+    },
+    {
+      "s": "K3.DO.02.08.00",
+      "c": "b_io",
+      "n": "Модуль дискретного вывода АБАК ПЛК K3.DO.02.08.00 (8 DO, релейные выходы)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "DO", "io_type": "DO", "ch": 8, "do": 8, "out_t": "Реле"}
+    },
+    {
+      "s": "K3.AI.04.16.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода АБАК ПЛК K3.AI.04.16.00 (16 AI, 4–20 мА)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "AI", "io_type": "AI", "ch": 16, "ai": 16}
+    },
+    {
+      "s": "K3.AI.14.16.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода ПАЗ АБАК ПЛК K3.AI.14.16.00 (16 AI, 4–20 мА, SIL2/SIL3)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3 ПАЗ", "group": "AI (ПАЗ)", "io_type": "AI", "ch": 16, "ai": 16}
+    },
+    {
+      "s": "K3.AI.00.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода АБАК ПЛК K3.AI.00.08.00 (8 AI, 4–20 мА + HART)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "AI (HART)", "io_type": "AI", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "K3.AI.10.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода ПАЗ АБАК ПЛК K3.AI.10.08.00 (8 AI, 4–20 мА + HART, SIL2/SIL3)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3 ПАЗ", "group": "AI (ПАЗ)", "io_type": "AI", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "K3.AI.02.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода АБАК ПЛК K3.AI.02.08.00 (8 AI, термосопротивления ТС: Pt100, 50М, 100П)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "AI (ТС/ТП)", "io_type": "AI (ТС/ТП)", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "K3.AI.03.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового ввода АБАК ПЛК K3.AI.03.08.00 (8 AI, термопары ТП)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "AI (ТС/ТП)", "io_type": "AI (ТС/ТП)", "ch": 8, "ai": 8}
+    },
+    {
+      "s": "K3.AO.01.08.00",
+      "c": "b_io",
+      "n": "Модуль аналогового вывода АБАК ПЛК K3.AO.01.08.00 (8 AO, 4–20 мА)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "AO", "io_type": "AO", "ch": 8, "ao": 8}
+    },
+    {
+      "s": "K3.AO.00.04.00",
+      "c": "b_io",
+      "n": "Модуль аналогового вывода АБАК ПЛК K3.AO.00.04.00 (4 AO, 4–20 мА)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "AO", "io_type": "AO", "ch": 4, "ao": 4}
+    },
+    {
+      "s": "K3.AO.10.04.00",
+      "c": "b_io",
+      "n": "Модуль аналогового вывода ПАЗ АБАК ПЛК K3.AO.10.04.00 (4 AO, 4–20 мА, SIL2/SIL3)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3 ПАЗ", "group": "AO (ПАЗ)", "io_type": "AO", "ch": 4, "ao": 4}
+    },
+    {
+      "s": "K3.FM.12.08.00",
+      "c": "b_io",
+      "n": "Модуль частотно-импульсного ввода АБАК ПЛК K3.FM.12.08.00 (8 FDI / частотных каналов)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "FDI / счётчики", "io_type": "FDI", "ch": 8, "di": 8}
+    },
+    {
+      "s": "K3.IM.01.00.00",
+      "c": "b_plc",
+      "n": "Интерфейсный модуль АБАК ПЛК K3.IM.01.00.00 (RS-485)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "Связь", "bus": "RS-485"}
+    },
+    {
+      "s": "K3.TM.01.00.00",
+      "c": "b_plc",
+      "n": "Терминально-соединительный модуль АБАК ПЛК K3.TM.01.00.00 (кросс-клеммник на 1 модуль)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3", "group": "Кросс / TM"}
+    },
+    {
+      "s": "K3.TM.11.00.00",
+      "c": "b_plc",
+      "n": "Терминально-соединительный модуль АБАК ПЛК K3.TM.11.00.00 (для резервированной пары модулей)",
+      "u": "https://incomsystem.ru/products/abak-plk/",
+      "a": {"series": "АБАК К3 ПАЗ", "group": "Кросс / TM"}
+    }
+  ]
+}

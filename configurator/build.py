@@ -22,6 +22,9 @@ import data_shenler as SH        # noqa: E402
 import data_chint as CH          # noqa: E402
 import data_ipex as IX           # noqa: E402
 import data_selectric as SL      # noqa: E402
+import data_owen as OW           # noqa: E402
+import data_regul as RG          # noqa: E402
+import data_abak as AB           # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -37,7 +40,10 @@ CATS = [
     ('relay', 'Реле (тепловые, промежуточные, контроля)'),
     ('acc', 'Аксессуары и комплектующие'),
 ]
-CATS[-1:-1] = KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA + SD.CATS_EXTRA + DK.CATS_EXTRA + SH.CATS_EXTRA + CH.CATS_EXTRA + IX.CATS_EXTRA + SL.CATS_EXTRA  # разделы полных каталогов КЭАЗ и EKF идут перед аксессуарами
+CATS[-1:-1] = (KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA +
+               SD.CATS_EXTRA + DK.CATS_EXTRA + SH.CATS_EXTRA + CH.CATS_EXTRA +
+               IX.CATS_EXTRA + SL.CATS_EXTRA + OW.CATS_EXTRA + RG.CATS_EXTRA +
+               AB.CATS_EXTRA)  # разделы полных каталогов и ПЛК идут перед аксессуарами
 
 ITEMS = []
 ACC = {}
@@ -668,6 +674,10 @@ def main():
     print('Chint: позиций', CH.items(add_item))
     print('IPEX: позиций', IX.items(add_item), 'готовых шкафов', IX.cabinets(add_item))
     print('Selectric: позиций', SL.items(add_item))
+    print('ОВЕН + MEYERTEC: позиций', OW.items(add_item))
+    print('ОВЕН: профили совместимости', OW.accessories(add_acc, PROF, convert_profile))
+    print('Regul: позиций', RG.items(add_item))
+    print('АБАК К2/К3: позиций', AB.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -773,7 +783,31 @@ def main():
             o['f'] = _pack_flags(o['f'])
         packed_acc[k] = o
 
-    core = dict(cats=CATS, items=packed_items, acc=packed_acc, prof=PROF, date='22.12.2026', urls=urls, fmsgs=fmsgs)
+    # Проверяем, что все артикулы мастеров ПЛК/сигналов существуют в ITEMS
+    bs_set = {(i['b'], i['s']) for i in ITEMS}
+    plc_data = OW.plc_wizard_data()
+    for grp_name in ('controllers', 'io', 'psus', 'extras'):
+        for rec in plc_data.get(grp_name, []):
+            assert ('o', rec['s']) in bs_set, f'OWEN wizard SKU missing in ITEMS: {grp_name} {rec}'
+    for req_r in ('R500 CU 00 051', 'R500 CU 00 061', 'R500 PP 00 011', 'R500 DI 32 013', 'R500 DI 16 021',
+                  'R500 DO 32 013', 'R500 DO 16 021', 'R500 AI 16 012', 'R500 AI 08 061', 'R500 AI 08 031',
+                  'R500 AO 08 011', 'R500 DA 03 011', 'R500 CH 01 011', 'R500 CH 02 012', 'R500 CH 02 033',
+                  'R500 ST 00 001', 'R500 ST 01 013', 'R500 ST 01 023', 'R400 CU 00 071',
+                  'R200 CU 00 011', 'R200 PP 00 011', 'R200 DI 16 011', 'R200 DI 08 011',
+                  'R200 DO 16 011', 'R200 DO 08 011', 'R200 DO 08 021', 'R200 AI 08 011',
+                  'R200 AI 04 031', 'R200 AO 04 011', 'R200 AO 02 011', 'R200 DA 01 011'):
+        assert ('r', req_r) in bs_set, f'Regul wizard SKU missing in ITEMS: {req_r}'
+    for req_b in ('K2.CPU.00.00.00', 'K2.PM.00.00.00', 'K2.DI.00.16.00', 'K2.DO.00.16.00', 'K2.DO.01.08.00',
+                  'K2.AI.00.08.00', 'K2.AI.02.08.00', 'K2.AO.00.08.00', 'K2.FM.00.08.00',
+                  'K3.CPU.00.00.00.00', 'K3.CPU.11.00.00', 'K3.PM.01.00.00',
+                  'K3.DI.12.32.00', 'K3.DI.00.16.00', 'K3.DI.10.16.00',
+                  'K3.DO.11.32.00', 'K3.DO.00.16.00', 'K3.DO.10.16.00', 'K3.DO.02.08.00',
+                  'K3.AI.04.16.00', 'K3.AI.14.16.00', 'K3.AI.00.08.00', 'K3.AI.10.08.00',
+                  'K3.AI.02.08.00', 'K3.AI.03.08.00', 'K3.AO.01.08.00', 'K3.AO.00.04.00',
+                  'K3.AO.10.04.00', 'K3.FM.12.08.00', 'K3.TM.01.00.00'):
+        assert ('b', req_b) in bs_set, f'ABAK wizard SKU missing in ITEMS: {req_b}'
+
+    core = dict(cats=CATS, items=packed_items, acc=packed_acc, prof=PROF, date='25.12.2026', urls=urls, fmsgs=fmsgs, plc=plc_data)
     specs = dict(k=KF.specs(), e=EM.specs())
     core_raw = json.dumps(core, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     specs_raw = json.dumps(specs, ensure_ascii=False, separators=(',', ':')).encode('utf-8')

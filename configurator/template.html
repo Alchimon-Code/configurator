@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конфигуратор электрооборудования — 12 брендов</title>
+<title>Конфигуратор электрооборудования и ПЛК — 15 брендов</title>
 <style>
 /* ===== Единая система дизайн-токенов (App Mode) ===== */
 :root{
@@ -46,6 +46,7 @@
   /* Цвета брендов */
   --e:#c2410c;--k:#155a96;--a:#a3133c;--p:#0f766e;--i:#047857;--s:#6d28d9;
   --d:#b45309;--c:#be123c;--h:#0369a1;--n:#1d4ed8;--x:#0e7490;--l:#9a3412;
+  --o:#007a5a;--r:#1e40af;--b:#5b21b6;
 }
 
 body.dark{
@@ -79,6 +80,7 @@ body.dark{
 
   --e:#fb923c;--k:#60a5fa;--a:#f472b6;--p:#2dd4bf;--i:#34d399;--s:#a78bfa;
   --d:#fbbf24;--c:#fb7185;--h:#38bdf8;--n:#60a5fa;--x:#22d3ee;--l:#fdba74;
+  --o:#2dd4bf;--r:#60a5fa;--b:#c084fc;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -207,7 +209,86 @@ main{min-width:0}
   background:var(--surface-2);color:var(--ink);font-size:13px;
 }
 .side-top input:focus{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring);outline:none}
+.side-wizards{display:flex;flex-direction:column;gap:4px;padding:var(--sp-1) var(--sp-1) var(--sp-2);border-bottom:1px solid var(--line-2);margin-bottom:var(--sp-1);flex:none}
+.wiz-navbtn{
+  display:flex;align-items:center;gap:7px;width:100%;text-align:left;
+  padding:7px 9px;border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:600;
+  transition:background .12s,border-color .12s,color .12s;
+}
+.wiz-navbtn:hover{border-color:var(--accent);background:var(--surface-hover);color:var(--accent)}
+.wiz-navbtn.on{background:var(--soft);border-color:var(--soft-border);color:var(--accent)}
+.wiz-navbtn .dot{width:8px;height:8px}
 #sideList{overflow:auto;flex:1;min-height:0;padding-top:var(--sp-1)}
+
+/* ===== Мастера ПЛК и сигналов ===== */
+.wiz-head{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:flex-start;justify-content:space-between;margin-bottom:var(--sp-3);padding-bottom:var(--sp-2);border-bottom:1px solid var(--line-2)}
+.wiz-head>div:first-child{flex:1 1 320px;min-width:0}
+.wiz-head h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.wiz-head p{margin:3px 0 0;font-size:12.5px;color:var(--ink-2)}
+.wiz-presets{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:var(--sp-3)}
+.wiz-presets>span{font-size:11.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+.sig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.sig-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sig-field{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.sig-field label{font-size:12px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.sig-field label span{font-size:11px;font-weight:500;color:var(--ink-3)}
+.sig-ctrl{display:flex;align-items:center;gap:4px}
+.sig-ctrl button{width:30px;height:30px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font-size:15px;line-height:1;padding:0;flex:none}
+.sig-ctrl button:hover{border-color:var(--accent);background:var(--surface-hover);color:var(--accent)}
+.sig-ctrl input{flex:1;min-width:0;height:30px;text-align:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:600 14px var(--font-mono);font-variant-numeric:tabular-nums}
+.sig-ctrl input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--focus-ring);outline:none}
+.sig-target{font-size:11px;color:var(--ink-3);font-family:var(--font-mono);font-variant-numeric:tabular-nums;min-height:15px}
+.sig-target b{color:var(--accent)}
+.wiz-opts{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);padding-top:var(--sp-2);border-top:1px dashed var(--line-2)}
+.wiz-opt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.wiz-opt-lbl{font-size:11px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.wiz-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink);cursor:pointer;padding:4px 0}
+.wiz-check input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.sig-matrix-wrap{overflow:auto;margin-top:var(--sp-2)}
+table.sig-matrix{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+table.sig-matrix th,table.sig-matrix td{padding:7px 9px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:middle}
+table.sig-matrix thead th{background:var(--surface-2);font-size:11.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+table.sig-matrix td.num,table.sig-matrix th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.sig-matrix tr:last-child td{border-bottom:0}
+.kit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3);margin-top:var(--sp-3)}
+.kit-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
+.kit-card.best{border-color:var(--soft-border);box-shadow:0 0 0 1px var(--soft-border)}
+.kit-top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-2)}
+.kit-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kit-title b{font-size:15px;line-height:1.25}
+.kit-sub{font-size:12px;color:var(--ink-3)}
+.kit-price{text-align:right;flex:none}
+.kit-price b{display:block;font-size:16px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.kit-price span{font-size:11px;color:var(--ink-3)}
+.cov-strip{display:flex;flex-wrap:wrap;gap:5px}
+.cov-pill{display:inline-flex;align-items:center;gap:4px;font:600 11.5px/1.3 var(--font-mono);padding:2px 7px;border-radius:var(--r-sm);background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-ln);font-variant-numeric:tabular-nums}
+.cov-pill.extra{background:var(--info-bg);color:var(--info);border-color:var(--info-ln)}
+.cov-pill.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-ln)}
+.kit-bom{width:100%;border-collapse:collapse;font-size:12px;flex:1}
+.kit-bom tr{border-top:1px solid var(--line-2)}
+.kit-bom td{padding:5px 4px;vertical-align:top}
+.kit-bom td.qty{width:42px;font:700 12px var(--font-mono);color:var(--accent);white-space:nowrap;text-align:right;padding-right:8px}
+.kit-bom td.sum{width:88px;text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink-2)}
+.kit-bom .bom-name{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.kit-bom .bom-meta{color:var(--ink-3);font-size:11px;margin-top:1px}
+.kit-bom .bom-open{border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
+.kit-bom .bom-open:hover{color:var(--accent);text-decoration:underline}
+.kit-notes{font-size:11.5px;color:var(--ink-2);background:var(--surface-2);border-radius:var(--r-md);padding:6px 9px;line-height:1.4}
+.kit-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:var(--sp-2);border-top:1px solid var(--line-2)}
+.kit-acts .btn.primary{flex:1 1 180px}
+.oplc-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-2)}
+.oplc-card:hover{border-color:var(--soft-border)}
+.oplc-top{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);justify-content:space-between;align-items:flex-start}
+.oplc-title{min-width:0;flex:1 1 280px}
+.oplc-title h3{margin:2px 0 4px;font-size:15px;font-weight:700;line-height:1.3}
+.oplc-specs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.oplc-exp{margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px dashed var(--line-2)}
+.wiz-mobile-bar{display:none;gap:6px;margin-bottom:var(--sp-2)}
+.wiz-mobile-bar .btn{flex:1;height:34px;font-size:12.5px}
+@media (max-width:1099px){.kit-grid{grid-template-columns:1fr}.sig-grid.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:899px){.wiz-mobile-bar{display:flex}.sig-grid,.sig-grid.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.sig-grid,.sig-grid.five{grid-template-columns:1fr}}
 .fam{margin-bottom:2px}
 .famhead{
   display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);
@@ -273,11 +354,13 @@ main{min-width:0}
 .dot.e{background:var(--e)}.dot.k{background:var(--k)}.dot.a{background:var(--a)}.dot.p{background:var(--p)}
 .dot.i{background:var(--i)}.dot.s{background:var(--s)}.dot.d{background:var(--d)}.dot.c{background:var(--c)}
 .dot.h{background:var(--h)}.dot.n{background:var(--n)}.dot.x{background:var(--x)}.dot.l{background:var(--l)}
+.dot.o{background:var(--o)}.dot.r{background:var(--r)}.dot.b{background:var(--b)}
 
 .br{display:inline-block;font:700 10.5px/1.5 var(--font-ui);padding:0 6px;border-radius:var(--r-sm);color:#fff;white-space:nowrap;letter-spacing:.03em;text-transform:uppercase}
 .br.e{background:#c2410c}.br.k{background:#155a96}.br.a{background:#a3133c}.br.p{background:#0f766e}
 .br.i{background:#047857}.br.s{background:#6d28d9}.br.d{background:#b45309}.br.c{background:#be123c}
 .br.h{background:#0369a1}.br.n{background:#1d4ed8}.br.x{background:#0e7490}.br.l{background:#9a3412}
+.br.o{background:#007a5a}.br.r{background:#1e40af}.br.b{background:#5b21b6}
 
 /* Параметры */
 .phead{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;margin-bottom:var(--sp-2)}
@@ -552,6 +635,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 }
 
 /* ===== Адаптивность ===== */
+@media (max-width:1280px){#sigBtn,#oplcBtn{display:none}}
 @media (max-width:1199px){
   #specBtn{display:inline-flex}
   .wrap{grid-template-columns:228px minmax(0,1fr)}
@@ -570,7 +654,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 }
 @media (max-width:639px){
   header#hdr{padding:var(--sp-2);gap:6px}
-  .logo,.wide-only,.search-kbd{display:none}
+  .logo,.wide-only,.search-kbd,#sigBtn,#oplcBtn{display:none}
   .narrow-only{display:inline}
   .search{flex:1 1 0;min-width:0}
   .search input{padding:0 30px 0 30px;font-size:13.5px}
@@ -614,7 +698,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><h1>Конфигуратор</h1><span>12 брендов · НВО, шкафы, автоматика</span></div>
+    <div><h1>Конфигуратор</h1><span>15 брендов · ПЛК, АСУ ТП, НВО, шкафы</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -623,6 +707,8 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <button type="button" class="search-clr" id="qClr" aria-label="Очистить поиск">×</button>
   </div>
   <div class="hbtns">
+    <button type="button" class="btn" id="sigBtn" data-navview="signals" title="Калькулятор сигналов ПЛК (ОВЕН, Regul, АБАК К2/К3)" aria-label="Конфигуратор сигналов ПЛК"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg><span class="wide-only">Сигналы ПЛК</span></button>
+    <button type="button" class="btn" id="oplcBtn" data-navview="plc_owen" title="Мастер подбора ПЛК и ПР ОВЕН" aria-label="Подбор ПЛК ОВЕН"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 7h2M9 7h2M5 10h6"/></svg><span class="wide-only">ПЛК ОВЕН</span></button>
     <button type="button" class="btn" id="cmpBtn" data-cmpview title="Сравнение аппаратов (до 4)" aria-label="Сравнение аппаратов"><span aria-hidden="true">⇄</span><span class="wide-only">Сравнение</span><span class="badge" id="cmpCount">0</span></button>
     <button type="button" class="btn ico" id="themeBtn" data-theme title="Сменить тему" aria-label="Сменить тему">◐</button>
     <button type="button" class="btn" id="aboutBtn" data-about title="О данных" aria-label="О данных"><span class="wide-only">О данных</span><span class="narrow-only">?</span></button>
@@ -632,6 +718,10 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
 
 <div class="wrap">
   <nav id="side" aria-label="Категории оборудования">
+    <div class="side-wizards">
+      <button type="button" class="wiz-navbtn" data-navview="signals"><span class="dot r"></span>Конфигуратор сигналов ПЛК</button>
+      <button type="button" class="wiz-navbtn" data-navview="plc_owen"><span class="dot o"></span>Подбор ПЛК ОВЕН</button>
+    </div>
     <div class="side-top"><input id="sideQ" type="search" placeholder="Фильтр разделов…" autocomplete="off" aria-label="Фильтр разделов"></div>
     <div id="sideList"></div>
   </nav>
@@ -675,12 +765,15 @@ async function gunzipJson(id) {
 }
 
 /* ---------- константы интерфейса ---------- */
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric'};
-const BRAND_ORDER = ['e','k','a','n','l','s','d','i','p','c','x','h'];
-const BRANDNO = {e:0, k:1, a:2, n:3, l:4, s:5, d:6, i:7, p:8, c:9, x:10, h:11};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric'};
+const BRAND_ORDER = ['e','k','a','o','r','b','n','l','s','d','i','p','c','x','h'];
+const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, n:6, l:7, s:8, d:9, i:10, p:11, c:12, x:13, h:14};
 const PRICE_SRC = {
   e:'РРЦ с НДС, ekfgroup.com',
   k:'с НДС, keaz.ru',
+  o:'с НДС, прайс owen.ru',
+  r:'цена по запросу (prosoftsystems.ru)',
+  b:'цена по запросу (incomsystem.ru)',
   p:'с НДС, прайс Провенто (с 01.12.2026)',
   n:'с сайта CHINT',
   s:'с сайта systeme.ru',
@@ -696,6 +789,9 @@ const CONTACTS = {
   e: {site:'https://ekfgroup.com', phones:['+7 (495) 788-88-15', '8 (800) 333-88-15'], emails:['info@ekf.su']},
   k: {site:'https://keaz.ru', phones:['8 (800) 775-62-62', '+7 (4712) 39-99-11'], emails:['keaz@keaz.ru']},
   a: {site:'https://ak-el.ru', phones:['+7 (495) 128-02-54'], emails:['ak-el@ak-el.ru']},
+  o: {site:'https://owen.ru', phones:['+7 (495) 641-11-56', '8 (800) 775-63-83'], emails:['sales@owen.ru', 'support@owen.ru']},
+  r: {site:'https://prosoftsystems.ru', phones:['+7 (343) 356-51-11'], emails:['info@prosoftsystems.ru']},
+  b: {site:'https://incomsystem.ru', phones:['+7 (843) 212-50-10'], emails:['info@incomsystem.ru']},
   n: {site:'https://chint.ru', phones:['+7 (495) 558-26-49', '+7 (800) 222-61-41'], emails:[]},
   x: {site:'https://ipex.pro', phones:['+7 (347) 222-84-22', '+7 (347) 222-85-22'], emails:['sale@ipex.pro', 'info@elkom.group']},
   h: {site:'https://www.shenler.pro', phones:['+7 (495) 135-135-5'], emails:[]},
@@ -730,6 +826,11 @@ const CATSHORT = {
   n_other:'Chint: прочее', n_ctl:'Chint: арматура',
   x_cab:'IPEX: готовые шкафы', x_frame:'IPEX: каркасы и цоколи', x_panel:'IPEX: панели', x_door:'IPEX: двери', x_acc:'IPEX: комплектующие',
   l_motor:'Selectric: двигатели и ПЧ', l_rp:'Selectric: релейная защита', l_other:'Selectric: прочее',
+  o_plc:'ОВЕН: ПЛК и СПК', o_pr:'ОВЕН: ПР и модули ПРМ', o_io:'ОВЕН: модули Мх210/Мх110',
+  o_hmi:'ОВЕН: панели оператора', o_kip:'ОВЕН: ТРМ и регуляторы', o_comm:'ОВЕН: БП, шлюзы, связь',
+  o_drive:'ОВЕН: ПЧВ и приводы', o_term:'ОВЕН/MEYERTEC: клеммы, реле', o_sens:'ОВЕН: датчики КИПиА',
+  r_plc:'Regul: ЦПУ, БП и шасси', r_io:'Regul: модули I/O',
+  b_plc:'АБАК: ЦПУ, БП, кроссы К2/К3', b_io:'АБАК: модули I/O К2/К3',
 };
 const PARAMS = {
   mccb:['cur','poles','icu','trip','frame','mak','mount','h','w','d'],
@@ -800,8 +901,21 @@ const PARAMS = {
   l_motor:['group','cur'],
   l_rp:['group'],
   l_other:['group'],
+  o_plc:['group','env','bus','pwr','di','do','ai','ao','out_t','scr'],
+  o_pr:['group','env','bus','pwr','di','do','ai','ao','out_t','scr'],
+  o_io:['io_type','bus','ch','out_t','group'],
+  o_hmi:['group','scr'],
+  o_kip:['group','series'],
+  o_comm:['group','pwr','cur'],
+  o_drive:['group','series'],
+  o_term:['group','series'],
+  o_sens:['group','series'],
+  r_plc:['series','group','env','bus','pwr','scr'],
+  r_io:['series','io_type','ch','out_t'],
+  b_plc:['series','group','env','bus','pwr'],
+  b_io:['series','io_type','ch','out_t'],
 };
-const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind','door','trip','frame']);
+const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind','door','trip','frame','env','bus','pwr','io_type','ch','di','do','out_t','ai','ao','scr']);
 const PLABEL = {
   material:'Материал', door:'Тип двери', h:'Высота, мм', w:'Ширина, мм', d:'Глубина, мм',
   ip:'Степень защиты', ik:'Ударостойкость IK', color:'Цвет', group:'Группа',
@@ -809,6 +923,9 @@ const PLABEL = {
   mak:'Сигнал аварии (МАК)', mount:'Исполнение', frame:'Габарит', curve:'Характеристика',
   leak:'Ток утечки, мА', type:'Тип по утечке', coil:'Катушка', range:'Уставка реле',
   cnt:'Контакты', kind:'Вид реле',
+  env:'Среда разработки', bus:'Интерфейс / шина', pwr:'Питание', io_type:'Тип каналов',
+  ch:'Каналов', di:'DI (входы)', do:'DO (выходы)', out_t:'Тип выходов DO',
+  ai:'AI (аналог. входы)', ao:'AO (аналог. выходы)', scr:'Экран',
 };
 const VLABEL = {
   mak:{'МАК':'с МАК','без МАК':'без МАК'},
@@ -842,6 +959,7 @@ function tripHelpFor(trip, series) {
   return TRIPHELP[trip] || '';
 }
 const FAMILIES = [
+  ['plc', 'ПЛК, АСУ ТП и КИПиА', ['o_plc', 'o_pr', 'o_io', 'o_hmi', 'r_plc', 'r_io', 'b_plc', 'b_io', 'o_kip', 'o_comm', 'o_drive', 'o_term', 'o_sens']],
   ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul']],
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
   ['switch', 'Коммутация и контакторы', ['vn', 'km', 'k_switch', 'k_ctrl', 'sd_ctrl', 'i_switch', 'k_hv']],
@@ -858,6 +976,14 @@ const CATWORDS = {
   mccb:'автомат в литом корпусе', acb:'воздушный автомат', mcb:'модульный автомат', avdt:'дифавтомат авдт',
   uzo:'узо дифблок', vn:'выключатель нагрузки рубильник разъединитель', km:'контактор пускатель', relay:'реле',
   surge:'узип опн перенапряжений', enc:'шкаф корпус панель дверь', tool:'инструмент',
+  o_plc:'плк спк контроллер овен codesys', o_pr:'программируемое реле пр овен прм owen logic',
+  o_io:'модуль ввода вывода мв210 му210 мк210 мв110 му110 мк110 овен',
+  o_hmi:'панель оператора сп307 сп310 сп315 вп110 овен',
+  o_kip:'трм регулятор измеритель ктр овен', o_comm:'блок питания бп пм210 шлюз ибп овен',
+  o_drive:'пчв преобразователь частоты привод овен', o_term:'клемма кнопка реле meyertec овен',
+  o_sens:'датчик термопара дтс дтп пд100 пду пвт овен',
+  r_plc:'regul r500 r400 r200 контроллер цпу шасси прософт', r_io:'regul r500 r200 модуль ввода вывода di do ai ao',
+  b_plc:'абак к2 к3 плк цпу инкомсистем паз', b_io:'абак к2 к3 модуль ввода вывода di do ai ao',
 };
 const RANGE_KEYS = ['cur', 'icu', 'leak', 'frame', 'coil', 'h', 'w', 'd'];
 const PAGE = 30;
@@ -867,7 +993,8 @@ const SECONDARY_PARAMS = new Set(['h','w','d','mak','mount','frame','ik']);
 const CMP_MAX = 4;
 
 /* ---------- глобальные данные (заполняются после распаковки) ---------- */
-let D = null, ITEMS = [], ACC = {}, PROF = {}, CATS = [], CATNAME = {}, ACCKEYS = [];
+let D = null, ITEMS = [], ACC = {}, PROF = {}, CATS = [], CATNAME = {}, ACCKEYS = [], PLC_DB = {controllers:[], io:[], psus:[], extras:[]};
+let LAST_KITS = new Map();
 let indexOfItem = new Map();
 let BY_CAT = new Map();
 let CAT_COUNT = {};
@@ -894,7 +1021,7 @@ const SKEY = (b, s) => b + ':' + s;
 const plural = (n, one, few, many) => { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many; };
 const val = (x, k) => x.a && x.a[k] != null ? String(x.a[k]) : null;
 const vlabel = (k, v) => VLABEL[k] && VLABEL[k][v] || (k === 'cur' ? dec(v) : v);
-const seriesName = s => String(s).replace(/ \((EKF|КЭАЗ|АКЭЛ|Chint|Selectric|Systeme Electric|Dekraft)\)$/, '');
+const seriesName = s => String(s).replace(/ \((EKF|КЭАЗ|АКЭЛ|Chint|Selectric|Systeme Electric|Dekraft|ОВЕН|Regul|АБАК)\)$/, '');
 const numOf = v => parseFloat(String(v).replace(',', '.'));
 const famOf = c => FAM_OF[c] || 'other';
 const famTitle = f => (FAMILIES.find(x => x[0] === f) || [])[1] || '';
@@ -916,6 +1043,8 @@ const state = {
   fold:window.innerWidth > 639, rng:{}, rngOpen:{},
   showZeroBrands:false, expParam:{}, pFilter:{}, kspecQ:'', moreParams:false,
   editingSpecIdx:null, sideQ:'',
+  sig:{di:60, do:0, ai:0, ait:0, ao:0, fdi:0, res:0, out:'trans', max16:false, onboard:true, owenArch:'eth', regulMode:'r500', red:false, paz:false},
+  oplc:{type:'all', env:'all', pwr:'all', scr:'all', out:'all', eth:false, rs485:false, rs2:false, web:false, di:0, do:0, ai:0, ao:0, fdi:0, expand:true, addPsu:true, addPm:false},
 };
 
 const STORE = 'konfig-spec-v1';
@@ -1111,6 +1240,17 @@ function writeHash(push) {
       p.set('item', SKEY(it.b, it.s));
     }
   }
+  if (state.view === 'signals') {
+    const sg = state.sig;
+    p.delete('cat'); p.delete('b'); p.delete('ser'); p.delete('item');
+    p.set('di', sg.di); p.set('do', sg.do); p.set('ai', sg.ai); p.set('ait', sg.ait);
+    p.set('ao', sg.ao); p.set('fdi', sg.fdi); p.set('res', sg.res);
+    p.set('out', sg.out); if (sg.max16) p.set('max16', '1');
+    if (!sg.onboard) p.set('onb', '0'); if (sg.red) p.set('red', '1'); if (sg.paz) p.set('paz', '1');
+    p.set('oa', sg.owenArch); p.set('rm', sg.regulMode);
+  } else if (state.view === 'plc_owen') {
+    p.delete('cat'); p.delete('b'); p.delete('ser'); p.delete('item');
+  }
   const h = '#' + p.toString();
   if (location.hash === h) return;
   try {
@@ -1140,7 +1280,24 @@ function readHash() {
       if (k.startsWith('f_')) state.sel[k.slice(2)] = v;
     }
     const view = p.get('view');
-    if (view && ['cfg','cmp','issues'].includes(view)) state.view = view;
+    if (view && ['cfg','cmp','issues','signals','plc_owen'].includes(view)) state.view = view;
+    if (view === 'signals') {
+      const intOr = (k, def) => { const v = p.get(k); return v != null && !isNaN(parseInt(v, 10)) ? Math.max(0, parseInt(v, 10)) : def; };
+      state.sig.di = intOr('di', state.sig.di);
+      state.sig.do = intOr('do', state.sig.do);
+      state.sig.ai = intOr('ai', state.sig.ai);
+      state.sig.ait = intOr('ait', state.sig.ait);
+      state.sig.ao = intOr('ao', state.sig.ao);
+      state.sig.fdi = intOr('fdi', state.sig.fdi);
+      state.sig.res = intOr('res', state.sig.res);
+      if (p.get('out') === 'relay' || p.get('out') === 'trans') state.sig.out = p.get('out');
+      state.sig.max16 = p.get('max16') === '1';
+      state.sig.onboard = p.get('onb') !== '0';
+      state.sig.red = p.get('red') === '1';
+      state.sig.paz = p.get('paz') === '1';
+      if (['eth','485','pr'].includes(p.get('oa'))) state.sig.owenArch = p.get('oa');
+      if (['r500','r400','r200'].includes(p.get('rm'))) state.sig.regulMode = p.get('rm');
+    }
     const item = p.get('item');
     if (item) {
       const sep = item.indexOf(':');
@@ -1268,6 +1425,14 @@ function summary(x) {
   if (a.color) p.push(a.color);
   if (a.material) p.push(a.material);
   if (a.door) p.push(a.door);
+  if (a.env) p.push(a.env);
+  if (a.bus) p.push(a.bus);
+  if (a.pwr) p.push(a.pwr);
+  if (a.scr) p.push(`экран ${a.scr}`);
+  if (a.di) p.push(`${a.di} DI`);
+  if (a.do) p.push(`${a.do} DO${a.out_t ? ' (' + a.out_t + ')' : ''}`);
+  if (a.ai) p.push(`${a.ai} AI`);
+  if (a.ao) p.push(`${a.ao} AO`);
   return p.join(' · ');
 }
 
@@ -1446,6 +1611,10 @@ function stepsHtml(c) {
   const dirty = Object.keys(state.sel).length || Object.keys(state.rng).length || state.item != null;
 
   return `<div class="cat-mobile"><select id="catSel" aria-label="Категория">${catOptions}</select></div>
+  <div class="wiz-mobile-bar">
+    <button type="button" class="btn" data-navview="signals">Сигналы ПЛК</button>
+    <button type="button" class="btn" data-navview="plc_owen">Подбор ПЛК ОВЕН</button>
+  </div>
   <section class="panel">
     <div class="cat-head">
       <div class="crumb">
@@ -1776,6 +1945,14 @@ function cmpView() {
     ['Цвет', x => A(x).color || '—'],
     ['Материал', x => A(x).material || '—'],
     ['Тип двери', x => A(x).door || '—'],
+    ['Среда разработки', x => A(x).env || '—'],
+    ['Интерфейс / шина', x => A(x).bus || '—'],
+    ['Питание', x => A(x).pwr || '—'],
+    ['DI (входы)', x => A(x).di != null ? A(x).di : '—'],
+    ['DO (выходы)', x => A(x).do != null ? `${A(x).do}${A(x).out_t ? ' (' + A(x).out_t + ')' : ''}` : '—'],
+    ['AI (аналог. входы)', x => A(x).ai != null ? A(x).ai : '—'],
+    ['AO (аналог. выходы)', x => A(x).ao != null ? A(x).ao : '—'],
+    ['Экран', x => A(x).scr || '—'],
     ['Статус', x => x.st || 'Регулярная'],
     ['Цена с НДС', x => x.p != null ? rub(x.p) : 'по запросу'],
   ];
@@ -1863,22 +2040,907 @@ function downloadBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/* ---------- мастера: Конфигуратор сигналов ПЛК (ОВЕН, Regul, АБАК К2/К3) и Подбор ПЛК ОВЕН ---------- */
+const SIG_PRESETS = [
+  {id:'p60', lbl:'60 DI (пример)', di:60, do:0, ai:0, ait:0, ao:0, fdi:0},
+  {id:'local', lbl:'Щит 24DI / 16DO / 8AI', di:24, do:16, ai:8, ait:0, ao:0, fdi:0},
+  {id:'ctp', lbl:'ЦТП (60DI / 32DO / 16AI / 8ТС / 4AO)', di:60, do:32, ai:16, ait:8, ao:4, fdi:0},
+  {id:'big', lbl:'Крупный (160DI / 96DO / 32AI / 16ТС / 16AO)', di:160, do:96, ai:32, ait:16, ao:16, fdi:4},
+  {id:'zero', lbl:'Очистить', di:0, do:0, ai:0, ait:0, ao:0, fdi:0},
+];
+const SIG_FIELDS = [
+  ['di', 'DI', 'Дискр. входы =24 В'],
+  ['do', 'DO', 'Дискр. выходы'],
+  ['ai', 'AI (I/U)', '4–20 мА / 0–10 В'],
+  ['ait', 'AI (ТС/ТП)', 'Pt100, 50М, ТХА'],
+  ['ao', 'AO', '4–20 мА / 0–10 В'],
+  ['fdi', 'FDI', 'Быстрый счёт / импульс'],
+];
+
+function owenByW(w) {
+  return (PLC_DB.controllers || []).find(c => c.w === w) ||
+    (PLC_DB.io || []).find(m => m.w === w) ||
+    (PLC_DB.psus || []).find(p => p.w === w) ||
+    (PLC_DB.extras || []).find(e => e.w === w) || null;
+}
+
+function pushBom(bom, brand, sku, qty, role) {
+  if (!qty || qty <= 0) return;
+  const ex = bom.find(x => x.b === brand && x.s === sku);
+  if (ex) { ex.q += qty; return; }
+  const it = findByBS(brand, sku);
+  bom.push({
+    b: brand, s: sku, q: qty, role: role || '',
+    n: it ? it.n : sku,
+    p: it && it.p != null ? it.p : null,
+    idx: it ? indexOfItem.get(it) : null,
+    u: it ? it.u : null,
+    st: it ? it.st : null,
+  });
+}
+
+function kitTotals(bom) {
+  let sum = 0, unpriced = 0, modules = 0;
+  for (const l of bom) {
+    modules += l.q;
+    if (l.p != null) sum += l.p * l.q; else unpriced += 1;
+  }
+  return {sum, unpriced, modules};
+}
+
+function solveOwenDiscreteDP(remDI, remDO, outType, bus, max16) {
+  const mods = [];
+  const addM = (w, di, doN) => {
+    const rec = owenByW(w);
+    if (!rec) return;
+    mods.push({w, s: rec.s, di, do: doN, p: rec.p || 20000});
+  };
+  if (bus === 'eth') {
+    addM('МВ210-204', 20, 0);
+    if (!max16) addM('МВ210-212', 24, 0);
+    if (outType === 'relay') {
+      addM('МУ210-401', 0, 8);
+      addM('МУ210-412', 0, 16);
+      addM('МК210-301', 6, 8);
+      addM('МК210-302', 12, 4);
+    } else {
+      addM('МУ210-402', 0, 16);
+      if (!max16) addM('МУ210-403', 0, 24);
+      addM('МК210-311', 6, 8);
+      addM('МК210-312', 12, 4);
+    }
+  } else {
+    addM('МВ110-224.8ДФ', 8, 0);
+    addM('МВ110-224.16ДН', 16, 0);
+    if (!max16) addM('МВ110-24.32ДН', 32, 0);
+    if (outType === 'relay') {
+      addM('МУ110-224.8Р', 0, 8);
+      addM('МУ110-224.16Р', 0, 16);
+      if (!max16) addM('МУ110-24.32Р', 0, 32);
+      addM('МК110-224.8ДН.4Р', 8, 4);
+    } else {
+      addM('МУ110-224.8К', 0, 8);
+      addM('МУ110-224.16К', 0, 16);
+    }
+  }
+  const counts = {};
+  const addC = (w, n) => { if (n > 0) counts[w] = (counts[w] || 0) + n; };
+  let d = Math.max(0, remDI), o = Math.max(0, remDO);
+  // Для больших массивов предварительно снимаем кратные эффективные модули, чтобы DP был мгновенным
+  const bulkDI = mods.filter(m => m.di > 0 && m.do === 0).sort((a, b) => (a.p / a.di) - (b.p / b.di))[0];
+  if (bulkDI && d > 64) {
+    const take = Math.floor((d - 48) / bulkDI.di);
+    addC(bulkDI.w, take); d -= take * bulkDI.di;
+  }
+  const bulkDO = mods.filter(m => m.do > 0 && m.di === 0).sort((a, b) => (a.p / a.do) - (b.p / b.do))[0];
+  if (bulkDO && o > 64) {
+    const take = Math.floor((o - 48) / bulkDO.do);
+    addC(bulkDO.w, take); o -= take * bulkDO.do;
+  }
+  if (d > 0 || o > 0) {
+    const W = o + 1, INF = 1e15;
+    const dp = new Float64Array((d + 1) * W);
+    const pick = new Int16Array((d + 1) * W);
+    dp.fill(INF); pick.fill(-1); dp[0] = 0;
+    for (let i = 0; i <= d; i++) {
+      for (let j = 0; j <= o; j++) {
+        if (i === 0 && j === 0) continue;
+        let best = INF, bi = -1;
+        for (let m = 0; m < mods.length; m++) {
+          const md = mods[m];
+          const pi = Math.max(0, i - md.di), pj = Math.max(0, j - md.do);
+          if (pi === i && pj === j) continue;
+          const cost = dp[pi * W + pj] + md.p;
+          if (cost < best) { best = cost; bi = m; }
+        }
+        dp[i * W + j] = best; pick[i * W + j] = bi;
+      }
+    }
+    let ci = d, cj = o;
+    while (ci > 0 || cj > 0) {
+      const m = pick[ci * W + cj];
+      if (m < 0) break;
+      const md = mods[m];
+      addC(md.w, 1);
+      ci = Math.max(0, ci - md.di);
+      cj = Math.max(0, cj - md.do);
+    }
+  }
+  let provDI = 0, provDO = 0;
+  const out = [];
+  for (const [w, q] of Object.entries(counts)) {
+    const md = mods.find(x => x.w === w);
+    provDI += md.di * q; provDO += md.do * q;
+    out.push({w, s: md.s, q, di: md.di * q, do: md.do * q});
+  }
+  return {mods: out, di: provDI, do: provDO};
+}
+
+function sizeOwenPsu(wattsNeed) {
+  const w = Math.max(8, wattsNeed * 1.3);
+  if (w <= 22) return [{rec: owenByW('БП30Б-Д3-24'), q: 1}];
+  if (w <= 48) return [{rec: owenByW('БП60Б-Д4-24'), q: 1}];
+  if (w <= 96) return [{rec: owenByW('БП120К-24'), q: 1}];
+  const n240 = Math.floor(w / 190);
+  const rem = w - n240 * 190;
+  const out = [];
+  if (n240 > 0) out.push({rec: owenByW('БП240К-24'), q: n240});
+  if (rem > 96) out.push({rec: owenByW('БП240К-24'), q: 1});
+  else if (rem > 48) out.push({rec: owenByW('БП120К-24'), q: 1});
+  else if (rem > 0) out.push({rec: owenByW('БП60Б-Д4-24'), q: 1});
+  return out.filter(x => x.rec);
+}
+
+function solveOwenAnalog(reqAI, reqAIT, reqAO, bus) {
+  const mods = [];
+  let pAI = 0, pAIT = 0, pAO = 0;
+  const totAI = reqAI + reqAIT;
+  if (bus === 'eth') {
+    if (reqAIT > 0 || reqAI > 0) {
+      if (reqAIT === 0 && reqAI > 0) {
+        const n = Math.ceil(reqAI / 8);
+        mods.push({w: 'МВ210-102', s: owenByW('МВ210-102').s, q: n, role: 'AI (4–20 мА / В)'});
+        pAI = n * 8;
+      } else {
+        const n = Math.ceil(totAI / 8);
+        mods.push({w: 'МВ210-101', s: owenByW('МВ210-101').s, q: n, role: 'AI универсальный (ток/В/ТС/ТП)'});
+        pAIT = Math.min(reqAIT, n * 8);
+        pAI = n * 8 - pAIT;
+      }
+    }
+    if (reqAO > 0) {
+      const n = Math.ceil(reqAO / 8);
+      mods.push({w: 'МУ210-502', s: owenByW('МУ210-502').s, q: n, role: 'AO (4–20 мА / 0–10 В)'});
+      pAO = n * 8;
+    }
+  } else {
+    let remTot = totAI;
+    if (remTot > 0) {
+      const n8 = Math.floor(remTot / 8);
+      const r8 = remTot % 8;
+      if (reqAIT === 0) {
+        if (n8 > 0) mods.push({w: 'МВ110-24.8АС', s: owenByW('МВ110-24.8АС').s, q: n8, role: 'AI (4–20 мА / В)'});
+        if (r8 > 2) mods.push({w: 'МВ110-24.8АС', s: owenByW('МВ110-24.8АС').s, q: 1, role: 'AI (4–20 мА / В)'});
+        else if (r8 > 0) mods.push({w: 'МВ110-224.2А', s: owenByW('МВ110-224.2А').s, q: 1, role: 'AI универсальный'});
+        pAI = (n8 + (r8 > 2 ? 1 : 0)) * 8 + (r8 > 0 && r8 <= 2 ? 2 : 0);
+      } else {
+        if (n8 > 0) mods.push({w: 'МВ110-224.8А', s: owenByW('МВ110-224.8А').s, q: n8, role: 'AI универсальный (ТС/ТП/ток)'});
+        if (r8 > 2) mods.push({w: 'МВ110-224.8А', s: owenByW('МВ110-224.8А').s, q: 1, role: 'AI универсальный'});
+        else if (r8 > 0) mods.push({w: 'МВ110-224.2А', s: owenByW('МВ110-224.2А').s, q: 1, role: 'AI универсальный'});
+        const cap = (n8 + (r8 > 2 ? 1 : 0)) * 8 + (r8 > 0 && r8 <= 2 ? 2 : 0);
+        pAIT = Math.min(reqAIT, cap); pAI = cap - pAIT;
+      }
+    }
+    if (reqAO > 0) {
+      const n = Math.ceil(reqAO / 8);
+      mods.push({w: 'МУ110-224.8И', s: owenByW('МУ110-224.8И').s, q: n, role: 'AO (4–20 мА)'});
+      pAO = n * 8;
+    }
+  }
+  return {mods, ai: pAI, ait: pAIT, ao: pAO};
+}
+
+function solvePrmExpansion(remDI, remDO, remAI, remAO, outType) {
+  const best = {cost: Infinity, mods: [], di: 0, do: 0, ai: 0, ao: 0};
+  const dId = outType === 'trans' ? 'ПРМ-24.2' : 'ПРМ-24.1';
+  const cands = [null, dId, 'ПРМ-24.3', 'ПРМ-24.6'].map(w => w ? owenByW(w) : null);
+  for (let i = 0; i < cands.length; i++) {
+    for (let j = i; j < cands.length; j++) {
+      const pair = [cands[i], cands[j]].filter(Boolean);
+      const di = pair.reduce((s, m) => s + m.di, 0);
+      const doN = pair.reduce((s, m) => s + m.do, 0);
+      const ai = pair.reduce((s, m) => s + m.ai, 0);
+      const ao = pair.reduce((s, m) => s + m.ao, 0);
+      if (di >= remDI && doN >= remDO && ai >= remAI && ao >= remAO) {
+        const cost = pair.reduce((s, m) => s + (m.p || 0), 0);
+        if (cost < best.cost) {
+          Object.assign(best, {cost, mods: pair, di, do: doN, ai, ao});
+        }
+      }
+    }
+  }
+  return best.cost < Infinity ? best : null;
+}
+
+function calcOwenKit(tgt, opts) {
+  const bom = [], notes = [];
+  const arch = opts.owenArch;
+  const cpuQty = opts.red ? 2 : 1;
+  if (opts.red) notes.push('Аппаратное горячее резервирование ЦПУ у ОВЕН ПЛК210 не предусмотрено — добавлен 2-й ПЛК в холодный резерв (ЗИП).');
+
+  // Режим ПР + ПРМ
+  if (arch === 'pr') {
+    const prCandidates = (PLC_DB.controllers || []).filter(c => c.kind === 'pr' && c.prm_max >= 0);
+    let bestPr = null;
+    for (const c of prCandidates) {
+      if (c.pwr !== '=24 В' && opts.onboard && tgt.fdi > 0 && c.fdi < tgt.fdi) continue;
+      if (opts.onboard && c.fdi < tgt.fdi) continue;
+      const onDI = opts.onboard ? (c.di + Math.max(0, c.fdi - tgt.fdi)) : 0;
+      const onDO = opts.onboard ? c.do : 0;
+      const onAI = opts.onboard ? c.ai : 0;
+      const onAO = opts.onboard ? c.ao : 0;
+      if (opts.out === 'trans' && c.do > 0 && !/Транз/.test(c.out_t) && tgt.do > 0) continue;
+      const exp = solvePrmExpansion(Math.max(0, tgt.di - onDI), Math.max(0, tgt.do - onDO), Math.max(0, tgt.ai + tgt.ait - onAI), Math.max(0, tgt.ao - onAO), opts.out);
+      if (!exp || exp.mods.length > c.prm_max) continue;
+      const cost = (c.p || 0) * cpuQty + exp.cost;
+      if (!bestPr || cost < bestPr.cost) bestPr = {c, exp, cost};
+    }
+    if (bestPr) {
+      const {c, exp} = bestPr;
+      pushBom(bom, 'o', c.s, cpuQty, `Программируемое реле (${c.env})`);
+      for (const m of exp.mods) pushBom(bom, 'o', m.s, 1, 'Модуль расширения ПРМ');
+      if (c.pwr === '=24 В') for (const ps of sizeOwenPsu(8 + exp.mods.length * 4)) pushBom(bom, 'o', ps.rec.s, ps.q * cpuQty, 'Питание =24 В');
+      const pDI = (opts.onboard ? c.di + Math.max(0, c.fdi - tgt.fdi) : 0) + exp.di;
+      const pFDI = opts.onboard ? c.fdi : 0;
+      const pDO = (opts.onboard ? c.do : 0) + exp.do;
+      const pTotAI = (opts.onboard ? c.ai : 0) + exp.ai;
+      const pAIT = Math.min(tgt.ait, pTotAI);
+      const pAI = pTotAI - pAIT;
+      const pAO = (opts.onboard ? c.ao : 0) + exp.ao;
+      notes.push(`Серия ${c.w} (Owen Logic) — расширение до ${c.prm_max}×ПРМ по внутренней шине.`);
+      return {
+        id:'owen', brand:'o', title:'ОВЕН · ПР + ПРМ', sub:'Owen Logic · компактное решение',
+        bom, notes, racks:1,
+        prov:{di:pDI, do:pDO, ai:pAI, ait:pAIT, ao:pAO, fdi:pFDI},
+        ...kitTotals(bom),
+      };
+    }
+    notes.push('Заданное число сигналов превышает предел ПР + 2×ПРМ — автоматически переключено на ПЛК210 + Мх210.');
+  }
+
+  const bus = arch === '485' ? '485' : 'eth';
+  const cpuPool = bus === 'eth'
+    ? (opts.onboard
+        ? ['ПЛК210-12-CS', 'ПЛК210-13-CS', 'ПЛК210-11-CS', 'ПЛК210-14-CS', 'ПЛК200-02-CS', 'ПЛК200-03-CS', 'ПЛК200-04-CS', 'ПЛК210-02-CS', 'ПЛК210-03-CS']
+        : ['ПЛК200-01-CS', 'ПЛК210-11-CS', 'ПЛК210-12-CS'])
+    : (opts.onboard
+        ? ['ПЛК110-24.60.К-М', 'ПЛК110-24.60.Р-М', 'ПЛК110-24.30.К-М', 'ПЛК110-24.30.Р-М', 'ПЛК160-24.У-М']
+        : ['ПЛК110-24.30.Р-М', 'ПЛК110-24.30.К-М']);
+
+  let best = null;
+  for (const w of cpuPool) {
+    const c = owenByW(w);
+    if (!c) continue;
+    const onFDI = opts.onboard ? c.fdi : 0;
+    const usedFDI = Math.min(tgt.fdi, onFDI);
+    const remFDI = Math.max(0, tgt.fdi - onFDI);
+    const onDI = opts.onboard ? (c.di + (onFDI - usedFDI)) : 0;
+    const doMatches = !tgt.do || !opts.onboard || (opts.out === 'trans' ? /Транз/.test(c.out_t) : /Реле/.test(c.out_t));
+    const onDO = (opts.onboard && doMatches) ? c.do : 0;
+    const onAI = opts.onboard ? c.ai : 0;
+    const onAO = opts.onboard ? c.ao : 0;
+
+    const remDI = Math.max(0, tgt.di - onDI) + remFDI;
+    const remDO = Math.max(0, tgt.do - onDO);
+    const remAIT = Math.max(0, tgt.ait - Math.min(tgt.ait, onAI));
+    const remAI = Math.max(0, tgt.ai - Math.max(0, onAI - tgt.ait));
+    const remAO = Math.max(0, tgt.ao - onAO);
+
+    const disc = solveOwenDiscreteDP(remDI, remDO, opts.out, bus, opts.max16);
+    const an = solveOwenAnalog(remAI, remAIT, remAO, bus);
+    const ioModsCnt = disc.mods.reduce((s, m) => s + m.q, 0) + an.mods.reduce((s, m) => s + m.q, 0);
+    const psus = sizeOwenPsu(10 + ioModsCnt * 4.5);
+
+    const cost = (c.p || 0) * cpuQty +
+      disc.mods.reduce((s, m) => s + (owenByW(m.w).p || 0) * m.q, 0) +
+      an.mods.reduce((s, m) => s + (owenByW(m.w).p || 0) * m.q, 0) +
+      psus.reduce((s, p) => s + (p.rec.p || 0) * p.q, 0);
+
+    if (!best || cost < best.cost) {
+      best = {c, disc, an, psus, onDI, onDO, onAI, onAO, onFDI, usedFDI, cost, ioModsCnt};
+    }
+  }
+
+  const {c, disc, an, psus, onDI, onDO, onAI, onAO, onFDI, usedFDI, ioModsCnt} = best;
+  pushBom(bom, 'o', c.s, cpuQty, `Контроллер (${c.env}, ${bus === 'eth' ? 'Ethernet' : 'RS-485'})`);
+  for (const m of disc.mods) {
+    const role = m.di && m.do ? 'Комб. DI/DO' : m.di ? 'Дискретный ввод DI' : `Дискр. вывод DO (${opts.out === 'relay' ? 'реле' : 'транз.'})`;
+    pushBom(bom, 'o', m.s, m.q, role);
+  }
+  for (const m of an.mods) pushBom(bom, 'o', m.s, m.q, m.role);
+  for (const ps of psus) pushBom(bom, 'o', ps.rec.s, ps.q * (opts.red ? 2 : 1), 'Блок питания =24 В');
+
+  if (opts.max16 && bus === 'eth' && disc.mods.some(m => m.w === 'МВ210-204')) {
+    notes.push('Минимальный дискретный модуль Мх210 (=24 В) — 20 DI (МВ210-204).');
+  }
+  if (bus === 'eth') notes.push('Подключение модулей Мх210 по Ethernet (Modbus TCP / цепочка с авто-байпасом).');
+  else notes.push('Подключение модулей Мх110 по шине RS-485 (Modbus RTU, до 32 модулей без повторителя).');
+  if (opts.onboard && (onDI || onDO || onAI || onAO)) {
+    notes.push(`Учтены встроенные каналы ${c.w}: ${onDI} DI${usedFDI ? ` + ${usedFDI} FDI` : ''}${onDO ? `, ${onDO} DO` : ''}${onAI ? `, ${onAI} AI` : ''}${onAO ? `, ${onAO} AO` : ''}.`);
+  }
+  if (tgt.fdi > onFDI && opts.onboard) notes.push(`Внимание: высокочастотных FDI на борту ${onFDI} шт., остальные ${tgt.fdi - onFDI} учтены как обычные DI.`);
+
+  return {
+    id:'owen', brand:'o',
+    title: bus === 'eth' ? 'ОВЕН · ПЛК210 / 200 + Мх210' : 'ОВЕН · ПЛК110 + Мх110',
+    sub: bus === 'eth' ? 'CODESYS V3.5 · Ethernet' : 'CODESYS V2.3 · RS-485',
+    bom, notes, racks: Math.max(1, Math.ceil((ioModsCnt + 1) / 14)),
+    prov:{
+      di: onDI + disc.di,
+      do: onDO + disc.do,
+      ai: Math.max(0, onAI - Math.min(tgt.ait, onAI)) + an.ai,
+      ait: Math.min(tgt.ait, onAI) + an.ait,
+      ao: onAO + an.ao,
+      fdi: onFDI,
+    },
+    ...kitTotals(bom),
+  };
+}
+
+function calcRegulKit(tgt, opts) {
+  const bom = [], notes = [];
+  const mode = opts.regulMode;
+  if (mode === 'r200') {
+    const cpuQ = opts.red ? 2 : 1;
+    pushBom(bom, 'r', 'R200 CU 00 011', cpuQ, 'ЦПУ Regul R200');
+    const di16 = opts.max16 ? Math.ceil(tgt.di / 16) : Math.floor(tgt.di / 16);
+    const diRem = tgt.di - di16 * 16;
+    const di8 = diRem > 0 ? (diRem <= 8 ? 1 : 0) : 0;
+    const di16Tot = di16 + (diRem > 8 ? 1 : 0);
+    pushBom(bom, 'r', 'R200 DI 16 011', di16Tot, '16 DI =24 В');
+    pushBom(bom, 'r', 'R200 DI 08 011', di8, '8 DI =24 В');
+    let do16 = 0, do8 = 0, doSku8 = opts.out === 'relay' ? 'R200 DO 08 021' : 'R200 DO 08 011';
+    if (tgt.do > 0) {
+      if (opts.out === 'relay') { do8 = Math.ceil(tgt.do / 8); pushBom(bom, 'r', doSku8, do8, '8 DO (реле)'); }
+      else {
+        do16 = Math.floor(tgt.do / 16);
+        const r = tgt.do % 16;
+        if (r > 8) do16 += 1; else if (r > 0) do8 = 1;
+        pushBom(bom, 'r', 'R200 DO 16 011', do16, '16 DO (транз.)');
+        pushBom(bom, 'r', doSku8, do8, '8 DO (транз.)');
+      }
+    }
+    const aiN = Math.ceil(tgt.ai / 8);
+    const aitN = Math.ceil(tgt.ait / 4);
+    const ao4 = Math.floor(tgt.ao / 4);
+    const aoRem = tgt.ao % 4;
+    const ao4Tot = ao4 + (aoRem > 2 ? 1 : 0);
+    const ao2 = aoRem > 0 && aoRem <= 2 ? 1 : 0;
+    const fdiN = Math.ceil(tgt.fdi / 1);
+    pushBom(bom, 'r', 'R200 AI 08 011', aiN, '8 AI (ток/напр.)');
+    pushBom(bom, 'r', 'R200 AI 04 031', aitN, '4 AI (ТС/ТП)');
+    pushBom(bom, 'r', 'R200 AO 04 011', ao4Tot, '4 AO');
+    pushBom(bom, 'r', 'R200 AO 02 011', ao2, '2 AO');
+    pushBom(bom, 'r', 'R200 DA 01 011', fdiN, '1 FDI счётный');
+    const ioCnt = di16Tot + di8 + do16 + do8 + aiN + aitN + ao4Tot + ao2 + fdiN;
+    const pmQ = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
+    pushBom(bom, 'r', 'R200 PP 00 011', pmQ, 'Модуль питания =24 В');
+    notes.push('Внимание: выпуск серии Regul R200 завершён производителем — для новых проектов рекомендуется R500 или R400.');
+    return {
+      id:'regul', brand:'r', title:'Regul R200 (архив)', sub:'Прософт-Системы · компактная серия',
+      bom, notes, racks:1,
+      prov:{di:di16Tot*16+di8*8, do:do16*16+do8*8, ai:aiN*8, ait:aitN*4, ao:ao4Tot*4+ao2*2, fdi:fdiN},
+      ...kitTotals(bom),
+    };
+  }
+
+  // R500 (или R400 панельный + периферия R500)
+  let di32 = 0, di16 = 0;
+  if (tgt.di > 0) {
+    if (opts.max16) di16 = Math.ceil(tgt.di / 16);
+    else {
+      di32 = Math.floor(tgt.di / 32);
+      const r = tgt.di % 32;
+      if (r > 16) di32 += 1; else if (r > 0) di16 = 1;
+    }
+  }
+  let do32 = 0, do16 = 0;
+  if (tgt.do > 0) {
+    if (opts.out === 'relay' || opts.max16) do16 = Math.ceil(tgt.do / 16);
+    else {
+      do32 = Math.floor(tgt.do / 32);
+      const r = tgt.do % 32;
+      if (r > 16) do32 += 1; else if (r > 0) do16 = 1;
+    }
+  }
+  let ai16 = 0, ai8 = 0;
+  if (tgt.ai > 0) {
+    if (opts.max16) ai8 = Math.ceil(tgt.ai / 8);
+    else {
+      ai16 = Math.floor(tgt.ai / 16);
+      const r = tgt.ai % 16;
+      if (r > 8) ai16 += 1; else if (r > 0) ai8 = 1;
+    }
+  }
+  const ait8 = Math.ceil(tgt.ait / 8);
+  const ao8 = Math.ceil(tgt.ao / 8);
+  const fdi3 = Math.ceil(tgt.fdi / 3);
+  const ioCnt = di32 + di16 + do32 + do16 + ai16 + ai8 + ait8 + ao8 + fdi3;
+  const racks = Math.max(1, Math.ceil(ioCnt / 12));
+  const ppPerRack = opts.red ? 2 : 1;
+  const ppTotal = racks * ppPerRack;
+
+  if (mode === 'r400') {
+    pushBom(bom, 'r', 'R400 CU 00 071', opts.red ? 2 : 1, 'Панельный ПЛК 7" IP66');
+  } else {
+    pushBom(bom, 'r', opts.red ? 'R500 CU 00 061' : 'R500 CU 00 051', opts.red ? 2 : 1, opts.red ? 'ЦПУ с резервированием' : 'ЦПУ Regul R500');
+  }
+  pushBom(bom, 'r', opts.red ? 'R500 PP 00 051' : 'R500 PP 00 011', ppTotal, `Питание =24 В (${racks} ${plural(racks, 'корзина', 'корзины', 'корзин')})`);
+  pushBom(bom, 'r', 'R500 DI 32 013', di32, '32 DI =24 В');
+  pushBom(bom, 'r', 'R500 DI 16 021', di16, '16 DI =24 В');
+  pushBom(bom, 'r', 'R500 DO 32 013', do32, '32 DO (транз.)');
+  pushBom(bom, 'r', 'R500 DO 16 021', do16, opts.out === 'relay' ? '16 DO (реле)' : '16 DO (2 А)');
+  pushBom(bom, 'r', 'R500 AI 16 012', ai16, '16 AI (4–20 мА)');
+  pushBom(bom, 'r', 'R500 AI 08 061', ai8, '8 AI универсальный');
+  pushBom(bom, 'r', 'R500 AI 08 031', ait8, '8 AI (ТС/ТП)');
+  pushBom(bom, 'r', 'R500 AO 08 011', ao8, '8 AO (ток/напр.)');
+  pushBom(bom, 'r', 'R500 DA 03 011', fdi3, '3 FDI (счёт/частота)');
+
+  // Шасси и терминаторы/расширители шины R500
+  if (mode === 'r500' && opts.red) {
+    pushBom(bom, 'r', 'R500 CH 02 033', 1, 'Шасси 2-слот. для резерв. ЦПУ');
+    pushBom(bom, 'r', 'R500 CH 02 012', ppTotal, 'Шасси резервируемых БП');
+    pushBom(bom, 'r', 'R500 CH 01 011', ioCnt, 'Шасси 1-слот. для модулей I/O');
+  } else {
+    const cpuChassis = mode === 'r400' ? 0 : 1;
+    pushBom(bom, 'r', 'R500 CH 01 011', cpuChassis + ppTotal + ioCnt, 'Шасси 1-слот. (по 1 на модуль)');
+  }
+  pushBom(bom, 'r', 'R500 ST 00 001', 1, 'Комплект терминаторов шины');
+  if (racks > 1) {
+    pushBom(bom, 'r', 'R500 ST 01 023', racks - 1, 'Расширитель шины OUT (RJ45)');
+    pushBom(bom, 'r', 'R500 ST 01 013', racks - 1, 'Расширитель шины IN (RJ45)');
+  }
+
+  notes.push(`Расчёт: ${ioCnt} мод. I/O, ${racks} ${plural(racks, 'корзина', 'корзины', 'корзин')} (до 12 мод. на корзину), шасси CH и терминаторы ST включены.`);
+  notes.push('Цены Regul предоставляются производителем / дистрибьютором по запросу.');
+  return {
+    id:'regul', brand:'r',
+    title: mode === 'r400' ? 'Regul R400 + R500' : 'Regul R500',
+    sub: 'Прософт-Системы · Astra.IDE / Epsilon LD',
+    bom, notes, racks,
+    prov:{di:di32*32+di16*16, do:do32*32+do16*16, ai:ai16*16+ai8*8, ait:ait8*8, ao:ao8*8, fdi:fdi3*3},
+    ...kitTotals(bom),
+  };
+}
+
+function calcAbakK2Kit(tgt, opts) {
+  const bom = [], notes = [];
+  const di16 = Math.ceil(tgt.di / 16);
+  let do16 = 0, do8 = 0;
+  if (tgt.do > 0) {
+    if (opts.out === 'relay') do8 = Math.ceil(tgt.do / 8);
+    else do16 = Math.ceil(tgt.do / 16);
+  }
+  const ai8 = Math.ceil(tgt.ai / 8);
+  const ait8 = Math.ceil(tgt.ait / 8);
+  const ao8 = Math.ceil(tgt.ao / 8);
+  const fdi8 = Math.ceil(tgt.fdi / 8);
+  const ioCnt = di16 + do16 + do8 + ai8 + ait8 + ao8 + fdi8;
+  const cpuCnt = Math.max(1, Math.ceil(ioCnt / 100)) * (opts.red ? 2 : 1);
+  const pmCnt = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
+
+  pushBom(bom, 'b', 'K2.CPU.00.00.00', cpuCnt, opts.red ? 'ЦПУ (резервирование)' : 'ЦПУ АБАК К2');
+  pushBom(bom, 'b', 'K2.PM.00.00.00', pmCnt, 'Модуль питания шины =24 В');
+  pushBom(bom, 'b', 'K2.DI.00.16.00', di16, '16 DI =24 В');
+  pushBom(bom, 'b', 'K2.DO.00.16.00', do16, '16 DO (транз.)');
+  pushBom(bom, 'b', 'K2.DO.01.08.00', do8, '8 DO (реле)');
+  pushBom(bom, 'b', 'K2.AI.00.08.00', ai8, '8 AI (4–20 мА / В)');
+  pushBom(bom, 'b', 'K2.AI.02.08.00', ait8, '8 AI (ТС/ТП)');
+  pushBom(bom, 'b', 'K2.AO.00.08.00', ao8, '8 AO (4–20 мА)');
+  pushBom(bom, 'b', 'K2.FM.00.08.00', fdi8, '8 FDI (частота/имп.)');
+
+  notes.push(`До 100 модулей I/O на один ЦПУ по внутренней шине CAN (цикл опроса ~10 мс). В комплекте ${ioCnt} мод. I/O.`);
+  notes.push('Для удешевления возможна замена DI/DO на облегчённые модификации K2.DI/DO LE (по согласованию с НИЦ «ИНКОМСИСТЕМ»).');
+  return {
+    id:'abak2', brand:'b', title:'АБАК ПЛК К2', sub:'НИЦ «ИНКОМСИСТЕМ» · CODESYS V3.5',
+    bom, notes, racks: Math.max(1, Math.ceil(ioCnt / 16)),
+    prov:{di:di16*16, do:do16*16+do8*8, ai:ai8*8, ait:ait8*8, ao:ao8*8, fdi:fdi8*8},
+    ...kitTotals(bom),
+  };
+}
+
+function calcAbakK3Kit(tgt, opts) {
+  const bom = [], notes = [];
+  const paz = !!opts.paz;
+  let di32 = 0, di16 = 0;
+  if (tgt.di > 0) {
+    if (paz || opts.max16) di16 = Math.ceil(tgt.di / 16);
+    else {
+      di32 = Math.floor(tgt.di / 32);
+      const r = tgt.di % 32;
+      if (r > 16) di32 += 1; else if (r > 0) di16 = 1;
+    }
+  }
+  let do32 = 0, do16 = 0, do8 = 0;
+  if (tgt.do > 0) {
+    if (opts.out === 'relay' && !paz) do8 = Math.ceil(tgt.do / 8);
+    else if (paz || opts.max16) do16 = Math.ceil(tgt.do / 16);
+    else {
+      do32 = Math.floor(tgt.do / 32);
+      const r = tgt.do % 32;
+      if (r > 16) do32 += 1; else if (r > 0) do16 = 1;
+    }
+  }
+  let ai16 = 0, ai8 = 0;
+  if (tgt.ai > 0) {
+    if (opts.max16) ai8 = Math.ceil(tgt.ai / 8);
+    else {
+      ai16 = Math.floor(tgt.ai / 16);
+      const r = tgt.ai % 16;
+      if (r > 8) ai16 += 1; else if (r > 0) ai8 = 1;
+    }
+  }
+  const ait8 = Math.ceil(tgt.ait / 8);
+  let ao8 = 0, ao4 = 0;
+  if (tgt.ao > 0) {
+    if (paz) ao4 = Math.ceil(tgt.ao / 4);
+    else {
+      ao8 = Math.floor(tgt.ao / 8);
+      const r = tgt.ao % 8;
+      if (r > 4) ao8 += 1; else if (r > 0) ao4 = 1;
+    }
+  }
+  const fdi8 = Math.ceil(tgt.fdi / 8);
+  const ioCnt = di32 + di16 + do32 + do16 + do8 + ai16 + ai8 + ait8 + ao8 + ao4 + fdi8;
+  const cpuCnt = Math.max(1, Math.ceil(ioCnt / 100)) * (opts.red ? 2 : 1);
+  const pmCnt = Math.max(1, Math.ceil(ioCnt / 16)) * (opts.red ? 2 : 1);
+
+  pushBom(bom, 'b', paz ? 'K3.CPU.11.00.00' : 'K3.CPU.00.00.00.00', cpuCnt, paz ? 'ЦПУ ПАЗ (SIL2/SIL3)' : 'ЦПУ АБАК К3');
+  pushBom(bom, 'b', 'K3.PM.01.00.00', pmCnt, 'Модуль системного питания =24 В');
+  pushBom(bom, 'b', 'K3.DI.12.32.00', di32, '32 DI =24 В');
+  pushBom(bom, 'b', paz ? 'K3.DI.10.16.00' : 'K3.DI.00.16.00', di16, paz ? '16 DI ПАЗ (SIL)' : '16 DI =24 В');
+  pushBom(bom, 'b', 'K3.DO.11.32.00', do32, '32 DO (транз.)');
+  pushBom(bom, 'b', paz ? 'K3.DO.10.16.00' : 'K3.DO.00.16.00', do16, paz ? '16 DO ПАЗ (SIL)' : '16 DO (транз.)');
+  pushBom(bom, 'b', 'K3.DO.02.08.00', do8, '8 DO (реле)');
+  pushBom(bom, 'b', paz ? 'K3.AI.14.16.00' : 'K3.AI.04.16.00', ai16, paz ? '16 AI ПАЗ (4–20 мА)' : '16 AI (4–20 мА)');
+  pushBom(bom, 'b', paz ? 'K3.AI.10.08.00' : 'K3.AI.00.08.00', ai8, paz ? '8 AI ПАЗ (HART)' : '8 AI (HART)');
+  pushBom(bom, 'b', 'K3.AI.02.08.00', ait8, '8 AI (ТС Pt100/50М)');
+  pushBom(bom, 'b', 'K3.AO.01.08.00', ao8, '8 AO (4–20 мА)');
+  pushBom(bom, 'b', paz ? 'K3.AO.10.04.00' : 'K3.AO.00.04.00', ao4, paz ? '4 AO ПАЗ (SIL)' : '4 AO (4–20 мА)');
+  pushBom(bom, 'b', 'K3.FM.12.08.00', fdi8, '8 FDI (частота/имп.)');
+  if (ioCnt > 0) pushBom(bom, 'b', 'K3.TM.01.00.00', ioCnt, 'Терминальный кросс-модуль TM');
+
+  notes.push(paz ? 'Конфигурация ПАЗ (SIL2/SIL3) с диагностикой обрыва/КЗ линий и терминальными модулями K3.TM.' : `Включено ${ioCnt} кросс-модулей K3.TM.01.00.00 (по 1 на модуль I/O).`);
+  notes.push('Цены АБАК К3 предоставляются НИЦ «ИНКОМСИСТЕМ» по запросу.');
+  return {
+    id:'abak3', brand:'b',
+    title: paz ? 'АБАК ПЛК К3 ПАЗ (SIL)' : 'АБАК ПЛК К3',
+    sub: 'НИЦ «ИНКОМСИСТЕМ» · CODESYS V3.5',
+    bom, notes, racks: Math.max(1, Math.ceil(ioCnt / 16)),
+    prov:{di:di32*32+di16*16, do:do32*32+do16*16+do8*8, ai:ai16*16+ai8*8, ait:ait8*8, ao:ao8*8+ao4*4, fdi:fdi8*8},
+    ...kitTotals(bom),
+  };
+}
+
+function covPillsHtml(prov, tgt) {
+  const keys = [['di','DI'], ['do','DO'], ['ai','AI'], ['ait','ТС/ТП'], ['ao','AO'], ['fdi','FDI']];
+  const pills = [];
+  for (const [k, lbl] of keys) {
+    const r = tgt[k] || 0, p = prov[k] || 0;
+    if (!r && !p) continue;
+    if (r > 0) {
+      const diff = p - r;
+      const cls = p < r ? 'warn' : '';
+      pills.push(`<span class="cov-pill ${cls}">${lbl}: ${p}/${r}${diff >= 0 ? ` (+${diff})` : ''}</span>`);
+    } else if (p > 0) {
+      pills.push(`<span class="cov-pill extra">${lbl}: +${p} бонус</span>`);
+    }
+  }
+  return pills.join('');
+}
+
+function kitBomTableHtml(bom) {
+  return `<table class="kit-bom"><tbody>${bom.map(l => {
+    const openBtn = l.idx != null
+      ? `<button type="button" class="bom-open" data-open="${l.idx}">${esc(l.n)}</button>`
+      : `<span class="bom-name">${esc(l.n)}</span>`;
+    return `<tr>
+      <td class="qty">${l.q}×</td>
+      <td>${openBtn}<div class="bom-meta"><button type="button" class="sku" data-copy="${esc(l.s)}">${esc(l.s)}</button>${l.role ? ` · ${esc(l.role)}` : ''}</div></td>
+      <td class="sum">${l.p != null ? rub(l.p * l.q) : '<span class="muted">по запросу</span>'}</td>
+    </tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function sparePct(prov, tgt) {
+  const reqTot = tgt.di + tgt.do + tgt.ai + tgt.ait + tgt.ao + tgt.fdi;
+  if (!reqTot) return 0;
+  let covered = 0, usedProv = 0;
+  for (const k of ['di','do','ai','ait','ao','fdi']) {
+    if (tgt[k] > 0) { covered += tgt[k]; usedProv += Math.max(tgt[k], prov[k] || 0); }
+  }
+  return covered ? Math.round(((usedProv - covered) / covered) * 100) : 0;
+}
+
+function signalsView() {
+  LAST_KITS.clear();
+  const sg = state.sig;
+  const mult = 1 + (sg.res || 0) / 100;
+  const tgt = {
+    di: Math.ceil(sg.di * mult),
+    do: Math.ceil(sg.do * mult),
+    ai: Math.ceil(sg.ai * mult),
+    ait: Math.ceil(sg.ait * mult),
+    ao: Math.ceil(sg.ao * mult),
+    fdi: Math.ceil(sg.fdi * mult),
+  };
+  const anyReq = Object.values(tgt).some(v => v > 0);
+  const seg = (optKey, vals) => `<div class="seg" role="group">${vals.map(([v, l]) => `<button type="button" class="${sg[optKey] === v ? 'on' : ''}" data-sigopt="${optKey}|${v}">${l}</button>`).join('')}</div>`;
+
+  const fieldsHtml = SIG_FIELDS.map(([k, lbl, sub]) => {
+    const tNote = sg.res > 0 && sg[k] > 0 ? `с запасом ${sg.res}%: <b>${tgt[k]}</b>` : (sg[k] > 0 ? `к подбору: <b>${tgt[k]}</b>` : '');
+    return `<div class="sig-field">
+      <label for="sig_${k}">${lbl}<span>${sub}</span></label>
+      <div class="sig-ctrl">
+        <button type="button" data-sigstep="${k}|-4" aria-label="Уменьшить ${lbl}">−</button>
+        <input id="sig_${k}" type="number" min="0" max="2000" value="${sg[k]}" data-sig-in="${k}">
+        <button type="button" data-sigstep="${k}|4" aria-label="Увеличить ${lbl}">+</button>
+      </div>
+      <div class="sig-target">${tNote}</div>
+    </div>`;
+  }).join('');
+
+  const topPanel = `<div class="wiz-mobile-bar">
+    <button type="button" class="btn on" data-navview="signals">Сигналы ПЛК</button>
+    <button type="button" class="btn" data-navview="plc_owen">Подбор ПЛК ОВЕН</button>
+  </div>
+  <section class="panel">
+    <div class="wiz-head">
+      <div>
+        <h2>Конфигуратор сигналов ПЛК</h2>
+        <p>Введите количество сигналов — мгновенный расчёт комплектов для <b>ОВЕН</b>, <b>Regul</b>, <b>АБАК К2</b> и <b>АБАК К3</b> (ЦПУ, модули ввода-вывода, питание, шасси, терминаторы и кроссы).</p>
+      </div>
+      <button type="button" class="btn sm" data-reset>← к каталогу</button>
+    </div>
+    <div class="wiz-presets">
+      <span>Примеры:</span>
+      ${SIG_PRESETS.map(p => `<button type="button" class="chip" data-sigpreset="${p.id}">${esc(p.lbl)}</button>`).join('')}
+    </div>
+    <div class="sig-grid">${fieldsHtml}</div>
+    <div class="wiz-opts">
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Запас каналов</span>${seg('res', [[0,'0%'],[10,'10%'],[15,'15%'],[20,'20%'],[30,'30%']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Выходы DO</span>${seg('out', [['trans','Транзистор'],['relay','Реле']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Архитектура ОВЕН</span>${seg('owenArch', [['eth','Мх210 Ethernet'],['485','Мх110 RS-485'],['pr','ПР + ПРМ']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Линейка Regul</span>${seg('regulMode', [['r500','R500'],['r400','R400+R500'],['r200','R200']])}</div>
+      <div class="wiz-opt" style="flex-direction:row;flex-wrap:wrap;gap:6px 14px;align-items:center;padding-top:12px">
+        <label class="wiz-check"><input type="checkbox" data-sigchk="onboard"${sg.onboard ? ' checked' : ''}>Учитывать входы/выходы ПЛК ОВЕН</label>
+        <label class="wiz-check"><input type="checkbox" data-sigchk="max16"${sg.max16 ? ' checked' : ''}>Не более 16 кан./модуль</label>
+        <label class="wiz-check"><input type="checkbox" data-sigchk="red"${sg.red ? ' checked' : ''}>Резервирование ЦПУ/БП</label>
+        <label class="wiz-check"><input type="checkbox" data-sigchk="paz"${sg.paz ? ' checked' : ''}>АБАК К3 ПАЗ (SIL)</label>
+      </div>
+    </div>
+  </section>`;
+
+  if (!anyReq) {
+    return topPanel + `<section class="panel"><div class="empty">Укажите хотя бы один сигнал (например, нажмите «60 DI (пример)»), чтобы рассчитать спецификацию для ОВЕН, Regul и АБАК К2/К3.</div></section>`;
+  }
+
+  const kits = [
+    calcOwenKit(tgt, sg),
+    calcRegulKit(tgt, sg),
+    calcAbakK2Kit(tgt, sg),
+    calcAbakK3Kit(tgt, sg),
+  ];
+  for (const k of kits) LAST_KITS.set('sig:' + k.id, k);
+
+  const matrix = `<section class="panel">
+    <div class="lhead"><div class="lhead-l"><b>Сводное сравнение платформ</b><span class="muted small">цель: ${SIG_FIELDS.filter(([k]) => tgt[k] > 0).map(([k, l]) => `${tgt[k]} ${l}`).join(' · ')}</span></div></div>
+    <div class="sig-matrix-wrap"><table class="sig-matrix">
+      <thead><tr><th>Платформа</th><th class="num">Позиций (шт.)</th><th>Покрытие каналов</th><th class="num">Факт. запас</th><th class="num">Стоимость с НДС</th></tr></thead>
+      <tbody>${kits.map(k => `<tr>
+        <td style="min-width:170px"><span class="br ${k.brand}">${BR[k.brand]}</span> <b>${esc(k.title)}</b></td>
+        <td class="num">${k.modules}</td>
+        <td><div class="cov-strip">${covPillsHtml(k.prov, tgt)}</div></td>
+        <td class="num">+${sparePct(k.prov, tgt)}%</td>
+        <td class="num">${k.unpriced ? `<span class="muted">по запросу</span>` : `<b>${rub(k.sum)}</b>`}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </section>`;
+
+  const cards = `<div class="kit-grid">${kits.map(k => {
+    const key = 'sig:' + k.id;
+    const priceBlock = k.unpriced
+      ? `<div class="kit-price"><b class="muted" style="font-size:13.5px">по запросу</b><span>${k.modules} шт. в компл.</span></div>`
+      : `<div class="kit-price"><b>${rub(k.sum)}</b><span>с НДС · ${k.modules} шт.</span></div>`;
+    return `<article class="kit-card${k.id === 'owen' ? ' best' : ''}">
+      <div class="kit-top">
+        <div class="kit-title">
+          <div><span class="br ${k.brand}">${BR[k.brand]}</span></div>
+          <b>${esc(k.title)}</b>
+          <span class="kit-sub">${esc(k.sub)}</span>
+        </div>
+        ${priceBlock}
+      </div>
+      <div class="cov-strip">${covPillsHtml(k.prov, tgt)}</div>
+      ${kitBomTableHtml(k.bom)}
+      ${k.notes.length ? `<div class="kit-notes">${k.notes.map(esc).join(' ')}</div>` : ''}
+      <div class="kit-acts">
+        <button type="button" class="btn sm primary" data-addkit="${key}">＋ Весь комплект в спецификацию</button>
+        <button type="button" class="btn sm" data-copykit="${key}">Копировать</button>
+      </div>
+    </article>`;
+  }).join('')}</div>`;
+
+  return topPanel + matrix + cards;
+}
+
+/* ---------- Мастер «Подбор ПЛК ОВЕН» ---------- */
+function owenPlcView() {
+  LAST_KITS.clear();
+  const f = state.oplc;
+  const seg = (optKey, vals) => `<div class="seg" role="group">${vals.map(([v, l]) => `<button type="button" class="${f[optKey] === v ? 'on' : ''}" data-oplcopt="${optKey}|${v}">${l}</button>`).join('')}</div>`;
+
+  const reqAny = f.di > 0 || f.do > 0 || f.ai > 0 || f.ao > 0 || f.fdi > 0;
+  const matches = [];
+  for (const c of (PLC_DB.controllers || [])) {
+    if (f.type !== 'all' && c.kind !== f.type) continue;
+    if (f.env !== 'all' && c.env !== f.env) continue;
+    if (f.pwr !== 'all' && c.pwr !== f.pwr) continue;
+    if (f.scr === 'yes' && !c.scr) continue;
+    if (f.scr === 'no' && c.scr) continue;
+    if (f.out !== 'all' && c.do > 0 && (f.out === 'relay' ? !/Реле/.test(c.out_t) : !/Транз/.test(c.out_t))) continue;
+    if (f.eth && c.eth < 1) continue;
+    if (f.rs485 && c.rs485 < 1) continue;
+    if (f.rs2 && c.rs485 < 2) continue;
+    if (f.web && !c.web) continue;
+
+    const usedFDI = Math.min(f.fdi, c.fdi);
+    const remFDI = Math.max(0, f.fdi - c.fdi);
+    const availDI = c.di + (c.fdi - usedFDI);
+    const remDI = Math.max(0, f.di - availDI) + remFDI;
+    const remDO = Math.max(0, f.do - c.do);
+    const remAI = Math.max(0, f.ai - c.ai);
+    const remAO = Math.max(0, f.ao - c.ao);
+    const needExp = remDI > 0 || remDO > 0 || remAI > 0 || remAO > 0;
+
+    if (needExp && !f.expand) continue;
+    const bom = [];
+    pushBom(bom, 'o', c.s, 1, c.note || c.env);
+    let expNote = '';
+    if (needExp) {
+      if (c.kind === 'pr') {
+        const exp = solvePrmExpansion(remDI, remDO, remAI, remAO, f.out === 'trans' ? 'trans' : 'relay');
+        if (!exp || exp.mods.length > c.prm_max) continue;
+        for (const m of exp.mods) pushBom(bom, 'o', m.s, 1, 'Расширение ПРМ');
+        expNote = `Автодобор ${exp.mods.length}×ПРМ (внутренняя шина).`;
+      } else {
+        const bus = c.bus === 'Ethernet' ? 'eth' : '485';
+        const disc = solveOwenDiscreteDP(remDI, remDO, f.out === 'trans' ? 'trans' : 'relay', bus, false);
+        const an = solveOwenAnalog(remAI, 0, remAO, bus);
+        for (const m of disc.mods) pushBom(bom, 'o', m.s, m.q, m.di && m.do ? 'Комб. DI/DO' : m.di ? 'DI' : 'DO');
+        for (const m of an.mods) pushBom(bom, 'o', m.s, m.q, m.role);
+        expNote = `Автодобор ${bus === 'eth' ? 'Мх210 (Ethernet)' : 'Мх110 (RS-485)'}.`;
+      }
+    }
+    if (f.addPsu && c.pwr === '=24 В') {
+      const ioCnt = Math.max(0, bom.length - 1);
+      for (const ps of sizeOwenPsu(10 + ioCnt * 4.5)) pushBom(bom, 'o', ps.rec.s, ps.q, 'Блок питания =24 В');
+    }
+    if (f.addPm) {
+      const pm = owenByW(c.pwr === '=24 В' ? 'ПМ210-24' : 'ПМ210-230');
+      if (pm) pushBom(bom, 'o', pm.s, 1, 'Шлюз OwenCloud');
+    }
+    const tots = kitTotals(bom);
+    matches.push({c, bom, needExp, expNote, ...tots});
+  }
+  matches.sort((a, b) => a.sum - b.sum);
+  matches.forEach((m, idx) => LAST_KITS.set('oplc:' + idx, {title: m.c.w, brand: 'o', bom: m.bom, sum: m.sum}));
+
+  const field = (k, lbl) => `<div class="sig-field" style="padding:6px 8px">
+    <label for="oplc_${k}">${lbl}</label>
+    <div class="sig-ctrl">
+      <button type="button" data-oplcstep="${k}|-2">−</button>
+      <input id="oplc_${k}" type="number" min="0" max="500" value="${f[k]}" data-oplc-in="${k}">
+      <button type="button" data-oplcstep="${k}|2">+</button>
+    </div>
+  </div>`;
+
+  const topPanel = `<div class="wiz-mobile-bar">
+    <button type="button" class="btn" data-navview="signals">Сигналы ПЛК</button>
+    <button type="button" class="btn on" data-navview="plc_owen">Подбор ПЛК ОВЕН</button>
+  </div>
+  <section class="panel">
+    <div class="wiz-head">
+      <div>
+        <h2>Конфигуратор подбора ПЛК ОВЕН</h2>
+        <p>Подбор контроллеров <b>ПЛК210 / 200 / 110 / 160</b>, панельных <b>СПК1xx / 210</b> и реле <b>ПР100–225</b> с автоматическим добором модулей расширения <b>Мх210 / Мх110 / ПРМ</b> и питания.</p>
+      </div>
+      <div style="display:flex;gap:6px;flex:none">
+        <button type="button" class="btn sm" data-navview="signals">Сравнить с Regul / АБАК</button>
+        <button type="button" class="btn sm" data-reset>← к каталогу</button>
+      </div>
+    </div>
+    <div class="wiz-opts" style="border-top:0;padding-top:0;margin-bottom:var(--sp-3)">
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Тип</span>${seg('type', [['all','Все'],['plc','ПЛК'],['spk','СПК'],['pr','ПР']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Среда</span>${seg('env', [['all','Любая'],['CODESYS V3.5','CS V3.5'],['CODESYS V2.3','CS V2.3'],['Owen Logic','Owen Logic']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Питание</span>${seg('pwr', [['all','Любое'],['=24 В','=24 В'],['~230 В','~230 В']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Экран</span>${seg('scr', [['all','Не важно'],['yes','Есть'],['no','Нет']])}</div>
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Выходы DO</span>${seg('out', [['all','Любые'],['relay','Реле'],['trans','Транз.']])}</div>
+    </div>
+    <div class="sig-grid five">${field('di','DI входы')}${field('do','DO выходы')}${field('ai','AI входы')}${field('ao','AO выходы')}${field('fdi','FDI счётн.')}</div>
+    <div class="wiz-opts">
+      <label class="wiz-check"><input type="checkbox" data-oplcchk="eth"${f.eth ? ' checked' : ''}>Ethernet</label>
+      <label class="wiz-check"><input type="checkbox" data-oplcchk="rs485"${f.rs485 ? ' checked' : ''}>RS-485</label>
+      <label class="wiz-check"><input type="checkbox" data-oplcchk="rs2"${f.rs2 ? ' checked' : ''}>2× RS-485+</label>
+      <label class="wiz-check"><input type="checkbox" data-oplcchk="web"${f.web ? ' checked' : ''}>WebVisu / OPC UA</label>
+      <label class="wiz-check"><input type="checkbox" data-oplcchk="expand"${f.expand ? ' checked' : ''}>Автодобор Мх210/Мх110/ПРМ</label>
+      <label class="wiz-check"><input type="checkbox" data-oplcchk="addPsu"${f.addPsu ? ' checked' : ''}>+ Блок питания =24 В</label>
+      <label class="wiz-check"><input type="checkbox" data-oplcchk="addPm"${f.addPm ? ' checked' : ''}>+ Шлюз ПМ210 (OwenCloud)</label>
+    </div>
+  </section>`;
+
+  if (!matches.length) {
+    return topPanel + `<section class="panel"><div class="empty">Под заданные требования контроллер ОВЕН не найден. Попробуйте включить «Автодобор модулей расширения» или ослабить фильтры.</div></section>`;
+  }
+
+  const list = matches.slice(0, 24).map((m, idx) => {
+    const c = m.c;
+    const ctrlItem = findByBS('o', c.s);
+    const ctrlIdx = ctrlItem ? indexOfItem.get(ctrlItem) : null;
+    const chips = [
+      tag('info', c.env),
+      tag('info', c.pwr),
+      c.eth ? tag('ok', `${c.eth}×Eth`) : '',
+      c.rs485 ? tag('ok', `${c.rs485}×RS-485`) : '',
+      c.scr ? tag('warn', `Экран ${c.scr}`) : '',
+      c.di || c.fdi ? `<span class="tag ok">${c.di + c.fdi} DI${c.fdi ? ` (${c.fdi} FDI)` : ''}</span>` : '',
+      c.do ? `<span class="tag ok">${c.do} DO ${c.out_t ? '(' + c.out_t + ')' : ''}</span>` : '',
+      c.ai ? `<span class="tag ok">${c.ai} AI</span>` : '',
+      c.ao ? `<span class="tag ok">${c.ao} AO</span>` : '',
+    ].filter(Boolean).join('');
+    const showBom = m.bom.length > 1;
+    return `<article class="oplc-card">
+      <div class="oplc-top">
+        <div class="oplc-title">
+          <div><span class="br o">ОВЕН</span> <button type="button" class="sku" data-copy="${esc(c.s)}">${esc(c.s)}</button>${m.needExp ? ' ' + tag('warn', '+ расширение') : (reqAny ? ' ' + tag('ok', 'хватает встроенных I/O') : '')}</div>
+          <h3>${ctrlIdx != null ? `<button type="button" class="sl-open" data-open="${ctrlIdx}">${esc(c.w)}</button>` : esc(c.w)}</h3>
+          <div class="muted small">${esc(c.note)}${m.expNote ? ' · ' + esc(m.expNote) : ''}</div>
+          <div class="oplc-specs">${chips}</div>
+        </div>
+        <div class="rside">
+          <div class="kit-price"><b>${rub(m.sum)}</b><span>${showBom ? `комплект ${m.modules} шт. с НДС` : 'с НДС'}</span></div>
+          <div class="rbtns">
+            ${ctrlIdx != null ? `<button type="button" class="btn sm" data-open="${ctrlIdx}">Карточка</button>` : ''}
+            <button type="button" class="btn sm primary" data-addkit="oplc:${idx}">＋ ${showBom ? 'Комплект в спец.' : 'В спец.'}</button>
+          </div>
+        </div>
+      </div>
+      ${showBom ? `<div class="oplc-exp">${kitBomTableHtml(m.bom)}</div>` : ''}
+    </article>`;
+  }).join('');
+
+  return topPanel + `<div class="lhead" style="margin:0 0 8px"><div class="lhead-l"><b>Найдено решений: ${matches.length}</b><span class="muted small">отсортировано по стоимости комплекта с НДС</span></div></div>` + list;
+}
+
 /* ---------- боковая панель и главный рендер ---------- */
 function setFamily(f) {
   state.family = f;
+  if (state.view !== 'cfg') { state.view = 'cfg'; state.q = ''; $('#q').value = ''; }
   if (famOf(state.cat) !== f) {
     const cs = famCats(f);
     const first = (cs.find(([id]) => (CAT_COUNT[id] || 0) > 0) || cs[0] || [])[0];
     if (first) { setCat(first); return; }
   }
+  writeHash(false);
   render();
 }
 function renderSide() {
   const el = $('#sideList');
   if (!el || !D) return;
+  const inCfg = state.view === 'cfg' && !state.q.trim();
   const btn = ([id, name]) => {
     const n = CAT_COUNT[id] || 0;
-    return `<button type="button" class="sidecat${state.cat === id ? ' on' : ''}${n ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}"><span>${esc(CATSHORT[id] || name)}</span><i>${n}</i></button>`;
+    return `<button type="button" class="sidecat${inCfg && state.cat === id ? ' on' : ''}${n ? '' : ' zero'}" data-cat="${id}" title="${esc(name)}"><span>${esc(CATSHORT[id] || name)}</span><i>${n}</i></button>`;
   };
   const q = norm((state.sideQ || '').trim());
   if (q) {
@@ -1890,7 +2952,7 @@ function renderSide() {
     const cs = famCats(f);
     const total = cs.reduce((s, [id]) => s + (CAT_COUNT[id] || 0), 0);
     const open = state.family === f;
-    return `<div class="fam${open ? ' on' : ''}"><button type="button" class="famhead" data-fam="${f}" aria-expanded="${open}"><span>${esc(title)}</span><i>${total}</i></button>${open ? `<div class="famcats">${cs.map(btn).join('')}</div>` : ''}</div>`;
+    return `<div class="fam${inCfg && open ? ' on' : ''}"><button type="button" class="famhead" data-fam="${f}" aria-expanded="${open}"><span>${esc(title)}</span><i>${total}</i></button>${open ? `<div class="famcats">${cs.map(btn).join('')}</div>` : ''}</div>`;
   }).join('');
 }
 
@@ -1901,6 +2963,8 @@ function render() {
   if (active && $('#main').contains(active)) {
     if (active.id === 'kspecQ') focusSel = '#kspecQ';
     else if (active.dataset.pfilter) focusSel = `[data-pfilter="${CSS.escape(active.dataset.pfilter)}"]`;
+    else if (active.dataset.sigIn) focusSel = `[data-sig-in="${CSS.escape(active.dataset.sigIn)}"]`;
+    else if (active.dataset.oplcIn) focusSel = `[data-oplc-in="${CSS.escape(active.dataset.oplcIn)}"]`;
     else {
       focusSel = ['fk', 'fv', 'cat', 'brand', 'series', 'toggle', 'inc', 'dec']
         .filter(a => active.dataset[a] != null).map(a => `[data-${a}="${CSS.escape(active.dataset[a])}"]`).join('');
@@ -1908,8 +2972,18 @@ function render() {
   }
   const selStart = active && active.selectionStart, selEnd = active && active.selectionEnd;
   $('#cmpCount').textContent = state.cmp.length;
+  const sigBtn = $('#sigBtn'), oplcBtn = $('#oplcBtn');
+  if (sigBtn) sigBtn.classList.toggle('on', state.view === 'signals');
+  if (oplcBtn) oplcBtn.classList.toggle('on', state.view === 'plc_owen');
+  document.querySelectorAll('.wiz-navbtn').forEach(b => b.classList.toggle('on', b.dataset.navview === state.view));
   renderSide();
-  $('#main').innerHTML = state.q.trim() ? searchView() : state.view === 'used' ? usedView() : state.view === 'issues' ? issuesView() : state.view === 'cmp' ? cmpView() : cfgView();
+  $('#main').innerHTML = state.q.trim() ? searchView()
+    : state.view === 'signals' ? signalsView()
+    : state.view === 'plc_owen' ? owenPlcView()
+    : state.view === 'used' ? usedView()
+    : state.view === 'issues' ? issuesView()
+    : state.view === 'cmp' ? cmpView()
+    : cfgView();
   if (focusSel) {
     const el = $('#main').querySelector(focusSel);
     if (el) {
@@ -2192,6 +3266,53 @@ document.addEventListener('click', ev => {
   const ds = t.dataset;
 
   if ('undo' in ds) { doUndo(); return; }
+  if ('navview' in ds) { state.q = ''; $('#q').value = ''; state.view = ds.navview; writeHash(true); render(); window.scrollTo(0, 0); return; }
+  if ('sigpreset' in ds) {
+    const p = SIG_PRESETS.find(x => x.id === ds.sigpreset);
+    if (p) { Object.assign(state.sig, {di:p.di, do:p.do, ai:p.ai, ait:p.ait, ao:p.ao, fdi:p.fdi}); writeHash(false); render(); }
+    return;
+  }
+  if ('sigstep' in ds) {
+    const [k, d] = ds.sigstep.split('|');
+    state.sig[k] = Math.max(0, Math.min(2000, (state.sig[k] || 0) + parseInt(d, 10)));
+    writeHash(false); render(); return;
+  }
+  if ('sigopt' in ds) {
+    const [k, v] = ds.sigopt.split('|');
+    state.sig[k] = k === 'res' ? parseInt(v, 10) : v;
+    writeHash(false); render(); return;
+  }
+  if ('oplcstep' in ds) {
+    const [k, d] = ds.oplcstep.split('|');
+    state.oplc[k] = Math.max(0, Math.min(500, (state.oplc[k] || 0) + parseInt(d, 10)));
+    render(); return;
+  }
+  if ('oplcopt' in ds) {
+    const [k, v] = ds.oplcopt.split('|');
+    state.oplc[k] = v; render(); return;
+  }
+  if ('addkit' in ds) {
+    const kit = LAST_KITS.get(ds.addkit);
+    if (!kit || !kit.bom.length) return;
+    const prev = JSON.parse(JSON.stringify(spec));
+    for (const l of kit.bom) {
+      const it = findByBS(l.b, l.s);
+      if (it) addConfig(it, {}, l.q, true);
+      else spec.push({b: l.b, s: l.s, n: l.n, q: l.q, acc: []});
+    }
+    save(); renderSpec();
+    toast(`Добавлен комплект ${kit.title} (${kit.bom.length} поз.)`, {undo: () => { spec = prev; save(); renderSpec(); }});
+    return;
+  }
+  if ('copykit' in ds) {
+    const kit = LAST_KITS.get(ds.copykit);
+    if (!kit) return;
+    const txt = [`Комплект: ${kit.title}`, 'Артикул\tНаименование\tКол-во\tЦена, ₽\tСумма, ₽']
+      .concat(kit.bom.map(l => `${l.s}\t${l.n}\t${l.q}\t${l.p != null ? l.p : ''}\t${l.p != null ? l.p * l.q : ''}`))
+      .join('\r\n');
+    copyText(txt, `Состав комплекта «${kit.title}» скопирован`);
+    return;
+  }
   if ('toresult' in ds) { const el = $('#result'); if (el) el.scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
   if ('find' in ds) { state.q = ds.find; $('#q').value = ds.find; state.qInCat = false; state.qBrand = ''; state.view = 'cfg'; state.limit = PAGE; writeHash(false); render(); window.scrollTo(0, 0); return; }
   if ('copy' in ds) { copyText(ds.copy, 'Артикул скопирован: ' + ds.copy); return; }
@@ -2231,7 +3352,7 @@ document.addEventListener('click', ev => {
   if ('open' in ds) { openItem(+ds.open); return; }
   if ('goto' in ds) { openItem(+ds.goto); return; }
   if ('fam' in ds) { setFamily(ds.fam); return; }
-  if ('cat' in ds) { setCat(ds.cat); return; }
+  if ('cat' in ds) { state.view = 'cfg'; state.q = ''; $('#q').value = ''; setCat(ds.cat); return; }
   if ('brand' in ds) { state.brand = ds.brand; state.series = ''; state.item = null; state.limit = PAGE; writeHash(false); render(); return; }
   if ('series' in ds) { state.series = state.series === ds.series ? '' : ds.series; state.item = null; state.limit = PAGE; writeHash(false); render(); return; }
   if ('fk' in ds) { pick(ds.fk, ds.fv); return; }
@@ -2341,9 +3462,19 @@ document.addEventListener('input', ev => {
   if (t.id === 'pasteText') { state.pasteText = t.value; return; }
   if (t.id === 'kspecQ') { state.kspecQ = t.value; render(); return; }
   if (t.dataset && t.dataset.pfilter) { state.pFilter[t.dataset.pfilter] = t.value; render(); return; }
+  if (t.dataset && t.dataset.sigIn) {
+    state.sig[t.dataset.sigIn] = Math.max(0, Math.min(2000, parseInt(t.value, 10) || 0));
+    writeHash(false); render(); return;
+  }
+  if (t.dataset && t.dataset.oplcIn) {
+    state.oplc[t.dataset.oplcIn] = Math.max(0, Math.min(500, parseInt(t.value, 10) || 0));
+    render(); return;
+  }
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
+  if (t.dataset && t.dataset.sigchk) { state.sig[t.dataset.sigchk] = t.checked; writeHash(false); render(); return; }
+  if (t.dataset && t.dataset.oplcchk) { state.oplc[t.dataset.oplcchk] = t.checked; render(); return; }
   if (t.hasAttribute('data-rlo') || t.hasAttribute('data-rhi')) {
     const k = t.dataset.rlo ?? t.dataset.rhi, which = t.hasAttribute('data-rlo') ? 'lo' : 'hi';
     const r = {...(state.rng[k] || {})};
@@ -2415,6 +3546,7 @@ async function boot() {
   const unpackFlags = fl => fl ? fl.map(([lvl, idx]) => typeof idx === 'number' ? [lvl, fmsgs[idx]] : [lvl, idx]) : fl;
 
   ITEMS = D.items; ACC = D.acc; PROF = D.prof; CATS = D.cats;
+  PLC_DB = D.plc || {controllers:[], io:[], psus:[], extras:[]};
   CATNAME = Object.fromEntries(CATS);
   ACCKEYS = Object.keys(ACC);
 
