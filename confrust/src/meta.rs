@@ -82,21 +82,27 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "tdm", name: "TDM ELECTRIC", color: "#d97706", price_src: "РРЦ с НДС, tdme.ru (РФ)", site: "https://tdme.ru", phones: &["+7 (495) 727-32-14", "8 (800) 700-63-26"], emails: &["info@tdme.ru"] },
     BrandInfo { id: "in", name: "INVT", color: "#0284c7", price_src: "с НДС, дистрибьюторы РФ (invt.com)", site: "https://www.invt.com", phones: &["+7 (495) 748-11-74"], emails: &["info@invt.ru"] },
     BrandInfo { id: "wt", name: "Weintek", color: "#059669", price_src: "с НДС, rusavtomatika.com / склад РФ", site: "https://www.weintek.com", phones: &["+7 (812) 648-03-47", "+7 (495) 108-12-75"], emails: &["sales@rusavtomatika.com"] },
+    BrandInfo { id: "lg", name: "Legrand", color: "#b91c1c", price_src: "ориентир РФ, параллельный импорт (legrand.com)", site: "https://www.legrand.com", phones: &["+7 (495) 660-75-50"], emails: &["info@legrand.ru"] },
+    BrandInfo { id: "hy", name: "HYUNDAI Electric", color: "#1d4ed8", price_src: "с НДС, дистрибьюторы РФ (ЭТМ / Русский Свет)", site: "https://www.hd-hyundaielectric.com", phones: &["+7 (495) 788-58-00"], emails: &["info@hyundai-electric.ru"] },
+    BrandInfo { id: "sg", name: "STEGO", color: "#ea580c", price_src: "ориентир РФ, склад / импорт (stego-group.com)", site: "https://www.stego-group.com", phones: &["+7 (495) 232-91-64"], emails: &["info@sgrussia.ru"] },
+    BrandInfo { id: "ba", name: "Бастион (SKAT)", color: "#0369a1", price_src: "РРЦ с НДС, bast.ru (Ростов-на-Дону, РФ)", site: "https://bast.ru", phones: &["8 (800) 200-58-30", "+7 (863) 203-58-30"], emails: &["sales@bast.ru"] },
+    BrandInfo { id: "me", name: "ПГ Метран", color: "#0f766e", price_src: "с НДС / по запросу, metran.ru (Челябинск, РФ)", site: "https://www.metran.ru", phones: &["+7 (351) 799-51-52", "8 (800) 200-16-55"], emails: &["info@metran.ru"] },
+    BrandInfo { id: "om", name: "Omron", color: "#0284c7", price_src: "ориентир РФ, параллельный импорт (omron.eu)", site: "https://industrial.omron.eu", phones: &["+7 (495) 648-94-50"], emails: &["info@omron.ru"] },
 ];
 
 pub const FAMILIES: &[FamilyDef] = &[
-    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "td_auto", "tk_sens", "eh_kip"] },
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "me_kip", "td_auto", "tk_sens", "eh_kip", "om_auto"] },
     FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire", "c_lug"] },
     FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
     FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "qt_eth", "es_tm"] },
     FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "eh_drv", "in_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
-    FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "k_power", "kn_pwr", "mcb", "avdt", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod"] },
+    FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "k_power", "kn_pwr", "hy_pwr", "mcb", "avdt", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod", "lg_mod"] },
     FamilyDef { id: "uzo", title: "УЗО и дифзащита", cats: &["uzo", "sd_uzo", "surge"] },
     FamilyDef { id: "switch", title: "Коммутация и контакторы", cats: &["vn", "km", "k_switch", "k_ctrl", "sd_ctrl", "i_switch", "k_hv"] },
     FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "fn_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
-    FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab", "x_frame", "x_panel", "x_door", "fn_clim"] },
+    FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab", "x_frame", "x_panel", "x_door", "fn_clim", "sg_clim"] },
     FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
-    FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
+    FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["ba_ups", "mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
     FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
     FamilyDef { id: "mount", title: "Монтаж и освещение", cats: &["ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
     FamilyDef { id: "other", title: "Прочее и инструмент", cats: &["dk_lv", "dk_ex", "i_other", "sd_other", "dk_other", "k_nosec", "k_other", "e_other", "n_other", "x_acc", "l_other", "tool"] },
@@ -182,20 +188,20 @@ pub fn param_labels_json() -> Value {
 
 pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
     match cat {
-        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "x_frame" | "x_panel" | "x_door" | "fn_clim" => {
+        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "x_frame" | "x_panel" | "x_door" | "fn_clim" | "sg_clim" => {
             &["h", "w", "d", "ip", "watts", "pwr", "material", "door", "color", "ik", "mount", "group"]
         }
-        "mccb" | "acb" | "k_power" | "kn_pwr" => {
+        "mccb" | "acb" | "k_power" | "kn_pwr" | "hy_pwr" => {
             &["cur", "poles", "icu", "trip", "frame", "mount", "mak", "group"]
         }
         "mcb" | "avdt" | "uzo" | "sd_break" | "sd_uzo" | "k_din" | "i_modul" | "tdm_mod" | "wk_mod"
-        | "se_mod" | "ab_mod" | "surge" => {
+        | "se_mod" | "ab_mod" | "lg_mod" | "surge" => {
             &["poles", "cur", "curve", "icu", "leak", "type", "group"]
         }
         "vn" | "km" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["cur", "poles", "coil", "mount", "mak", "group"]
         }
-        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" => {
+        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "om_auto" => {
             &["kind", "cur", "coil", "cnt", "range", "poles", "mount", "group"]
         }
         "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire" => {
@@ -203,7 +209,7 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
         }
         "o_plc" | "o_pr" | "o_io" | "o_hmi" | "wt_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
         | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
-        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" => {
+        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" | "ba_ups" => {
             &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil", "ip"]
         }
         "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv"
@@ -518,6 +524,64 @@ pub fn ru_suppliers_json() -> Value {
             "dealers": [
                 {"name": "Русавтоматика", "url": "https://www.rusavtomatika.com", "city": "СПб/Мск"},
                 {"name": "Weintek Global", "url": "https://www.weintek.com", "city": "Каталог"}
+            ]
+        },
+        "lg": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Модульная автоматика Legrand TX3 / DX3 и силовые автоматы DPX3 160. В 1 клик переводятся на Systeme Electric, КЭАЗ, IEK и EKF.",
+            "dealers": [
+                {"name": "Legrand Catalog", "url": "https://www.legrand.com", "city": "Каталог"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
+            ]
+        },
+        "hy": {
+            "mode": "official",
+            "badge": "Официальные дистрибьюторы РФ",
+            "note": "Промышленные MCCB HYUNDAI Electric HGM125S/HGM250S (65 кА) и контакторы HGC / HiMC для НКУ и щитов АВР — доступны со складов РФ.",
+            "dealers": [
+                {"name": "HD Hyundai Electric", "url": "https://www.hd-hyundaielectric.com", "city": "Каталог"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Русский Свет", "url": "https://russvet.ru", "city": "РФ"}
+            ]
+        },
+        "sg": {
+            "mode": "parallel",
+            "badge": "Склады РФ / эталон климата НКУ",
+            "note": "Эталонная терморегуляция шкафов STEGO: термостаты KTO/KTS/ZR 011, PTC-нагреватели CS 060, светильники LED 025 и фильтр-вентиляторы FFP 018.",
+            "dealers": [
+                {"name": "STEGO Global", "url": "https://www.stego-group.com", "city": "Каталог"},
+                {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "ba": {
+            "mode": "official",
+            "badge": "Завод РФ (Ростов-на-Дону)",
+            "note": "ПО «Бастион» — ведущий российский производитель ИБП переменного тока SKAT-UPS (1000–3000 ВА) и DIN/настенных ИБП =12/24 В СКАТ для АВР, АСУ ТП и ОПС.",
+            "dealers": [
+                {"name": "Бастион (bast.ru)", "url": "https://bast.ru", "city": "Ростов-на-Дону/РФ"},
+                {"name": "Тинко", "url": "https://www.tinko.ru", "city": "Мск/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "me": {
+            "mode": "official",
+            "badge": "Завод РФ (Челябинск, ГИСП)",
+            "note": "ПГ «Метран» — российские интеллектуальные датчики давления Метран-75/150 (HART 7, SIL2/3, Exia/Exd) и термопреобразователи ТСПУ Метран-276.",
+            "dealers": [
+                {"name": "ПГ Метран", "url": "https://www.metran.ru", "city": "Челябинск/РФ"}
+            ]
+        },
+        "om": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Промежуточные реле Omron MY2N/MY4N/G2R, БП S8VK-C, ПИД-регуляторы E5CC и датчики E2B — в 1 клик переводятся на Shenler, СТЭЗ, Mean Well, ОВЕН, ELHART и НПК ТЕКО.",
+            "dealers": [
+                {"name": "Omron Europe", "url": "https://industrial.omron.eu", "city": "Каталог"},
+                {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"},
+                {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
             ]
         }
     })

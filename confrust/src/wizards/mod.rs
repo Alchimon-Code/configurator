@@ -1,3 +1,4 @@
+pub mod avr;
 pub mod board;
 pub mod cable_bus;
 pub mod cablesched;
@@ -7,6 +8,7 @@ pub mod layout;
 pub mod led_eui;
 pub mod meter_cab;
 pub mod sec_net;
+pub mod selectivity;
 pub mod signals;
 pub mod sld;
 pub mod terminals;

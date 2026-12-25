@@ -1,5 +1,6 @@
 use crate::catalog::Catalog;
 use crate::models::ProjectMeta;
+use crate::wizards::avr::{calc_avr, AvrReq};
 use crate::wizards::layout::{compute_door_cutouts, compute_layout_plan, LayoutReq};
 use crate::wizards::sld::{calc_sld, SldReq};
 use crate::wizards::terminals::{calc_terminals, TerminalsReq};
@@ -655,5 +656,96 @@ pub fn build_door_dxf(cat: &Catalog, req: &LayoutReq, meta: &ProjectMeta) -> Str
         }
     }
 
+    doc.finish()
+}
+
+/// 5. Экспорт однолинейной схемы АВР (ГОСТ 2.702) в AutoCAD R2010 DXF (А3).
+pub fn build_avr_dxf(cat: &Catalog, req: &AvrReq, meta: &ProjectMeta) -> String {
+    let resp = calc_avr(cat, req);
+    let mut doc = DxfDoc::new();
+    let (sw, sh) = (420.0, 297.0);
+    let title = format!("Схема АВР {} {:.0}А", resp.poles, resp.current_a);
+    doc.draw_gost_frame(sw, sh, &title, "АВР-Э3-01", meta);
+
+    let x1 = 125.0;
+    let x2 = 295.0;
+    let xm = 210.0;
+    let is_sec = resp.scheme == "2to2";
+    let is_gen = resp.scheme == "grid_gen";
+    let sw_pfx = match resp.arch_used.as_str() {
+        "contactor" => "KM",
+        "ats" => "QS",
+        _ => "QF-M",
+    };
+
+    doc.text("TEXT", 28.0, 280.0, 3.6, &format!("{} · ~400 В {} · Iн={:.0} А (до {:.1} кВт)", resp.scheme_title, resp.poles, resp.current_a, resp.p_max_kw), 0, 0.0, None);
+
+    // Источники
+    doc.rect("DEVICES", x1 - 36.0, 252.0, 72.0, 14.0, Some(5));
+    doc.text("TEXT", x1, 259.0, 2.8, "ВВОД 1 (Основной)", 1, 0.0, Some(7));
+    doc.rect("DEVICES", x2 - 36.0, 252.0, 72.0, 14.0, Some(if is_gen { 2 } else { 5 }));
+    doc.text("TEXT", x2, 259.0, 2.8, if is_gen { "ДГУ ~400В (Резерв)" } else { "ВВОД 2 (Резерв)" }, 1, 0.0, Some(7));
+
+    // Две силовые ветви: QF1/QF2 + KV1/KV2 + KM1/KM2
+    for (idx, &x) in [x1, x2].iter().enumerate() {
+        let n = idx + 1;
+        doc.line("WIRES_POWER", x, 252.0, x, 232.0, Some(1));
+        // УГО QF
+        doc.line("DEVICES", x, 232.0, x - 6.0, 214.0, Some(7));
+        doc.line("DEVICES", x - 2.0, 230.0, x + 2.0, 234.0, Some(7));
+        doc.line("DEVICES", x - 2.0, 234.0, x + 2.0, 230.0, Some(7));
+        doc.text("TEXT", x + 8.0, 224.0, 2.8, &format!("QF{n} {} {:.0}А", resp.poles, resp.current_a), 0, 0.0, None);
+        doc.line("WIRES_POWER", x, 214.0, x, 186.0, Some(1));
+
+        // РКФ KV1 / KV2
+        let kx = if idx == 0 { x - 52.0 } else { x + 22.0 };
+        let tx = if idx == 0 { kx + 30.0 } else { kx };
+        doc.line("WIRES_CTRL", x, 200.0, tx, 200.0, Some(4));
+        doc.rect("DEVICES", kx, 193.0, 30.0, 14.0, Some(4));
+        doc.text("TEXT", kx + 15.0, 200.0, 2.5, &format!("KV{n} РКФ"), 1, 0.0, None);
+
+        // Коммутатор KM / QS / QF-M
+        doc.rect("DEVICES", x - 11.0, 162.0, 22.0, 24.0, Some(5));
+        doc.line("DEVICES", x, 184.0, x - 5.0, 165.0, Some(5));
+        doc.text("TEXT", x + 14.0, 180.5, 2.7, &format!("{sw_pfx}{n} {:.0}А", resp.current_a), 0, 0.0, None);
+        doc.line("WIRES_POWER", x, 162.0, x, 128.0, Some(1));
+    }
+
+    // Механическая блокировка (разрыв на значке M, чтобы линия не пересекала букву)
+    doc.line("WIRES_CTRL", x1 + 11.0, 174.0, xm - 8.0, 174.0, Some(1));
+    doc.line("WIRES_CTRL", xm + 8.0, 174.0, x2 - 11.0, 174.0, Some(1));
+    doc.rect("DEVICES", xm - 8.0, 168.0, 16.0, 12.0, Some(1));
+    doc.text("TEXT", xm, 174.0, 2.6, "M", 1, 0.0, Some(1));
+    doc.text("TEXT", xm, 183.5, 2.2, "Мех. блокировка", 1, 0.0, Some(1));
+
+    // Контроллер АВР A1
+    doc.rect("DEVICES", xm - 34.0, 210.0, 68.0, 24.0, Some(3));
+    doc.text("TEXT", xm, 225.0, 2.8, "A1 Контроллер АВР", 1, 0.0, Some(3));
+    doc.text("TEXT", xm, 217.0, 2.2, if req.ctrl == "plc" { "ОВЕН ПР200" } else { "РКФ + Реле" }, 1, 0.0, None);
+    if req.ups_ctrl {
+        doc.rect("DEVICES", xm - 34.0, 142.0, 68.0, 14.0, Some(4));
+        doc.text("TEXT", xm, 149.0, 2.3, "UZ1 ИБП СКАТ-2400 DIN", 1, 0.0, None);
+    }
+
+    // Шины нагрузки
+    if is_sec {
+        doc.line("BUSBARS", 68.0, 128.0, 182.0, 128.0, Some(1));
+        doc.line("BUSBARS", 238.0, 128.0, 352.0, 128.0, Some(1));
+        doc.rect("DEVICES", 188.0, 120.0, 44.0, 16.0, Some(5));
+        doc.line("WIRES_POWER", 182.0, 128.0, 188.0, 128.0, Some(1));
+        doc.line("WIRES_POWER", 232.0, 128.0, 238.0, 128.0, Some(1));
+        doc.text("TEXT", xm, 128.0, 2.6, &format!("{sw_pfx}3 Секц."), 1, 0.0, None);
+        doc.text("TEXT", 72.0, 133.0, 2.6, "СЕКЦИЯ 1", 0, 0.0, None);
+        doc.text("TEXT", 348.0, 133.0, 2.6, "СЕКЦИЯ 2", 2, 0.0, None);
+    } else {
+        doc.line("BUSBARS", 75.0, 128.0, 345.0, 128.0, Some(1));
+        doc.text("TEXT", 78.0, 133.0, 2.6, "СБОРНАЯ ШИНА НАГРУЗКИ (L1, L2, L3, N, PE)", 0, 0.0, None);
+    }
+    for (i, &fx) in [95.0, 150.0, 270.0, 325.0].iter().enumerate() {
+        doc.line("WIRES_POWER", fx, 128.0, fx, 98.0, Some(7));
+        doc.text("TEXT", fx, 92.0, 2.4, &format!("Гр. {}", i + 1), 1, 0.0, None);
+    }
+
+    doc.text("TEXT", 28.0, 74.0, 2.5, &format!("Ввод / шины: {} | Время переключения: ~{} мс", resp.incomer_bus, resp.switch_time_ms), 0, 0.0, None);
     doc.finish()
 }

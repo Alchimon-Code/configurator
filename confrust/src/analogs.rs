@@ -4,20 +4,20 @@ use crate::wizards::{has_voltage_token, parse_num_before_units};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx", "px", "wg", "wm", "fn", "ab", "rt"];
+const PARALLEL_IMPORT_BRANDS: &[&str] = &["si", "se", "mx", "px", "wg", "wm", "fn", "ab", "rt", "lg", "sg", "om"];
 
 pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
     match cat_id {
-        "mcb" | "k_din" | "sd_break" | "i_modul" | "tdm_mod" | "wk_mod" | "se_mod" | "ab_mod" => {
-            &["mcb", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod"]
+        "mcb" | "k_din" | "sd_break" | "i_modul" | "tdm_mod" | "wk_mod" | "se_mod" | "ab_mod" | "lg_mod" => {
+            &["mcb", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod", "lg_mod"]
         }
         "uzo" | "avdt" | "sd_uzo" => &["uzo", "avdt", "sd_uzo", "tdm_mod", "ab_mod"],
-        "mccb" | "acb" | "k_power" | "kn_pwr" => &["mccb", "acb", "k_power", "kn_pwr"],
+        "mccb" | "acb" | "k_power" | "kn_pwr" | "hy_pwr" => &["mccb", "acb", "k_power", "kn_pwr", "hy_pwr"],
         "km" | "vn" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["km", "vn", "k_switch", "k_ctrl", "sd_ctrl", "i_switch"]
         }
-        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "td_auto" => {
-            &["relay", "sh_rel", "st_rel", "fn_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel", "td_auto"]
+        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "td_auto" | "om_auto" => {
+            &["relay", "sh_rel", "st_rel", "fn_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel", "td_auto", "om_auto"]
         }
         "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire" => {
             &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire"]
@@ -27,13 +27,13 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         }
         "v_mcd" => &["v_mcd"],
         "m_motor" | "l_motor" => &["m_motor", "l_motor"],
-        "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu" => {
-            &["mw_din", "mw_psu", "psu", "o_comm", "ar_psu"]
+        "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu" | "ba_ups" => {
+            &["mw_din", "mw_psu", "psu", "o_comm", "ar_psu", "ba_ups"]
         }
         "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" => {
             &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab"]
         }
-        "fn_clim" => &["fn_clim", "rt_cab", "p_acc", "dk_ram"],
+        "fn_clim" | "sg_clim" => &["fn_clim", "sg_clim", "rt_cab", "p_acc", "dk_ram"],
         "mx_eth" | "ky_eth" | "qt_eth" => &["mx_eth", "ky_eth", "qt_eth"],
         "mx_com" => &["mx_com", "ky_eth", "qt_eth"],
         "o_plc" | "r_plc" | "b_plc" | "m_plc" | "w_plc" | "g_plc" | "si_plc" | "dl_plc" => {
@@ -42,10 +42,10 @@ pub fn equivalent_cats(cat_id: &str) -> &'static [&'static str] {
         "o_pr" => &["o_pr", "m_plc", "si_plc"],
         "o_hmi" | "m_hmi" | "wt_hmi" => &["o_hmi", "m_hmi", "wt_hmi"],
         "o_io" | "r_io" | "b_io" | "w_io" => &["o_io", "r_io", "b_io", "w_io", "si_plc"],
-        "o_sens" | "el_kip" | "rs_kip" | "m_kip" | "tk_sens" | "eh_kip" => {
-            &["o_sens", "el_kip", "rs_kip", "m_kip", "tk_sens", "eh_kip"]
+        "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "m_kip" | "tk_sens" | "eh_kip" => {
+            &["o_sens", "el_kip", "rs_kip", "me_kip", "m_kip", "tk_sens", "eh_kip"]
         }
-        "o_kip" => &["o_kip", "eh_kip", "rs_kip", "el_kip", "td_auto"],
+        "o_kip" => &["o_kip", "eh_kip", "rs_kip", "el_kip", "me_kip", "td_auto", "om_auto"],
         "q_meter" | "mr_meter" | "meas" | "w_meas" => &["q_meter", "mr_meter", "meas", "w_meas"],
         "wk_mech" | "ar_eui" | "se_eui" | "sd_socket" | "i_elec" => {
             &["wk_mech", "ar_eui", "se_eui", "sd_socket", "i_elec"]
@@ -135,8 +135,8 @@ fn detect_psu_w(x: &Item) -> Option<f64> {
 fn is_breaker_like(cat_id: &str) -> bool {
     matches!(
         cat_id,
-        "mcb" | "k_din" | "sd_break" | "i_modul" | "tdm_mod" | "wk_mod" | "se_mod" | "ab_mod" | "uzo" | "avdt" | "sd_uzo"
-            | "mccb" | "acb" | "k_power" | "kn_pwr" | "vn" | "k_switch"
+        "mcb" | "k_din" | "sd_break" | "i_modul" | "tdm_mod" | "wk_mod" | "se_mod" | "ab_mod" | "lg_mod" | "uzo" | "avdt" | "sd_uzo"
+            | "mccb" | "acb" | "k_power" | "kn_pwr" | "hy_pwr" | "vn" | "k_switch"
     )
 }
 

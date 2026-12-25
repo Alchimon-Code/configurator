@@ -1,3 +1,5 @@
+#![recursion_limit = "512"]
+
 mod analogs;
 mod api;
 mod audit;
@@ -263,7 +265,7 @@ mod tests {
     fn loads_full_catalog_and_searches_fast() {
         let cat = load_test_catalog();
         assert!(cat.items.len() >= 310_000, "items={}", cat.items.len());
-        assert_eq!(meta::BRANDS.len(), 62);
+        assert_eq!(meta::BRANDS.len(), 68);
 
         let res = cat.search(&models::SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),
@@ -742,5 +744,53 @@ mod tests {
             title: "ШУ-06".into(), mult: 1.0, rows: lreq.rows, meta,
         }).expect("bundle zip");
         assert!(bundle.len() > 8000 && &bundle[0..2] == b"PK");
+    }
+
+    #[test]
+    fn v070_68_brands_avr_selectivity_and_dxf() {
+        let cat = load_test_catalog();
+        // 1. 6 new brands (68 total) with official SKU URLs
+        for b in ["lg", "hy", "sg", "ba", "me", "om"] {
+            let cnt = cat.brand_counts.get(b).copied().unwrap_or(0);
+            assert!(cnt >= 6, "expected >=6 items for brand {b}, got {cnt}");
+        }
+        for c_id in ["lg_mod", "hy_pwr", "sg_clim", "ba_ups", "me_kip", "om_auto"] {
+            assert!(!cat.cat_slice(c_id).is_empty(), "empty cat {c_id}");
+            for &i in cat.cat_slice(c_id) {
+                assert!(cat.items[i].u.as_deref().unwrap_or("").starts_with("http"), "missing URL for {c_id}:{}", cat.items[i].s);
+            }
+        }
+        // Cross-brand analogs: Legrand TX3 403434 (C16 1P) -> RF analog; Omron MY2N-GS-R DC24 -> RF relay
+        assert!(!analogs::find_item_analogs(&cat, "lg", "403434", Some("rf_domestic"), 6).is_empty());
+        assert!(!analogs::find_item_analogs(&cat, "om", "MY2N-GS-R DC24", Some("rf_domestic"), 6).is_empty());
+
+        // 2. AVR Configurator (2to2 & grid_gen) + AutoCAD R2010 DXF
+        let avr_r = wizards::avr::calc_avr(&cat, &wizards::avr::AvrReq {
+            scheme: "grid_gen".into(), current_a: 100.0, poles: "3P".into(),
+            arch: "auto".into(), ctrl: "plc".into(), ups_ctrl: true, add_cab: true,
+        });
+        assert!(avr_r.neutral_warn, "expected 4P neutral warning for grid_gen with 3P");
+        assert!(avr_r.svg.contains("<svg") && avr_r.svg.contains("ДГУ") && !avr_r.kits.is_empty());
+        let meta = models::ProjectMeta { project: "АВР-01".into(), object: "Котельная".into(), customer: "ООО Тепло".into(), author: "Инженер".into() };
+        let avr_dxf = dxf::build_avr_dxf(&cat, &wizards::avr::AvrReq {
+            scheme: "2to2".into(), current_a: 160.0, poles: "3P".into(),
+            arch: "ats".into(), ctrl: "plc".into(), ups_ctrl: true, add_cab: true,
+        }, &meta);
+        assert!(avr_dxf.contains("AC1024") && avr_dxf.contains("СЕКЦИЯ 1") && avr_dxf.trim_end().ends_with("EOF"));
+
+        // 3. Selectivity & TCC Curves: MCCB LSI 250A vs MCB C16 should be FULL selectivity up to 3.5 kA; C32 vs C16 should NOT be full!
+        let sel_ok = wizards::selectivity::calc_selectivity(&cat, &wizards::selectivity::SelReq {
+            up_kind: "mccb_lsi".into(), up_in_a: 250.0, up_isd_mult: 6.0, up_tsd_s: 0.2,
+            dn_kind: "mcb_c".into(), dn_in_a: 16.0, ik3_ka: 3.5, ik1_ka: 0.85, cable_cs: 2.5, cable_mat: "cu_pvc".into(),
+        });
+        assert_eq!(sel_ok.verdict, "full", "MCCB LSI 250A vs C16 should be full selectivity, got: {:?}", sel_ok);
+        assert!(sel_ok.cable_thermal_ok && sel_ok.ik1_trip_ok && sel_ok.svg.contains("<polygon"));
+
+        let sel_bad = wizards::selectivity::calc_selectivity(&cat, &wizards::selectivity::SelReq {
+            up_kind: "mcb_c".into(), up_in_a: 32.0, up_isd_mult: 6.0, up_tsd_s: 0.2,
+            dn_kind: "mcb_c".into(), dn_in_a: 16.0, ik3_ka: 4.5, ik1_ka: 0.12, cable_cs: 2.5, cable_mat: "cu_pvc".into(),
+        });
+        assert_ne!(sel_bad.verdict, "full");
+        assert!(!sel_bad.ik1_trip_ok, "expected PUE 1.7.79 violation for Ik1=120A with C16 (mag_hi=160A)");
     }
 }
