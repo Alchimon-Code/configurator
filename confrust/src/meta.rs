@@ -88,23 +88,29 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "ba", name: "Бастион (SKAT)", color: "#0369a1", price_src: "РРЦ с НДС, bast.ru (Ростов-на-Дону, РФ)", site: "https://bast.ru", phones: &["8 (800) 200-58-30", "+7 (863) 203-58-30"], emails: &["sales@bast.ru"] },
     BrandInfo { id: "me", name: "ПГ Метран", color: "#0f766e", price_src: "с НДС / по запросу, metran.ru (Челябинск, РФ)", site: "https://www.metran.ru", phones: &["+7 (351) 799-51-52", "8 (800) 200-16-55"], emails: &["info@metran.ru"] },
     BrandInfo { id: "om", name: "Omron", color: "#0284c7", price_src: "ориентир РФ, параллельный импорт (omron.eu)", site: "https://industrial.omron.eu", phones: &["+7 (495) 648-94-50"], emails: &["info@omron.ru"] },
+    BrandInfo { id: "vs", name: "Веспер", color: "#0e7490", price_src: "с НДС, vesper.ru (Москва, РФ)", site: "https://vesper.ru", phones: &["+7 (495) 258-00-49"], emails: &["info@vesper.ru"] },
+    BrandInfo { id: "sp", name: "Спецкабель", color: "#b91c1c", price_src: "с НДС, spetskabel.ru (НПП Спецкабель, Москва, РФ)", site: "https://spetskabel.ru", phones: &["+7 (495) 134-22-00", "8 (800) 555-28-55"], emails: &["info@spetskabel.ru"] },
+    BrandInfo { id: "ra", name: "Реле и Автоматика", color: "#1d4ed8", price_src: "с НДС, rele.ru (Москва, РФ)", site: "https://www.rele.ru", phones: &["+7 (495) 921-22-62", "8 (800) 250-84-45"], emails: &["info@rele.ru"] },
+    BrandInfo { id: "sv", name: "Световые Технологии", color: "#ca8a04", price_src: "с НДС, ltcompany.com (Рязань, РФ)", site: "https://www.ltcompany.com", phones: &["+7 (495) 995-55-95"], emails: &["info@ltcompany.com"] },
+    BrandInfo { id: "rd", name: "Ридан (Danfoss)", color: "#dc2626", price_src: "с НДС, ridan.ru (преемник Danfoss в РФ)", site: "https://ridan.ru", phones: &["+7 (495) 792-57-57", "8 (800) 700-88-85"], emails: &["info@ridan.ru"] },
+    BrandInfo { id: "ea", name: "Eaton (Moeller)", color: "#0369a1", price_src: "ориентир РФ, параллельный импорт (eaton.com)", site: "https://www.eaton.com", phones: &["+7 (495) 981-37-70"], emails: &["info@eaton-rus.ru"] },
 ];
 
 pub const FAMILIES: &[FamilyDef] = &[
-    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "me_kip", "td_auto", "tk_sens", "eh_kip", "om_auto"] },
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "me_kip", "rd_kip", "td_auto", "tk_sens", "eh_kip", "om_auto"] },
     FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire", "c_lug"] },
     FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
     FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "qt_eth", "es_tm"] },
-    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "eh_drv", "in_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
-    FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "k_power", "kn_pwr", "hy_pwr", "mcb", "avdt", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod", "lg_mod"] },
+    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "eh_drv", "in_drv", "vs_drv", "rd_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
+    FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "k_power", "kn_pwr", "hy_pwr", "mcb", "avdt", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod", "lg_mod", "ea_mod"] },
     FamilyDef { id: "uzo", title: "УЗО и дифзащита", cats: &["uzo", "sd_uzo", "surge"] },
     FamilyDef { id: "switch", title: "Коммутация и контакторы", cats: &["vn", "km", "k_switch", "k_ctrl", "sd_ctrl", "i_switch", "k_hv"] },
-    FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "fn_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
+    FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "fn_rel", "ra_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
     FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab", "x_frame", "x_panel", "x_door", "fn_clim", "sg_clim"] },
     FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
     FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["ba_ups", "mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
-    FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
-    FamilyDef { id: "mount", title: "Монтаж и освещение", cats: &["ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
+    FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "sp_cab", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
+    FamilyDef { id: "mount", title: "Монтаж и освещение", cats: &["sv_led", "ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
     FamilyDef { id: "other", title: "Прочее и инструмент", cats: &["dk_lv", "dk_ex", "i_other", "sd_other", "dk_other", "k_nosec", "k_other", "e_other", "n_other", "x_acc", "l_other", "tool"] },
 ];
 
@@ -195,13 +201,13 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
             &["cur", "poles", "icu", "trip", "frame", "mount", "mak", "group"]
         }
         "mcb" | "avdt" | "uzo" | "sd_break" | "sd_uzo" | "k_din" | "i_modul" | "tdm_mod" | "wk_mod"
-        | "se_mod" | "ab_mod" | "lg_mod" | "surge" => {
+        | "se_mod" | "ab_mod" | "lg_mod" | "ea_mod" | "surge" => {
             &["poles", "cur", "curve", "icu", "leak", "type", "group"]
         }
         "vn" | "km" | "k_switch" | "k_ctrl" | "sd_ctrl" | "i_switch" => {
             &["cur", "poles", "coil", "mount", "mak", "group"]
         }
-        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "om_auto" => {
+        "relay" | "sh_rel" | "st_rel" | "fn_rel" | "ra_rel" | "kp_ssr" | "k_rel" | "k_auto" | "z_prot" | "z_relay" | "j_auto" | "nv_rel" | "om_auto" => {
             &["kind", "cur", "coil", "cnt", "range", "poles", "mount", "group"]
         }
         "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term" | "o_term" | "dk_wire" => {
@@ -209,14 +215,14 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
         }
         "o_plc" | "o_pr" | "o_io" | "o_hmi" | "wt_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
         | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
-        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" | "ba_ups" => {
+        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "rd_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" | "ba_ups" => {
             &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil", "ip"]
         }
-        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv"
+        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "vs_drv" | "rd_drv" | "si_drv" | "dl_drv"
         | "m_motor" | "l_motor" => {
             &["kw", "phs", "cur", "rpm", "ip", "group"]
         }
-        "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "u_box" | "i_cable"
+        "c_power" | "c_ctrl" | "sp_cab" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "u_box" | "i_cable"
         | "i_mount" => {
             &["group", "cores", "cs", "fire", "material", "bolt", "w", "h", "d", "ip"]
         }
@@ -581,6 +587,58 @@ pub fn ru_suppliers_json() -> Value {
             "dealers": [
                 {"name": "Omron Europe", "url": "https://industrial.omron.eu", "city": "Каталог"},
                 {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"},
+                {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
+            ]
+        },
+        "vs": {
+            "mode": "official",
+            "badge": "Производитель РФ (Москва)",
+            "note": "ООО «Веспер» — российские векторные преобразователи частоты E4-8400 и EI-9011 с гарантией 3 года и встроенным Modbus RTU.",
+            "dealers": [
+                {"name": "Веспер (vesper.ru)", "url": "https://vesper.ru", "city": "Москва/РФ"}
+            ]
+        },
+        "sp": {
+            "mode": "official",
+            "badge": "Завод РФ (Москва)",
+            "note": "НПП «Спецкабель» — ведущий российский завод огнестойких кабелей АПС КПСнг(А)-FRLS / КПСЭнг(А)-FRHF и интерфейсных RS-485 кабелей КИПЭВ.",
+            "dealers": [
+                {"name": "НПП Спецкабель", "url": "https://spetskabel.ru", "city": "Москва/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "ra": {
+            "mode": "official",
+            "badge": "Завод РФ (Москва)",
+            "note": "ЗАО «Реле и Автоматика» — отечественные реле времени ВЛ-66 / ВЛ-159М1 и реле контроля фаз ЕЛ-11М / ЕЛ-12М / РКФ-М1 для НКУ и энергетики.",
+            "dealers": [
+                {"name": "Реле и Автоматика", "url": "https://www.rele.ru", "city": "Москва/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "sv": {
+            "mode": "official",
+            "badge": "Завод РФ (Рязань)",
+            "note": "МГК «Световые Технологии» — российский производитель промышленных LED светильников ARCTIC IP65, офисных OPL/R и взрывозащищённых INSEL Ex.",
+            "dealers": [
+                {"name": "Световые Технологии", "url": "https://www.ltcompany.com", "city": "Рязань/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "rd": {
+            "mode": "official",
+            "badge": "Преемник Danfoss в РФ",
+            "note": "«Ридан» — официальные поставки частотных приводов VLT Micro Drive FC 51 (серия R), датчиков давления MBS 3000R/1700R и реле давления KPI 35R.",
+            "dealers": [
+                {"name": "Ридан (ridan.ru)", "url": "https://ridan.ru", "city": "Мск/Н.Новгород/РФ"}
+            ]
+        },
+        "ea": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / эталон замены",
+            "note": "Аппаратура Eaton (Moeller): автоматы FAZ, пускатели DILM, автоматы защиты двигателя PKZM0 и силовые NZM. Переводится на КЭАЗ, IEK, EKF и Systeme Electric в 1 клик.",
+            "dealers": [
+                {"name": "Eaton Catalog", "url": "https://www.eaton.com", "city": "Каталог"},
                 {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
             ]
         }

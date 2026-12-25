@@ -2,7 +2,7 @@ use crate::analogs::{self, CompareVariantsReq, MigrateBomReq};
 use crate::audit::{self, SpecAuditReq};
 use crate::catalog::Catalog;
 use crate::companion;
-use crate::docx::build_gost_docx;
+use crate::docx::{build_gost_docx, build_passport_docx};
 use crate::dxf::{build_avr_dxf, build_door_dxf, build_layout_dxf, build_sld_dxf, build_terminals_dxf};
 use crate::meta::{
     param_labels_json, ru_aggregators_json, ru_suppliers_json, trip_help_json, BRANDS, FAMILIES,
@@ -11,7 +11,7 @@ use crate::meta::{
 use crate::models::{BulkLookupRequest, ExportRow, ExportXlsxRequest, ProjectMeta, SearchParams};
 use crate::storage::{SharedProject, WorkspaceStore};
 use crate::tkp::{self, TkpRow};
-use crate::wizards::{avr, board, cable_bus, cablesched, calcs, drive, layout, led_eui, meter_cab, sec_net, selectivity, signals, sld, terminals};
+use crate::wizards::{avr, board, cable_bus, cablesched, calcs, drive, layout, led_eui, lighting, meter_cab, sec_net, selectivity, signals, sld, terminals, wiring};
 use crate::xlsx::{build_xlsx, parse_tabular_file};
 use axum::extract::{Path, Query, State};
 use axum::http::{header, StatusCode};
@@ -74,11 +74,15 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/wiz/cablesched", post(wiz_cablesched))
         .route("/api/wiz/avr", post(wiz_avr))
         .route("/api/wiz/selectivity", post(wiz_selectivity))
+        .route("/api/wiz/wiring", post(wiz_wiring))
+        .route("/api/wiz/lighting", post(wiz_lighting))
         .route("/api/wiz/calcs", post(wiz_calcs))
         .route("/api/export/xlsx", post(export_xlsx))
         .route("/api/export/docx", post(export_docx))
         .route("/api/export/dxf", post(export_dxf))
         .route("/api/export/cablesched_xlsx", post(export_cablesched_xlsx))
+        .route("/api/export/wiring_xlsx", post(export_wiring_xlsx))
+        .route("/api/export/passport_docx", post(export_passport_docx))
         .route("/api/export/bundle", post(export_bundle))
         .route("/api/workspace", get(ws_get))
         .route("/api/workspace/projects", post(ws_upsert_project))
@@ -785,6 +789,62 @@ async fn wiz_selectivity(State(st): State<AppState>, Json(req): Json<selectivity
     Json(v)
 }
 
+async fn wiz_wiring(State(st): State<AppState>, Json(req): Json<wiring::WiringReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(wiring::calc_wiring(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+async fn wiz_lighting(State(st): State<AppState>, Json(req): Json<lighting::LightReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    let mut v = serde_json::to_value(lighting::calc_lighting(&st.cat, &req)).unwrap_or(Value::Null);
+    if let Some(obj) = v.as_object_mut() {
+        obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
+    }
+    Json(v)
+}
+
+#[derive(Debug, Deserialize)]
+struct WiringExportReq {
+    #[serde(flatten)]
+    pub wiring: wiring::WiringReq,
+    #[serde(default)]
+    pub meta: ProjectMeta,
+}
+
+async fn export_wiring_xlsx(State(st): State<AppState>, Json(req): Json<WiringExportReq>) -> Response {
+    let resp = wiring::calc_wiring(&st.cat, &req.wiring);
+    match wiring::build_wiring_xlsx(&resp, &req.meta) {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet".to_string()),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"confrust_wiring_e4.xlsx\"".to_string()),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e}))).into_response(),
+    }
+}
+
+async fn export_passport_docx(State(st): State<AppState>, Json(req): Json<WiringExportReq>) -> Response {
+    let resp = wiring::calc_wiring(&st.cat, &req.wiring);
+    match build_passport_docx(&resp, &req.meta, req.wiring.rows.len()) {
+        Ok(bytes) => (
+            [
+                (header::CONTENT_TYPE, "application/vnd.openxmlformats-officedocument.wordprocessingml.document".to_string()),
+                (header::CONTENT_DISPOSITION, "attachment; filename=\"confrust_passport_psi.docx\"".to_string()),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e}))).into_response(),
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct CableSchedXlsxReq {
     #[serde(flatten)]
@@ -857,6 +917,19 @@ pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Resul
     );
     let cs_xlsx = cablesched::build_cablesched_xlsx(&cs_resp, &req.meta)?;
 
+    let w_resp = wiring::calc_wiring(
+        cat,
+        &wiring::WiringReq {
+            rows: req.rows.clone(),
+            title: title.clone(),
+            supply: "3P400".into(),
+            ip: "IP54".into(),
+            ctrl_v: "24DC".into(),
+        },
+    );
+    let w_xlsx = wiring::build_wiring_xlsx(&w_resp, &req.meta)?;
+    let psi_docx = build_passport_docx(&w_resp, &req.meta, req.rows.len())?;
+
     let aud = audit::audit_spec(cat, &SpecAuditReq { rows: req.rows.clone(), mult: req.mult });
     let hints = companion::analyze_spec_hints(cat, &req.rows);
     let mut note = String::new();
@@ -891,6 +964,8 @@ pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Resul
             ("05_Odnolineynaya_Shema_GOST.dxf", dxf_sld.as_bytes()),
             ("06_Kabelnyy_Zhurnal.xlsx", &cs_xlsx),
             ("07_Audit_i_Poyasnitelnaya.txt", note.as_bytes()),
+            ("08_Tablica_Soedineniy_E4.xlsx", &w_xlsx),
+            ("09_Pasport_NKU_i_Protokol_PSI.docx", &psi_docx),
         ];
         for &(name, data) in files {
             zw.start_file(name, opt).map_err(|e| e.to_string())?;

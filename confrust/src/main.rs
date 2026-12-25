@@ -265,7 +265,7 @@ mod tests {
     fn loads_full_catalog_and_searches_fast() {
         let cat = load_test_catalog();
         assert!(cat.items.len() >= 310_000, "items={}", cat.items.len());
-        assert_eq!(meta::BRANDS.len(), 68);
+        assert_eq!(meta::BRANDS.len(), 74);
 
         let res = cat.search(&models::SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),
@@ -439,6 +439,8 @@ mod tests {
             bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
             psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25.0,
             pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
+            ht_t_min_c: -25.0, ht_t_in_c: 5.0, ht_p_loss_w: 40.0, ht_outdoor: true,
+            st_kw: 22.0, st_k_start: 6.5, st_tx_kva: 250.0,
         });
         assert!(c_out.rec_cb_a >= 25 && c_out.ukrm_std_kvar >= 25 && c_out.rec_icu_ka >= 6);
 
@@ -589,6 +591,8 @@ mod tests {
             bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
             psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25.0,
             pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
+            ht_t_min_c: -25.0, ht_t_in_c: 5.0, ht_p_loss_w: 40.0, ht_outdoor: true,
+            st_kw: 22.0, st_k_start: 6.5, st_tx_kva: 250.0,
         });
         let s_check = (c.p_elec_kw * c.p_elec_kw + c.q_kvar * c.q_kvar).sqrt();
         assert!((c.s_kva - s_check).abs() < 0.15, "S^2 != P^2 + Q^2: {} vs {}", c.s_kva, s_check);
@@ -681,6 +685,8 @@ mod tests {
             bat_v: 24, i_stby: 0.45, t_stby_h: 24.0, i_alm: 1.2, t_alm_h: 1.0, k_aging: 1.25,
             psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25.0,
             pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
+            ht_t_min_c: -25.0, ht_t_in_c: 5.0, ht_p_loss_w: 40.0, ht_outdoor: true,
+            st_kw: 22.0, st_k_start: 6.5, st_tx_kva: 250.0,
         });
         assert!((c10.psu_load_w - 67.6).abs() < 0.2 && c10.psu_std_w == 100, "Card 9 wrong: {:?}", (c10.psu_load_w, c10.psu_std_w));
         assert!((c10.pe_min_cs - 25.0).abs() < 0.1 && c10.lsi_ir_a > 200.0 && c10.lsi_isd_a >= 850.0, "Card 10 wrong: {:?}", (c10.pe_min_cs, c10.lsi_ir_a, c10.lsi_isd_a));
@@ -792,5 +798,53 @@ mod tests {
         });
         assert_ne!(sel_bad.verdict, "full");
         assert!(!sel_bad.ik1_trip_ok, "expected PUE 1.7.79 violation for Ik1=120A with C16 (mag_hi=160A)");
+    }
+
+    #[test]
+    fn v080_74_brands_wiring_lighting_calcs12_and_9file_bundle() {
+        let cat = load_test_catalog();
+        // 1. 6 new brands (74 total) with verified official URLs
+        for b in ["vs", "sp", "ra", "sv", "rd", "ea"] {
+            let cnt = cat.brand_counts.get(b).copied().unwrap_or(0);
+            assert!(cnt >= 5, "expected >=5 items for brand {b}, got {cnt}");
+        }
+        for c_id in ["vs_drv", "sp_cab", "ra_rel", "sv_led", "rd_drv", "rd_kip", "ea_mod"] {
+            assert!(!cat.cat_slice(c_id).is_empty(), "empty cat {c_id}");
+            for &i in cat.cat_slice(c_id) {
+                assert!(cat.items[i].u.as_deref().unwrap_or("").starts_with("http"), "missing URL for {c_id}:{}", cat.items[i].s);
+            }
+        }
+        // Eaton FAZ-C16/1 (278558) -> RF analog
+        assert!(!analogs::find_item_analogs(&cat, "ea", "278558", Some("rf_domestic"), 6).is_empty());
+
+        // 2. Wiring E4 + Labels SVG + Passport DOCX + 9-file ZIP bundle
+        let meta = models::ProjectMeta { project: "ШУ-08".into(), object: "Цех №1".into(), customer: "ООО Завод".into(), author: "Инженер".into() };
+        let w = wizards::wiring::calc_wiring(&cat, &wizards::wiring::WiringReq {
+            rows: vec![], title: "ШУ-08".into(), supply: "3P400".into(), ip: "IP54".into(), ctrl_v: "24DC".into(),
+        });
+        assert!(w.wires.len() >= 12 && w.total_wire_m > 10.0 && w.labels_svg.contains("ШУ-08") && w.psi_checks.len() == 6);
+        let wx = wizards::wiring::build_wiring_xlsx(&w, &meta).expect("wiring xlsx");
+        assert!(wx.len() > 1500 && &wx[0..2] == b"PK");
+        let pd = docx::build_passport_docx(&w, &meta, 7).expect("passport docx");
+        assert!(pd.len() > 1500 && &pd[0..2] == b"PK");
+        let zip9 = api::build_project_bundle_zip(&cat, &models::ExportXlsxRequest {
+            title: "ШУ-08".into(), mult: 1.0, rows: vec![], meta: meta.clone(),
+        }).expect("9-file bundle");
+        assert!(zip9.len() > 10_000 && &zip9[0..2] == b"PK");
+
+        // 3. SP 52.13330 Lighting wizard + 2D SVG layout
+        let lt = wizards::lighting::calc_lighting(&cat, &wizards::lighting::LightReq {
+            room_type: "workshop".into(), length_m: 18.0, width_m: 12.0, mount_h_m: 4.2, work_h_m: 0.8,
+            target_lux: 300.0, refl: "50_30_10".into(), kz: 1.3, fixture_kind: "arctic50".into(),
+        });
+        assert!(lt.total_fixtures >= 12 && lt.actual_lux >= 290.0 && lt.svg.contains("<svg") && !lt.kits.is_empty());
+
+        // 4. Calcs Cards 11 & 12 (Anti-condensation heater + Motor start current)
+        let c12 = wizards::calcs::calc_engineering(&serde_json::from_value(serde_json::json!({
+            "h": 1200.0, "w": 800.0, "d": 400.0, "ht_t_min_c": -25.0, "ht_t_in_c": 5.0, "ht_p_loss_w": 40.0, "ht_outdoor": true,
+            "st_kw": 22.0, "st_k_start": 6.5, "st_tx_kva": 250.0
+        })).unwrap());
+        assert!(c12.ht_req_w > 100.0 && c12.ht_std_w >= 150);
+        assert!(c12.st_istart_a > 240.0 && c12.st_du_start_pct > 2.0);
     }
 }

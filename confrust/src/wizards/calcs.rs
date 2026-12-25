@@ -122,6 +122,22 @@ pub struct CalcsReq {
     pub lsi_load_a: f64,
     #[serde(default = "d_lsi_down")]
     pub lsi_down_a: f64,
+    // 11. Антиконденсатный обогрев шкафа НКУ (IEC 60890)
+    #[serde(default = "d_ht_tmin")]
+    pub ht_t_min_c: f64,
+    #[serde(default = "d_ht_tin")]
+    pub ht_t_in_c: f64,
+    #[serde(default = "d_ht_ploss")]
+    pub ht_p_loss_w: f64,
+    #[serde(default = "d_ht_out")]
+    pub ht_outdoor: bool,
+    // 12. Пусковой ток двигателя и выбор способа пуска
+    #[serde(default = "d_st_kw")]
+    pub st_kw: f64,
+    #[serde(default = "d_st_mult")]
+    pub st_k_start: f64,
+    #[serde(default = "d_st_kva")]
+    pub st_tx_kva: f64,
 }
 fn d_kw_to_i() -> String { "kw_to_i".into() }
 fn d_3p() -> String { "3p".into() }
@@ -172,6 +188,13 @@ fn d_pe_s() -> f64 { 50.0 }
 fn d_lsi_in() -> f64 { 250.0 }
 fn d_lsi_load() -> f64 { 185.0 }
 fn d_lsi_down() -> f64 { 63.0 }
+fn d_ht_tmin() -> f64 { -25.0 }
+fn d_ht_tin() -> f64 { 5.0 }
+fn d_ht_ploss() -> f64 { 40.0 }
+fn d_ht_out() -> bool { true }
+fn d_st_kw() -> f64 { 22.0 }
+fn d_st_mult() -> f64 { 6.5 }
+fn d_st_kva() -> f64 { 250.0 }
 
 #[derive(Debug, Serialize)]
 pub struct CalcsResp {
@@ -238,6 +261,15 @@ pub struct CalcsResp {
     pub lsi_ir_ratio: f64,
     pub lsi_isd_a: f64,
     pub lsi_ii_a: f64,
+    // 11. Обогрев шкафа от конденсата
+    pub ht_req_w: f64,
+    pub ht_std_w: u32,
+    pub ht_advice: String,
+    // 12. Пусковой ток и способ пуска
+    pub st_in_a: f64,
+    pub st_istart_a: f64,
+    pub st_du_start_pct: f64,
+    pub st_method: String,
 }
 
 const STD_CB: &[u32] = &[6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200];
@@ -433,6 +465,35 @@ pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
     let lsi_isd_a = (lsi_ir_a * 6.0).max(r.lsi_down_a.max(0.0) * 10.0 * 1.35).min(lsi_in * 10.0);
     let lsi_ii_a = (lsi_in * 10.0).max(lsi_isd_a * 1.25);
 
+    // 11. Антиконденсатный обогрев шкафа (IEC 60890: Ph = (k*Ae*ΔT - Pвнутр) * k_ветр)
+    let dt_ht = (r.ht_t_in_c - r.ht_t_min_c).max(0.0);
+    let k_wind = if r.ht_outdoor { 1.8 } else { 1.0 };
+    let ht_req_w = ((5.5 * area * dt_ht - r.ht_p_loss_w.max(0.0)).max(0.0)) * k_wind;
+    let ht_std_w = [25u32, 50, 75, 100, 150, 250, 400, 500, 750, 1000]
+        .into_iter()
+        .find(|&w| (w as f64) >= ht_req_w)
+        .unwrap_or(1000);
+    let ht_advice = if ht_req_w < 1.0 {
+        "Собственных потерь шкафа достаточно — обогреватель не требуется.".into()
+    } else {
+        format!("Реком. PTC-нагреватель {ht_std_w} Вт (STEGO CS 060 / Finder 7H) + термостат KTO 011 (+5 °C).")
+    };
+
+    // 12. Пусковой ток АД и оценка просадки напряжения ΔUпуск%
+    let st_kw = r.st_kw.max(0.18);
+    let st_in_a = st_kw * 1000.0 / (sqrt3 * 400.0 * 0.86 * 0.90);
+    let st_istart_a = st_in_a * r.st_k_start.clamp(3.0, 9.0);
+    let s_start_kva = sqrt3 * 0.4 * st_istart_a;
+    // Приближённая оценка просадки на шинах ТП (uk ≈ 4.5%): ΔU% ≈ (Sпуск / Sтп) * uk% * 100? -> Sпуск / (Sтп / 0.045) * 100 = (Sпуск / Sтп) * 4.5%
+    let st_du_start_pct = (s_start_kva / r.st_tx_kva.max(25.0)) * 4.5;
+    let st_method = if st_kw <= 7.5 && st_du_start_pct <= 5.0 {
+        "Прямой пуск (DOL) допустим — просадка в норме.".into()
+    } else if st_du_start_pct <= 8.0 && st_kw <= 22.0 {
+        "Звезда-Треугольник (Y/Δ) или УПП — снижение Iпуск в 2–3 раза.".into()
+    } else {
+        "Рекомендуется УПП или ПЧ (VEDA MC / INVT / Веспер) — пуск без просадки сети и гидроудара.".into()
+    };
+
     CalcsResp {
         current_3p_a: rnd(i3),
         current_1p_a: rnd(i1),
@@ -487,5 +548,12 @@ pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
         lsi_ir_ratio: rnd(lsi_ir_ratio),
         lsi_isd_a: rnd(lsi_isd_a),
         lsi_ii_a: rnd(lsi_ii_a),
+        ht_req_w: rnd(ht_req_w),
+        ht_std_w,
+        ht_advice,
+        st_in_a: rnd(st_in_a),
+        st_istart_a: rnd(st_istart_a),
+        st_du_start_pct: rnd(st_du_start_pct),
+        st_method,
     }
 }

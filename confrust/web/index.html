@@ -29,7 +29,7 @@
 
   <div class="search-wrap">
     <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input id="globalSearch" type="search" placeholder="Артикул, название, ABB S201, Legrand TX3, HYUNDAI HGM, STEGO, SKAT, Метран, Omron…" autocomplete="off" aria-label="Поиск по каталогу">
+    <input id="globalSearch" type="search" placeholder="Артикул, название, ABB S201, Веспер, Спецкабель, Ридан, Eaton FAZ, ARCTIC LED, Метран…" autocomplete="off" aria-label="Поиск по каталогу">
     <button type="button" class="kbd-btn" id="cmdBtn" title="Быстрый переход (Ctrl+K)">Ctrl+K</button>
     <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>×</button>
   </div>
@@ -65,7 +65,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Навигация">
     <div class="side-scroll">
       <div class="side-sec">
-        <div class="side-label">Конфигураторы (20)</div>
+        <div class="side-label">Конфигураторы (22)</div>
         <div class="wiz-grid-nav" id="wizNav"></div>
       </div>
       <div class="side-sec">
@@ -149,6 +149,9 @@
         <option value="hy">HYUNDAI Electric</option>
         <option value="ba">Бастион (SKAT)</option>
         <option value="me">ПГ Метран</option>
+        <option value="vs">Веспер (РФ)</option>
+        <option value="ra">Реле и Автоматика</option>
+        <option value="rd">Ридан (Danfoss)</option>
       </select>
       <button type="button" class="btn sm" id="specQuickAnalogBtn" title="Заменить всю спецификацию на аналоги в один клик (с отменой Undo)">⚡ В 1 клик → Аналоги</button>
     </div>
@@ -207,7 +210,7 @@
   </div>
   <div class="modal-tabs" id="infoTabs">
     <button type="button" class="tab on" data-itab="suppliers">Поставщики РФ</button>
-    <button type="button" class="tab" data-itab="brands" id="brandsTabBtn">Бренды (68)</button>
+    <button type="button" class="tab" data-itab="brands" id="brandsTabBtn">Бренды (74)</button>
     <button type="button" class="tab" data-itab="prices">Цены CSV/JSON</button>
     <button type="button" class="tab" data-itab="profile">Профиль</button>
     <button type="button" class="tab" data-itab="server">Сервер Rust</button>

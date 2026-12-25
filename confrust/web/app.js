@@ -25,6 +25,8 @@
     { id: 'avr', title: 'АВР 2/3 ввода и ДГУ', short: 'АВР / ДГУ', dot: 'hy', key: 'Alt+V' },
     { id: 'selectivity', title: 'Селективность и ВТХ', short: 'ВТХ / Селект.', dot: 'lg', key: 'Alt+E' },
     { id: 'cablesched', title: 'Кабельный журнал ГОСТ', short: 'Каб. журнал', dot: 'y', key: 'Alt+J' },
+    { id: 'wiring', title: 'Монтаж Э4, Бирки и Паспорт НКУ', short: 'Э4 / Бирки', dot: 't', key: 'Alt+W' },
+    { id: 'lighting', title: 'Освещённость СП 52.13330', short: 'Освещение', dot: 'sv', key: 'Alt+O' },
     { id: 'terminals', title: 'Конфигуратор клемм DIN', short: 'Клеммы DIN', dot: 'cw', key: 'Alt+K' },
     { id: 'tkp', title: 'Совместное ТКП под процесс', short: 'ТКП / LAN', dot: 'td', key: 'Alt+P' },
   ];
@@ -116,6 +118,8 @@
   let LAST_SLD_SVG = '';
   let LAST_AVR_SVG = '';
   let LAST_SEL_SVG = '';
+  let LAST_LABELS_SVG = '';
+  let LAST_LIGHT_SVG = '';
   let LAST_ANALOGS = [];
   let LAST_AUDIT = null;
   let LAST_HINTS = [];
@@ -155,7 +159,7 @@
     cable: { purpose: 'power', mode: 'kw', phs: '3p', kw: 15, amp: 32, u: 400, cosphi: 0.85, len: 35, du_max: 3, mat: 'cu', lay: 'air', temp: 25, grp: 1, fire: 'ls', armor: false, flex: false, ctrl_cores: 7, ctrl_s: 1.5, screen: true },
     busbar: { cur: 630, mat: 'both', strips: 1, len: 3, kind: 'ac', orient: 'edge', paint: 'painted', temp: 35, phases: 4, ik_ka: 25 },
     cabinet: { src: 'fill', h: 600, w: 400, d: 200, mod18: 24, plc_mods: 6, drives: 0, mccb: 1, spare: 30, tol: 'fit', mat: 'all', ip: 'all', brand: '' },
-    calcs: { p_mode: 'kw_to_i', p_phs: '3p', kw: 15, amp: 32, u: 400, cos: 0.85, eta: 0.92, du_phs: '3p', du_mat: 'cu', du_i: 32, du_u: 400, len: 50, s: 6, uk_kw: 100, uk_cos1: 0.78, cos2: 0.95, h: 1800, w: 800, d: 500, cab_mount: 'free', p_loss: 350, dt: 10, kva: 630, uk_pct: 4.5, sc_len: 50, sc_s: 50, sc_mat: 'cu', cab_n: 4, d_cab: 12, d_pipe: 40, tray_w: 200, tray_h: 50, sig_ma: 12, scale_lo: 0, scale_hi: 100, psu_v: 24, u_drop_dev: 10, r_shunt: 250, bat_v: 24, i_stby: 0.45, t_stby_h: 24, i_alm: 1.2, t_alm_h: 1, psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25, pe_phase_cs: 50, lsi_in_a: 250, lsi_load_a: 185, lsi_down_a: 63 },
+    calcs: { p_mode: 'kw_to_i', p_phs: '3p', kw: 15, amp: 32, u: 400, cos: 0.85, eta: 0.92, du_phs: '3p', du_mat: 'cu', du_i: 32, du_u: 400, len: 50, s: 6, uk_kw: 100, uk_cos1: 0.78, cos2: 0.95, h: 1800, w: 800, d: 500, cab_mount: 'free', p_loss: 350, dt: 10, kva: 630, uk_pct: 4.5, sc_len: 50, sc_s: 50, sc_mat: 'cu', cab_n: 4, d_cab: 12, d_pipe: 40, tray_w: 200, tray_h: 50, sig_ma: 12, scale_lo: 0, scale_hi: 100, psu_v: 24, u_drop_dev: 10, r_shunt: 250, bat_v: 24, i_stby: 0.45, t_stby_h: 24, i_alm: 1.2, t_alm_h: 1, psu_plc_n: 1, psu_io_n: 4, psu_hmi_n: 1, psu_sw_n: 1, psu_rel_n: 8, psu_sens_n: 12, psu_reserve_pct: 25, pe_phase_cs: 50, lsi_in_a: 250, lsi_load_a: 185, lsi_down_a: 63, ht_t_min_c: -25, ht_t_in_c: 5, ht_p_loss_w: 40, ht_outdoor: true, st_kw: 22, st_k_start: 6.5, st_tx_kva: 250 },
     meter: { phs: '3p', cur: 63, tariff: 'multi', rs485: true, prot: 'meandr', avr: 'none', add_box: true },
     eui: { tab: 'led', mount: 'in', sock: 12, sock_usb: 0, sw1: 4, sw2: 2, sw_pass: 0, dim: 0, therm: 0, f1: 6, f2: 4, f3: 0, f4: 0, color: 'white', led_len: 15, led_wpm: 14.4, led_v: 24, led_res: 25, psu_type: 'din', led_dim: 'none' },
     sec: { smoke: 40, mcp: 4, os_zones: 8, doors: 4, turnstiles: 1, sounders: 6, pwr_v: 12, add_cable: true },
@@ -166,6 +170,8 @@
     avr: { scheme: '2to1', current_a: 63, poles: '3P', arch: 'auto', ctrl: 'plc', ups_ctrl: true, add_cab: true },
     selectivity: { up_kind: 'mccb_lsi', up_in_a: 250, up_isd_mult: 6, up_tsd_s: 0.2, dn_kind: 'mcb_c', dn_in_a: 16, ik3_ka: 3.5, ik1_ka: 0.85, cable_cs: 2.5, cable_mat: 'cu_pvc' },
     cablesched: { title: 'ЩР-1 / ШУ-1', supply: '3P400', fire: 'ls', mat: 'cu', default_len_m: 25, reserve_pct: 10, lengths: {} },
+    wiring: { tab: 'e4', title: 'ШУН-1 / ЩР-1', supply: '3P400', ip: 'IP54', ctrl_v: '24DC' },
+    lighting: { room_type: 'workshop', length_m: 18, width_m: 12, mount_h_m: 4.2, work_h_m: 0.8, target_lux: 300, refl: '50_30_10', kz: 1.3, fixture_kind: 'arctic50' },
     terminals: { mode: 'strip', tech: 'all', power_cs: 4, power_l: 3, power_n: 2, power_pe: 2, dc_pairs: 6, sig_feed: 12, sig_2lvl: false, sig_fuse: 2, sig_disc: 2, spare_pct: 20, di: 16, do_ch: 8, ai_2w: 4, ai_rtd: 2, ao: 2, in_cur: 100, poles: 4, out_feeders: 8, out_cs: 4 },
   };
 
@@ -614,7 +620,7 @@
     if (qa) qa.hidden = !spec.length;
     renderSpecTkpBar();
     if (!spec.length) {
-      body.innerHTML = '<div class="spec-empty">Добавьте позиции из каталога, карточки с аксессуарами или любого из 20 конфигураторов.</div>';
+      body.innerHTML = '<div class="spec-empty">Добавьте позиции из каталога, карточки с аксессуарами или любого из 22 конфигураторов.</div>';
       $('#specTotal').textContent = '0 ₽';
       updateCounters();
       scheduleHintsRefresh();
@@ -1253,7 +1259,7 @@
     } else if (id === 'calcs') {
       const k = state.calcs;
       html = `${wizTabsHtml('calcs')}
-        <div class="page-head" style="margin-bottom:10px"><div><h2 style="margin:0">Инженерные калькуляторы (10)</h2><p>Точные формулы ГОСТ / ПУЭ-7 / IEC 60751, шкалы загрузки и переход в каталог</p></div></div>
+        <div class="page-head" style="margin-bottom:10px"><div><h2 style="margin:0">Инженерные калькуляторы (12)</h2><p>Точные формулы ГОСТ / ПУЭ-7 / IEC 60751 / IEC 60890, шкалы загрузки и переход в каталог</p></div></div>
         <div class="calc-grid">
           <section class="calc-card">
             <h3>1. Мощность ↔ Ток ↔ cos φ</h3><p class="calc-desc">Строгие тождества S² = Pэл² + Q² и S = √3·U·I</p>
@@ -1376,6 +1382,27 @@
             <div id="calcOut10"></div>
             <button type="button" class="btn sm calc-jump" data-gjump="mccb|МП">Автоматы с МП (LSI) →</button>
           </section>
+          <section class="calc-card">
+            <h3>11. Обогрев шкафа от конденсата</h3><p class="calc-desc">IEC 60890: расчёт мощности PTC-нагревателя по габаритам шкафа из п. 4</p>
+            <div class="calc-inputs">
+              ${numFieldHtml('calcs', 'ht_t_min_c', 'Tмин среды, °C', k.ht_t_min_c, { step: 5, min: -60 })}
+              ${numFieldHtml('calcs', 'ht_t_in_c', 'Tцел. внутри, °C', k.ht_t_in_c, { step: 2, min: -10 })}
+              ${numFieldHtml('calcs', 'ht_p_loss_w', 'Собств. потери, Вт', k.ht_p_loss_w, { step: 10 })}
+            </div>
+            <div class="check-row" style="margin-top:4px"><label class="chk"><input type="checkbox" data-wchk="calcs|ht_outdoor"${k.ht_outdoor ? ' checked' : ''}>Уличная установка (ветер ×1.8)</label></div>
+            <div id="calcOut11"></div>
+            <button type="button" class="btn sm calc-jump" data-gjump="sg_clim|">Нагреватели STEGO →</button>
+          </section>
+          <section class="calc-card">
+            <h3>12. Пусковой ток АД и способ пуска</h3><p class="calc-desc">Оценка Iпуск, просадки напряжения ΔUпуск% и выбор DOL / Y-Δ / УПП / ПЧ</p>
+            <div class="calc-inputs">
+              ${numFieldHtml('calcs', 'st_kw', 'Двигатель P, кВт', k.st_kw, { step: 3, min: 0.37 })}
+              ${numFieldHtml('calcs', 'st_k_start', 'Кратность Iп/Iн', k.st_k_start, { step: 0.5, min: 3 })}
+              ${numFieldHtml('calcs', 'st_tx_kva', 'Трансф. ТП, кВА', k.st_tx_kva, { step: 50, min: 25 })}
+            </div>
+            <div id="calcOut12"></div>
+            <button type="button" class="btn sm calc-jump" data-view="drive">Подобрать ПЧ / УПП →</button>
+          </section>
         </div>`;
     } else if (id === 'meter') {
       const m = state.meter;
@@ -1489,7 +1516,7 @@
       const a = state.analogs;
       html = `${wizTabsHtml('analogs')}
         <section class="panel">
-          <div class="panel-head"><h2>Подбор аналогов и импортозамещение РФ</h2><span class="small muted">Перекрёстный подбор по 68 брендам · миграция и сравнение вариантов КП</span></div>
+          <div class="panel-head"><h2>Подбор аналогов и импортозамещение РФ</h2><span class="small muted">Перекрёстный подбор по 74 брендам · миграция и сравнение вариантов КП</span></div>
           <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0">
             <div class="opt-grp"><span class="opt-lbl">Режим</span>${segHtml('analogs', 'tab', a.tab, [['migrate', 'Миграция спецификации'], ['variants', 'Сравнение КП (бренды)'], ['guide', 'Шпаргалка замены (ABB / Legrand / Omron / Rittal / Siemens / Phoenix)']], true)}</div>
             ${a.tab === 'migrate' ? `<div class="opt-grp"><span class="opt-lbl">Целевой бренд</span>
@@ -1621,6 +1648,54 @@
             ${numFieldHtml('selectivity', 'cable_cs', 'Сечение кабеля, мм²', se.cable_cs, { step: 0.5, min: 1.5 })}
           </div>
         </section>`;
+    } else if (id === 'wiring') {
+      const w = state.wiring;
+      html = `${wizTabsHtml('wiring')}
+        <section class="panel">
+          <div class="panel-head"><h2>Сборочный пакет цеха НКУ: Таблица Э4, Бирки и Паспорт ПСИ</h2>
+            <div class="row-gap">
+              <button type="button" class="btn sm primary" id="dlWiringXlsxBtn">Таблица Э4 .XLSX</button>
+              <button type="button" class="btn sm primary" id="dlPassportDocxBtn">Паспорт + ПСИ .DOCX</button>
+              <button type="button" class="btn sm" id="dlLabelsSvgBtn">Бирки .SVG</button>
+            </div>
+          </div>
+          <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
+            <div class="opt-grp"><span class="opt-lbl">Раздел пакета</span>${segHtml('wiring', 'tab', w.tab, [['e4', 'Таблица Э4 + ПуГВ'], ['labels', 'Лист бирок и шильдиков'], ['psi', 'Паспорт НКУ и ПСИ']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">Сеть</span>${segHtml('wiring', 'supply', w.supply, [['3P400', '3Ф ~400 В'], ['1P230', '1Ф ~230 В']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">Цепи упр.</span>${segHtml('wiring', 'ctrl_v', w.ctrl_v, [['24DC', '=24 В DC'], ['230AC', '~230 В AC']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">IP</span>${segHtml('wiring', 'ip', w.ip, [['IP31', 'IP31'], ['IP54', 'IP54'], ['IP65', 'IP65']])}</div>
+          </div>
+          <div class="wiz-form">
+            <div class="field"><label>Обозначение шкафа</label><input type="text" id="wiringTitleIn" value="${esc(w.title)}" placeholder="ШУН-1 / ЩР-1"></div>
+          </div>
+        </section>`;
+    } else if (id === 'lighting') {
+      const lt = state.lighting;
+      html = `${wizTabsHtml('lighting')}
+        <section class="panel">
+          <div class="panel-head"><h2>Расчёт освещённости помещений (СП 52.13330 · Метод КИ)</h2>
+            <div class="row-gap">
+              <button type="button" class="btn sm" id="dlLightSvgBtn">План .SVG</button>
+            </div>
+          </div>
+          <div class="wiz-presets"><span>Помещения:</span>
+            <button type="button" class="chip" data-ltpre="workshop">Цех 18×12 м (300 лк)</button>
+            <button type="button" class="chip" data-ltpre="office">Офис 10×6 м (400 лк)</button>
+            <button type="button" class="chip" data-ltpre="warehouse">Склад 30×18 м (150 лк)</button>
+            <button type="button" class="chip" data-ltpre="switchgear">Щитовая 6×4 м (200 лк)</button>
+          </div>
+          <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
+            <div class="opt-grp"><span class="opt-lbl">Светильник</span>${segHtml('lighting', 'fixture_kind', lt.fixture_kind, [['arctic50', 'ARCTIC LED 50W IP65'], ['arctic36', 'ARCTIC ECO 36W IP65'], ['office36', 'OPL/R 595×595 Офис'], ['insel70', 'INSEL 70W Ex'], ['insel120', 'INSEL 120W Ex']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">Отражение (П/С/П)</span>${segHtml('lighting', 'refl', lt.refl, [['70_50_20', 'Светлое 70/50/20'], ['50_30_10', 'Среднее 50/30/10'], ['30_10_10', 'Тёмное 30/10/10']])}</div>
+          </div>
+          <div class="wiz-form">
+            ${numFieldHtml('lighting', 'length_m', 'Длина a, м', lt.length_m, { step: 2, min: 2 })}
+            ${numFieldHtml('lighting', 'width_m', 'Ширина b, м', lt.width_m, { step: 2, min: 2 })}
+            ${numFieldHtml('lighting', 'mount_h_m', 'Высота подвеса H, м', lt.mount_h_m, { step: 0.5, min: 2.2 })}
+            ${numFieldHtml('lighting', 'target_lux', 'Норма освещ. Eн, лк', lt.target_lux, { step: 50, min: 50 })}
+            ${numFieldHtml('lighting', 'kz', 'Коэф. запаса Kз', lt.kz, { step: 0.1, min: 1.1 })}
+          </div>
+        </section>`;
     } else if (id === 'cablesched') {
       const cs = state.cablesched;
       html = `${wizTabsHtml('cablesched')}
@@ -1745,6 +1820,16 @@
           <div class="calc-metric"><span>Отсечка Isd (S)</span><strong>${d.lsi_isd_a} А</strong></div>
           <div class="calc-metric"><span>Мгновен. Ii (I)</span><strong>${d.lsi_ii_a} А</strong></div>
         </div>`;
+        if ($('#calcOut11')) $('#calcOut11').innerHTML = `<div class="calc-formula">Ph = (5.5 · Ae · ΔT − Pпот) · kветр (Ae=${d.cabinet_area_m2} м²)</div><div class="calc-out">
+          <div class="calc-metric"><span>Треб. мощность</span><strong>${d.ht_req_w} Вт</strong></div>
+          <div class="calc-metric"><span>Рек. нагреватель</span><strong>${d.ht_std_w} Вт</strong></div>
+        </div><div class="calc-verdict ${d.ht_req_w < 1 ? 'ok' : 'warn'}">${esc(d.ht_advice)}</div>`;
+        const stCls = d.st_du_start_pct <= 5 ? 'ok' : d.st_du_start_pct <= 8 ? 'warn' : 'err';
+        if ($('#calcOut12')) $('#calcOut12').innerHTML = `<div class="calc-formula">Iпуск = kп · Iн  |  ΔUпуск% ≈ (Sпуск / Sтп) · 4.5%</div><div class="calc-out">
+          <div class="calc-metric"><span>Номинальный Iн</span><strong>${d.st_in_a} А</strong></div>
+          <div class="calc-metric"><span>Пусковой Iпуск</span><strong>${d.st_istart_a} А</strong></div>
+          <div class="calc-metric"><span>Просадка ΔUпуск</span><strong>${d.st_du_start_pct}%</strong></div>
+        </div><div class="calc-verdict ${stCls}">${esc(d.st_method)}</div>`;
         return;
       }
 
@@ -1971,6 +2056,59 @@
         ]) + `<div class="flag-box ${vCls}" style="margin-bottom:8px"><strong>${esc(data.verdict_title)}:</strong> ${esc(data.verdict_detail)}</div>
           <div class="flag-box ${data.ik1_trip_ok ? 'ok' : 'err'}" style="margin-bottom:12px">${esc(data.ik1_note)}</div>
           <div class="layout-svg-wrap" style="margin-bottom:14px">${data.svg}</div>` + renderKitCards([data.kit]);
+      } else if (id === 'wiring') {
+        const data = await post('/api/wiz/wiring', Object.assign({ rows: flattenSpecForExport() }, state.wiring));
+        LAST_LABELS_SVG = data.labels_svg || '';
+        const kpis = kpiHtml([
+          ['Соединений Э4', data.wires.length, data.is_demo ? 'демо-пример' : 'по спецификации'],
+          ['Провода ПуГВ', `${data.total_wire_m} м`, 'с запасом +25%'],
+          ['Наконечников', `${data.total_ferrules} шт.`, 'НШВИ / ТМЛ / НКИ'],
+          ['Контроль ПСИ', `${data.psi_checks.length} пункт.`, 'ГОСТ IEC 61439-1'],
+        ]);
+        let tabHtml = '';
+        if (state.wiring.tab === 'labels') {
+          tabHtml = `<div class="layout-svg-wrap" style="margin-bottom:14px">${data.labels_svg}</div>`;
+        } else if (state.wiring.tab === 'psi') {
+          tabHtml = `<section class="tbl-panel" style="margin-bottom:14px">
+            <div class="tbl-toolbar"><strong>Паспорт изделия «${esc(data.title)}» и Протокол ПСИ (ГОСТ IEC 61439-1)</strong>
+              <button type="button" class="btn sm primary" id="dlPassportDocxBtn2">Скачать .DOCX для подписи ОТК</button>
+            </div>
+            <div class="tbl-wrap"><table class="data"><thead><tr><th>Код</th><th>Вид испытания / проверки</th><th>Норматив</th><th>Критерий приёмки</th></tr></thead><tbody>
+              ${data.psi_checks.map(p => `<tr><td class="mono"><strong>${esc(p.code)}</strong></td><td>${esc(p.check)}</td><td class="small muted">${esc(p.norm)}</td><td class="small">${esc(p.criterion)}</td></tr>`).join('')}
+            </tbody></table></div>
+          </section>`;
+        } else {
+          tabHtml = `<section class="tbl-panel" style="margin-bottom:14px">
+            <div class="tbl-toolbar"><strong>Таблица внутренних соединений шкафа Э4 (${data.wires.length} проводов)</strong><span class="small muted">Цвета по ГОСТ Р 50462-2009 / ПУЭ-7</span></div>
+            <div class="tbl-wrap"><table class="data"><thead><tr><th>Марка</th><th>Откуда (клемма)</th><th>Куда (клемма)</th><th>Провод</th><th>Цвет ГОСТ</th><th>Наконечник</th><th class="num">L, м</th></tr></thead><tbody>
+              ${data.wires.map(w => `<tr>
+                <td class="mono"><strong>${esc(w.wire_tag)}</strong></td>
+                <td class="small mono">${esc(w.from_pt)}</td>
+                <td class="small mono">${esc(w.to_pt)}</td>
+                <td class="small mono">${esc(w.wire_type)}</td>
+                <td class="small"><span class="dot" style="background:${w.color_hex};margin-right:5px"></span>${esc(w.color)}</td>
+                <td class="small muted">${esc(w.ferrule)}</td>
+                <td class="num mono">${w.len_m}</td>
+              </tr>`).join('')}
+            </tbody></table></div>
+          </section>
+          <section class="tbl-panel" style="margin-bottom:14px">
+            <div class="tbl-toolbar"><strong>Сводная ведомость монтажного провода ПуГВ</strong><span class="small muted">С запасом +25% на раскладку в коробах</span></div>
+            <div class="tbl-wrap"><table class="data"><thead><tr><th>Марка провода</th><th>Цвет ГОСТ</th><th class="num">Проводов</th><th class="num">Итого, м</th></tr></thead><tbody>
+              ${data.summary.map(s => `<tr><td class="mono"><strong>${esc(s.wire_desc)}</strong></td><td>${esc(s.color)}</td><td class="num mono">${s.wires_count}</td><td class="num mono"><strong>${s.total_m} м</strong></td></tr>`).join('')}
+            </tbody></table></div>
+          </section>`;
+        }
+        box.innerHTML = kpis + tabHtml + renderKitCards([data.kit]);
+      } else if (id === 'lighting') {
+        const data = await post('/api/wiz/lighting', state.lighting);
+        LAST_LIGHT_SVG = data.svg || '';
+        box.innerHTML = kpiHtml([
+          ['Светильников', `${data.total_fixtures} шт.`, `сетка ${data.rows} × ${data.cols}`],
+          ['Освещённость E', `${data.actual_lux} лк`, `индекс i=${data.room_index} · η=${data.util_factor}`],
+          ['Мощность', `${data.total_power_w} Вт`, `${data.specific_w_m2} Вт/м² · S=${data.area_m2} м²`],
+          ['Групп 1P C10', `${data.rec_cb_groups} гр.`, 'до 1.5 кВт / группу'],
+        ]) + `<div class="layout-svg-wrap" style="margin-bottom:14px">${data.svg}</div>` + renderKitCards(data.kits);
       } else if (id === 'cablesched') {
         const data = await post('/api/wiz/cablesched', Object.assign({ rows: flattenSpecForExport() }, state.cablesched));
         const duStatus = data.du_warnings > 0 ? `⚠ ${data.du_warnings} прев.` : 'Норма ≤ 5%';
@@ -2551,23 +2689,23 @@
         <tr><th>Источник базы</th><td class="mono small">${esc(META.source)}</td></tr>
       </table>`;
     } else if (t === 'changelog') {
-      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.7.0 — 68 брендов, Конфигуратор АВР (SVG + DXF) и Анализ селективности ВТХ (IEC 60898 / 60947-2)</h4>
+      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v0.8.0 — 74 бренда, Сборочный пакет Э4 / Бирки / Паспорт ПСИ, Освещённость СП 52 и 9-файловый .ZIP</h4>
         <ul class="small" style="line-height:1.6;padding-left:18px">
-          <li><b>+6 брендов (всего 68 брендов · 311 480+ поз.)</b>: <b>Legrand</b> (TX3, DX3, DPX3 160), <b>HYUNDAI Electric</b> (HGM125S/HGM250S 65 кА, контакторы HGC/HiMC), <b>STEGO</b> (термостаты KTO/KTS/ZR 011, PTC-нагреватели CS 060, свет LED 025, вентиляторы FFP 018), <b>Бастион (SKAT)</b> (ИБП SKAT-UPS 1000–3000 ВА и DIN ИБП =12/24 В СКАТ, РФ), <b>ПГ «Метран»</b> (датчики давления Метран-75/150 HART SIL2/3 и температуры 276, РФ) и <b>Omron</b> (реле MY2N/MY4N/G2R, БП S8VK-C, ПИД E5CC, датчики E2B).</li>
-          <li><b>Конфигуратор АВР 2/3 ввода и ДГУ (<code>Alt+V</code>)</b>: схемы «2→1», «2 ввода + секционник (2 из 3)» и «Сеть + ДГУ» на 16–1600 А, контроль разрыва нейтрали 4P по ПУЭ-7, готовая однолинейная схема ГОСТ 2.702 в <code>.SVG</code> и <b>AutoCAD R2010 <code>.DXF</code></b> + 3 сборных комплекта с ПР200, РКФ и ИБП Бастион СКАТ.</li>
-          <li><b>Карта селективности и ВТХ (<code>Alt+E</code>)</b>: логарифмический график полос срабатывания <code>QF1</code> (MCCB LSI / MCCB TM / MCB C/D) vs <code>QF2</code> (MCB B/C/D) + адиабатическая кривая термической стойкости кабеля <code>I²t ≤ k²S²</code>, точный расчёт предела селективности <code>Is</code> и проверка отключения при 1Ф КЗ <code>Iк1</code> по ПУЭ-7 п. 1.7.79 (<code>≤ 0.4 с</code>).</li>
+          <li><b>+6 брендов (всего 74 бренда · 311 530+ поз.)</b>: <b>Веспер</b> (ПЧ E4-8400/EI-9011, РФ), <b>НПП «Спецкабель»</b> (КПСнг(А)-FRLS/FRHF и КИПЭВ RS-485, РФ), <b>«Реле и Автоматика»</b> (таймеры ВЛ-66/159М1, РКФ ЕЛ-11М/12М, РФ), <b>«Световые Технологии»</b> (ARCTIC LED IP65, OPL/R, INSEL Ex, РФ), <b>Ридан (Danfoss)</b> (VLT FC 51, MBS 3000R, KPI 35R) и <b>Eaton (Moeller)</b> (FAZ, DILM, PKZM0, NZM).</li>
+          <li><b>Сборочный пакет цеха НКУ (<code>Alt+W</code>)</b>: автогенерация таблицы внутренних соединений <b>Э4</b> с цветами ГОСТ Р 50462 и сводкой провода ПуГВ (`.xlsx`), готовый к печати <b>Лист бирок и дверных шильдиков (SVG)</b> и <b>Паспорт изделия + Протокол ПСИ (ГОСТ IEC 61439-1)</b> в <code>.docx</code>.</li>
+          <li><b>Пакет проекта .ZIP расширен до 9 файлов</b>: добавлены <code>08_Tablica_Soedineniy_E4.xlsx</code> и <code>09_Pasport_NKU_i_Protokol_PSI.docx</code>.</li>
+          <li><b>Расчёт освещённости СП 52.13330 (<code>Alt+O</code>)</b>: метод коэффициента использования, 2D SVG план расстановки светильников с координатами (X; Y) и подбор комплектов «Световые Технологии» / IEK.</li>
+          <li><b>12 инженерных калькуляторов</b>: добавлены №11 «Обогрев шкафа от конденсата (IEC 60890)» и №12 «Пусковой ток АД и выбор способа пуска».</li>
         </ul>
-        <h4 style="margin:12px 0 6px">ConfRust v0.6.0</h4>
-        <p class="small muted">62 бренда (ABB, Rittal, КОНТАКТОР, TDM ELECTRIC, INVT, Weintek), Пакет проекта .ZIP (7 файлов), Кабельный журнал ГОСТ 21.613, Фасад двери (SVG + DXF) и Сравнение 6 вариантов КП.</p>
-        <h4 style="margin:12px 0 6px">ConfRust v0.5.0 / v0.4.0</h4>
-        <p class="small muted">56 брендов, однолинейная схема ГОСТ 2.702, AutoCAD R2010 .DXF, 10 калькуляторов, клеммы DIN TH35, совместное ТКП LAN и Умный Co-Pilot.</p>`;
+        <h4 style="margin:12px 0 6px">ConfRust v0.7.0 / v0.6.0</h4>
+        <p class="small muted">68 брендов, Конфигуратор АВР 2/3 ввода и ДГУ (SVG + AutoCAD DXF), Карта селективности ВТХ (IEC 60898/60947-2 + кабель I²t), Кабельный журнал ГОСТ 21.613, Фасад двери (SVG + DXF) и Сравнение 6 вариантов КП.</p>`;
     } else {
       body.innerHTML = `<table class="kv-tbl">
         <tr><th><kbd>Ctrl+K</kbd></th><td>Быстрый переход</td></tr>
         <tr><th><kbd>/</kbd></th><td>Фокус в поиск</td></tr>
         <tr><th><kbd>↑</kbd> / <kbd>↓</kbd></th><td>Шаг значения в мастере (<code>Shift</code> ×10)</td></tr>
         <tr><th><kbd>Alt+0</kbd></th><td>Каталог</td></tr>
-        <tr><th><kbd>Alt+1…9, L, B, N, A, G, S, V, E, J, K, P</kbd></th><td>20 инженерных конфигураторов</td></tr>
+        <tr><th><kbd>Alt+1…9, L, B, N, A, G, S, V, E, J, W, O, K, P</kbd></th><td>22 инженерных конфигуратора</td></tr>
         <tr><th><kbd>Alt+F</kbd> / <kbd>Alt+C</kbd></th><td>Избранное / Сравнение</td></tr>
         <tr><th><kbd>Alt+T</kbd></th><td>Светлая / тёмная тема</td></tr>
       </table>`;
@@ -2731,7 +2869,7 @@
     if (!res.ok) { toast('Ошибка формирования пакета .ZIP'); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(await res.blob()); a.download = 'confrust_project_package.zip'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    toast('Пакет проекта .ZIP (7 файлов: XLSX, DOCX, 3×DXF, Каб. журнал, Аудит) скачан');
+    toast('Пакет проекта .ZIP (9 файлов: XLSX, DOCX, 3×DXF, Каб. журнал, Э4, Паспорт ПСИ, Аудит) скачан');
   };
   $('#specAuditBtn').onclick = openAudit;
   $('#specDocBtn').onclick = openDocModal;
@@ -3056,6 +3194,36 @@
       toast(`Заменено позиций: ${replaced}`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); } });
       return;
     }
+    if (el.id === 'dlWiringXlsxBtn') {
+      fetch('/api/export/wiring_xlsx', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ rows: flattenSpecForExport(), meta: docMetaObj() }, state.wiring)) })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'confrust_wiring_e4.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast('Таблица Э4 + ПуГВ (.xlsx) скачана'); });
+      return;
+    }
+    if (el.id === 'dlPassportDocxBtn' || el.id === 'dlPassportDocxBtn2') {
+      fetch('/api/export/passport_docx', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ rows: flattenSpecForExport(), meta: docMetaObj() }, state.wiring)) })
+        .then(r => r.blob()).then(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'confrust_passport_psi.docx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); toast('Паспорт НКУ + Протокол ПСИ (.docx) сформирован на Rust'); });
+      return;
+    }
+    if (el.id === 'dlLabelsSvgBtn' && LAST_LABELS_SVG) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([LAST_LABELS_SVG], { type: 'image/svg+xml' })); a.download = 'confrust_labels_sheet.svg'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast('Лист бирок и шильдиков .SVG скачан'); return;
+    }
+    if (el.id === 'dlLightSvgBtn' && LAST_LIGHT_SVG) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([LAST_LIGHT_SVG], { type: 'image/svg+xml' })); a.download = 'confrust_lighting_plan.svg'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast('План освещения .SVG скачан'); return;
+    }
+    if (ds.ltpre) {
+      const pre = {
+        workshop: { room_type: 'workshop', length_m: 18, width_m: 12, mount_h_m: 4.2, target_lux: 300, refl: '50_30_10', kz: 1.3, fixture_kind: 'arctic50' },
+        office: { room_type: 'office', length_m: 10, width_m: 6, mount_h_m: 3.0, target_lux: 400, refl: '70_50_20', kz: 1.2, fixture_kind: 'office36' },
+        warehouse: { room_type: 'warehouse', length_m: 30, width_m: 18, mount_h_m: 7.5, target_lux: 150, refl: '30_10_10', kz: 1.4, fixture_kind: 'insel120' },
+        switchgear: { room_type: 'switchgear', length_m: 6, width_m: 4, mount_h_m: 3.2, target_lux: 200, refl: '70_50_20', kz: 1.2, fixture_kind: 'arctic36' },
+      }[ds.ltpre];
+      if (pre) { Object.assign(state.lighting, pre); renderWizardShell('lighting'); }
+      return;
+    }
     if (el.id === 'dlCableSchedXlsxBtn') {
       fetch('/api/export/cablesched_xlsx', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3274,6 +3442,11 @@
       scheduleWizRefresh('cablesched');
       return;
     }
+    if (t.id === 'wiringTitleIn') {
+      state.wiring.title = t.value;
+      scheduleWizRefresh('wiring');
+      return;
+    }
     if (t.id === 'tkpInlineQ') {
       TKP_STATE.q = t.value;
       clearTimeout(tkpSearchTimer);
@@ -3408,7 +3581,7 @@
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); openCmd(); return; }
     if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#globalSearch').focus(); return; }
     if (e.altKey) {
-      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyS: 'sld', KeyV: 'avr', KeyE: 'selectivity', KeyJ: 'cablesched', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
+      const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyS: 'sld', KeyV: 'avr', KeyE: 'selectivity', KeyJ: 'cablesched', KeyW: 'wiring', KeyO: 'lighting', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
       if (map[e.code]) { e.preventDefault(); navigate(map[e.code]); return; }
       if (e.code === 'KeyT') { e.preventDefault(); $('#themeBtn').click(); return; }
     }

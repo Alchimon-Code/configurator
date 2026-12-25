@@ -6,12 +6,14 @@ pub mod calcs;
 pub mod drive;
 pub mod layout;
 pub mod led_eui;
+pub mod lighting;
 pub mod meter_cab;
 pub mod sec_net;
 pub mod selectivity;
 pub mod signals;
 pub mod sld;
 pub mod terminals;
+pub mod wiring;
 
 use crate::catalog::Catalog;
 use crate::models::Item;
