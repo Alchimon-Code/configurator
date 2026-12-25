@@ -1,0 +1,89 @@
+{
+  "version": "2.7.0",
+  "date": "25.12.2026",
+  "updated_at": "2026-12-25T07:29:04Z",
+  "commit": "839d0f3",
+  "total_priced": 235266,
+  "feed_file": "prices_live.json.gz",
+  "feed_size_kb": 1227.6,
+  "brands": {
+    "o": {
+      "name": "ОВЕН + MEYERTEC",
+      "priced": 82015,
+      "src": "owen.ru/price (с НДС)",
+      "date": "25.12.2026"
+    },
+    "i": {
+      "name": "IEK",
+      "priced": 54307,
+      "src": "iek.ru/products/price (РРЦ с НДС)",
+      "date": "25.12.2026"
+    },
+    "k": {
+      "name": "КЭАЗ",
+      "priced": 33441,
+      "src": "keaz.ru (с НДС)",
+      "date": "25.12.2026"
+    },
+    "l": {
+      "name": "Selectric",
+      "priced": 22753,
+      "src": "selectric.ru",
+      "date": "25.12.2026"
+    },
+    "e": {
+      "name": "EKF",
+      "priced": 21021,
+      "src": "ekfgroup.com (РРЦ с НДС)",
+      "date": "25.12.2026"
+    },
+    "n": {
+      "name": "Chint",
+      "priced": 10727,
+      "src": "chint.ru / ensmas.ru",
+      "date": "25.12.2026"
+    },
+    "s": {
+      "name": "Systeme Electric",
+      "priced": 3581,
+      "src": "systeme.ru",
+      "date": "25.12.2026"
+    },
+    "p": {
+      "name": "Провенто",
+      "priced": 2479,
+      "src": "provento-electro.ru (с НДС)",
+      "date": "25.12.2026"
+    },
+    "m": {
+      "name": "ONI",
+      "priced": 1986,
+      "src": "oni-system.com (с НДС)",
+      "date": "25.12.2026"
+    },
+    "d": {
+      "name": "Dekraft",
+      "priced": 1838,
+      "src": "dek.ru",
+      "date": "25.12.2026"
+    },
+    "v": {
+      "name": "VEDA MC",
+      "priced": 798,
+      "src": "drives.ru (с НДС)",
+      "date": "25.12.2026"
+    },
+    "h": {
+      "name": "Shenler",
+      "priced": 194,
+      "src": "bonpet.tech",
+      "date": "25.12.2026"
+    },
+    "w": {
+      "name": "Wiren Board",
+      "priced": 126,
+      "src": "wirenboard.com (с НДС)",
+      "date": "25.12.2026"
+    }
+  }
+}

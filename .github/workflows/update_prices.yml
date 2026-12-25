@@ -1,0 +1,31 @@
+name: Update Official Prices
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh official manufacturer prices & rebuild
+        run: python3 configurator/update_prices.py --refresh
+      - name: Commit updated price feed and bundle
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add configurator/prices_meta.json configurator/prices_live.json.gz configurator/version.json configurator/konfigurator.html sources/brands/
+            git commit -m "chore: автообновление официальных цен производителей"
+            git push
+          else
+            echo "Цены не изменились"
+          fi

@@ -8,11 +8,22 @@ import re
 import subprocess
 import sys
 
-APP_VERSION = '2.6.0'
+APP_VERSION = '2.7.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '2.7.0', 'd': '25.12.2026', 't': 'Кабели РФ, шины Cu/Al, калькуляторы и онлайн-цены',
+        'items': [
+            'Добавлены 3 новых бренда (итого 22): КВТ (наконечники ТМЛ/ТА/НШВИ, гильзы ГМЛ/ГА), Паритет (1 051 контрольный/КИП/RS-485/пожарный кабель) и Кабель ГОСТ РФ (16 марок ГОСТ 31996/31565/26411/31947/31946).',
+            '6-й конфигуратор «Подбор кабеля» (#view=cable): расчёт по ПУЭ-7 (нагрев + ΔU% + поправки T°/группы), подбор марки РФ, наконечников КВТ/IEK, гофры/лотка и сальников с добавлением в спецификацию.',
+            '7-й конфигуратор «Медная и алюминиевая шина» (#view=busbar): ПУЭ-7 табл. 1.3.31 (М1Т/АД31Т, AC/DC, ребро/плашмя, 1–3 полосы, окраска, Iк), сравнение Cu vs Al, масса/потери, подбор реальных шин IEK и изоляторов КЭАЗ/IEK.',
+            '8-й конфигуратор «Инженерные калькуляторы» (#view=calcs): мощность↔ток↔cos φ, ΔU и потери, УКРМ (кВАр), тепловыделение/вентиляция шкафа НКУ, ориентировочный Iкз и Icu, заполнение трубы/лотка.',
+            'Онлайн-обновление цен: prices_meta.json + prices_live.json.gz, GitHub Actions еженедельное обновление официальных прайсов и вкладка «Обновление цен» (плюс загрузка своего CSV/JSON).',
+            'Улучшена навигация: компактная сетка 2×4 из 8 конфигураторов в сайдбаре, полоса вкладок с цветовыми точками и индикатор статуса сети/цен в шапке.',
+        ],
+    },
     {
         'v': '2.6.0', 'd': '25.12.2026', 't': 'Полный аудит, версионность и обновление с GitHub',
         'items': [
@@ -106,6 +117,9 @@ import data_oni as ON            # noqa: E402
 import data_wirenboard as WB     # noqa: E402
 import data_veda as VD           # noqa: E402
 import data_segnetics as SG      # noqa: E402
+import data_kvt as KV            # noqa: E402
+import data_paritet as PR        # noqa: E402
+import data_cable_ru as CB       # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -764,6 +778,12 @@ def main():
     print('Wiren Board: позиций', WB.items(add_item))
     print('VEDA MC: позиций', VD.items(add_item))
     print('Segnetics: позиций', SG.items(add_item))
+    CATS.extend(KV.CATS_EXTRA)
+    CATS.extend(PR.CATS_EXTRA)
+    CATS.extend(CB.CATS_EXTRA)
+    print('КВТ: позиций', KV.items(add_item))
+    print('Паритет: позиций', PR.items(add_item))
+    print('Кабель ГОСТ РФ: позиций', CB.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -894,7 +914,7 @@ def main():
         p = _prefix(av.get('u'))
         if p:
             pref_cnt[p] += 1
-    urls = [p for p, c in pref_cnt.most_common(48) if c >= 5]
+    urls = [p for p, c in pref_cnt.most_common(64) if c >= 5]
     # сортируем длинные префиксы первыми, чтобы совпадение было максимально точным
     urls.sort(key=len, reverse=True)
 
@@ -1013,7 +1033,7 @@ def main():
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
-        brands=19,
+        brands=22,
         size_mb=round(len(html_bytes) / 1e6, 2),
         repo=GH_REPO,
         branch=GH_BRANCH,
