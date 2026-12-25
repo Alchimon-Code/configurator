@@ -216,6 +216,31 @@ main{min-width:0}
 .fav-nav{margin:0 var(--sp-1) var(--sp-1);justify-content:space-between;background:transparent;border-style:dashed}
 .fav-nav i{font-style:normal;font:600 10.5px/1 var(--font-mono);padding:2px 5px;border-radius:var(--r-pill);background:var(--surface-inset);color:var(--ink-2)}
 .fav-nav.on i{background:var(--accent);color:var(--accent-on)}
+.prof-nav{margin:0 var(--sp-1) var(--sp-1);justify-content:space-between;background:var(--surface-2);border-style:solid;font-size:12px}
+.prof-nav span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof-nav b{font-weight:600}
+.prof-nav i{font-style:normal;font:600 9.5px/1 var(--font-mono);padding:2px 5px;border-radius:var(--r-pill);background:var(--surface-inset);color:var(--ink-3);white-space:nowrap;flex:none}
+.prof-nav.guest{border-color:var(--warn-ln);background:var(--warn-bg);color:var(--warn)}
+.prof-nav.guest i{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-ln)}
+.prof-nav.custom i{background:var(--soft);color:var(--accent)}
+.prof-pill{display:inline-flex;align-items:center;gap:4px;font:600 11px/1 var(--font-mono);padding:3px 7px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.prof-pill:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.prof-pill.guest{border-color:var(--warn-ln);background:var(--warn-bg);color:var(--warn)}
+.prof-card{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;margin-top:8px}
+.prof-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.prof-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+.prof-item.act{border-color:var(--accent);background:var(--soft)}
+.prof-item.guest-item.act{border-color:var(--warn-ln);background:var(--warn-bg)}
+.prof-item-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.prof-item-l b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof-item-l span{font-size:11.5px;color:var(--ink-3)}
+.prof-item-r{display:flex;align-items:center;gap:5px;flex:none}
+.prof-create{display:flex;gap:6px;margin-top:8px}
+.prof-create input{flex:1;min-width:0;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font-size:13px}
+.prof-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.prof-stat{padding:7px 8px;border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--surface);text-align:center}
+.prof-stat b{display:block;font:700 15px/1.2 var(--font-mono);color:var(--ink)}
+.prof-stat span{font-size:11px;color:var(--ink-3)}
 
 /* ===== Левое меню категорий ===== */
 #side{
@@ -668,9 +693,10 @@ table.cmp tbody tr.diff th,table.cmp tbody tr.diff td{background:var(--diff-bg)}
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
   overflow:hidden;
 }
-.sh{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line);flex:none}
-.sh h2{margin:0;font-size:15px;font-weight:700}
-.sh-tools{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.sh{display:flex;align-items:center;flex-wrap:wrap;gap:4px var(--sp-2);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line);flex:none}
+.sh h2{margin:0;font-size:15px;font-weight:700;white-space:nowrap}
+.sh .mono{white-space:nowrap}
+.sh-tools{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2);white-space:nowrap}
 .sh .icon-x{display:none}
 .sb{overflow:auto;flex:1;min-height:60px;padding:0 var(--sp-3)}
 .sf{border-top:1px solid var(--line);padding:var(--sp-3) var(--sp-4);background:var(--surface-2);flex:none}
@@ -875,7 +901,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.2.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>30 брендов · ПЛК, реле, учёт, КИП, кабель</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.3.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>30 брендов · ПЛК, реле, учёт, КИП, кабель</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -915,6 +941,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
       <button type="button" class="wiz-navbtn span2" data-navview="meter" title="Учёт и защита (ЩУР / АВР) — Alt+9"><span class="dot q"></span>Учёт и защита (ЩУР / АВР)</button>
     </div>
     <button type="button" class="wiz-navbtn fav-nav" data-navview="favs" title="Избранные и недавно просмотренные позиции (Alt+F)"><span>★ Избранное</span><i id="favSideCnt">0</i></button>
+    <button type="button" class="wiz-navbtn prof-nav" id="profSideBtn" data-about="profile" title="Локальный профиль, гостевой режим и перенос данных (Alt+W)"><span>👤 <b id="profNameLbl">Общий</b></span><i id="profModeLbl">локально</i></button>
     <div class="side-top"><input id="sideQ" type="search" placeholder="Фильтр разделов…" autocomplete="off" aria-label="Фильтр разделов"></div>
     <div id="sideList"></div>
   </nav>
@@ -1320,7 +1347,7 @@ const CMP_MAX = 4;
 /* ---------- глобальные данные (заполняются после распаковки) ---------- */
 let D = null, ITEMS = [], ACC = {}, PROF = {}, CATS = [], CATNAME = {}, ACCKEYS = [], PLC_DB = {controllers:[], io:[], psus:[], extras:[]}, ONI_PLC = {}, WB_PLC = {};
 let LAST_KITS = new Map();
-let indexOfItem = new Map();
+const indexOfItem = { get: x => (x && x._i != null) ? x._i : undefined, set: (x, i) => { if (x) x._i = i; } };
 let BY_CAT = new Map();
 let CAT_COUNT = {};
 let BRAND_CAT_COUNT = {};
@@ -1333,6 +1360,7 @@ let BYSKU = new Map();
 let SPECS = {k: null, e: null};
 let specsPromise = null;
 let searchIdxReady = false;
+let searchIdxRunning = false;
 let searchIdxPos = 0;
 let BRAND_STATS = null;
 
@@ -1395,21 +1423,146 @@ const COEF_KEY = 'konfig-coef-v1';
 const FAV_STORE = 'konfig-favs-v1';
 const RECENT_STORE = 'konfig-recent-v1';
 const VMODE_KEY = 'konfig-viewmode-v1';
+const PROFILE_KEY = 'konfig-active-profile-v1';
+const PROFILES_LIST_KEY = 'konfig-profiles-v1';
+const GUEST_TAB_KEY = 'konfig-guest-tab-v1';
+
+const LEGACY_KEYS = {spec: STORE, proj: PROJ, coef: COEF_KEY, favs: FAV_STORE, recent: RECENT_STORE};
+function getProfilesList() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROFILES_LIST_KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(p => p && typeof p.id === 'string' && /^[a-z0-9_-]{1,32}$/i.test(p.id) && p.id !== 'default' && p.id !== '__guest__' && typeof p.name === 'string' && p.name.trim())
+      .map(p => ({id: p.id, name: p.name.trim().slice(0, 32)}));
+  } catch (e) { return []; }
+}
+function saveProfilesList(list) {
+  try { localStorage.setItem(PROFILES_LIST_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function getActiveProfile() {
+  try {
+    if (sessionStorage.getItem(GUEST_TAB_KEY) === '1') return {id: '__guest__', name: 'Гость (сессия)', guest: true};
+  } catch (e) {}
+  let id = 'default';
+  try { id = localStorage.getItem(PROFILE_KEY) || 'default'; } catch (e) {}
+  if (id === 'default') return {id: 'default', name: 'Общий', guest: false};
+  const found = getProfilesList().find(p => p.id === id);
+  return found ? {id: found.id, name: found.name, guest: false} : {id: 'default', name: 'Общий', guest: false};
+}
+const pStorage = () => getActiveProfile().guest ? sessionStorage : localStorage;
+function pKey(kind) {
+  const ap = getActiveProfile();
+  if (ap.guest) return `konfig-guest-${kind}`;
+  if (ap.id === 'default') return LEGACY_KEYS[kind] || `konfig-${kind}-v1`;
+  return `konfig-p-${ap.id}-${kind}`;
+}
+function updateProfileUI() {
+  const ap = getActiveProfile();
+  const btn = $('#profSideBtn'), nEl = $('#profNameLbl'), mEl = $('#profModeLbl');
+  if (nEl) nEl.textContent = ap.guest ? 'Гость' : ap.name;
+  if (mEl) mEl.textContent = ap.guest ? 'сессия' : (ap.id === 'default' ? 'локально' : 'профиль');
+  if (btn) {
+    btn.classList.toggle('guest', !!ap.guest);
+    btn.classList.toggle('custom', !ap.guest && ap.id !== 'default');
+    btn.title = ap.guest
+      ? 'Гостевой режим: данные хранятся только до закрытия вкладки (Alt+W)'
+      : `Активный профиль: ${ap.name} (Alt+W)`;
+  }
+}
+
 try {
-  const _c = parseFloat(localStorage.getItem(COEF_KEY) || '0');
-  if (!isNaN(_c) && _c >= -90 && _c <= 200) state.coef = _c;
   const _vm = localStorage.getItem(VMODE_KEY);
   if (_vm === 'table' || _vm === 'list') state.listMode = _vm;
 } catch (e) {}
 let favsList = [];
-try { favsList = JSON.parse(localStorage.getItem(FAV_STORE) || '[]'); if (!Array.isArray(favsList)) favsList = []; } catch (e) { favsList = []; }
-let favsSet = new Set(favsList);
+let favsSet = new Set();
 let recentList = [];
-try { recentList = JSON.parse(localStorage.getItem(RECENT_STORE) || '[]'); if (!Array.isArray(recentList)) recentList = []; } catch (e) { recentList = []; }
-const saveFavs = () => { try { localStorage.setItem(FAV_STORE, JSON.stringify(favsList)); } catch (e) {} };
-const saveRecent = () => { try { localStorage.setItem(RECENT_STORE, JSON.stringify(recentList)); } catch (e) {} };
+let spec = [];
+
+const saveFavs = () => { try { pStorage().setItem(pKey('favs'), JSON.stringify(favsList)); } catch (e) {} };
+const saveRecent = () => { try { pStorage().setItem(pKey('recent'), JSON.stringify(recentList)); } catch (e) {} };
 const isFav = x => !!(x && favsSet.has(SKEY(x.b, x.s)));
 function updateFavSideCnt() { const el = $('#favSideCnt'); if (el) el.textContent = favsList.length; }
+function loadProfileState(opts) {
+  const st = pStorage();
+  try {
+    const _c = parseFloat(st.getItem(pKey('coef')) || '0');
+    state.coef = (!isNaN(_c) && _c >= -90 && _c <= 200) ? _c : 0;
+  } catch (e) { state.coef = 0; }
+  try {
+    const f = JSON.parse(st.getItem(pKey('favs')) || '[]');
+    favsList = Array.isArray(f) ? f.slice(0, 100) : [];
+  } catch (e) { favsList = []; }
+  favsSet = new Set(favsList);
+  try {
+    const rc = JSON.parse(st.getItem(pKey('recent')) || '[]');
+    recentList = Array.isArray(rc) ? rc.slice(0, 16) : [];
+  } catch (e) { recentList = []; }
+  try {
+    const sp = JSON.parse(st.getItem(pKey('spec')) || '[]');
+    spec = Array.isArray(sp) ? sp : [];
+  } catch (e) { spec = []; }
+  if (D) {
+    for (const c of spec) if (!c.acc_only) { const x = findItem(c.b, c.s, c.n); if (x) { c.s = x.s; c.n = x.n; } }
+  }
+  state.editingSpecIdx = null;
+  updateFavSideCnt();
+  updateProfileUI();
+  if (D && !(opts && opts.silent)) {
+    renderSpec();
+    render();
+    if ($('#about') && $('#about').open && aboutTab === 'profile') renderAboutContent();
+  }
+}
+function switchProfile(id) {
+  if (id === '__guest__') {
+    try { sessionStorage.setItem(GUEST_TAB_KEY, '1'); } catch (e) {}
+    loadProfileState();
+    toast('Гостевой режим включён — данные не сохранятся после закрытия вкладки');
+    return;
+  }
+  try { sessionStorage.removeItem(GUEST_TAB_KEY); } catch (e) {}
+  const list = getProfilesList();
+  const valid = id === 'default' || list.some(p => p.id === id);
+  const nextId = valid ? id : 'default';
+  try { localStorage.setItem(PROFILE_KEY, nextId); } catch (e) {}
+  loadProfileState();
+  const ap = getActiveProfile();
+  toast(`Профиль переключён: ${ap.name}`);
+}
+function createProfile(rawName) {
+  const name = String(rawName || '').trim().slice(0, 32);
+  if (!name) { toast('Введите название профиля'); return false; }
+  const list = getProfilesList();
+  if (list.length >= 20) { toast('Можно создать не более 20 локальных профилей'); return false; }
+  if (list.some(p => p.name.toLowerCase() === name.toLowerCase()) || name.toLowerCase() === 'общий') {
+    toast('Профиль с таким именем уже существует');
+    return false;
+  }
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  list.push({id, name});
+  saveProfilesList(list);
+  switchProfile(id);
+  return true;
+}
+function deleteProfile(id) {
+  if (!id || id === 'default' || id === '__guest__') return;
+  const list = getProfilesList();
+  const target = list.find(p => p.id === id);
+  if (!target) return;
+  const next = list.filter(p => p.id !== id);
+  saveProfilesList(next);
+  ['spec', 'proj', 'coef', 'favs', 'recent'].forEach(k => {
+    try { localStorage.removeItem(`konfig-p-${id}-${k}`); } catch (e) {}
+  });
+  if (getActiveProfile().id === id) {
+    try { localStorage.setItem(PROFILE_KEY, 'default'); } catch (e) {}
+    loadProfileState();
+  } else if ($('#about') && $('#about').open && aboutTab === 'profile') {
+    renderAboutContent();
+  }
+  toast(`Профиль «${target.name}» удалён`);
+}
 function toggleFav(i) {
   const x = ITEMS[i];
   if (!x) return;
@@ -1449,12 +1602,11 @@ function getBrandStats() {
   return BRAND_STATS;
 }
 const coefMult = () => 1 + (Number(state.coef) || 0) / 100;
-const saveCoef = () => { try { localStorage.setItem(COEF_KEY, String(state.coef || 0)); } catch (e) {} };
-let spec = [];
-try { spec = JSON.parse(localStorage.getItem(STORE) || '[]'); if (!Array.isArray(spec)) spec = []; } catch (e) { spec = []; }
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(spec)); } catch (e) {} };
-const projects = () => { try { return JSON.parse(localStorage.getItem(PROJ) || '{}') || {}; } catch (e) { return {}; } };
-const putProjects = o => { try { localStorage.setItem(PROJ, JSON.stringify(o)); } catch (e) {} };
+const saveCoef = () => { try { pStorage().setItem(pKey('coef'), String(state.coef || 0)); } catch (e) {} };
+const save = () => { try { pStorage().setItem(pKey('spec'), JSON.stringify(spec)); } catch (e) {} };
+const projects = () => { try { return JSON.parse(pStorage().getItem(pKey('proj')) || '{}') || {}; } catch (e) { return {}; } };
+const putProjects = o => { try { pStorage().setItem(pKey('proj'), JSON.stringify(o)); } catch (e) {} };
+loadProfileState({silent: true});
 
 /* ---------- тост и Undo ---------- */
 let toastT = null;
@@ -1547,20 +1699,25 @@ function ensureSearchIndex() {
   searchIdxReady = true;
 }
 function warmSearchIndex() {
-  if (searchIdxReady) return;
+  if (searchIdxReady || searchIdxRunning) return;
+  searchIdxRunning = true;
+  const sched = fn => (typeof window.requestIdleCallback === 'function')
+    ? window.requestIdleCallback(fn, {timeout: 250})
+    : setTimeout(fn, 32);
   const step = () => {
-    if (searchIdxReady) return;
-    const end = Math.min(ITEMS.length, searchIdxPos + 10000);
+    if (searchIdxReady) { searchIdxRunning = false; return; }
+    const end = Math.min(ITEMS.length, searchIdxPos + 4000);
     for (let i = searchIdxPos; i < end; i++) if (!ITEMS[i]._h) ITEMS[i]._h = buildHay(ITEMS[i]);
     searchIdxPos = end;
     if (end >= ITEMS.length) {
       for (const k of ACCKEYS) if (!ACC[k]._h) ACC[k]._h = norm(ACC[k].n + ' ' + codeOf(k) + ' ' + BR[brandOfKey(k)]);
       searchIdxReady = true;
+      searchIdxRunning = false;
     } else {
-      setTimeout(step, 16);
+      sched(step);
     }
   };
-  setTimeout(step, 350);
+  sched(step);
 }
 
 /* ---------- ленивая распаковка полных характеристик КЭАЗ и EKF ---------- */
@@ -1572,10 +1729,10 @@ function ensureSpecs(cb) {
         SPECS.k = s.k ? Object.assign({src:'с keaz.ru'}, s.k) : null;
         SPECS.e = s.e ? Object.assign({src:'в мастер-каталоге EKF 2026'}, s.e) : null;
       }
-      if (cb) cb();
       return SPECS;
     }).catch(() => null);
   }
+  if (cb) specsPromise.then(() => cb());
   return false;
 }
 
@@ -2379,10 +2536,12 @@ function favsView() {
   }).filter(Boolean);
   const favItems = resolveList(favsList);
   const recItems = resolveList(recentList);
+  const ap = getActiveProfile();
+  const profPill = `<button type="button" class="prof-pill${ap.guest ? ' guest' : ''}" data-about="profile" title="Сменить локальный профиль или включить гостевой режим (Alt+W)" style="margin-left:auto">👤 ${esc(ap.name)}</button>`;
   const back = '<button type="button" class="linkbtn" data-reset>← к каталогу</button>';
   const favBlock = favItems.length
-    ? listPanel(favItems, `${back}<b>★ Избранное: ${favItems.length}</b> <button type="button" class="linkbtn" data-favclear style="margin-left:8px;color:var(--err)">очистить</button>`)
-    : `<section class="panel"><div class="lhead"><div class="lhead-l">${back}<b>★ Избранное</b></div></div><div class="empty">В избранном пока пусто. Нажимайте <b>☆</b> в списке, таблице или карточке товара, чтобы быстро возвращаться к часто используемым позициям.</div></section>`;
+    ? listPanel(favItems, `${back}<b>★ Избранное: ${favItems.length}</b> <button type="button" class="linkbtn" data-favclear style="margin-left:8px;color:var(--err)">очистить</button>${profPill}`)
+    : `<section class="panel"><div class="lhead"><div class="lhead-l">${back}<b>★ Избранное</b>${profPill}</div></div><div class="empty">В избранном пока пусто. Нажимайте <b>☆</b> в списке, таблице или карточке товара, чтобы быстро возвращаться к часто используемым позициям.</div></section>`;
   const recBlock = recItems.length
     ? listPanel(recItems, `<b>Недавно просмотренные: ${recItems.length}</b>`, {noSort: true})
     : '';
@@ -5267,11 +5426,14 @@ function renderSpec() {
 
   $('#specCount').textContent = n;
   el.classList.toggle('open', state.drawer);
+  const ap = getActiveProfile();
+  const profTag = (ap.guest || ap.id !== 'default') ? `<button type="button" class="prof-pill${ap.guest ? ' guest' : ''}" data-about="profile" title="Активный профиль (Alt+W)">${ap.guest ? 'Гость' : esc(ap.name)}</button>` : '';
   el.innerHTML = `<div id="printHeader"><strong>Спецификация электрооборудования</strong> — ${esc(new Date().toLocaleDateString('ru-RU'))}${D ? ` (данные на ${esc(D.date)})` : ''}${cf ? ` · коэфф. ${cf > 0 ? '+' : ''}${cf}%` : ''}</div>
   <div class="sh">
     <h2>Спецификация</h2>
     ${n ? `<span class="muted small mono">${n} поз. · ∑ ${qtyAll} шт.</span>` : ''}
     <div class="sh-tools">
+      ${profTag}
       <button type="button" class="linkbtn" data-paste>вставить список</button>
       <button type="button" class="icon-x" data-closedrawer aria-label="Закрыть спецификацию">×</button>
     </div>
@@ -5399,7 +5561,7 @@ async function syncPricesOnline(silent) {
 }
 
 function verInfo() {
-  return (D && D.ver) || {version:'3.2.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+  return (D && D.ver) || {version:'3.3.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
 }
 
 /* ---------- защита целостности SHA-256 и режим автора ---------- */
@@ -5510,6 +5672,7 @@ function renderAboutContent() {
   const ghVal = savedGh || `https://github.com/${v.repo || 'Alchimon-Code/configurator'}`;
   const tabsHtml = `<div class="about-tabs" role="tablist" aria-label="Разделы информации">
     <button type="button" class="chip${aboutTab === 'ver' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'ver'}" data-abouttab="ver">Версия и защита</button>
+    <button type="button" class="chip${aboutTab === 'profile' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'profile'}" data-abouttab="profile">Профиль</button>
     <button type="button" class="chip${aboutTab === 'prices' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'prices'}" data-abouttab="prices">Обновление цен</button>
     <button type="button" class="chip${aboutTab === 'data' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'data'}" data-abouttab="data">Каталог и бренды</button>
     <button type="button" class="chip${aboutTab === 'help' ? ' on' : ''}" role="tab" aria-selected="${aboutTab === 'help'}" data-abouttab="help">Справка</button>
@@ -5566,6 +5729,49 @@ function renderAboutContent() {
     </div>
     <h3 style="margin-top:10px">История версий</h3>
     <div class="cl-list">${clHtml}</div>`;
+  } else if (aboutTab === 'profile') {
+    const ap = getActiveProfile();
+    const list = getProfilesList();
+    const projCnt = Object.keys(projects()).length;
+    const itemsHtml = [
+      `<div class="prof-item${ap.id === 'default' && !ap.guest ? ' act' : ''}">
+        <div class="prof-item-l"><b>Общий</b><span>По умолчанию · сохраняется в этом браузере</span></div>
+        <div class="prof-item-r">${ap.id === 'default' && !ap.guest ? tag('ok', 'Активен') : `<button type="button" class="btn sm" data-profswitch="default">Выбрать</button>`}</div>
+      </div>`,
+      ...list.map(p => `<div class="prof-item${ap.id === p.id && !ap.guest ? ' act' : ''}">
+        <div class="prof-item-l"><b>${esc(p.name)}</b><span>Локальный профиль · изолированная база</span></div>
+        <div class="prof-item-r">${ap.id === p.id && !ap.guest ? tag('ok', 'Активен') : `<button type="button" class="btn sm" data-profswitch="${esc(p.id)}">Выбрать</button>`}<button type="button" class="btn sm danger" data-profdel="${esc(p.id)}" title="Удалить профиль и его данные" aria-label="Удалить профиль ${esc(p.name)}">×</button></div>
+      </div>`),
+      `<div class="prof-item guest-item${ap.guest ? ' act' : ''}">
+        <div class="prof-item-l"><b>Гостевой режим (чистая сессия)</b><span>Только до закрытия вкладки — не оставляет следов на общем ПК</span></div>
+        <div class="prof-item-r">${ap.guest ? tag('warn', 'Активен') : `<button type="button" class="btn sm" data-profswitch="__guest__">Войти</button>`}</div>
+      </div>`,
+    ].join('');
+    const specsSt = (SPECS.k || SPECS.e) ? 'распакованы' : 'по требованию (экономия ОЗУ)';
+    const idxSt = searchIdxReady ? 'готов' : (searchIdxRunning ? 'индексация…' : 'по требованию (экономия ОЗУ)');
+    body = `<p class="muted small" style="margin-top:0">Один и тот же файл можно безопасно открывать с сетевого диска или GitHub Pages одновременно с десятками коллег: HTML работает только на чтение, а спецификации, избранное и проекты хранятся отдельно в браузере каждого пользователя (и синхронизируются между вкладками).</p>
+    <div class="prof-stats">
+      <div class="prof-stat"><b>${spec.length}</b><span>в спецификации</span></div>
+      <div class="prof-stat"><b>${favsList.length}</b><span>в избранном</span></div>
+      <div class="prof-stat"><b>${projCnt}</b><span>проектов</span></div>
+    </div>
+    <div class="prof-list">${itemsHtml}</div>
+    <div class="prof-card">
+      <b style="font-size:12.5px">Создать локальный профиль (для общего ПК / RDP / объекта)</b>
+      <div class="prof-create">
+        <input id="newProfName" type="text" maxlength="32" placeholder="Например: Иван или Щит-ЦТП-2" aria-label="Имя нового профиля">
+        <button type="button" class="btn sm primary" data-profcreate>Создать</button>
+      </div>
+    </div>
+    <div class="prof-card">
+      <b style="font-size:12.5px">Перенос профиля на другой ПК (файл .json)</b>
+      <div class="upd-row">
+        <button type="button" class="btn sm primary" data-proj-export>Экспорт профиля (.json)</button>
+        <button type="button" class="btn sm" data-proj-import>Импорт профиля (.json)</button>
+      </div>
+      <div class="muted small" style="margin-top:6px">Сохраняет спецификацию, проекты, избранное, недавние, коэффициент и режим отображения.</div>
+    </div>
+    <div class="muted small" style="margin-top:8px">Оптимизация для общего файла: характеристики КЭАЗ/EKF — <b>${specsSt}</b> · индекс поиска — <b>${idxSt}</b> · вкладки синхронизируются автоматически.</div>`;
   } else if (aboutTab === 'prices') {
     const on = navigator.onLine !== false;
     const cached = getLivePriceCache();
@@ -5620,11 +5826,12 @@ function renderAboutContent() {
         <tr><td><kbd>Esc</kbd></td><td>Закрыть окно / панель / сбросить поиск</td></tr>
         <tr><td><kbd>Alt+0</kbd></td><td>Вернуться в каталог</td></tr>
         <tr><td><kbd>Alt+F</kbd></td><td>Избранное и недавние (★)</td></tr>
+        <tr><td><kbd>Alt+W</kbd></td><td>Локальный профиль и гостевой режим</td></tr>
         <tr><td><kbd>Alt+C</kbd></td><td>Сравнение аппаратов</td></tr>
         <tr><td><kbd>Alt+P</kbd></td><td>Обновление цен онлайн</td></tr>
         <tr><td><kbd>Alt+U</kbd></td><td>Версия и обновление с GitHub</td></tr>
       </table>
-      <table class="kbd-tbl"><caption>8 конфигураторов</caption>
+      <table class="kbd-tbl"><caption>9 конфигураторов</caption>
         <tr><td><kbd>Alt+1</kbd></td><td>Сигналы ПЛК (7 платформ)</td></tr>
         <tr><td><kbd>Alt+2</kbd></td><td>ПЛК ОВЕН и ПР</td></tr>
         <tr><td><kbd>Alt+3</kbd></td><td>Привод и пуск двигателя</td></tr>
@@ -5656,7 +5863,7 @@ function renderAboutContent() {
   ${tabsHtml}${body}`;
 }
 function openAbout(tab) {
-  if (tab && ['ver','prices','data','help'].includes(tab)) aboutTab = tab;
+  if (tab && ['ver','profile','prices','data','help'].includes(tab)) aboutTab = tab;
   const dlg = $('#about');
   lastAboutTrigger = document.activeElement;
   renderAboutContent();
@@ -5813,6 +6020,11 @@ function buildCmdEntries(rawQ) {
         state.q = ''; $('#q').value = ''; state.view = id; writeHash(true); render(); window.scrollTo(0, 0);
       });
     }
+  }
+  if (cmdHit('профиль гость гостевой аккаунт пользователь перенос бэкап profile guest workspace')) {
+    const ap = getActiveProfile();
+    push('Инструменты', '<span class="dot t"></span>', `Профиль и гостевой режим (${ap.guest ? 'Гость' : ap.name})`, 'Alt+W', () => openAbout('profile'));
+    if (!ap.guest) push('Инструменты', '<span class="dot d"></span>', 'Войти в гостевой режим (чистая сессия)', 'Без сохранения', () => switchProfile('__guest__'));
   }
   if (cmdHit('обновление цен прайс онлайн версия github')) {
     push('Инструменты', '<span class="dot o"></span>', 'Обновление цен онлайн', 'Alt+P', () => openAbout('prices'));
@@ -6211,9 +6423,10 @@ document.addEventListener('click', ev => {
     }
   }
   if ('projExport' in ds) {
-    const payload = JSON.stringify({version: 1, date: D.date, spec, projects: projects()}, null, 2);
-    downloadBlob(new Blob([payload], {type: 'application/json'}), 'konfigurator-proekt.json');
-    toast('Файл проекта экспортирован');
+    const ap = getActiveProfile();
+    const payload = JSON.stringify({version: 2, date: D.date, profile: ap.name, spec, projects: projects(), favs: favsList, recent: recentList, coef: state.coef, listMode: state.listMode}, null, 2);
+    downloadBlob(new Blob([payload], {type: 'application/json'}), 'konfigurator-profil.json');
+    toast('Профиль и проекты экспортированы (.json)');
     return;
   }
   if ('projImport' in ds) { const f = $('#projFile'); if (f) f.click(); return; }
@@ -6243,6 +6456,13 @@ document.addEventListener('click', ev => {
   }
   if ('about' in ds) { openAbout(ds.about || 'data'); return; }
   if ('abouttab' in ds) { aboutTab = ds.abouttab; renderAboutContent(); return; }
+  if ('profswitch' in ds) { switchProfile(ds.profswitch); return; }
+  if ('profcreate' in ds) {
+    const inp = $('#newProfName');
+    if (createProfile(inp ? inp.value : '') && inp) inp.value = '';
+    return;
+  }
+  if ('profdel' in ds) { deleteProfile(ds.profdel); return; }
   if ('ghcheck' in ds) { ghCheckUpdate(); return; }
   if ('ghdownload' in ds) { ghDownloadUpdate(); return; }
   if ('ownerunlock' in ds) { unlockOwner(); return; }
@@ -6468,12 +6688,26 @@ document.addEventListener('change', ev => {
     fr.onload = () => {
       try {
         const obj = JSON.parse(String(fr.result));
-        const prev = JSON.parse(JSON.stringify(spec));
+        const prev = {
+          spec: JSON.parse(JSON.stringify(spec)),
+          favs: [...favsList],
+          recent: [...recentList],
+          coef: state.coef,
+          listMode: state.listMode,
+        };
         if (Array.isArray(obj.spec)) spec = obj.spec;
         if (obj.projects && typeof obj.projects === 'object') putProjects(Object.assign(projects(), obj.projects));
-        save(); renderSpec();
-        toast('Проект импортирован', {undo: () => { spec = prev; save(); renderSpec(); }});
-      } catch (e) { toast('Не удалось прочитать JSON-файл проекта'); }
+        if (Array.isArray(obj.favs)) { favsList = obj.favs.slice(0, 100); favsSet = new Set(favsList); saveFavs(); }
+        if (Array.isArray(obj.recent)) { recentList = obj.recent.slice(0, 16); saveRecent(); }
+        if (typeof obj.coef === 'number' && !isNaN(obj.coef) && obj.coef >= -90 && obj.coef <= 200) { state.coef = obj.coef; saveCoef(); }
+        if (obj.listMode === 'table' || obj.listMode === 'list') { state.listMode = obj.listMode; try { localStorage.setItem(VMODE_KEY, state.listMode); } catch (e) {} }
+        save(); updateFavSideCnt(); renderSpec(); render();
+        if ($('#about') && $('#about').open && aboutTab === 'profile') renderAboutContent();
+        toast('Профиль / проект импортирован', {undo: () => {
+          spec = prev.spec; favsList = prev.favs; favsSet = new Set(prev.favs); recentList = prev.recent; state.coef = prev.coef; state.listMode = prev.listMode;
+          save(); saveFavs(); saveRecent(); saveCoef(); updateFavSideCnt(); renderSpec(); render();
+        }});
+      } catch (e) { toast('Не удалось прочитать JSON-файл профиля/проекта'); }
       t.value = '';
     };
     fr.readAsText(t.files[0]);
@@ -6481,7 +6715,9 @@ document.addEventListener('change', ev => {
 });
 
 let qT;
+$('#q').addEventListener('focus', () => warmSearchIndex(), {once: true});
 $('#q').addEventListener('input', ev => {
+  warmSearchIndex();
   clearTimeout(qT);
   qT = setTimeout(() => {
     state.q = ev.target.value; state.qBrand = ''; state.view = 'cfg'; state.limit = PAGE;
@@ -6489,6 +6725,11 @@ $('#q').addEventListener('input', ev => {
   }, 160);
 });
 window.addEventListener('hashchange', () => { if (!D) return; readHash(); render(); });
+window.addEventListener('storage', ev => {
+  if (!D || !ev.key || getActiveProfile().guest) return;
+  const watch = new Set([pKey('spec'), pKey('favs'), pKey('recent'), pKey('coef'), pKey('proj'), PROFILES_LIST_KEY, PROFILE_KEY]);
+  if (watch.has(ev.key)) loadProfileState();
+});
 document.addEventListener('keydown', ev => {
   const active = document.activeElement;
   const tagName = active ? active.tagName : '';
@@ -6508,6 +6749,11 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (active && active.id === 'ownerPassIn' && ev.key === 'Enter') { ev.preventDefault(); unlockOwner(); return; }
+  if (active && active.id === 'newProfName' && ev.key === 'Enter') {
+    ev.preventDefault();
+    if (createProfile(active.value)) active.value = '';
+    return;
+  }
   if (active && active.id === 'specCoef' && ev.key === 'Enter') { active.blur(); return; }
   if (active && isWizNumInput(active)) {
     if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
@@ -6581,6 +6827,7 @@ document.addEventListener('keydown', ev => {
     if (code === 'KeyF') {
       ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'favs'; writeHash(true); render(); window.scrollTo(0, 0); return;
     }
+    if (code === 'KeyW') { ev.preventDefault(); openAbout('profile'); return; }
     if (code === 'KeyC') {
       ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'cmp'; writeHash(true); render(); window.scrollTo(0, 0); return;
     }
@@ -6692,11 +6939,10 @@ async function boot() {
   window.addEventListener('offline', () => updateOnlinePill());
   readHash();
   updateFavSideCnt();
+  updateProfileUI();
   render();
   renderSpec();
-  warmSearchIndex();
   setTimeout(() => verifyIntegrity(), 120);
-  setTimeout(() => ensureSpecs(), 1400);
   try {
     if (localStorage.getItem(AUTO_PRICE_STORE) === '1' && navigator.onLine !== false) {
       setTimeout(() => syncPricesOnline(true), 2200);

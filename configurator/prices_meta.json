@@ -1,8 +1,8 @@
 {
-  "version": "3.2.0",
+  "version": "3.3.0",
   "date": "25.12.2026",
-  "updated_at": "2026-12-25T08:49:39Z",
-  "commit": "5e311bf",
+  "updated_at": "2026-12-25T09:28:37Z",
+  "commit": "9a60fd0",
   "total_priced": 253783,
   "feed_file": "prices_live.json.gz",
   "feed_size_kb": 1338.2,

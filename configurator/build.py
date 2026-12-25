@@ -10,11 +10,21 @@ import secrets
 import subprocess
 import sys
 
-APP_VERSION = '3.2.0'
+APP_VERSION = '3.3.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '3.3.0', 'd': '25.12.2026', 't': 'Многопользовательские профили, гостевой режим и экономия ОЗУ',
+        'items': [
+            'Локальные профили и «Гостевой режим (чистая сессия)» (Alt+W, кнопка 👤 в сайдбаре и Ctrl+K): при открытии одного файла с сетевой шары или общего ПК/RDP инженеры не мешают друг другу. В гостевом режиме данные живут только до закрытия вкладки (sessionStorage).',
+            'Синхронизация вкладок в реальном времени (storage event): правки спецификации, избранного и проектов автоматически отображаются в других открытых вкладках того же профиля.',
+            'Полный перенос профиля в JSON (v2, совместим со старым v1): сохраняет спецификацию, проекты, избранное, недавние, коэффициент и режим отображения.',
+            'Оптимизация ОЗУ и старта для многопользовательской работы: полные характеристики КЭАЗ/EKF (18,7 МБ) и индекс поиска по 304k позиций больше не греются в фоне при открытии каждой вкладки — всё грузится строго по требованию; indexOfItem переведён с 304k Map на свойство _i.',
+            'Ускорен Pre-boot SHA-256 Gate: параллельная проверка data_sha и code_sha через Promise.all и нативный Uint8Array.fromBase64 при поддержке браузером.',
+        ],
+    },
     {
         'v': '3.2.0', 'd': '25.12.2026', 't': 'Жёсткая блокировка подмены, упаковка кода и защита NTFS',
         'items': [
@@ -1152,7 +1162,7 @@ def main():
     app_boot_js = r'''
 (async function(){
   'use strict';
-  const b64=s=>{const n=atob(s),u=new Uint8Array(n.length);for(let i=0;i<n.length;i++)u[i]=n.charCodeAt(i);return u;};
+  const b64=s=>typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(s):(()=>{const n=atob(s),u=new Uint8Array(n.length);for(let i=0;i<n.length;i++)u[i]=n.charCodeAt(i);return u;})();
   const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
   const sha=async s=>(window.crypto&&crypto.subtle)?hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))):null;
   const pbkdf2=async(p,salt,it)=>{const sb=new Uint8Array(salt.match(/.{1,2}/g).map(h=>parseInt(h,16)));const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:sb,iterations:it||120000,hash:'SHA-256'},k,256));};
@@ -1161,7 +1171,7 @@ def main():
   const dRaw=(document.getElementById('data-gz')||{}).textContent.trim();
   const cRaw=(document.getElementById('app-gz')||{}).textContent.trim();
   let dSha=null,cSha=null,mSha=null;
-  try{dSha=await sha(dRaw);cSha=await sha(cRaw);mSha=await sha(`${dSha}|${cSha}|${seal.pass_hash||''}|${seal.owner||''}`);}catch(e){}
+  try{const [a,b]=await Promise.all([sha(dRaw),sha(cRaw)]);dSha=a;cSha=b;mSha=await sha(`${dSha}|${cSha}|${seal.pass_hash||''}|${seal.owner||''}`);}catch(e){}
   const dataOk=!dSha||dSha===seal.data_sha;
   const codeOk=!cSha||cSha===seal.code_sha;
   const macOk=!mSha||!seal.seal_mac||mSha===seal.seal_mac;
