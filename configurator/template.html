@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Конфигуратор электрооборудования и ПЛК — 33 бренда</title>
+<title>Конфигуратор электрооборудования и ПЛК — 38 брендов</title>
 <style>
 /* ===== Единая система дизайн-токенов (App Mode) ===== */
 :root{
@@ -52,6 +52,7 @@
   --v:#dc2626;--m:#0284c7;--w:#4d7c0f;--g:#0f766e;--t:#b45309;--f:#0e7490;--y:#4338ca;
   --z:#7c3aed;--u:#ea580c;--j:#0284c7;
   --nv:#0369a1;--q:#15803d;--mr:#b91c1c;--bl:#be123c;--el:#0f766e;--wk:#0d9488;--ar:#d97706;--rs:#2563eb;
+  --rb:#dc2626;--pc:#0369a1;--es:#4338ca;--mx:#007a5a;--ky:#0e7490;
 }
 
 body.dark{
@@ -91,6 +92,7 @@ body.dark{
   --v:#f87171;--m:#38bdf8;--w:#a3e635;--g:#5eead4;--t:#fbbf24;--f:#22d3ee;--y:#818cf8;
   --z:#a78bfa;--u:#fb923c;--j:#38bdf8;
   --nv:#38bdf8;--q:#4ade80;--mr:#f87171;--bl:#fb7185;--el:#2dd4bf;--wk:#2dd4bf;--ar:#fbbf24;--rs:#60a5fa;
+  --rb:#f87171;--pc:#38bdf8;--es:#818cf8;--mx:#34d399;--ky:#22d3ee;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -384,7 +386,7 @@ table.sig-matrix tr:last-child td{border-bottom:0}
 .wiz-mobile-bar{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:var(--sp-2)}
 .wiz-mobile-bar .btn{height:34px;font-size:12px;padding:0 6px}
 .wiz-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--sp-3)}
-.wiz-tabs .chip{font-weight:600;padding:4px 6px;font-size:11px;gap:4px;white-space:nowrap}
+.wiz-tabs .chip{font-weight:600;padding:3px 6px;font-size:10.5px;gap:4px;white-space:nowrap}
 .wiz-tabs .chip .dot{width:6px;height:6px;border-radius:999px;display:inline-block}
 .calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
 .calc-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -488,6 +490,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .dot.v{background:var(--v)}.dot.m{background:var(--m)}.dot.w{background:var(--w)}.dot.g{background:var(--g)}.dot.t{background:var(--t)}.dot.f{background:var(--f)}.dot.y{background:var(--y)}
 .dot.z{background:var(--z)}.dot.u{background:var(--u)}.dot.j{background:var(--j)}
 .dot.nv{background:var(--nv)}.dot.q{background:var(--q)}.dot.mr{background:var(--mr)}.dot.bl{background:var(--bl)}.dot.el{background:var(--el)}.dot.wk{background:var(--wk)}.dot.ar{background:var(--ar)}.dot.rs{background:var(--rs)}
+.dot.rb{background:var(--rb)}.dot.pc{background:var(--pc)}.dot.es{background:var(--es)}.dot.mx{background:var(--mx)}.dot.ky{background:var(--ky)}
 
 .br{display:inline-block;font:700 10.5px/1.5 var(--font-ui);padding:0 6px;border-radius:var(--r-sm);color:#fff;white-space:nowrap;letter-spacing:.03em;text-transform:uppercase}
 .br.e{background:#c2410c}.br.k{background:#155a96}.br.a{background:#a3133c}.br.p{background:#0f766e}
@@ -497,6 +500,7 @@ table.bus-tbl tr.pick td{background:var(--ok-bg);font-weight:700;color:var(--ink
 .br.v{background:#dc2626}.br.m{background:#0284c7}.br.w{background:#4d7c0f}.br.g{background:#0f766e}.br.t{background:#b45309}.br.f{background:#0e7490}.br.y{background:#4338ca}
 .br.z{background:#7c3aed}.br.u{background:#ea580c}.br.j{background:#0284c7}
 .br.nv{background:#0369a1}.br.q{background:#15803d}.br.mr{background:#b91c1c}.br.bl{background:#be123c}.br.el{background:#0f766e}.br.wk{background:#0f766e}.br.ar{background:#b45309}.br.rs{background:#1d4ed8}
+.br.rb{background:#dc2626}.br.pc{background:#0369a1}.br.es{background:#4338ca}.br.mx{background:#007a5a}.br.ky{background:#0e7490}
 .brand-jump{border:0;background:transparent;padding:0;cursor:pointer;display:inline-flex;align-items:center}
 .brand-jump:hover .br{filter:brightness(1.1);transform:translateY(-1px)}
 
@@ -903,7 +907,7 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
     <span class="logo-mark" aria-hidden="true">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h10v12H3z"/><path d="M6 6h4v4H6z"/><path d="M8 2v4M8 10v4"/></svg>
     </span>
-    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.4.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>33 бренда · ЭУИ, LED, ПЛК, реле, КИП</span></div>
+    <div><div style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap"><h1>Конфигуратор</h1><button type="button" class="ver-pill" id="verPill" data-about="ver" title="Версия, история изменений и обновление с GitHub (Alt+U)">v3.5.0</button><button type="button" class="ver-pill online-pill off" id="livePricePill" data-about="prices" title="Статус сети и обновление цен с официальных сайтов (Alt+P)">○ Цены</button></div><span>38 брендов · АПС/СКУД, Сети, ПЛК, ЭУИ</span></div>
   </div>
   <div class="search">
     <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -942,6 +946,8 @@ dialog#about ul{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.5}
       <button type="button" class="wiz-navbtn" data-navview="calcs" title="Инженерные калькуляторы — Alt+8"><span class="dot f"></span>Калькуляторы</button>
       <button type="button" class="wiz-navbtn" data-navview="meter" title="Учёт и защита (ЩУР / АВР) — Alt+9"><span class="dot q"></span>Учёт и АВР</button>
       <button type="button" class="wiz-navbtn" data-navview="eui" title="ЭУИ (Werkel/Arlight/IEK/EKF) и БП 12/24В — Alt+L"><span class="dot wk"></span>ЭУИ и LED</button>
+      <button type="button" class="wiz-navbtn" data-navview="sec" title="АПС, ОС и СКУД (Болид / Рубеж / PERCo) — Alt+B"><span class="dot rb"></span>АПС / СКУД</button>
+      <button type="button" class="wiz-navbtn" data-navview="net" title="Пром. Ethernet и телемеханика (Moxa / Kyland / Энергосервис) — Alt+N"><span class="dot mx"></span>Сети / ТМ</button>
     </div>
     <button type="button" class="wiz-navbtn fav-nav" data-navview="favs" title="Избранные и недавно просмотренные позиции (Alt+F)"><span>★ Избранное</span><i id="favSideCnt">0</i></button>
     <button type="button" class="wiz-navbtn prof-nav" id="profSideBtn" data-about="profile" title="Локальный профиль, гостевой режим и перенос данных (Alt+W)"><span>👤 <b id="profNameLbl">Общий</b></span><i id="profModeLbl">локально</i></button>
@@ -1012,9 +1018,9 @@ async function gunzipJson(id) {
 }
 
 /* ---------- константы интерфейса ---------- */
-const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F', nv:'Новатек-Электро', q:'Энергомера', mr:'Меркурий', bl:'Болид', el:'ЭЛЕМЕР', wk:'Werkel', ar:'Arlight', rs:'РЭЛСИБ'};
-const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','nv','bl','el','q','mr','wk','ar','rs','t','f','y','u'];
-const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, nv:21, bl:22, el:23, q:24, mr:25, wk:26, ar:27, rs:28, t:29, f:30, y:31, u:32};
+const BR = {e:'EKF', k:'КЭАЗ', a:'АКЭЛ', o:'ОВЕН', r:'Regul', b:'АБАК', v:'VEDA MC', m:'ONI', w:'Wiren Board', g:'Segnetics', p:'Провенто', i:'IEK', s:'Systeme Electric', d:'Dekraft', c:'DKC', h:'Shenler', n:'Chint', x:'IPEX', l:'Selectric', t:'КВТ', f:'Паритет', y:'Кабель ГОСТ', z:'Меандр', u:'Промрукав', j:'F&F', nv:'Новатек-Электро', q:'Энергомера', mr:'Меркурий', bl:'Болид', el:'ЭЛЕМЕР', wk:'Werkel', ar:'Arlight', rs:'РЭЛСИБ', rb:'Рубеж', pc:'PERCo', es:'Энергосервис', mx:'Moxa', ky:'Kyland'};
+const BRAND_ORDER = ['e','k','a','o','r','b','v','m','w','g','n','l','s','d','i','p','c','x','h','z','j','nv','bl','rb','pc','el','rs','es','mx','ky','q','mr','wk','ar','t','f','y','u'];
+const BRANDNO = {e:0, k:1, a:2, o:3, r:4, b:5, v:6, m:7, w:8, g:9, n:10, l:11, s:12, d:13, i:14, p:15, c:16, x:17, h:18, z:19, j:20, nv:21, bl:22, rb:23, pc:24, el:25, rs:26, es:27, mx:28, ky:29, q:30, mr:31, wk:32, ar:33, t:34, f:35, y:36, u:37};
 const PRICE_SRC = {
   e:'РРЦ с НДС, ekfgroup.com',
   k:'с НДС, keaz.ru',
@@ -1049,6 +1055,11 @@ const PRICE_SRC = {
   wk:'с НДС, сайт werkel.ru',
   ar:'с НДС, сайт arlight.ru',
   rs:'с НДС, сайт relsib.com',
+  rb:'РРЦ с НДС, products.rubezh.ru',
+  pc:'с НДС, сайт perco.ru',
+  es:'цена по запросу (enip2.ru)',
+  mx:'цена по запросу (moxa.ru.com)',
+  ky:'цена по запросу (kyland.com.ru)',
 };
 const CONTACTS = {
   e: {site:'https://ekfgroup.com', phones:['+7 (495) 788-88-15', '8 (800) 333-88-15'], emails:['info@ekf.su']},
@@ -1084,6 +1095,11 @@ const CONTACTS = {
   wk: {site:'https://werkel.ru', phones:['8 (800) 555-37-04', '+7 (495) 989-42-35'], emails:['info@werkel.ru']},
   ar: {site:'https://arlight.ru', phones:['+7 (495) 280-75-75', '8 (800) 555-26-50'], emails:['info@arlight.ru']},
   rs: {site:'https://relsib.com', phones:['+7 (383) 383-02-90'], emails:['relsib@relsib.com']},
+  rb: {site:'https://products.rubezh.ru', phones:['8 (800) 600-12-12', '+7 (8452) 22-28-88'], emails:['sales@rubezh.ru']},
+  pc: {site:'https://www.perco.ru', phones:['8 (800) 333-52-53', '+7 (812) 247-04-57'], emails:['mail@perco.ru']},
+  es: {site:'https://enip2.ru', phones:['+7 (8182) 20-34-15'], emails:['enip2@enip2.ru']},
+  mx: {site:'https://moxa.ru.com', phones:['+7 (495) 797-11-36', '+7 (812) 326-59-24'], emails:['support@moxa.ru']},
+  ky: {site:'https://kyland.com.ru', phones:['+7 (495) 128-92-12'], emails:['info@kyland.com.ru']},
 };
 const CATSHORT = {
   mccb:'Литой корпус (MCCB)', acb:'Воздушные (ACB)', mcb:'Модульные (MCB)', avdt:'АВДТ (дифавтоматы)',
@@ -1142,6 +1158,13 @@ const CATSHORT = {
   ar_eui:'Arlight: ЭУИ (розетки/рамки)',
   ar_led:'Arlight: светодиодные ленты',
   rs_kip:'РЭЛСИБ: датчики, EClerk, КИП',
+  rb_aps:'Рубеж: АСПС R3, ОС, СОУЭ, ИБП',
+  rb_skud:'Рубеж: СКУД Strazh',
+  pc_skud:'PERCo: СКУД, турникеты, замки',
+  es_tm:'Энергосервис: ЭНИП-2, ЭНМВ, ЭНКС',
+  mx_eth:'Moxa: Ethernet EDS / PT / SFP',
+  mx_com:'Moxa: NPort, MGate, ioLogik',
+  ky_eth:'Kyland: SICOM, Opal, KIEN, KPS',
 };
 const PARAMS = {
   mccb:['cur','poles','icu','trip','frame','mak','mount','h','w','d'],
@@ -1263,6 +1286,13 @@ const PARAMS = {
   ar_eui:['series','group'],
   ar_led:['series','group','pwr','ip'],
   rs_kip:['series','group'],
+  rb_aps:['series','group'],
+  rb_skud:['series','group'],
+  pc_skud:['series','group'],
+  es_tm:['series','group','bus'],
+  mx_eth:['series','group'],
+  mx_com:['series','group','bus'],
+  ky_eth:['series','group','bus'],
 };
 const COMMON = new Set(['cur','poles','curve','icu','leak','type','coil','range','group','h','w','d','ip','ik','color','material','cnt','kind','door','trip','frame','env','bus','pwr','io_type','ch','di','do','out_t','ai','ao','scr','kw','phs','rpm','cores','cs','fire','bolt']);
 const PLABEL = {
@@ -1310,7 +1340,9 @@ function tripHelpFor(trip, series) {
   return TRIPHELP[trip] || '';
 }
 const FAMILIES = [
-  ['plc', 'ПЛК, АСУ ТП и КИПиА', ['o_plc', 'o_pr', 'o_io', 'o_hmi', 'r_plc', 'r_io', 'b_plc', 'b_io', 'm_plc', 'm_hmi', 'w_plc', 'w_io', 'w_meas', 'g_plc', 'v_plc', 'o_kip', 'o_comm', 'm_kip', 'o_term', 'o_sens', 'bl_orion', 'el_kip', 'rs_kip']],
+  ['plc', 'ПЛК, АСУ ТП и КИПиА', ['o_plc', 'o_pr', 'o_io', 'o_hmi', 'r_plc', 'r_io', 'b_plc', 'b_io', 'm_plc', 'm_hmi', 'w_plc', 'w_io', 'w_meas', 'g_plc', 'v_plc', 'o_kip', 'o_comm', 'm_kip', 'o_term', 'o_sens', 'el_kip', 'rs_kip']],
+  ['sec', 'АПС, ОС и СКУД', ['bl_orion', 'bl_rip', 'rb_aps', 'rb_skud', 'pc_skud']],
+  ['net', 'Пром. сети и телемеханика', ['mx_eth', 'mx_com', 'ky_eth', 'es_tm']],
   ['drive', 'Привод, ПЧ, УПП и двигатели', ['v_vfd', 'v_mcd', 'v_opt', 'v_mech', 'o_drive', 'm_drive', 'm_motor', 'l_motor']],
   ['auto', 'Автоматические выключатели', ['mccb', 'acb', 'mcb', 'avdt', 'k_power', 'k_din', 'sd_break', 'i_modul', 'wk_mod']],
   ['uzo', 'УЗО и дифзащита', ['uzo', 'sd_uzo', 'surge']],
@@ -1318,7 +1350,7 @@ const FAMILIES = [
   ['relay', 'Реле', ['relay', 'sh_rel', 'k_rel', 'k_auto', 'z_prot', 'z_relay', 'j_auto', 'nv_rel']],
   ['cab', 'Шкафы и корпуса', ['p_cab', 'dk_enc', 'sd_cab', 'enc', 'x_cab', 'x_frame', 'x_panel', 'x_door']],
   ['acc', 'Розетки, ЭУИ и аксессуары', ['wk_mech', 'wk_frame', 'ar_eui', 'acc', 'sh_acc', 'sd_socket', 'i_elec', 'dk_sock', 'p_acc', 'swacc']],
-  ['ctl', 'ИБП, приборы и автоматика', ['ar_psu', 'ar_ctrl', 'i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'q_meter', 'mr_meter', 'bl_rip', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
+  ['ctl', 'ИБП, приборы и автоматика', ['ar_psu', 'ar_ctrl', 'i_auto', 'sd_auto', 'dk_ups', 'dk_ram', 'p_el', 'i_tele', 'meas', 'q_meter', 'mr_meter', 'psu', 'n_ctl', 'e_ctl', 'l_rp']],
   ['cable', 'Кабель, шины и арматура', ['c_power', 'c_ctrl', 'c_lug', 'u_pipe', 'u_tray', 'u_chan', 'u_box', 'i_cable', 'i_mount', 'dk_wire']],
   ['mount', 'Монтаж и освещение', ['ar_led', 'i_light', 'sd_mount', 'dk_fire', 'dk_ground', 'dk_work']],
   ['other', 'Прочее и инструмент', ['dk_lv', 'dk_ex', 'i_other', 'sd_other', 'dk_other', 'k_nosec', 'k_other', 'e_other', 'n_other', 'x_acc', 'l_other', 'tool']],
@@ -1432,6 +1464,8 @@ const state = {
   bus:{mat:'both', cur:630, kind:'ac', orient:'edge', strips:1, paint:'painted', temp:25, phases:'4', len:3, ik:25},
   mtr:{phs:'3p', cur:63, tariff:'multi', rs485:false, prot:'meandr', avr:'none', addBox:true},
   eui:{tab:'eui', color:'white', mount:'in', sock:12, sockUsb:2, sw1:4, sw2:2, swPass:2, dim:1, therm:1, f1:6, f2:4, f3:2, f4:1, ledLen:15, ledWpm:14.4, ledV:24, ledRes:25, psuType:'din', ledDim:'none'},
+  sec:{smoke:40, mcp:4, osZones:12, doors:4, turnstiles:1, sounders:6, pwrV:12, addCable:true},
+  net:{tab:'eth', rj45:8, sfp:2, speed:'100', mgmt:'managed', poe:false, serMode:'mgate', serPorts:2, addPsu:true, feeders:6, proto:'104', tmDi:32, tmDo:16, addEnmi:true, tmSwitch:'mx'},
   calc:{
     p:{phs:'3p', mode:'kw', kw:15, u:400, cos:0.85, i:25},
     du:{phs:'3p', mat:'cu', i:25, len:50, s:4, u:400},
@@ -1832,7 +1866,7 @@ function writeHash(push) {
     p.set('out', sg.out); if (sg.max16) p.set('max16', '1');
     if (!sg.onboard) p.set('onb', '0'); if (sg.red) p.set('red', '1'); if (sg.paz) p.set('paz', '1');
     p.set('oa', sg.owenArch); p.set('rm', sg.regulMode);
-  } else if (['plc_owen','drive','board','cable','busbar','cabinet','calcs','meter','eui'].includes(state.view)) {
+  } else if (['plc_owen','drive','board','cable','busbar','cabinet','calcs','meter','eui','sec','net'].includes(state.view)) {
     p.delete('cat'); p.delete('b'); p.delete('ser'); p.delete('item');
   }
   const h = '#' + p.toString();
@@ -1864,7 +1898,7 @@ function readHash() {
       if (k.startsWith('f_')) state.sel[k.slice(2)] = v;
     }
     const view = p.get('view');
-    if (view && ['cfg','cmp','issues','favs','signals','plc_owen','drive','board','cable','busbar','cabinet','calcs','meter','eui'].includes(view)) state.view = view;
+    if (view && ['cfg','cmp','issues','favs','signals','plc_owen','drive','board','cable','busbar','cabinet','calcs','meter','eui','sec','net'].includes(view)) state.view = view;
     if (view === 'signals') {
       const intOr = (k, def) => { const v = p.get(k); return v != null && !isNaN(parseInt(v, 10)) ? Math.max(0, parseInt(v, 10)) : def; };
       state.sig.di = intOr('di', state.sig.di);
@@ -3374,6 +3408,8 @@ function wizTabsHtml(active) {
     ['calcs', 'Кальк.', 'f'],
     ['meter', 'Учёт/АВР', 'q'],
     ['eui', 'ЭУИ/LED', 'wk'],
+    ['sec', 'АПС/СКУД', 'rb'],
+    ['net', 'Сети/ТМ', 'mx'],
   ];
   return `<div class="wiz-tabs" role="tablist" aria-label="Инженерные конфигураторы">${tabs.map(([id, lbl, dot]) => `<button type="button" class="chip${active === id ? ' on' : ''}" role="tab" aria-selected="${active === id}" data-navview="${id}"><span class="dot ${dot}" aria-hidden="true"></span>${lbl}</button>`).join('')}</div>`;
 }
@@ -5442,6 +5478,377 @@ function euiView() {
   <div id="wizResults">${euiResultsHtml(e)}</div>`;
 }
 
+/* ---------- 11-й конфигуратор: АПС, ОС и СКУД (Болид / Рубеж / PERCo) ---------- */
+const SEC_PRESETS = [
+  {id:'office', lbl:'Офис / БЦ', smoke:40, mcp:4, osZones:12, doors:4, turnstiles:1, sounders:6, pwrV:12},
+  {id:'wh', lbl:'Склад / Цех', smoke:90, mcp:8, osZones:16, doors:2, turnstiles:0, sounders:10, pwrV:24},
+  {id:'school', lbl:'Школа / Соцобъект', smoke:140, mcp:12, osZones:20, doors:6, turnstiles:2, sounders:18, pwrV:24},
+  {id:'skud', lbl:'Проходная СКУД', smoke:4, mcp:1, osZones:2, doors:4, turnstiles:3, sounders:1, pwrV:12},
+];
+
+function pickSecItem(pool, re, badRe) {
+  const hits = pool.filter(x => re.test(x.n) && (!badRe || !badRe.test(x.n)));
+  hits.sort((a, b) => ((a.p == null) - (b.p == null)) || ((a.p || 1e9) - (b.p || 1e9)) || a.n.length - b.n.length);
+  return hits[0] || null;
+}
+
+function calcSecKit(brandKey, s) {
+  const smoke = Math.max(0, Number(s.smoke) || 0);
+  const mcp = Math.max(0, Number(s.mcp) || 0);
+  const osZ = Math.max(0, Number(s.osZones) || 0);
+  const doors = Math.max(0, Number(s.doors) || 0);
+  const turns = Math.max(0, Number(s.turnstiles) || 0);
+  const snd = Math.max(0, Number(s.sounders) || 0);
+  const totalAddr = smoke + mcp + osZ;
+  const iStandbyA = (totalAddr * 0.002) + (doors * 0.25) + (turns * 0.4) + 0.18;
+  const iAlarmA = iStandbyA + (snd * 0.05) + 0.35;
+  const reqAh = (iStandbyA * 24 + iAlarmA * 1) * 1.25;
+  const stdAh = [7, 9, 12, 17, 26, 40, 65, 100];
+  const recAh = stdAh.find(a => a >= reqAh) || Math.ceil(reqAh);
+  const frlsLen = Math.max(0, (smoke + mcp + snd) * 12);
+  const bom = [];
+  const push = (it, q, role) => {
+    if (!it || q <= 0) return;
+    bom.push({b:it.b, s:it.s, n:it.n, q, p:it.p, idx:indexOfItem.get(it), u:it.u, role});
+  };
+  const bad = /кронштейн|подставк|база|чехол|карт|брелок|разъём|бокс.*акб|кабель|ключ|инструкц|наклейк|таблич|шильд|пломб|программн|лиценз/i;
+
+  if (brandKey === 'bl') {
+    const pool = [...(BY_CAT.get('bl_orion') || []), ...(BY_CAT.get('bl_rip') || [])];
+    if (totalAddr > 0 || doors > 0) push(pickSecItem(pool, /с2000м/i, bad), 1, 'Пульт контроля и управления');
+    if (totalAddr > 0) push(pickSecItem(pool, /с2000-кдл/i, bad), Math.max(1, Math.ceil(totalAddr / 120)), 'Контроллер ДПЛС (до 127 адр.)');
+    if (smoke > 0) push(pickSecItem(pool, /дип-?34а|ип\s*212/i, bad), smoke, 'Дымовой адресный извещатель');
+    if (mcp > 0) push(pickSecItem(pool, /ипр\s*513/i, bad), mcp, 'Ручной пожарный извещатель');
+    if (osZ > 0) push(pickSecItem(pool, /фотон|ио\s*10|ио\s*40|с2000-ст|с2000-смк/i, bad), osZ, 'Охранный извещатель');
+    if (doors > 0) {
+      push(pickSecItem(pool, /с2000-2\b/i, bad), Math.max(1, Math.ceil(doors / 2)), 'Контроллер СКУД (2 двери)');
+      push(pickSecItem(pool, /proxy-?3а|считывател/i, bad), doors * 2, 'Считыватель карт (вход/выход)');
+    }
+    if (snd > 0) push(pickSecItem(pool, /оповещат|маян|свирель|табло|сирен|молния/i, bad), snd, 'Оповещатель / табло СОУЭ');
+    push(pickSecItem(pool, s.pwrV === 24 ? /рип-?24/i : /рип-?12/i, bad), 1, `Резерв. источник питания ${s.pwrV}В`);
+  } else if (brandKey === 'rb') {
+    const apsPool = BY_CAT.get('rb_aps') || [];
+    const skudPool = BY_CAT.get('rb_skud') || [];
+    if (totalAddr > 0) push(pickSecItem(apsPool, /r3-рубеж-2оп|рубеж-2оп|r3-рубеж|ппк/i, bad), Math.max(1, Math.ceil(totalAddr / 240)), 'ППКУП адресный (до 500 адр.)');
+    if (smoke > 0) push(pickSecItem(apsPool, /ип\s*212/i, bad), smoke, 'Дымовой пожарный извещатель');
+    if (mcp > 0) push(pickSecItem(apsPool, /ипр\s*513/i, bad), mcp, 'Ручной пожарный извещатель');
+    if (osZ > 0) push(pickSecItem(apsPool, /ио\s*10|ио\s*40|охран|астра/i, bad), osZ, 'Охранный извещатель');
+    if (doors > 0) {
+      push(pickSecItem(skudPool, /контроллер\s*str|str20|str1/i, bad), Math.max(1, Math.ceil(doors / 2)), 'Контроллер СКУД Strazh');
+      push(pickSecItem(skudPool, /считывател.*(?:str|strazh|карт|бесконт)/i, bad) || pickSecItem(skudPool, /считывател/i, bad), doors * 2, 'Считыватель карт Strazh');
+    }
+    if (snd > 0) push(pickSecItem(apsPool, /оповещат|табло|сирен|sonar|опоп/i, bad), snd, 'Оповещатель / СОУЭ');
+    push(pickSecItem(apsPool, s.pwrV === 24 ? /ивэпр.*24/i : /ивэпр.*12/i, bad) || pickSecItem(apsPool, /ивэпр/i, bad), 1, `Источник питания ИВЭПР ${s.pwrV}В`);
+  } else if (brandKey === 'pc') {
+    const pool = BY_CAT.get('pc_skud') || [];
+    if (turns > 0) push(pickSecItem(pool, /турникет.*трипод|тумбов.*турникет|электронн.*проходн/i, /огражд|планк|пульт|кронштейн/i), turns, 'Турникет / электронная проходная');
+    if (doors > 0) {
+      push(pickSecItem(pool, /контроллер/i, /кронштейн|корпус/i), Math.max(1, Math.ceil(doors / 2)), 'Контроллер СКУД PERCo');
+      push(pickSecItem(pool, /считывател/i, bad), doors * 2, 'Считыватель карт / биометрия');
+      push(pickSecItem(pool, /замок|защёлк|защелк/i, bad), doors, 'Электромеханический замок');
+    }
+  }
+  if (s.addCable && frlsLen > 0 && (brandKey === 'bl' || brandKey === 'rb')) {
+    const cabPool = [...(BY_CAT.get('c_ctrl') || []), ...(BY_CAT.get('c_power') || [])];
+    const frls = pickSecItem(cabPool, /кпснг.*frls.*1х2х0[.,]75/i) || pickSecItem(cabPool, /кпснг.*frls/i) || pickSecItem(cabPool, /кпснг/i) || pickSecItem(cabPool, /frls/i);
+    if (frls) push(frls, frlsLen, `Огнестойкий кабель FRLS (~${frlsLen} м)`);
+  }
+  const tot = kitTotals(bom);
+  const titleMap = {bl:'НВП «Болид» (Орион)', rb:'Рубеж (R3 / Strazh)', pc:'PERCo (СКУД / Турникеты)'};
+  return {
+    id: `sec_${brandKey}`,
+    brand: brandKey,
+    title: titleMap[brandKey],
+    sub: brandKey === 'pc' ? `${turns} турник. · ${doors} дв. · ${bom.length} поз.` : `${totalAddr} адр./зон · ${doors} дв. · АКБ ≥ ${recAh} А·ч (${s.pwrV}В)`,
+    bom,
+    notes: brandKey === 'pc'
+      ? ['Ограждения прохода (секции перила/калитки «антипаника») добавьте отдельно из раздела PERCo.']
+      : [`Расчёт резерва АКБ по СП 484 (24 ч дежурный + 1 ч тревога, запас 25%): ток ${iStandbyA.toFixed(2)}/${iAlarmA.toFixed(2)} А → АКБ ≥ ${recAh} А·ч.`],
+    calc: {totalAddr, iStandbyA, iAlarmA, recAh, frlsLen},
+    ...tot,
+  };
+}
+
+function secResultsHtml(s) {
+  LAST_KITS.clear();
+  const kits = ['bl', 'rb', 'pc'].map(b => calcSecKit(b, s)).filter(k => k.bom.length > 0);
+  const ref = kits[0] ? kits[0].calc : {totalAddr:0, iStandbyA:0, iAlarmA:0, recAh:7, frlsLen:0};
+  const kpis = `<div class="prof-stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px">
+    <div class="prof-stat"><b>${ref.totalAddr}</b><span>адресов АПС / ОС</span></div>
+    <div class="prof-stat"><b>${s.doors} / ${s.turnstiles}</b><span>дверей / турникетов</span></div>
+    <div class="prof-stat"><b>≥ ${ref.recAh} А·ч</b><span>АКБ (${s.pwrV}В, СП 484)</span></div>
+    <div class="prof-stat"><b>~${ref.frlsLen} м</b><span>кабель КПСнг FRLS</span></div>
+  </div>`;
+  const cards = kits.map(k => {
+    LAST_KITS.set(k.id, k);
+    return `<article class="kit-card" style="--br-c:var(--${k.brand})">
+      <div class="kit-top">
+        <div class="kit-title">
+          <div><span class="br ${k.brand}">${BR[k.brand]}</span> ${tag('ok', `${k.bom.length} поз.`)}</div>
+          <b>${esc(k.title)}</b><span class="kit-sub">${esc(k.sub)}</span>
+        </div>
+        <div class="kit-price">${k.sum ? `<b>${rub(k.sum)}</b><span>${k.unpriced ? `без ${k.unpriced} поз. по запросу` : 'с НДС'}</span>` : '<b class="muted" style="font-size:13px">по запросу</b>'}</div>
+      </div>
+      ${kitBomTableHtml(k.bom)}
+      <div class="kit-notes">${k.notes.map(esc).join(' ')}</div>
+      <div class="kit-acts">
+        <button type="button" class="btn sm primary" data-addkit="${k.id}">＋ Весь комплект в спецификацию</button>
+        <button type="button" class="btn sm" data-copykit="${k.id}">Копировать</button>
+      </div>
+    </article>`;
+  }).join('');
+  return kpis + (cards ? `<div class="kit-grid">${cards}</div>` : '<section class="panel"><div class="empty">Задайте хотя бы 1 извещатель, дверь или турникет.</div></section>');
+}
+
+function updateSecLive() {
+  const el = $('#wizResults');
+  if (el && state.view === 'sec') el.innerHTML = secResultsHtml(state.sec);
+}
+
+function secView() {
+  const s = state.sec;
+  const seg = (k, vals) => `<div class="seg" role="group">${vals.map(([v, l]) => `<button type="button" class="${String(s[k]) === String(v) ? 'on' : ''}" data-secopt="${k}|${v}">${l}</button>`).join('')}</div>`;
+  const nfBox = (k, lbl, hint) => `<div class="sig-field"><label for="sec_${k}">${lbl}<span>${hint}</span></label><div class="sig-ctrl"><button type="button" data-secstep="${k}|-1" aria-label="Меньше">−</button><input id="sec_${k}" data-sec-in="${k}" type="text" inputmode="numeric" value="${s[k]}"><button type="button" data-secstep="${k}|1" aria-label="Больше">+</button></div></div>`;
+  return `${wizTabsHtml('sec')}
+  <section class="panel">
+    <div class="wiz-head">
+      <div>
+        <h2>АПС, охранная сигнализация и СКУД (Болид / Рубеж / PERCo)</h2>
+        <p>Подбор адресных систем пожарной и охранной сигнализации, контроля доступа, турникетов, расчёт резерва АКБ по СП 484 и огнестойкого кабеля <b>КПСнг(А)-FRLS</b> (Паритет).</p>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button type="button" class="btn sm" data-copylink title="Скопировать ссылку">🔗</button>
+        <button type="button" class="btn sm" data-reset>← к каталогу</button>
+      </div>
+    </div>
+    <div class="wiz-presets"><span>Типовые объекты:</span>${SEC_PRESETS.map(p => `<button type="button" class="chip" data-secpreset="${p.id}">${p.lbl}</button>`).join('')}</div>
+    <div class="sig-grid four">
+      ${nfBox('smoke', 'Дымовые ИП', 'шт.')}
+      ${nfBox('mcp', 'Ручные ИПР', 'шт.')}
+      ${nfBox('osZones', 'Охранные зоны', 'шт.')}
+      ${nfBox('sounders', 'Оповещатели', 'СОУЭ')}
+      ${nfBox('doors', 'Двери СКУД', 'точек')}
+      ${nfBox('turnstiles', 'Турникеты', 'шт.')}
+    </div>
+    <div class="wiz-opts">
+      <div class="wiz-opt"><span class="wiz-opt-lbl">Питание / РИП</span>${seg('pwrV', [[12,'12 В'],[24,'24 В']])}</div>
+      <div class="wiz-opt" style="justify-content:flex-end"><label class="wiz-check"><input type="checkbox" data-secchk="addCable"${s.addCable ? ' checked' : ''}> Добавить кабель КПСнг(А)-FRLS (Паритет)</label></div>
+    </div>
+  </section>
+  <div id="wizResults">${secResultsHtml(s)}</div>`;
+}
+
+/* ---------- 12-й конфигуратор: Пром. Ethernet и Телемеханика (Moxa / Kyland / Энергосервис) ---------- */
+const NET_PRESETS = [
+  {id:'asu', lbl:'Шкаф АСУ ТП (8 RJ45)', rj45:8, sfp:0, speed:'100', mgmt:'unmanaged', poe:false, serMode:'none', serPorts:0},
+  {id:'ps', lbl:'Подстанция (упр. + 2×SFP)', rj45:8, sfp:2, speed:'1000', mgmt:'managed', poe:false, serMode:'mgate', serPorts:2},
+  {id:'poe', lbl:'PoE-камеры / СКУД', rj45:8, sfp:2, speed:'1000', mgmt:'managed', poe:true, serMode:'none', serPorts:0},
+  {id:'rs485', lbl:'Modbus RS-485 → Ethernet', rj45:5, sfp:0, speed:'100', mgmt:'unmanaged', poe:false, serMode:'nport', serPorts:4},
+];
+const TM_PRESETS = [
+  {id:'kru', lbl:'Ячейка КРУ 6–10 кВ (4 фидера)', feeders:4, proto:'104', tmDi:16, tmDo:8, addEnmi:true, tmSwitch:'mx'},
+  {id:'tp', lbl:'ТП / РП 10/0,4 кВ (8 фидеров)', feeders:8, proto:'104', tmDi:32, tmDo:16, addEnmi:true, tmSwitch:'ky'},
+  {id:'ps110', lbl:'ПС 110/35 кВ (16 фидеров)', feeders:16, proto:'61850', tmDi:64, tmDo:32, addEnmi:true, tmSwitch:'ky'},
+];
+
+function parsePortCount(txt) {
+  const m = String(txt || '').match(/(\d{1,2})\s*(?:x|×|-port|-порт|порт)/i);
+  if (m) return parseInt(m[1], 10);
+  const m2 = String(txt || '').match(/(?:eds|opal|sicom|kien)[^\d]*(\d{1,2})/i);
+  return m2 ? parseInt(m2[1], 10) : 0;
+}
+
+function calcNetKit(brandKey, n) {
+  const pool = brandKey === 'mx' ? (BY_CAT.get('mx_eth') || []) : (BY_CAT.get('ky_eth') || []);
+  const comPool = brandKey === 'mx' ? (BY_CAT.get('mx_com') || []) : (BY_CAT.get('ky_eth') || []);
+  const bom = [];
+  const push = (it, q, role) => {
+    if (!it || q <= 0) return;
+    bom.push({b:it.b, s:it.s, n:it.n, q, p:it.p, idx:indexOfItem.get(it), u:it.u, role});
+  };
+  const swCands = pool.filter(x => {
+    const txt = x.n + ' ' + x.s;
+    if (/^(?:sfp|igsfp|cqsfp)|модуль\s*sfp|трансивер/i.test(txt)) return false;
+    if (!/коммутатор|switch|eds-|opal|aquam|sicom|kien|pt-|iks-/i.test(txt)) return false;
+    const g = String((x.a && x.a.group) || '');
+    const isUnm = /неуправл|unmanaged|opal|aquam|eds-[23]0\d|eds-200\d/i.test(txt);
+    const isMgr = !isUnm && /управл|managed|sicom|kien|eds-[4567]|pt-|iks-/i.test(txt + ' ' + g);
+    if (n.poe && !/poe/i.test(txt + ' ' + g)) return false;
+    if (n.mgmt === 'managed' && !isMgr) return false;
+    if (n.mgmt === 'unmanaged' && !isUnm) return false;
+    if (n.speed === '1000' && !/гигабит|1000|gbe|g\d/i.test(txt)) return false;
+    return true;
+  });
+  swCands.sort((a, b) => {
+    const pa = parsePortCount(a.n + ' ' + a.s), pb = parsePortCount(b.n + ' ' + b.s);
+    const oa = pa >= n.rj45 ? 0 : 1, ob = pb >= n.rj45 ? 0 : 1;
+    if (oa !== ob) return oa - ob;
+    const pra = a.p != null ? 0 : 1, prb = b.p != null ? 0 : 1;
+    if (pra !== prb) return pra - prb;
+    return ((a.p || 1e9) - (b.p || 1e9)) || (Math.abs(pa - n.rj45) - Math.abs(pb - n.rj45));
+  });
+  const sw = swCands[0] || pool.find(x => !/^(?:sfp|igsfp|cqsfp)|трансивер/i.test(x.n + ' ' + x.s));
+  if (sw) push(sw, 1, `Коммутатор ${n.mgmt === 'managed' ? 'управляемый' : 'неуправляемый'}${n.poe ? ' PoE' : ''}`);
+  if (n.sfp > 0) {
+    const sfp = pool.find(x => /sfp/i.test(x.n + ' ' + x.s) && !/коммутатор|10g|40g|qsfp/i.test(x.n + ' ' + x.s))
+      || pool.find(x => /sfp/i.test(x.n + ' ' + x.s) && !/коммутатор/i.test(x.n));
+    if (sfp) push(sfp, n.sfp, 'Оптический SFP-модуль');
+  }
+  if (n.serMode !== 'none' && n.serPorts > 0) {
+    const sRe = brandKey === 'mx'
+      ? (n.serMode === 'mgate' ? /mgate/i : /nport/i)
+      : /kps/i;
+    const ser = comPool.filter(x => sRe.test(x.n + ' ' + x.s)).sort((a, b) => ((a.p == null) - (b.p == null)) || ((a.p || 1e9) - (b.p || 1e9)))[0];
+    if (ser) push(ser, 1, n.serMode === 'mgate' ? 'Шлюз Modbus RTU↔TCP' : 'Сервер COM→Ethernet');
+  }
+  if (n.addPsu) {
+    const psu = [...(BY_CAT.get('o_comm') || []), ...(BY_CAT.get('psu') || [])].filter(x => /\b24\s*[VВ]/i.test(x.n) && /din|дин/i.test(x.n) && x.p != null).sort((a, b) => a.p - b.p)[0];
+    if (psu) push(psu, 1, 'БП =24 В на DIN-рейку');
+  }
+  const tot = kitTotals(bom);
+  return {
+    id: `net_${brandKey}`,
+    brand: brandKey,
+    title: brandKey === 'mx' ? 'Moxa (EDS / NPort / MGate)' : 'Kyland (SICOM / Opal / KPS)',
+    sub: `${n.rj45}×RJ45${n.sfp ? ` + ${n.sfp}×SFP` : ''} · ${n.speed === '1000' ? '1 Гбит/с' : '100 Мбит/с'}${n.poe ? ' · PoE' : ''}`,
+    bom,
+    notes: [brandKey === 'mx' ? 'Цены Moxa формируются по проектному запросу у дистрибьютора (moxa.ru.com); остальные позиции (БП 24 В) — с ценами с НДС.' : 'Для Kyland цены формируются по проектному запросу у дистрибьютора (kyland.com.ru).'],
+    ...tot,
+  };
+}
+
+function calcTmKit(n) {
+  const esPool = BY_CAT.get('es_tm') || [];
+  const bom = [];
+  const push = (it, q, role) => {
+    if (!it || q <= 0) return;
+    bom.push({b:it.b, s:it.s, n:it.n, q, p:it.p, idx:indexOfItem.get(it), u:it.u, role});
+  };
+  const enip = esPool.find(x => /энип-?2\s+стандарт/i.test(x.n)) || esPool.find(x => /энип-?2/i.test(x.n));
+  if (enip) push(enip, Math.max(1, n.feeders), `Преобразователь ЭНИП-2 (${n.feeders} фид.)`);
+  const enmv = esPool.find(x => /энмв-?1/i.test(x.n));
+  const enmvQty = Math.max(1, Math.ceil(Math.max(n.tmDi, n.tmDo * 2) / 16));
+  if (enmv && (n.tmDi > 0 || n.tmDo > 0)) push(enmv, enmvQty, `Модуль ТС/ТУ ЭНМВ-1 (${n.tmDi} DI / ${n.tmDo} DO)`);
+  const enks = esPool.find(x => /энкс-?3/i.test(x.n)) || esPool.find(x => /энкм-?3/i.test(x.n));
+  if (enks) push(enks, 1, `УСПД / контроллер ТМ (МЭК ${n.proto})`);
+  if (n.addEnmi) {
+    const enmi = esPool.find(x => /энми-?4|энми-?6|энми-?2/i.test(x.n));
+    if (enmi) push(enmi, 1, 'Панельный индикатор ЭНМИ');
+  }
+  const swBrand = n.tmSwitch === 'ky' ? 'ky' : 'mx';
+  const swPool = BY_CAT.get(swBrand === 'ky' ? 'ky_eth' : 'mx_eth') || [];
+  const sw = swPool.find(x => (swBrand === 'ky' ? /sicom3000/i : /eds-408|eds-508|eds-308/i).test(x.n + ' ' + x.s)) || swPool[0];
+  if (sw) push(sw, 1, `Пром. коммутатор ${BR[swBrand]}`);
+  const psu = [...(BY_CAT.get('o_comm') || []), ...(BY_CAT.get('psu') || [])].filter(x => /\b24\s*[VВ]/i.test(x.n) && /din|дин/i.test(x.n) && x.p != null).sort((a, b) => a.p - b.p)[0];
+  if (psu) push(psu, 1, 'БП =24 В на DIN-рейку');
+  const tot = kitTotals(bom);
+  return {
+    id: 'tm_es',
+    brand: 'es',
+    title: `Энергосервис + ${BR[swBrand]} (шкаф ТМ)`,
+    sub: `${n.feeders} фидеров · ${n.tmDi} DI / ${n.tmDo} DO · МЭК ${n.proto}`,
+    bom,
+    notes: ['Оборудование ИЦ «Энергосервис» (enip2.ru) поддерживает МЭК 60870-5-104, МЭК 61850 и Modbus; цены приборов поставляются по запросу.'],
+    ...tot,
+  };
+}
+
+function netResultsHtml(n) {
+  LAST_KITS.clear();
+  if (n.tab === 'tm') {
+    const k = calcTmKit(n);
+    LAST_KITS.set(k.id, k);
+    return `<div class="kit-grid" style="grid-template-columns:minmax(0,1fr)"><article class="kit-card" style="--br-c:var(--es)">
+      <div class="kit-top">
+        <div class="kit-title">
+          <div><span class="br es">Энергосервис</span> ${tag('ok', `${k.bom.length} поз.`)}</div>
+          <b>${esc(k.title)}</b><span class="kit-sub">${esc(k.sub)}</span>
+        </div>
+        <div class="kit-price">${k.sum ? `<b>${rub(k.sum)}</b><span>${k.unpriced ? `без ${k.unpriced} поз. по запросу` : 'с НДС'}</span>` : '<b class="muted" style="font-size:13px">по запросу</b>'}</div>
+      </div>
+      ${kitBomTableHtml(k.bom)}
+      <div class="kit-notes">${k.notes.map(esc).join(' ')}</div>
+      <div class="kit-acts">
+        <button type="button" class="btn sm primary" data-addkit="${k.id}">＋ Весь комплект в спецификацию</button>
+        <button type="button" class="btn sm" data-copykit="${k.id}">Копировать</button>
+      </div>
+    </article></div>`;
+  }
+  const kits = [calcNetKit('mx', n), calcNetKit('ky', n)];
+  return `<div class="kit-grid">${kits.map(k => {
+    LAST_KITS.set(k.id, k);
+    return `<article class="kit-card" style="--br-c:var(--${k.brand})">
+      <div class="kit-top">
+        <div class="kit-title">
+          <div><span class="br ${k.brand}">${BR[k.brand]}</span> ${tag('ok', `${k.bom.length} поз.`)}</div>
+          <b>${esc(k.title)}</b><span class="kit-sub">${esc(k.sub)}</span>
+        </div>
+        <div class="kit-price">${k.sum ? `<b>${rub(k.sum)}</b><span>${k.unpriced ? `без ${k.unpriced} поз. по запросу` : 'с НДС'}</span>` : '<b class="muted" style="font-size:13px">по запросу</b>'}</div>
+      </div>
+      ${kitBomTableHtml(k.bom)}
+      <div class="kit-notes">${k.notes.map(esc).join(' ')}</div>
+      <div class="kit-acts">
+        <button type="button" class="btn sm primary" data-addkit="${k.id}">＋ Весь комплект в спецификацию</button>
+        <button type="button" class="btn sm" data-copykit="${k.id}">Копировать</button>
+      </div>
+    </article>`;
+  }).join('')}</div>`;
+}
+
+function updateNetLive() {
+  const el = $('#wizResults');
+  if (el && state.view === 'net') el.innerHTML = netResultsHtml(state.net);
+}
+
+function netView() {
+  const n = state.net;
+  const seg = (k, vals) => `<div class="seg" role="group">${vals.map(([v, l]) => `<button type="button" class="${String(n[k]) === String(v) ? 'on' : ''}" data-netopt="${k}|${v}">${l}</button>`).join('')}</div>`;
+  const nfBox = (k, lbl, hint) => `<div class="sig-field"><label for="net_${k}">${lbl}<span>${hint}</span></label><div class="sig-ctrl"><button type="button" data-netstep="${k}|-1" aria-label="Меньше">−</button><input id="net_${k}" data-net-in="${k}" type="text" inputmode="numeric" value="${n[k]}"><button type="button" data-netstep="${k}|1" aria-label="Больше">+</button></div></div>`;
+  const body = n.tab === 'tm'
+    ? `<div class="wiz-presets"><span>Пресеты ТМ:</span>${TM_PRESETS.map(p => `<button type="button" class="chip" data-tmpreset="${p.id}">${p.lbl}</button>`).join('')}</div>
+      <div class="sig-grid three">
+        ${nfBox('feeders', 'Присоединения', 'ЭНИП-2 шт.')}
+        ${nfBox('tmDi', 'Сигналы ТС (DI)', 'каналов')}
+        ${nfBox('tmDo', 'Телеуправление (DO)', 'команд')}
+      </div>
+      <div class="wiz-opts">
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Протокол</span>${seg('proto', [['104','МЭК 104'],['61850','МЭК 61850'],['modbus','Modbus TCP']])}</div>
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Коммутатор</span>${seg('tmSwitch', [['mx','Moxa'],['ky','Kyland']])}</div>
+        <div class="wiz-opt" style="justify-content:flex-end"><label class="wiz-check"><input type="checkbox" data-netchk="addEnmi"${n.addEnmi ? ' checked' : ''}> Индикатор ЭНМИ на дверь</label></div>
+      </div>`
+    : `<div class="wiz-presets"><span>Пресеты сети:</span>${NET_PRESETS.map(p => `<button type="button" class="chip" data-netpreset="${p.id}">${p.lbl}</button>`).join('')}</div>
+      <div class="sig-grid three">
+        ${nfBox('rj45', 'Медных портов', 'RJ45')}
+        ${nfBox('sfp', 'Оптических портов', 'SFP')}
+        ${nfBox('serPorts', 'Портов RS-485/232', 'COM')}
+      </div>
+      <div class="wiz-opts">
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Управление</span>${seg('mgmt', [['unmanaged','Неуправл.'],['managed','Управл. L2/L3']])}</div>
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Скорость</span>${seg('speed', [['100','100 Мбит/с'],['1000','1 Гбит/с']])}</div>
+        <div class="wiz-opt"><span class="wiz-opt-lbl">Преобразование COM</span>${seg('serMode', [['none','Нет'],['nport','NPort'],['mgate','MGate Modbus']])}</div>
+        <div class="wiz-opt" style="flex-direction:row;gap:12px;align-items:flex-end">
+          <label class="wiz-check"><input type="checkbox" data-netchk="poe"${n.poe ? ' checked' : ''}> PoE</label>
+          <label class="wiz-check"><input type="checkbox" data-netchk="addPsu"${n.addPsu ? ' checked' : ''}> БП =24 В</label>
+        </div>
+      </div>`;
+  return `${wizTabsHtml('net')}
+  <section class="panel">
+    <div class="wiz-head">
+      <div>
+        <h2>Пром. Ethernet и Телемеханика (Moxa / Kyland / Энергосервис)</h2>
+        <p>Подбор промышленных коммутаторов, SFP и шлюзов RS-485 (<b>Moxa</b>, <b>Kyland</b>), а также комплектов телемеханизации подстанций и КРУ на базе <b>Энергосервис</b> (ЭНИП-2, ЭНМВ-1, ЭНКС-3, ЭНМИ).</p>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        ${seg('tab', [['eth','Ethernet / RS-485'],['tm','Телемеханика (ЭНИП-2)']])}
+        <button type="button" class="btn sm" data-copylink title="Скопировать ссылку">🔗</button>
+        <button type="button" class="btn sm" data-reset>← к каталогу</button>
+      </div>
+    </div>
+    ${body}
+  </section>
+  <div id="wizResults">${netResultsHtml(n)}</div>`;
+}
+
 /* ---------- боковая панель и главный рендер ---------- */
 function setFamily(f) {
   state.family = f;
@@ -5507,7 +5914,7 @@ function render() {
   updateFavSideCnt();
   const sigBtn = $('#sigBtn'), oplcBtn = $('#oplcBtn');
   if (sigBtn) sigBtn.classList.toggle('on', state.view === 'signals' || state.view === 'plc_owen');
-  if (oplcBtn) oplcBtn.classList.toggle('on', ['drive','board','cable','busbar','cabinet','calcs','meter','eui'].includes(state.view));
+  if (oplcBtn) oplcBtn.classList.toggle('on', ['drive','board','cable','busbar','cabinet','calcs','meter','eui','sec','net'].includes(state.view));
   document.querySelectorAll('.wiz-navbtn').forEach(b => b.classList.toggle('on', b.dataset.navview === state.view));
   renderSide();
   $('#main').innerHTML = state.q.trim() ? searchView()
@@ -5521,6 +5928,8 @@ function render() {
     : state.view === 'calcs' ? calcsView()
     : state.view === 'meter' ? meterView()
     : state.view === 'eui' ? euiView()
+    : state.view === 'sec' ? secView()
+    : state.view === 'net' ? netView()
     : state.view === 'favs' ? favsView()
     : state.view === 'used' ? usedView()
     : state.view === 'issues' ? issuesView()
@@ -5871,7 +6280,7 @@ async function syncPricesOnline(silent) {
 }
 
 function verInfo() {
-  return (D && D.ver) || {version:'3.4.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
+  return (D && D.ver) || {version:'3.5.0', date:(D && D.date) || '', commit:'local', repo:'Alchimon-Code/configurator', branch:'main', changelog:[]};
 }
 
 /* ---------- защита целостности SHA-256 и режим автора ---------- */
@@ -6013,7 +6422,7 @@ function renderAboutContent() {
       <div class="ver-stat"><b>v${esc(v.version)}</b><span>${esc(v.commit || 'local')} · ${esc(v.date || '')}</span></div>
       <div class="ver-stat"><b>${nf.format(ITEMS.length)}</b><span>позиций</span></div>
       <div class="ver-stat"><b>${BRAND_ORDER.length}</b><span>брендов</span></div>
-      <div class="ver-stat"><b>10</b><span>инструментов</span></div>
+      <div class="ver-stat"><b>12</b><span>инструментов</span></div>
     </div>
     <div class="seal-box${sealCls}">
       <div class="seal-head"><b style="font-size:13px">Целостность файла (SHA-256)</b>${sealBadge}</div>
@@ -6086,7 +6495,7 @@ function renderAboutContent() {
     const on = navigator.onLine !== false;
     const cached = getLivePriceCache();
     const autoOn = (() => { try { return localStorage.getItem(AUTO_PRICE_STORE) === '1'; } catch (e) { return false; } })();
-    const priceBrands = ['o','i','e','k','u','ar','bl','z','wk','rs','nv','m','w','v','p','n','s','d','l'];
+    const priceBrands = ['o','i','e','k','u','ar','bl','rb','pc','z','wk','rs','nv','m','w','v','p','n','s','d','l'];
     const authLocked = isAuthorLocked();
     const st = getBrandStats();
     const pRows = priceBrands.map(b => {
@@ -6141,7 +6550,7 @@ function renderAboutContent() {
         <tr><td><kbd>Alt+P</kbd></td><td>Обновление цен онлайн</td></tr>
         <tr><td><kbd>Alt+U</kbd></td><td>Версия и обновление с GitHub</td></tr>
       </table>
-      <table class="kbd-tbl"><caption>10 конфигураторов</caption>
+      <table class="kbd-tbl"><caption>12 конфигураторов</caption>
         <tr><td><kbd>Alt+1</kbd></td><td>Сигналы ПЛК (7 платформ)</td></tr>
         <tr><td><kbd>Alt+2</kbd></td><td>ПЛК ОВЕН и ПР</td></tr>
         <tr><td><kbd>Alt+3</kbd></td><td>Привод и пуск двигателя</td></tr>
@@ -6152,6 +6561,8 @@ function renderAboutContent() {
         <tr><td><kbd>Alt+8</kbd></td><td>Инженерные калькуляторы</td></tr>
         <tr><td><kbd>Alt+9</kbd></td><td>Учёт и защита (ЩУР / АВР)</td></tr>
         <tr><td><kbd>Alt+L</kbd></td><td>ЭУИ (Werkel/Arlight) и БП 12/24В</td></tr>
+        <tr><td><kbd>Alt+B</kbd></td><td>АПС, ОС и СКУД (Болид/Рубеж/PERCo)</td></tr>
+        <tr><td><kbd>Alt+N</kbd></td><td>Пром. Ethernet и ТМ (Moxa/Kyland)</td></tr>
       </table>
       <table class="kbd-tbl"><caption>Вид и поля ввода</caption>
         <tr><td><kbd>Alt+V</kbd></td><td>Переключить «Список / Таблица»</td></tr>
@@ -6316,6 +6727,8 @@ function buildCmdEntries(rawQ) {
     ['calcs', 'f', 'Инженерные калькуляторы', '6 расчётов', 'калькулятор мощность ток cos падение напряжения укрм тепловой кз труба лоток'],
     ['meter', 'q', 'Учёт и защита (ЩУР / АВР)', 'Alt+9 · 2 бренда', 'учёт счетчик счётчик энергомера меркурий щур тт реле напряжения узм ркф рнпп пэф авр'],
     ['eui', 'wk', 'ЭУИ и LED-питание (Werkel / Arlight)', 'Alt+L · 5 брендов', 'эуи werkel веркель arlight арлайт розетки выключатели рамки умный дом led лента блок питания 12в 24в диммер dali'],
+    ['sec', 'rb', 'АПС, ОС и СКУД (Болид / Рубеж / PERCo)', 'Alt+B · 3 бренда', 'пожарная пожарка охранная охранка апс ос скуд болид рубеж rubezh perco турникет считыватель дип ипр с2000 акб frls'],
+    ['net', 'mx', 'Пром. Ethernet и ТМ (Moxa / Kyland / Энергосервис)', 'Alt+N · 3 бренда', 'сеть ethernet коммутатор moxa мокса kyland киленд энергосервис энип энмв энкс энми телемеханика nport mgate sfp poe rs485'],
     ['favs', 'y', `Избранное и недавние (${favsList.length})`, 'Закладки', 'избранное закладки недавние звезда'],
     ['cmp', 'n', `Сравнение аппаратов (${state.cmp.length})`, 'До 4 поз.', 'сравнение таблица'],
   ];
@@ -6538,6 +6951,43 @@ document.addEventListener('click', ev => {
     const inp = $(`#eui_${k}`);
     if (inp) inp.value = String(state.eui[k]);
     updateEuiLive(); return;
+  }
+  if ('secpreset' in ds) {
+    const p = SEC_PRESETS.find(x => x.id === ds.secpreset);
+    if (p) { Object.assign(state.sec, p); render(); }
+    return;
+  }
+  if ('secopt' in ds) {
+    const [k, v] = ds.secopt.split('|');
+    state.sec[k] = k === 'pwrV' ? parseInt(v, 10) : v; render(); return;
+  }
+  if ('secstep' in ds) {
+    const [k, d] = ds.secstep.split('|');
+    state.sec[k] = Math.max(0, Math.min(1000, (state.sec[k] || 0) + parseInt(d, 10)));
+    const inp = $(`#sec_${k}`);
+    if (inp) inp.value = String(state.sec[k]);
+    updateSecLive(); return;
+  }
+  if ('netpreset' in ds) {
+    const p = NET_PRESETS.find(x => x.id === ds.netpreset);
+    if (p) { Object.assign(state.net, p, {tab: 'eth'}); render(); }
+    return;
+  }
+  if ('tmpreset' in ds) {
+    const p = TM_PRESETS.find(x => x.id === ds.tmpreset);
+    if (p) { Object.assign(state.net, p, {tab: 'tm'}); render(); }
+    return;
+  }
+  if ('netopt' in ds) {
+    const [k, v] = ds.netopt.split('|');
+    state.net[k] = v; render(); return;
+  }
+  if ('netstep' in ds) {
+    const [k, d] = ds.netstep.split('|');
+    state.net[k] = Math.max(0, Math.min(500, (state.net[k] || 0) + parseInt(d, 10)));
+    const inp = $(`#net_${k}`);
+    if (inp) inp.value = String(state.net[k]);
+    updateNetLive(); return;
   }
   if ('cblpreset' in ds) {
     const p = CBL_PRESETS.find(x => x.id === ds.cblpreset);
@@ -6978,6 +7428,14 @@ document.addEventListener('input', ev => {
     }
     return;
   }
+  if (t.dataset && t.dataset.secIn) {
+    state.sec[t.dataset.secIn] = sanitizeIntInput(t, 1000);
+    updateSecLive(); return;
+  }
+  if (t.dataset && t.dataset.netIn) {
+    state.net[t.dataset.netIn] = sanitizeIntInput(t, 500);
+    updateNetLive(); return;
+  }
   if (t.id === 'specCoef') {
     const raw = t.value.replace(/[^0-9.,\-]/g, '');
     if (raw !== t.value) t.value = raw;
@@ -6992,6 +7450,8 @@ document.addEventListener('change', ev => {
   if (t.dataset && t.dataset.brdchk) { state.brd[t.dataset.brdchk] = t.checked; render(); return; }
   if (t.dataset && t.dataset.cblchk) { state.cbl[t.dataset.cblchk] = t.checked; render(); return; }
   if (t.dataset && t.dataset.mtrchk) { state.mtr[t.dataset.mtrchk] = t.checked; render(); return; }
+  if (t.dataset && t.dataset.secchk) { state.sec[t.dataset.secchk] = t.checked; render(); return; }
+  if (t.dataset && t.dataset.netchk) { state.net[t.dataset.netchk] = t.checked; render(); return; }
   if (t.dataset && t.dataset.calcSel) {
     const [g, k] = t.dataset.calcSel.split('.');
     state.calc[g][k] = t.value; render(); return;
@@ -7195,6 +7655,8 @@ document.addEventListener('keydown', ev => {
     }
     if (code === 'KeyW') { ev.preventDefault(); openAbout('profile'); return; }
     if (code === 'KeyL') { ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'eui'; writeHash(true); render(); window.scrollTo(0, 0); return; }
+    if (code === 'KeyB') { ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'sec'; writeHash(true); render(); window.scrollTo(0, 0); return; }
+    if (code === 'KeyN') { ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'net'; writeHash(true); render(); window.scrollTo(0, 0); return; }
     if (code === 'KeyC') {
       ev.preventDefault(); state.q = ''; $('#q').value = ''; state.view = 'cmp'; writeHash(true); render(); window.scrollTo(0, 0); return;
     }

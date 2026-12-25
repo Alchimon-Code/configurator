@@ -1,11 +1,11 @@
 {
-  "version": "3.4.0",
+  "version": "3.5.0",
   "date": "25.12.2026",
-  "updated_at": "2026-12-25T11:10:19Z",
-  "commit": "6b01773",
-  "total_priced": 256559,
+  "updated_at": "2026-12-25T11:40:06Z",
+  "commit": "06db7a2",
+  "total_priced": 256947,
   "feed_file": "prices_live.json.gz",
-  "feed_size_kb": 1353.1,
+  "feed_size_kb": 1356.6,
   "brands": {
     "o": {
       "name": "ОВЕН + MEYERTEC",
@@ -103,6 +103,12 @@
       "src": "werkel.ru (с НДС)",
       "date": "25.12.2026"
     },
+    "rb": {
+      "name": "RUBEZH / Рубеж",
+      "priced": 235,
+      "src": "products.rubezh.ru (РРЦ с НДС)",
+      "date": "25.12.2026"
+    },
     "rs": {
       "name": "НПК «РЭЛСИБ»",
       "priced": 199,
@@ -113,6 +119,12 @@
       "name": "Shenler",
       "priced": 194,
       "src": "bonpet.tech",
+      "date": "25.12.2026"
+    },
+    "pc": {
+      "name": "PERCo",
+      "priced": 153,
+      "src": "perco.ru (с НДС)",
       "date": "25.12.2026"
     },
     "nv": {

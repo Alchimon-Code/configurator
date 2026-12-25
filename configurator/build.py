@@ -10,11 +10,20 @@ import secrets
 import subprocess
 import sys
 
-APP_VERSION = '3.4.0'
+APP_VERSION = '3.5.0'
 APP_DATE = '25.12.2026'
 GH_REPO = 'Alchimon-Code/configurator'
 GH_BRANCH = 'main'
 CHANGELOG = [
+    {
+        'v': '3.5.0', 'd': '25.12.2026', 't': 'ПС/ОС/СКУД (Рубеж, PERCo), пром. сети (Moxa, Kyland) и Энергосервис (38 брендов)',
+        'items': [
+            'Добавлены 5 новых официальных брендов (итого 38): Рубеж / RUBEZH (АСПС R3, ОС, СОУЭ Sonar, ИБП ИВЭПР, СКУД Strazh), PERCo (турникеты, электронные проходные, контроллеры СКУД, считыватели, замки), ИЦ «Энергосервис» (ЭНИП-2, ЭНМВ-1, ЭНМИ, ЭНКС-3, ЭНТМ), Moxa (коммутаторы EDS/PT/SFP, NPort, MGate, ioLogik — moxa.ru.com) и Kyland (SICOM, Opal, KIEN, KPS, IGSFP).',
+            'Новый 11-й конфигуратор «АПС, ОС и СКУД» (#view=sec, Alt+B): подбор систем пожарной/охранной сигнализации и контроля доступа на базе НВП «Болид», Рубеж R3/Strazh и PERCo (С2000-КДЛ/R3-Рубеж-2ОП, датчики, ИПР, контроллеры дверей, считыватели, турникеты, расчёт ёмкости АКБ по СП 484, кабель FRLS Паритет).',
+            'Новый 12-й конфигуратор «Пром. Ethernet и Телемеханика» (#view=net, Alt+N): два режима — подбор коммутаторов/шлюзов Moxa и Kyland (RJ45, SFP, PoE, управляемость, NPort/MGate/KPS, БП 24В) и подбор телемеханики Энергосервис (ЭНИП-2, ЭНМВ-1, ЭНМИ, ЭНКС/ЭНКМ по МЭК 104 / 61850 / Modbus + коммутатор Moxa/Kyland).',
+            'Сайдбар перестроен в симметричную сетку 2×6 (12 конфигураторов), добавлены новые группы разделов «АПС, ОС и СКУД» и «Пром. сети и телемеханика».',
+        ],
+    },
     {
         'v': '3.4.0', 'd': '25.12.2026', 't': '3 новых бренда (Werkel, Arlight, РЭЛСИБ → 33), «ЭУИ и LED-питание» и UI',
         'items': [
@@ -201,6 +210,11 @@ import data_elemer as EL         # noqa: E402
 import data_werkel as WK         # noqa: E402
 import data_arlight as AR        # noqa: E402
 import data_relsib as RS         # noqa: E402
+import data_rubezh as RB         # noqa: E402
+import data_perco as PC          # noqa: E402
+import data_energoservis as ES   # noqa: E402
+import data_moxa as MX           # noqa: E402
+import data_kyland as KY         # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'konfigurator.html')
 TPL = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'template.html')
@@ -873,6 +887,11 @@ def main():
     CATS.extend(WK.CATS_EXTRA)
     CATS.extend(AR.CATS_EXTRA)
     CATS.extend(RS.CATS_EXTRA)
+    CATS.extend(RB.CATS_EXTRA)
+    CATS.extend(PC.CATS_EXTRA)
+    CATS.extend(ES.CATS_EXTRA)
+    CATS.extend(MX.CATS_EXTRA)
+    CATS.extend(KY.CATS_EXTRA)
     print('КВТ: позиций', KV.items(add_item))
     print('Паритет: позиций', PR.items(add_item))
     print('Кабель ГОСТ РФ: позиций', CB.items(add_item))
@@ -887,6 +906,11 @@ def main():
     print('Werkel: позиций', WK.items(add_item))
     print('Arlight: позиций', AR.items(add_item))
     print('НПК РЭЛСИБ: позиций', RS.items(add_item))
+    print('Рубеж (RUBEZH): позиций', RB.items(add_item))
+    print('PERCo: позиций', PC.items(add_item))
+    print('Энергосервис: позиций', ES.items(add_item))
+    print('Moxa: позиций', MX.items(add_item))
+    print('Kyland: позиций', KY.items(add_item))
     print('Shenler: принадлежности', SH.accessories(add_acc, PROF, convert_profile))
     akel()
     akel_new()
@@ -1254,7 +1278,7 @@ def main():
         items=len(ITEMS),
         acc=len(ACC),
         prof=len(PROF),
-        brands=33,
+        brands=38,
         size_mb=round(len(html_bytes) / 1e6, 2),
         repo=GH_REPO,
         branch=GH_BRANCH,

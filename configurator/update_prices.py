@@ -42,6 +42,8 @@ BRAND_SRC = {
     'wk': ('Werkel', 'werkel.ru (с НДС)'),
     'ar': ('Arlight', 'arlight.ru (с НДС)'),
     'rs': ('НПК «РЭЛСИБ»', 'relsib.com (с НДС)'),
+    'rb': ('RUBEZH / Рубеж', 'products.rubezh.ru (РРЦ с НДС)'),
+    'pc': ('PERCo', 'perco.ru (с НДС)'),
 }
 
 REFRESH_SCRIPTS = [
@@ -57,6 +59,9 @@ REFRESH_SCRIPTS = [
     ('Werkel', os.path.join(ROOT, 'sources', 'brands', 'werkel', 'fetch_werkel.py')),
     ('Arlight', os.path.join(ROOT, 'sources', 'brands', 'arlight', 'fetch_arlight.py')),
     ('НПК «РЭЛСИБ»', os.path.join(ROOT, 'sources', 'brands', 'relsib', 'fetch_relsib.py')),
+    ('Рубеж', os.path.join(ROOT, 'sources', 'brands', 'rubezh', 'fetch_rubezh.py')),
+    ('PERCo', os.path.join(ROOT, 'sources', 'brands', 'perco', 'fetch_perco.py')),
+    ('Moxa', os.path.join(ROOT, 'sources', 'brands', 'moxa', 'fetch_moxa.py')),
 ]
 
 
@@ -107,7 +112,7 @@ def export_live_feed():
         total_priced += 1
 
     feed = {
-        'version': ver.get('version', '3.4.0'),
+        'version': ver.get('version', '3.5.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'total_priced': total_priced,
@@ -122,7 +127,7 @@ def export_live_feed():
         brands_meta[b] = {'name': bname, 'priced': cnt, 'src': bsrc, 'date': ver.get('date') or today_ru}
 
     meta = {
-        'version': ver.get('version', '3.4.0'),
+        'version': ver.get('version', '3.5.0'),
         'date': ver.get('date') or today_ru,
         'updated_at': now_iso,
         'commit': ver.get('commit', 'local'),
