@@ -1,8 +1,11 @@
 import os
-import pymupdf, re, sys
+import re
+import sys
 D={}
 def doc(name):
-    if name not in D: D[name]=pymupdf.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'akel', name))
+    if name not in D:
+        import pymupdf
+        D[name]=pymupdf.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'akel', name))
     return D[name]
 def rows(pdf,page,tol=4,pat=None,xmin=0,xmax=1e9,ymin=0,ymax=1e9):
     w=[(( x0+x1)/2,(y0+y1)/2,t,x0) for x0,y0,x1,y1,t,*_ in doc(pdf)[page-1].get_text('words')]

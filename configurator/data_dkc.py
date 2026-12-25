@@ -7,6 +7,10 @@
 """
 import json
 import os
+import re
+
+_IP_RE = re.compile(r'\bIP\s*(\d{2})\b', re.I)
+_RAL_RE = re.compile(r'\bRAL\s*(\d{4})\b', re.I)
 
 _PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'brands', 'dkc', 'products.jsonl')
 BRAND = 'c'
@@ -69,12 +73,22 @@ def items(add):
         if not art or not name or art in seen:
             continue
         seen.add(art)
-        a = {'group': 'ДКС'}
+        crumbs = r.get('crumbs') or []
+        sub = crumbs[1].replace('\xa0', ' ').strip() if len(crumbs) > 2 else (r.get('category') or '').replace('\xa0', ' ').strip()
+        a = {}
+        if sub:
+            a['group'] = sub
         dims = r.get('dims') or {}
         for k, key in _DIM.items():
             v = dims.get(k)
             if v:
                 a[key] = str(int(round(float(v))))
+        mip = _IP_RE.search(name)
+        if mip:
+            a['ip'] = 'IP' + mip.group(1)
+        mral = _RAL_RE.search(name)
+        if mral:
+            a['color'] = 'RAL' + mral.group(1)
         add(BRAND, _sec(r), art, name, a, u=r.get('url') or r.get('src'), p=None, st='Цена по запросу', f=None)
         n += 1
     return n

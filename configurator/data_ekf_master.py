@@ -151,7 +151,7 @@ def _norm_poles(v):
 def items(add):
     master = json.load(open(_MASTER, encoding='utf-8'))
     price = _price()
-    skip = set(E.USERS) | set(E.ALT)
+    skip = set(E.USERS) | set(E.ALT) | {'acb-45-uvr-3200-6300-230ac'}
     n = 0
     for x in master:
         sku = x['sku']

@@ -53,9 +53,102 @@ def _price(v):
         return None
     s = re.sub(r'[^\d.,]', '', str(v)).replace(',', '.')
     try:
-        return int(round(float(s)))
+        val = int(round(float(s)))
+        return val if val > 0 else None
     except ValueError:
         return None
+
+
+_SER_RE = re.compile(
+    r'\b(Systeme9|City9|SystemePact|EasyPact|Glossa|AtlasDesign|ArtGallery|Blanca|Infinity|Этюд|'
+    r'DekraftUno|ВА-\d{3}|ДИФ-\d{3}|УЗО-\d{2,3}|ВДТ-\d{2,3}|КМ-\d{3}|ВН-\d{3}|ВР-\d{3})\b', re.I)
+_POLES_RE = re.compile(r'\b([1-4])\s*[PР](\+N)?\b', re.I)
+_CUR_RE = re.compile(r'(?<![кmkMм\d.,])(\d+(?:[.,]\d+)?)\s*[АA](?![а-яa-z])', re.I)
+_CURVE_RE = re.compile(r'(?:\b([BCDKZ])\s*\d{1,3}\s*[АA]?\b|\b\d{1,3}\s*[АA]\s+([BCDKZ])\b)')
+_ICU_RE = re.compile(r'\b(\d+(?:[.,]\d+)?)\s*(?:кА|kA)\b', re.I)
+_LEAK_RE = re.compile(r'\b(10|30|100|300|500)\s*(?:мА|mA)\b', re.I)
+_IP_RE = re.compile(r'\bIP\s*(\d{2})\b', re.I)
+_RAL_RE = re.compile(r'\bRAL\s*(\d{4})\b', re.I)
+_HWD_RE = re.compile(r'ВхШ(?:хГ)?\s*[:=]?\s*(\d{2,4})\s*[хx×]\s*(\d{2,4})(?:\s*[хx×]\s*(\d{2,4}))?', re.I)
+
+
+def _dedup_words(s):
+    parts = s.split()
+    if len(parts) >= 2 and len(parts) % 2 == 0 and parts[:len(parts) // 2] == parts[len(parts) // 2:]:
+        return ' '.join(parts[:len(parts) // 2])
+    return s
+
+
+def _extract_attrs(r, brand, cat, name, label):
+    a = {}
+    # характеристики со страницы systeme.ru
+    for kv in (r.get('characteristics') or []):
+        if not isinstance(kv, list) or len(kv) != 2:
+            continue
+        k, v = str(kv[0]).strip().lower(), str(kv[1]).strip()
+        if not v:
+            continue
+        if k == 'серия' and 'series' not in a:
+            s = _dedup_words(v)
+            if len(s) <= 40:
+                a['series'] = f'{s} ({label})'
+        elif k.startswith('степень защиты ip') and 'ip' not in a:
+            m = _IP_RE.search(v)
+            if m:
+                a['ip'] = 'IP' + m.group(1)
+        elif k in ('цветовой оттенок', 'цвет') and 'color' not in a and len(v) <= 35:
+            a['color'] = v
+        elif k == 'материал' and 'material' not in a and len(v) <= 40:
+            a['material'] = v
+        elif k == 'номинальный ток' and 'cur' not in a:
+            m = _CUR_RE.search(v)
+            if m:
+                fv = float(m.group(1).replace(',', '.'))
+                if 0 < fv <= 6300:
+                    a['cur'] = int(fv) if fv.is_integer() else fv
+
+    if 'series' not in a:
+        m = _SER_RE.search(name)
+        if m:
+            a['series'] = f'{m.group(1)} ({label})'
+    if 'poles' not in a:
+        m = _POLES_RE.search(name)
+        if m:
+            a['poles'] = f'{m.group(1)}P' + ('+N' if m.group(2) else '')
+    if 'cur' not in a:
+        m = _CUR_RE.search(name)
+        if m:
+            fv = float(m.group(1).replace(',', '.'))
+            if 0 < fv <= 6300:
+                a['cur'] = int(fv) if fv.is_integer() else fv
+    if 'curve' not in a and cat in ('sd_break', 'sd_uzo', 'mcb', 'avdt'):
+        m = _CURVE_RE.search(name)
+        if m:
+            a['curve'] = m.group(1) or m.group(2)
+    if 'icu' not in a:
+        m = _ICU_RE.search(name)
+        if m:
+            a['icu'] = m.group(1).replace('.', ',') + ' кА'
+    if 'leak' not in a:
+        m = _LEAK_RE.search(name)
+        if m:
+            a['leak'] = int(m.group(1))
+    if 'ip' not in a:
+        m = _IP_RE.search(name)
+        if m:
+            a['ip'] = 'IP' + m.group(1)
+    if 'color' not in a:
+        m = _RAL_RE.search(name)
+        if m:
+            a['color'] = 'RAL' + m.group(1)
+    if cat in ('sd_cab', 'enc', 'sd_other'):
+        m = _HWD_RE.search(name)
+        if m:
+            a['h'] = m.group(1)
+            a['w'] = m.group(2)
+            if m.group(3):
+                a['d'] = m.group(3)
+    return a
 
 
 def items(add):
@@ -80,11 +173,8 @@ def items(add):
             seen.add(art)
             cat = _section(name)
             price = _price(r.get('price'))
-            flags = []
-            if r.get('etim'):
-                flags = []
             kw = dict(u=r.get('url') or r.get('src'), p=price,
-                      st=None if price is not None else 'Цена по запросу', f=flags or None)
-            add(brand, cat, art, name, {'group': label}, **kw)
+                      st=None if price is not None else 'Цена по запросу', f=None)
+            add(brand, cat, art, name, _extract_attrs(r, brand, cat, name, label), **kw)
             n += 1
     return n

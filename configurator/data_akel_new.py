@@ -117,7 +117,8 @@ def build_new():
     for x in hu['items']:
         items.append(dict(s=x['s'], pg=x['pg'], src=x['src'], c=x['c'], n=x['s'], a=x))
     for x in ed['acc']:
-        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{x['desc']} ({x['n']})"))
+        desc = re.sub(r'\s+(?:66\s+67\s+ВА57|Артикул\s+Наименование|\+7\s*\(495\)).*', '', x.get('desc') or '').strip()
+        accs.append(dict(s=x['s'], pg=x['pg'], src=x['src'], n=f"{desc} ({x['n']})" if desc else x['n']))
     for x in _load():
         n = _fix_latin(x['name'])
         s = x['sku']
@@ -216,9 +217,12 @@ def to_item(x):
         return 'km', ', '.join(parts), a, flags
     if x['c'] == 'aksol_nr':
         a = x['a']
-        n = (f"Выключатель автоматический в литом корпусе {a['n']}, {a['poles']}P, {a['cur']} А, "
+        pol = str(a['poles'])
+        if not pol.endswith('P'):
+            pol += 'P'
+        n = (f"Выключатель автоматический в литом корпусе {a['n']}, {pol}, {a['cur']} А, "
              f"{a['icu']} кА, расцепитель НР, стационарный, АКЭЛ")
-        p = {'series': 'ВА57-AKSOL НР (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': a['poles'],
+        p = {'series': 'ВА57-AKSOL НР (АКЭЛ)', 'frame': f"{a['frame']}AF", 'poles': pol,
              'cur': a['cur'], 'icu': f"{a['icu']} кА", 'trip': 'НР', 'mount': 'С'}
         return 'mccb', n, p, flags
     if x['c'] == 'va55_nrtr':

@@ -33,6 +33,8 @@ def _num(v):
 def _category(path, name):
     p = '/'.join(path).lower()
     last = path[-2] if len(path) > 1 else ''
+    if re.match(r'^(УЗИП|ОПН|Ограничитель перенапряж)', name, re.I) or 'uzip' in p:
+        return 'surge'
     if re.match(r'^(Реле|Программируемое реле|Реле электротепл|ТЕПЛОВОЕ РЕЛЕ|Тепловое реле)', name, re.I):
         return 'relay'
     if route.KM_RE.match(name):
@@ -62,7 +64,9 @@ def _category(path, name):
 
 def _attrs(r, cat):
     pr = r.get('props') or {}
-    a = {'group': 'Chint'}
+    a = {}
+    if cat in ('meas', 'psu', 'n_ctl', 'n_other') and pr.get('Тип изделия'):
+        a['group'] = str(pr['Тип изделия']).strip()
     poles = pr.get('Общее количество полюсов') or pr.get('Количество полюсов')
     if poles:
         a['poles'] = f'{str(poles).strip()}P'

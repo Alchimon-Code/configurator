@@ -1,6 +1,8 @@
 import os
 """Сборка самодостаточного конфигуратора: данные трёх брендов + template.html → konfigurator.html."""
+import base64
 import collections
+import gzip
 import json
 import re
 import sys
@@ -32,8 +34,8 @@ CATS = [
     ('uzo', 'УЗО и блоки дифзащиты'),
     ('vn', 'Выключатели нагрузки и рубильники'),
     ('km', 'Контакторы'),
-    ('relay', 'Тепловые реле'),
-    ('acc', 'Аксессуары из вашего списка'),
+    ('relay', 'Реле (тепловые, промежуточные, контроля)'),
+    ('acc', 'Аксессуары и комплектующие'),
 ]
 CATS[-1:-1] = KF.CATS_EXTRA + EM.CATS_EXTRA + PV.CATS_EXTRA + IK.CATS_EXTRA + SD.CATS_EXTRA + DK.CATS_EXTRA + SH.CATS_EXTRA + CH.CATS_EXTRA + IX.CATS_EXTRA + SL.CATS_EXTRA  # разделы полных каталогов КЭАЗ и EKF идут перед аксессуарами
 
@@ -310,24 +312,34 @@ def akel_params(i):
 
 
 def akel():
+    for c, v in AA.ACC.items():
+        add_acc(f'a:{c}', n=v['n'], u=f'{AK.URL[v["src"]]}#page={v["pg"]}', pg=v['pg'], f=v['f'])
+    cache_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'akel', 'akel_base_cache.json')
+    if not AK.pdfs_available():
+        cache = json.load(open(cache_path, encoding='utf-8'))
+        for k, v in cache.get('extra_acc', {}).items():
+            ACC.setdefault(k, v)
+        for k, v in cache.get('prof', {}).items():
+            PROF[k] = v
+        ITEMS.extend(cache.get('items', []))
+        print('АКЭЛ (из кэша sources/akel/akel_base_cache.json): позиций', len(cache.get('items', [])))
+        return
+    start_idx = len(ITEMS)
+    base_acc_before = set(ACC.keys())
     items = AK.build_items()
     udt = [i for i in items if i['c'] == 'udt']
     relays = [i for i in items if i['c'] == 'mt']
-    for c, v in AA.ACC.items():
-        add_acc(f'a:{c}', n=v['n'], u=f'{AK.URL[v["src"]]}#page={v["pg"]}', pg=v['pg'], f=v['f'])
     for i in udt + relays:
         add_acc(f'a:{i["s"]}', n=akel_full(i), u=f'{AK.URL[i["src"]]}#page={i["pg"]}', pg=i['pg'], f=i['f'])
 
     done = set()
+    akel_prof = {}
     for i in items:
         c = i['c']
         k = i['k']
         key = None
         if k and not k.startswith('none|'):
             key = f'a:{k}'
-            if c == 'mc':
-                cur = i['a']['cur']
-                key = f'a:{k}'
             if key not in done:
                 done.add(key)
                 pr = AA.profile_for(k)
@@ -349,7 +361,9 @@ def akel():
                         pr['sec'].append(('Тепловые реле MT-D (по номиналу контактора)', lst))
                         pr['limits'].append(AA.lim(lst, 1, 'одно тепловое реле'))
                         pr['notes'].append('Реле подбирайте по рабочему току двигателя — диапазон уставки в названии.')
-                PROF[key] = convert_profile('a', pr)
+                conv = convert_profile('a', pr)
+                PROF[key] = conv
+                akel_prof[key] = conv
         note = k[5:] if k and k.startswith('none|') else None
         flags = list(i['f'])
         if c == 'va55' and '690' in i['a']['icu']:
@@ -357,6 +371,231 @@ def akel():
                                   'указаний для 690 В в каталоге нет.'))
         add_item('a', AK_CAT[c], i['s'], akel_full(i), akel_params(i), d=i['n'], pr=i.get('pr'), f=flags, k=key, note=note,
                  u=f'{AK.URL[i["src"]]}#page={i["pg"]}', pg=i['pg'], inf=1 if i['inf'] else None)
+    extra_acc = {k: v for k, v in ACC.items() if k not in base_acc_before}
+    json.dump({'items': ITEMS[start_idx:], 'extra_acc': extra_acc, 'prof': akel_prof},
+              open(cache_path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
+def _akel_new_profile_key(x, accs):
+    """Формирует проверенный профиль аксессуаров для позиций АКЭЛ из каталогов 2026 г."""
+    src_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources', 'akel')
+    c = x['c']
+    a = x['a']
+    have_acc = lambda lst: [s for s in lst if f'a:{s}' in ACC]
+
+    if c == 'mcb_sl':
+        key = 'a:new|mcb_sl'
+        if key not in PROF:
+            sl_codes = ['400550L', '400551L', '400557L', '400556L', '400554L', '400555L', '400552L', '400553L']
+            contacts = have_acc(['400550L', '400551L', '400557L', '400556L'])
+            combo = have_acc(['400554L', '400555L'])
+            rel = have_acc(['400552L', '400553L'])
+            sec = [(t, l) for t, l in [
+                ('Дополнительные и аварийные контакты', contacts),
+                ('Контакт + расцепитель', combo),
+                ('Расцепители напряжения', rel),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': ['Аксессуары серии ВА47 MCB-SL (каталог BA47-MCB-S, стр. 5, 17).'],
+                })
+        return key if key in PROF else None
+
+    if c == 'hbsol_m':
+        poles = str(a.get('poles') or '')
+        pnum = int(poles[0]) if poles and poles[0].isdigit() else 0
+        key = f'a:new|hbsol_m|{pnum}'
+        if key not in PROF:
+            contacts = have_acc(['430608', '430609', '430606'])
+            combo = have_acc(['430607', '430611'])
+            rel = have_acc(['430603', '430602', '430601'])
+            other = have_acc(['430600', '430610', '430612'])
+            bus_map = {1: ['515500'], 2: ['515501'], 3: ['515502'], 4: ['515503']}
+            bus = have_acc(bus_map.get(pnum, ['515500', '515501', '515502', '515503']))
+            sec = [(t, l) for t, l in [
+                ('Вспомогательные контакты', contacts),
+                ('Контакт + независимый расцепитель', combo),
+                ('Расцепители напряжения', rel),
+                ('Рукоятка, блокировка, цоколь', other),
+                ('Гребенчатые шины', bus),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': ['Аксессуары серии HBSOL-M (каталог BA47_HBSOL-M_07.2026, стр. 6, 18–19).'],
+                })
+        return key if key in PROF else None
+
+    if c == 'mc_e':
+        cur = int(a.get('cur') or 0)
+        grp = 'le38' if cur <= 38 else 'ge40'
+        key = f'a:new|mc_e|{grp}'
+        if key not in PROF:
+            contacts = have_acc(['418950', '418951', '418952'])
+            timers = have_acc(['418960', '418961', '418962', '418963', '418964', '418965'])
+            surge = have_acc(['418955', '418956'])
+            lock = have_acc(['418953', '418966'] if grp == 'le38' else ['418954', '418967'])
+            sec = [(t, l) for t, l in [
+                ('Дополнительные контакты', contacts),
+                ('Пневматические таймеры', timers),
+                ('Ограничители перенапряжения', surge),
+                ('Блокировка и реверсивные шинки', lock),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': ['Аксессуары серии ВА47 MC-E (каталог ВА47_MC-E_07.2026, стр. 6–7).'],
+                })
+        return key if key in PROF else None
+
+    if c == 'mc_f':
+        cur = int(a.get('cur') or 0)
+        fix = bool(a.get('fix'))
+        key = f'a:new|mc_f|{cur}|{1 if fix else 0}'
+        if key not in PROF:
+            h3k_map = {115: '477196', 150: '477197', 185: '477198', 265: '477199',
+                       400: '477200', 500: '477201', 630: '477202', 800: '477203'}
+            coil_fl = {150: ['477160', '477166'], 185: ['477161', '477167'], 265: ['477162', '477168'],
+                       400: ['477163', '477169'], 500: ['477164', '477170'], 630: ['477165', '477171']}
+            coil_f = {150: ['477172', '477178', '477184', '477190'], 185: ['477173', '477179', '477185', '477191'],
+                      265: ['477174', '477180', '477186', '477192'], 400: ['477175', '477181', '477187', '477193'],
+                      500: ['477176', '477182', '477188', '477194'], 630: ['477177', '477183', '477189', '477195']}
+            contacts = have_acc(['477204', '477205', '477206', '477207', '477208', '477209', '477210', '477211'])
+            timers = have_acc(['477212', '477213', '477214', '478212', '478213', '478214'])
+            if cur in (115, 150):
+                lock = have_acc(['477215'])
+            elif cur in (185, 225):
+                lock = have_acc(['477216'])
+            elif cur in (265, 330, 400, 500):
+                lock = have_acc(['477217'])
+            else:
+                lock = []
+            coils = have_acc((coil_fl if fix else coil_f).get(cur, []))
+            kit = have_acc([h3k_map[cur]]) if cur in h3k_map else []
+            rel = have_acc(['418863', '418864', '418865', '418866', '418867', '418868']) if cur <= 330 else []
+            sec = [(t, l) for t, l in [
+                ('Вспомогательные контакты (верхний монтаж)', contacts),
+                ('Пневматические таймеры', timers),
+                ('Взаимная блокировка', lock),
+                ('Тепловые реле MT-330', rel),
+                ('Сменные катушки управления', coils),
+                ('Комплекты главных контактов', kit),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': ['Аксессуары серии ВА47 MC-F (каталог BA47-MC-F_07.2026, стр. 15–16).'],
+                })
+        return key if key in PROF else None
+
+    if c == 'va55_800':
+        fr = int(a.get('frame') or 0)
+        key = f'a:new|va55_800|{fr}'
+        if key not in PROF:
+            kvv = '211168' if fr <= 250 else '211169'
+            sec = [(t, l) for t, l in [
+                ('Контакты и расцепитель', have_acc(['211166', '211167', '211165'])),
+                ('Крышки выводов', have_acc([kvv])),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': ['Аксессуары серии ВА55-800VAC (каталог BA55-800VAC, стр. 14).'],
+                })
+        return key if key in PROF else None
+
+    if c == 'va55_30hp':
+        cur = int(a.get('cur') or 0)
+        poles = int(a.get('poles') or 3)
+        grp = 'le50' if cur <= 50 else 'gt50'
+        key = f'a:new|va55_30hp|{poles}|{grp}'
+        if key not in PROF:
+            pr_code = '211131' if poles == 4 else '211116'
+            kvn_code = '211132' if poles == 4 else '211128'
+            vza_code = '211134' if grp == 'le50' else '211135'
+            sec = [(t, l) for t, l in [
+                ('Контакты и расцепитель', have_acc(['209139', '209140', '211118', '209141'])),
+                ('Присоединение и крышки', have_acc([pr_code, kvn_code, vza_code, '211133'])),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': ['Аксессуары серии ВА55-30 НР 100AF (каталог ВА55_НР-ЭБ_07.2026, стр. 5).'],
+                })
+        return key if key in PROF else None
+
+    if c == 'va55_nrtr':
+        m = re.search(r'-(\d{3,4})', x['n'])
+        pref = m.group(1)[:-1] if m else ''
+        icu = int(a.get('icu') or 0)
+        if pref == '10' and icu == 26:
+            grp = '30_100'
+        elif pref == '10':
+            grp = '50_125'
+        elif pref == '20':
+            grp = '250'
+        elif pref == '40':
+            grp = '400'
+        elif pref == '80':
+            grp = '800'
+        elif pref == '120':
+            grp = '1000_1200'
+        else:
+            return None
+        key = f'a:new|va55_nrtr|{grp}'
+        if key not in PROF:
+            gmap = {
+                '30_100': (['209001', '209002', '209003T'], ['209004'], ['209007', '209009', '209031'], ['209016', '209017']),
+                '50_125': (['209001', '209002', '209003T'], ['209004'], ['209010', '209012', '209032'], ['209018', '209019']),
+                '250': (['209001', '209002', '209003T'], ['209004'], ['209013', '209015', '209033'], ['209020', '209021']),
+                '400': (['209034', '209035'], ['209036T', '209036', '209037'], ['209039', '209040', '209052'], ['209043']),
+                '800': (['209034', '209035'], ['209036T', '209036', '209037'], ['209041', '209042', '209053'], ['209044']),
+                '1000_1200': ([], [], ['209063'], []),
+            }
+            ct, rl, dr, cv = gmap[grp]
+            sec = [(t, l) for t, l in [
+                ('Контакты сигнализации (КСС/КАС/ККС)', have_acc(ct)),
+                ('Расцепители напряжения (НР/РМН)', have_acc(rl)),
+                ('Рукоятки и моторный привод', have_acc(dr)),
+                ('Крышки выводов (КВН/КВВ)', have_acc(cv)),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': ['Аксессуары серии ВА55 НР/ТР (каталог ВА55_НР-ТР_02.2026, стр. 8–17).'],
+                })
+        return key if key in PROF else None
+
+    if c == 'aksol_nr':
+        fr = int(a.get('frame') or 0)
+        if fr not in (125, 250, 400, 630, 800):
+            return None
+        key = f'a:new|aksol_nr|{fr}'
+        if key not in PROF:
+            fmap = {
+                125: (['207862', '207892', '207895'], ['207871', '207875'], ['207865', '207879'], ['207857', '207854'], ['207980', '207990']),
+                250: (['207864', '207893', '207896'], ['207873', '207877'], ['207867', '207881'], ['207858', '207851'], ['207872', '207991']),
+                400: (['207897', '207894', '207861'], ['207874', '207876'], ['207868', '207882'], ['207859', '207855'], ['207981', '207992']),
+                630: (['207897', '207894', '207861'], ['207874', '207876'], ['207869', '207883'], ['207860', '207856'], ['207982', '207993']),
+                800: (['207897', '207894', '207861'], ['207874', '207876'], ['207870', '207884'], ['207890', '207888'], ['207983', '207994']),
+            }
+            ct, rl, dr, cv, pl = fmap[fr]
+            sec = [(t, l) for t, l in [
+                ('Контакты сигнализации (КСС/КАС/ККС)', have_acc(ct)),
+                ('Расцепители напряжения (НР/РМН)', have_acc(rl)),
+                ('Рукоятка и моторный привод', have_acc(dr)),
+                ('Крышки выводов (КВН/КВВ)', have_acc(cv)),
+                ('Цоколь ЦВИ и расширители ПР', have_acc(pl)),
+            ] if l]
+            if sec:
+                PROF[key] = convert_profile('a', {
+                    'sec': sec, 'limits': [], 'rules': [],
+                    'notes': [f'Аксессуары ВА57-AKSOL НР {fr}AF (каталог ВА57-AKSOL НР 11.2025, стр. 20).'],
+                })
+        return key if key in PROF else None
+
+    return None
 
 
 def akel_new():
@@ -370,13 +609,20 @@ def akel_new():
             continue
         n = x['n'] if x['n'].endswith('АКЭЛ') else x['n'] + ', АКЭЛ'
         add_acc(key, n=n, u=f"{NW.url_for(x['src'])}#page={x['pg']}", pg=x['pg'], f=[])
+    prof_wired = 0
     for x in items:
         if x['s'] in have:
             continue
         have.add(x['s'])
         cat, name, a, flags = NW.to_item(x)
-        add_item('a', cat, x['s'], name, a, d=x['n'], f=flags, k=None, note=None,
+        pkey = _akel_new_profile_key(x, accs)
+        if pkey:
+            prof_wired += 1
+            flags = [('info', 'Позиция и аксессуары добавлены из каталога АКЭЛ 2026 г.')] + [
+                f for f in flags if 'пока не подобраны' not in f[1]]
+        add_item('a', cat, x['s'], name, a, d=x['n'], f=flags, k=pkey, note=None,
                  u=f"{NW.url_for(x['src'])}#page={x['pg']}", pg=x['pg'], inf=None)
+    print('АКЭЛ 2026: привязано профилей аксессуаров к позициям:', prof_wired)
     import data_akel_gap as GP
     print('АКЭЛ ВА57-AKSOL из сверки: добавлено', GP.items(add_item, {i['s'] for i in ITEMS}))
 
@@ -429,31 +675,122 @@ def main():
     CATS.extend(route.CATS_EXTRA)
     print('перенесено позиций по типам изделий:', route.route(ITEMS))
     check()
-    # степень защиты для корпусов и шкафов: если в данных не указана, берём из названия (IP54 и т.п.)
-    ipre = re.compile(r'\bIP ?(\d{2})\b', re.I)
-    n_ip = 0
+    # нормализация габаритов (100 → 100AF для силовых автоматов, чтобы не было дублирующихся чипов)
     for i in ITEMS:
-        if i['c'] in ('enc', 'sd_cab', 'dk_enc', 'p_cab') and not (i.get('a') or {}).get('ip'):
-            m = ipre.search(i['n'])
-            if m:
-                i.setdefault('a', {})['ip'] = 'IP' + m.group(1)
-                n_ip += 1
-    print('степень защиты дополнена из названий:', n_ip)
+        if i['c'] in ('mccb', 'acb'):
+            fr = (i.get('a') or {}).get('frame')
+            if fr is not None and re.fullmatch(r'\d+', str(fr)):
+                i['a']['frame'] = f'{fr}AF'
+    # степень защиты и цвет RAL для корпусов и шкафов: если в данных не указаны, берём из названия
+    ipre = re.compile(r'\bIP ?(\d{2})\b', re.I)
+    ralre = re.compile(r'\bRAL ?(\d{4})\b', re.I)
+    enc_cats = ('enc', 'sd_cab', 'dk_enc', 'p_cab', 'x_cab', 'x_frame', 'x_panel', 'x_door')
+    n_ip = 0
+    n_ral = 0
+    for i in ITEMS:
+        if i['c'] in enc_cats:
+            a = i.get('a') or {}
+            if not a.get('ip'):
+                m = ipre.search(i['n'])
+                if m:
+                    i.setdefault('a', {})['ip'] = 'IP' + m.group(1)
+                    n_ip += 1
+            if not a.get('color'):
+                m = ralre.search(i['n'])
+                if m:
+                    i.setdefault('a', {})['color'] = 'RAL' + m.group(1)
+                    n_ral += 1
+    print('степень защиты дополнена из названий:', n_ip, '| цвет RAL дополнен:', n_ral)
     # исходное обозначение нужно только там, где артикул повторяется (старые сохранённые спецификации)
     dup = collections.Counter((i['b'], i['s']) for i in ITEMS)
     for i in ITEMS:
         if dup[(i['b'], i['s'])] < 2 and not i.get('pr'):
             i.pop('d', None)
-    data = dict(cats=CATS, items=ITEMS, acc=ACC, prof=PROF, date='22.12.2026', kspec=KF.specs(), espec=EM.specs())
-    js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    js = js.replace('</', '<\\/').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+
+    # интернирование префиксов URL и повторяющихся текстов флагов (без потери данных)
+    def _prefix(u):
+        if not u:
+            return ''
+        if u.startswith('https://'):
+            slash = u.find('/', 8)
+            if slash > 0:
+                p2 = u.find('/', slash + 1)
+                p3 = u.find('/', p2 + 1) if p2 > 0 else -1
+                return u[:(p3 + 1 if p3 > 0 else slash + 1)]
+        return ''
+
+    pref_cnt = collections.Counter()
+    for it in ITEMS:
+        p = _prefix(it.get('u'))
+        if p:
+            pref_cnt[p] += 1
+    for av in ACC.values():
+        p = _prefix(av.get('u'))
+        if p:
+            pref_cnt[p] += 1
+    urls = [p for p, c in pref_cnt.most_common(24) if c >= 5]
+    # сортируем длинные префиксы первыми, чтобы совпадение было максимально точным
+    urls.sort(key=len, reverse=True)
+
+    def _pack_url(u):
+        if not u:
+            return u
+        for idx, p in enumerate(urls):
+            if u.startswith(p):
+                return f'\t{idx}\t{u[len(p):]}'
+        return u
+
+    fmsg_idx = {}
+    fmsgs = []
+
+    def _pack_flags(fl):
+        if not fl:
+            return fl
+        out = []
+        for lvl, msg in fl:
+            idx = fmsg_idx.get(msg)
+            if idx is None:
+                idx = len(fmsgs)
+                fmsg_idx[msg] = idx
+                fmsgs.append(msg)
+            out.append([lvl, idx])
+        return out
+
+    packed_items = []
+    for it in ITEMS:
+        o = dict(it)
+        if 'u' in o:
+            o['u'] = _pack_url(o['u'])
+        if 'f' in o:
+            o['f'] = _pack_flags(o['f'])
+        packed_items.append(o)
+    packed_acc = {}
+    for k, v in ACC.items():
+        o = dict(v)
+        if 'u' in o:
+            o['u'] = _pack_url(o['u'])
+        if 'f' in o:
+            o['f'] = _pack_flags(o['f'])
+        packed_acc[k] = o
+
+    core = dict(cats=CATS, items=packed_items, acc=packed_acc, prof=PROF, date='22.12.2026', urls=urls, fmsgs=fmsgs)
+    specs = dict(k=KF.specs(), e=EM.specs())
+    core_raw = json.dumps(core, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    specs_raw = json.dumps(specs, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    core_b64 = base64.b64encode(gzip.compress(core_raw, compresslevel=9)).decode('ascii')
+    specs_b64 = base64.b64encode(gzip.compress(specs_raw, compresslevel=9)).decode('ascii')
+
     html = open(TPL, encoding='utf-8').read()
-    assert html.count('/*__DATA__*/') == 1
-    html = html.replace('/*__DATA__*/', js)
+    assert html.count('/*__DATA_GZ__*/') == 1, 'template.html must contain /*__DATA_GZ__*/'
+    assert html.count('/*__SPECS_GZ__*/') == 1, 'template.html must contain /*__SPECS_GZ__*/'
+    html = html.replace('/*__DATA_GZ__*/', core_b64).replace('/*__SPECS_GZ__*/', specs_b64)
     open(OUT, 'w', encoding='utf-8').write(html)
     c = collections.Counter((i['b'], i['c']) for i in ITEMS)
-    print(dict(c))
-    print('позиций', len(ITEMS), 'аксессуаров', len(ACC), 'профилей', len(PROF), 'байт', len(html.encode()))
+    print('по брендам и категориям (всего пар):', len(c))
+    print(f'позиций {len(ITEMS)}, аксессуаров {len(ACC)}, профилей {len(PROF)}')
+    print(f'core raw {len(core_raw)/1e6:.2f} MB → gz+b64 {len(core_b64)/1e6:.2f} MB | '
+          f'specs raw {len(specs_raw)/1e6:.2f} MB → gz+b64 {len(specs_b64)/1e6:.2f} MB | '
+          f'итоговый HTML {len(html.encode("utf-8"))/1e6:.2f} MB')
 
 
 if __name__ == '__main__':

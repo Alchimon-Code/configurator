@@ -4,12 +4,11 @@ import os
 Всё, что можно, читается из PDF по координатам; ручные таблицы аксессуаров
 проверяются в build.py на наличие каждого артикула в тексте каталога.
 """
+import importlib.util
 import json
 import re
 import collections
 import sys
-
-import pymupdf
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, '..', 'sources', 'akel'))
@@ -31,7 +30,19 @@ PDF = {
     'va': SRC + 'va55pro_12.2026.pdf',
     'mcd': SRC + 'mcd_07.2026.pdf',
 }
-DOCS = {k: pymupdf.open(v) for k, v in PDF.items()}
+DOCS = {}
+
+
+def pdfs_available():
+    return importlib.util.find_spec('pymupdf') is not None and all(os.path.exists(p) for p in PDF.values())
+
+
+def _get_doc(src):
+    if src not in DOCS:
+        import pymupdf
+        DOCS[src] = pymupdf.open(PDF[src])
+    return DOCS[src]
+
 
 ITEMS = []
 
@@ -42,7 +53,7 @@ def add(cat, sku, name, params, src, page, flags=None, profile=None, inferred=Fa
 
 
 def words(src, page):
-    return DOCS[src][page - 1].get_text('words')
+    return _get_doc(src)[page - 1].get_text('words')
 
 
 def column(src, page, x, tol=14, pat=r'\d{5,9}|-', ymin=0, ymax=1e9):

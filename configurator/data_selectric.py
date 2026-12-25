@@ -55,9 +55,25 @@ def _model(name):
     return m.group(1) if m else None
 
 
+_SER_FRAME = re.compile(r'Selectric\s+(SGP-(?:MCZ|MC|AC))-(\d{2,4})', re.I)
+
+
 def _attrs(r, cat):
     ch = r.get('chars') or {}
-    a = {'group': 'Selectric'}
+    name = r.get('name') or ''
+    a = {}
+    if cat == 'l_motor':
+        if name.startswith('Преобразователь частоты'):
+            a['group'] = 'Преобразователи частоты'
+        elif name.startswith('Устройство плавного пуска'):
+            a['group'] = 'Устройства плавного пуска'
+        elif name.startswith('Электродвигатель'):
+            a['group'] = 'Электродвигатели'
+    if cat in ('mccb', 'acb'):
+        m_sf = _SER_FRAME.search(name)
+        if m_sf:
+            a['series'] = f'{m_sf.group(1).upper()} (Selectric)'
+            a['frame'] = f'{m_sf.group(2)}AF'
     poles = ch.get('Количество полюсов')
     if poles:
         a['poles'] = f'{str(poles).strip()}P'
@@ -69,7 +85,7 @@ def _attrs(r, cat):
         a['icu'] = f'{icu:g} кА'
     typ = ch.get('Тип расцепителя')
     if typ:
-        a['type'] = str(typ).strip()
+        a['trip'] = str(typ).strip()
     m = _DIMS.search(ch.get('Габариты (WxHxD), мм') or '')
     if m:
         a['w'] = str(int(round(float(m.group(1).replace(',', '.')))))

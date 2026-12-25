@@ -28,11 +28,11 @@ CATS_EXTRA = [
     ('i_modul', 'IEK: модульное оборудование'),
     ('i_switch', 'IEK: коммутационное оборудование и управление'),
     ('i_auto', 'IEK: автоматизация зданий и процессов'),
-    ('i_mount', 'IEK: электромонтажные изделия и инструменты'),
-    ('i_elec', 'IEK: электроустановочные изделия, удлинители, разъёмы'),
+    ('i_mount', 'Электромонтажные изделия, клеммы и кабель-каналы'),
+    ('i_elec', 'Электроустановочные изделия, розетки и удлинители'),
     ('i_cable', 'IEK: кабельные муфты, наконечники, гильзы'),
-    ('i_light', 'IEK: металлоконструкции для наружного освещения'),
-    ('i_tele', 'IEK: телекоммуникационное оборудование'),
+    ('i_light', 'Освещение, светильники и опоры'),
+    ('i_tele', 'Телекоммуникационное и IT-оборудование'),
     ('i_other', 'IEK: прочее'),
 ]
 
@@ -87,9 +87,32 @@ def items(add):
         seen.add(s)
         opts = card.get('options') or {}
         a = _dims(opts)
-        ip = opts.get('Степень защиты IP') or opts.get('Степень защиты')
+        ip = opts.get('Степень защиты - IP') or opts.get('Степень защиты IP') or opts.get('Степень защиты')
         if ip:
-            a['ip'] = ip if ip.upper().startswith('IP') else f'IP{ip}'
+            mip = re.search(r'IP\s*(\d{2})', str(ip), re.I)
+            if mip:
+                a['ip'] = 'IP' + mip.group(1)
+            elif re.fullmatch(r'\d{2}', str(ip).strip()):
+                a['ip'] = 'IP' + str(ip).strip()
+        mat = opts.get('Материал корпуса') or opts.get('Материал')
+        if mat and len(str(mat).strip()) <= 40:
+            a['material'] = str(mat).strip()
+        col = opts.get('Цвет')
+        if col and len(str(col).strip()) <= 35:
+            a['color'] = str(col).strip()
+        cur_s = opts.get('Номин ток, А') or opts.get('Номинальный ток, А')
+        if cur_s:
+            cn = _num(str(cur_s))
+            if cn is not None and 0 < cn <= 6300:
+                a['cur'] = int(cn) if cn.is_integer() else cn
+        pol_s = opts.get('Количество полюсов') or opts.get('Общее количество полюсов')
+        if pol_s:
+            mp = re.match(r'^([1-4])\b', str(pol_s).strip())
+            if mp:
+                a['poles'] = f'{mp.group(1)}P'
+        crv = opts.get('Характеристика срабатывания - кривая тока')
+        if crv and str(crv).strip() in ('B', 'C', 'D', 'K', 'Z'):
+            a['curve'] = str(crv).strip()
         add('i', cat, s, name, a, u=card['url'], p=None, st='Цена по запросу',
             f=[['info', 'Публичной цены на сайте IEK нет: уточняйте у производителя.']])
         n += 1
