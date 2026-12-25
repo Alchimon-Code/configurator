@@ -1,0 +1,676 @@
+use crate::meta::{brand_info, brand_name, param_label, ru_supplier_for};
+use crate::models::{
+    Accessory, BulkLookupResponse, BulkLookupRow, FacetCount, Item, ItemDetailResponse, OwenPlcDb,
+    ParamFacet, ProfSection, RawCore, RawSpecTable, RawSpecs, RepResolved, SearchFacets,
+    SearchParams, SearchResponse, SpecPair,
+};
+use base64::engine::general_purpose::STANDARD as B64;
+use base64::Engine;
+use flate2::read::GzDecoder;
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::time::Instant;
+
+pub struct Catalog {
+    pub items: Vec<Item>,
+    pub cats: Vec<(String, String)>,
+    pub cat_names: HashMap<String, String>,
+    pub cat_counts: HashMap<String, usize>,
+    pub brand_counts: HashMap<String, usize>,
+    pub priced_count: usize,
+    pub acc: HashMap<String, Accessory>,
+    pub prof: HashMap<String, Value>,
+    pub specs_k: Option<RawSpecTable>,
+    pub specs_e: Option<RawSpecTable>,
+    pub date: String,
+    pub version: String,
+    pub plc: OwenPlcDb,
+    pub oni_plc: Value,
+    pub wb_plc: Value,
+    pub by_cat: HashMap<String, Vec<usize>>,
+    pub by_brand: HashMap<String, Vec<usize>>,
+    pub by_bsku: HashMap<(String, String), usize>,
+    pub by_sku_lower: HashMap<String, Vec<usize>>,
+    pub sku_dupes: HashMap<(String, String), usize>,
+    haystack: Vec<String>,
+    sku_lc: Vec<String>,
+    pub load_ms: u128,
+    pub source_path: String,
+}
+
+fn find_script_payload(html: &str, id: &str) -> Result<String, String> {
+    let needle = format!("id=\"{id}\"");
+    let pos = html
+        .find(&needle)
+        .ok_or_else(|| format!("Не найден блок <script {needle}> в HTML"))?;
+    let gt = html[pos..]
+        .find('>')
+        .ok_or_else(|| format!("Некорректный тег <script {needle}>"))?
+        + pos
+        + 1;
+    let end = html[gt..]
+        .find("</script>")
+        .ok_or_else(|| format!("Не найден закрывающий </script> для {needle}"))?
+        + gt;
+    Ok(html[gt..end].trim().to_string())
+}
+
+fn decode_gz_b64(raw: &str) -> Result<Vec<u8>, String> {
+    let compressed = B64
+        .decode(raw.as_bytes())
+        .map_err(|e| format!("Ошибка base64: {e}"))?;
+    let mut dec = GzDecoder::new(compressed.as_slice());
+    let mut out = Vec::new();
+    dec.read_to_end(&mut out)
+        .map_err(|e| format!("Ошибка gzip: {e}"))?;
+    Ok(out)
+}
+
+fn unpack_url(u: Option<String>, urls: &[String]) -> Option<String> {
+    let s = u?;
+    if s.is_empty() {
+        return None;
+    }
+    if let Some(rest) = s.strip_prefix('\t') {
+        if let Some((idx_s, tail)) = rest.split_once('\t') {
+            if let Ok(idx) = idx_s.parse::<usize>() {
+                if let Some(prefix) = urls.get(idx) {
+                    return Some(format!("{prefix}{tail}"));
+                }
+            }
+        }
+    }
+    Some(s)
+}
+
+fn unpack_flags(raw: Vec<(String, Value)>, fmsgs: &[String]) -> Vec<(String, String)> {
+    raw.into_iter()
+        .map(|(lvl, v)| {
+            let msg = match v {
+                Value::Number(n) => n
+                    .as_u64()
+                    .and_then(|i| fmsgs.get(i as usize))
+                    .cloned()
+                    .unwrap_or_default(),
+                Value::String(s) => s,
+                other => other.to_string(),
+            };
+            (lvl, msg)
+        })
+        .collect()
+}
+
+pub fn norm_ru(s: &str) -> String {
+    s.to_lowercase().replace('ё', "е")
+}
+
+pub fn resolve_data_path(explicit: Option<&str>) -> Result<PathBuf, String> {
+    if let Some(p) = explicit {
+        let pb = PathBuf::from(p);
+        if pb.exists() {
+            return Ok(pb);
+        }
+        return Err(format!("Указанный файл базы не найден: {p}"));
+    }
+    let candidates = [
+        "configurator/konfigurator.html",
+        "../configurator/konfigurator.html",
+        "konfigurator.html",
+    ];
+    for c in candidates {
+        let pb = PathBuf::from(c);
+        if pb.exists() {
+            return Ok(pb);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent();
+        for _ in 0..5 {
+            if let Some(d) = dir {
+                for rel in ["configurator/konfigurator.html", "konfigurator.html"] {
+                    let pb = d.join(rel);
+                    if pb.exists() {
+                        return Ok(pb);
+                    }
+                }
+                dir = d.parent();
+            }
+        }
+    }
+    Err("Не найден configurator/konfigurator.html (передайте путь через --data <файл>)".into())
+}
+
+impl Catalog {
+    pub fn load(path: &Path) -> Result<Self, String> {
+        let t0 = Instant::now();
+        let html = fs::read_to_string(path)
+            .map_err(|e| format!("Не удалось прочитать {}: {e}", path.display()))?;
+
+        let data_b64 = find_script_payload(&html, "data-gz")?;
+        let data_bytes = decode_gz_b64(&data_b64)?;
+        let raw: RawCore = serde_json::from_slice(&data_bytes)
+            .map_err(|e| format!("Ошибка разбора JSON каталога: {e}"))?;
+
+        let (specs_k, specs_e) = match find_script_payload(&html, "specs-gz") {
+            Ok(sb64) => match decode_gz_b64(&sb64) {
+                Ok(sb) => match serde_json::from_slice::<RawSpecs>(&sb) {
+                    Ok(rs) => (rs.k, rs.e),
+                    Err(_) => (None, None),
+                },
+                Err(_) => (None, None),
+            },
+            Err(_) => (None, None),
+        };
+
+        let mut acc = HashMap::with_capacity(raw.acc.len());
+        for (key, ra) in raw.acc {
+            let (b, s) = key
+                .split_once(':')
+                .map(|(a, b)| (a.to_string(), b.to_string()))
+                .unwrap_or_else(|| ("".into(), key.clone()));
+            acc.insert(
+                key.clone(),
+                Accessory {
+                    key,
+                    b,
+                    s,
+                    n: ra.n,
+                    p: ra.p,
+                    st: ra.st,
+                    u: unpack_url(ra.u, &raw.urls),
+                    pg: ra.pg,
+                    f: unpack_flags(ra.f, &raw.fmsgs),
+                },
+            );
+        }
+
+        let mut cat_names = HashMap::with_capacity(raw.cats.len());
+        for (id, name) in &raw.cats {
+            cat_names.insert(id.clone(), name.clone());
+        }
+
+        let n_items = raw.items.len();
+        let mut items = Vec::with_capacity(n_items);
+        let mut by_cat: HashMap<String, Vec<usize>> = HashMap::new();
+        let mut by_brand: HashMap<String, Vec<usize>> = HashMap::new();
+        let mut by_bsku: HashMap<(String, String), usize> = HashMap::with_capacity(n_items);
+        let mut by_sku_lower: HashMap<String, Vec<usize>> = HashMap::with_capacity(n_items);
+        let mut sku_dupes: HashMap<(String, String), usize> = HashMap::new();
+        let mut cat_counts: HashMap<String, usize> = HashMap::new();
+        let mut brand_counts: HashMap<String, usize> = HashMap::new();
+        let mut haystack = Vec::with_capacity(n_items);
+        let mut sku_lc = Vec::with_capacity(n_items);
+        let mut priced_count = 0usize;
+
+        for (id, ri) in raw.items.into_iter().enumerate() {
+            if ri.p.is_some() {
+                priced_count += 1;
+            }
+            let u = unpack_url(ri.u, &raw.urls);
+            let f = unpack_flags(ri.f, &raw.fmsgs);
+            let b_str = brand_name(&ri.b);
+            let hay = norm_ru(&format!("{} {} {} {}", ri.s, ri.n, b_str, ri.d.as_deref().unwrap_or("")));
+            let slc = norm_ru(&ri.s);
+
+            by_cat.entry(ri.c.clone()).or_default().push(id);
+            by_brand.entry(ri.b.clone()).or_default().push(id);
+            *cat_counts.entry(ri.c.clone()).or_insert(0) += 1;
+            *brand_counts.entry(ri.b.clone()).or_insert(0) += 1;
+            *sku_dupes.entry((ri.b.clone(), ri.s.clone())).or_insert(0) += 1;
+            by_bsku.entry((ri.b.clone(), ri.s.clone())).or_insert(id);
+            by_sku_lower.entry(slc.clone()).or_default().push(id);
+
+            haystack.push(hay);
+            sku_lc.push(slc);
+
+            items.push(Item {
+                id,
+                b: ri.b,
+                c: ri.c,
+                s: ri.s,
+                n: ri.n,
+                a: ri.a,
+                p: ri.p,
+                st: ri.st,
+                u,
+                pg: ri.pg,
+                f,
+                k: ri.k,
+                note: ri.note,
+                alt: ri.alt.as_ref().map(|v| match v {
+                    Value::Bool(b) => *b,
+                    Value::Number(n) => n.as_f64().unwrap_or(0.0) != 0.0,
+                    Value::String(s) => !s.is_empty() && s != "0" && s != "false",
+                    _ => false,
+                }).unwrap_or(false),
+                inf: ri.inf.as_ref().map(|v| match v {
+                    Value::Bool(b) => *b,
+                    Value::Number(n) => n.as_f64().unwrap_or(0.0) != 0.0,
+                    Value::String(s) => !s.is_empty() && s != "0" && s != "false",
+                    _ => false,
+                }).unwrap_or(false),
+                rep: ri.rep,
+                cp: ri.cp,
+                d: ri.d,
+                pr: ri.pr,
+            });
+        }
+
+        let version = raw
+            .ver
+            .as_ref()
+            .and_then(|v| v.get("version"))
+            .and_then(|v| v.as_str())
+            .unwrap_or("3.6.0")
+            .to_string();
+
+        Ok(Self {
+            items,
+            cats: raw.cats,
+            cat_names,
+            cat_counts,
+            brand_counts,
+            priced_count,
+            acc,
+            prof: raw.prof,
+            specs_k,
+            specs_e,
+            date: raw.date,
+            version,
+            plc: raw.plc,
+            oni_plc: raw.oni_plc,
+            wb_plc: raw.wb_plc,
+            by_cat,
+            by_brand,
+            by_bsku,
+            by_sku_lower,
+            sku_dupes,
+            haystack,
+            sku_lc,
+            load_ms: t0.elapsed().as_millis(),
+            source_path: path.display().to_string(),
+        })
+    }
+
+    pub fn cat_slice(&self, cat: &str) -> &[usize] {
+        self.by_cat.get(cat).map(|v| v.as_slice()).unwrap_or(&[])
+    }
+
+    pub fn find_bs(&self, b: &str, s: &str) -> Option<&Item> {
+        self.by_bsku
+            .get(&(b.to_string(), s.to_string()))
+            .and_then(|&i| self.items.get(i))
+    }
+
+    pub fn search(&self, p: &SearchParams) -> SearchResponse {
+        let t0 = Instant::now();
+        let q_norm = norm_ru(p.q.trim());
+        let tokens: Vec<&str> = q_norm.split_whitespace().filter(|t| !t.is_empty()).collect();
+        let limit = p.limit.clamp(1, 200);
+        let page = p.page.max(1);
+
+        let filters: HashMap<String, String> = if p.filters.trim().is_empty() {
+            HashMap::new()
+        } else {
+            serde_json::from_str(&p.filters).unwrap_or_default()
+        };
+
+        // Pick smallest candidate slice
+        let pool: Vec<usize> = if !p.cat.is_empty() && p.cat != "all" {
+            self.cat_slice(&p.cat).to_vec()
+        } else if !p.brand.is_empty() {
+            self.by_brand.get(&p.brand).cloned().unwrap_or_default()
+        } else {
+            (0..self.items.len()).collect()
+        };
+
+        let mut brand_facets: HashMap<&str, usize> = HashMap::new();
+        let mut series_facets: HashMap<String, usize> = HashMap::new();
+        let mut param_facets: HashMap<&'static str, HashMap<String, usize>> = HashMap::new();
+        let facet_keys = [
+            "group", "poles", "cur", "curve", "icu", "leak", "ip", "pwr", "kw", "phs", "env",
+            "bus",
+        ];
+
+        // Scored matches: (rank, idx)
+        let mut hits: Vec<(u8, usize)> = Vec::new();
+        for idx in pool {
+            let it = &self.items[idx];
+            if p.issues_only && it.f.is_empty() {
+                continue;
+            }
+            if p.hide_gone {
+                if let Some(st) = &it.st {
+                    if st.to_lowercase().contains("снят") {
+                        continue;
+                    }
+                }
+            }
+            if p.only_priced && it.p.is_none() {
+                continue;
+            }
+
+            // Text search
+            let mut rank = 2u8;
+            if !tokens.is_empty() {
+                let hay = &self.haystack[idx];
+                if !tokens.iter().all(|t| hay.contains(t)) {
+                    continue;
+                }
+                let slc = &self.sku_lc[idx];
+                if slc == &q_norm {
+                    rank = 0;
+                } else if slc.starts_with(&q_norm) {
+                    rank = 1;
+                } else if slc.contains(&q_norm) {
+                    rank = 1;
+                }
+            }
+
+            // Collect brand facets before brand filter
+            *brand_facets.entry(it.b.as_str()).or_insert(0) += 1;
+            if !p.brand.is_empty() && it.b != p.brand {
+                continue;
+            }
+
+            // Collect series facets before series filter
+            if let Some(ser) = it.attr_str("series") {
+                *series_facets.entry(ser).or_insert(0) += 1;
+            }
+            if !p.series.is_empty() && it.attr_str("series").as_deref() != Some(p.series.as_str())
+            {
+                continue;
+            }
+
+            // Param filters
+            let mut ok_params = true;
+            for (fk, fv) in &filters {
+                if fv.is_empty() {
+                    continue;
+                }
+                if it.attr_str(fk).as_deref() != Some(fv.as_str()) {
+                    ok_params = false;
+                    break;
+                }
+            }
+            if !ok_params {
+                continue;
+            }
+
+            // Gather param facets from matching subset (cap work when viewing all 310k)
+            if !p.cat.is_empty() || !p.brand.is_empty() || hits.len() < 4000 {
+                for &fk in &facet_keys {
+                    if let Some(v) = it.attr_str(fk) {
+                        if !v.is_empty() {
+                            *param_facets
+                                .entry(fk)
+                                .or_default()
+                                .entry(v)
+                                .or_insert(0) += 1;
+                        }
+                    }
+                }
+            }
+
+            hits.push((rank, idx));
+        }
+
+        // Sorting
+        match p.sort.as_str() {
+            "price_asc" => hits.sort_by(|a, b| {
+                let pa = self.items[a.1].p.unwrap_or(f64::MAX);
+                let pb = self.items[b.1].p.unwrap_or(f64::MAX);
+                pa.total_cmp(&pb)
+            }),
+            "price_desc" => hits.sort_by(|a, b| {
+                let pa = self.items[a.1].p.unwrap_or(-1.0);
+                let pb = self.items[b.1].p.unwrap_or(-1.0);
+                pb.total_cmp(&pa)
+            }),
+            "name" => hits.sort_by(|a, b| self.items[a.1].n.cmp(&self.items[b.1].n)),
+            _ => {
+                if !tokens.is_empty() {
+                    hits.sort_by_key(|(r, idx)| (*r, self.items[*idx].p.is_none(), *idx));
+                }
+            }
+        }
+
+        let total = hits.len();
+        let pages = total.div_ceil(limit).max(1);
+        let cur_page = page.min(pages);
+        let start = (cur_page - 1) * limit;
+        let end = (start + limit).min(total);
+        let items: Vec<Item> = hits[start..end]
+            .iter()
+            .map(|(_, idx)| self.items[*idx].clone())
+            .collect();
+
+        let mut brands: Vec<FacetCount> = brand_facets
+            .into_iter()
+            .map(|(k, c)| FacetCount {
+                value: k.to_string(),
+                count: c,
+            })
+            .collect();
+        brands.sort_by(|a, b| b.count.cmp(&a.count));
+
+        let mut series: Vec<FacetCount> = series_facets
+            .into_iter()
+            .map(|(k, c)| FacetCount { value: k, count: c })
+            .collect();
+        series.sort_by(|a, b| b.count.cmp(&a.count));
+        series.truncate(24);
+
+        let mut params: Vec<ParamFacet> = Vec::new();
+        for &fk in &facet_keys {
+            if let Some(map) = param_facets.remove(fk) {
+                if map.len() < 2 {
+                    continue;
+                }
+                let mut vals: Vec<FacetCount> = map
+                    .into_iter()
+                    .map(|(k, c)| FacetCount { value: k, count: c })
+                    .collect();
+                vals.sort_by(|a, b| {
+                    let na = a.value.replace(',', ".").parse::<f64>();
+                    let nb = b.value.replace(',', ".").parse::<f64>();
+                    match (na, nb) {
+                        (Ok(x), Ok(y)) => x.total_cmp(&y),
+                        _ => b.count.cmp(&a.count),
+                    }
+                });
+                vals.truncate(28);
+                params.push(ParamFacet {
+                    key: fk.to_string(),
+                    label: param_label(fk).to_string(),
+                    values: vals,
+                });
+            }
+        }
+
+        SearchResponse {
+            items,
+            total,
+            page: cur_page,
+            pages,
+            limit,
+            took_us: t0.elapsed().as_micros(),
+            facets: SearchFacets {
+                brands,
+                series,
+                params,
+            },
+        }
+    }
+
+    pub fn item_detail(&self, brand: &str, sku: &str) -> Option<ItemDetailResponse> {
+        let &idx = self.by_bsku.get(&(brand.to_string(), sku.to_string()))?;
+        let item = self.items[idx].clone();
+        let bi = brand_info(brand);
+
+        // Full specs (KEAZ / EKF)
+        let (specs, specs_src) = match brand {
+            "k" => (self.read_specs(self.specs_k.as_ref(), sku), "КЭАЗ"),
+            "e" => (self.read_specs(self.specs_e.as_ref(), sku), "EKF"),
+            _ => (Vec::new(), ""),
+        };
+
+        // Accessories profile
+        let mut prof_sections = Vec::new();
+        let mut prof_notes = Vec::new();
+        if let Some(pk) = &item.k {
+            if let Some(pv) = self.prof.get(pk) {
+                if let Some(secs) = pv.get("s").and_then(|v| v.as_array()) {
+                    for sec in secs {
+                        if let Some(pair) = sec.as_array() {
+                            if pair.len() == 2 {
+                                let title = pair[0].as_str().unwrap_or("Аксессуары").to_string();
+                                let list = pair[1]
+                                    .as_array()
+                                    .map(|arr| {
+                                        arr.iter()
+                                            .filter_map(|x| x.as_str())
+                                            .filter_map(|k| self.acc.get(k).cloned())
+                                            .collect::<Vec<_>>()
+                                    })
+                                    .unwrap_or_default();
+                                if !list.is_empty() {
+                                    prof_sections.push(ProfSection { title, items: list });
+                                }
+                            }
+                        }
+                    }
+                }
+                if let Some(notes) = pv.get("n").and_then(|v| v.as_array()) {
+                    for nv in notes {
+                        if let Some(s) = nv.as_str() {
+                            prof_notes.push(s.to_string());
+                        }
+                    }
+                }
+            }
+        }
+
+        let replacements = item
+            .rep
+            .iter()
+            .map(|(s2, note)| RepResolved {
+                s: s2.clone(),
+                note: note.clone(),
+                item: self.find_bs(brand, s2).cloned(),
+            })
+            .collect();
+
+        let contact = bi.map(|b| {
+            json!({
+                "site": b.site,
+                "phones": b.phones,
+                "emails": b.emails,
+            })
+        });
+
+        Some(ItemDetailResponse {
+            brand_name: brand_name(&item.b).to_string(),
+            cat_name: self
+                .cat_names
+                .get(&item.c)
+                .cloned()
+                .unwrap_or_else(|| item.c.clone()),
+            price_src: bi.map(|b| b.price_src).unwrap_or("с НДС").to_string(),
+            sku_dupes: *self
+                .sku_dupes
+                .get(&(item.b.clone(), item.s.clone()))
+                .unwrap_or(&1),
+            item,
+            specs,
+            specs_src: specs_src.to_string(),
+            prof_sections,
+            prof_notes,
+            replacements,
+            contact,
+            ru_supplier: ru_supplier_for(brand),
+        })
+    }
+
+    fn read_specs(&self, table: Option<&RawSpecTable>, sku: &str) -> Vec<SpecPair> {
+        let Some(t) = table else {
+            return Vec::new();
+        };
+        let Some(flat) = t.cards.get(sku) else {
+            return Vec::new();
+        };
+        flat.chunks_exact(2)
+            .filter_map(|c| {
+                Some(SpecPair {
+                    k: t.keys.get(c[0])?.clone(),
+                    v: t.vals.get(c[1])?.clone(),
+                })
+            })
+            .collect()
+    }
+
+    pub fn bulk_lookup(&self, text: &str) -> BulkLookupResponse {
+        let t0 = Instant::now();
+        let mut rows = Vec::new();
+        let mut matched = 0usize;
+        let mut missing = 0usize;
+
+        for line in text.lines() {
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            let parts: Vec<&str> = trimmed
+                .split(|c: char| c == '\t' || c == ';' || c == ',')
+                .map(|s| s.trim())
+                .filter(|s| !s.is_empty())
+                .collect();
+            let (query, qty) = if parts.len() >= 2 {
+                let q = parts[1].parse::<u32>().unwrap_or(1).max(1);
+                (parts[0].to_string(), q)
+            } else {
+                let toks: Vec<&str> = trimmed.split_whitespace().collect();
+                if toks.len() >= 2 {
+                    if let Ok(q) = toks[toks.len() - 1].parse::<u32>() {
+                        (toks[..toks.len() - 1].join(" "), q.max(1))
+                    } else {
+                        (trimmed.to_string(), 1)
+                    }
+                } else {
+                    (trimmed.to_string(), 1)
+                }
+            };
+
+            let ql = norm_ru(&query);
+            if let Some(ids) = self.by_sku_lower.get(&ql) {
+                matched += 1;
+                rows.push(BulkLookupRow {
+                    query,
+                    qty,
+                    status: if ids.len() == 1 { "ok" } else { "multi" }.into(),
+                    item: Some(self.items[ids[0]].clone()),
+                    candidates: ids.len(),
+                });
+            } else {
+                missing += 1;
+                rows.push(BulkLookupRow {
+                    query,
+                    qty,
+                    status: "missing".into(),
+                    item: None,
+                    candidates: 0,
+                });
+            }
+        }
+
+        BulkLookupResponse {
+            rows,
+            matched,
+            missing,
+            took_us: t0.elapsed().as_micros(),
+        }
+    }
+}

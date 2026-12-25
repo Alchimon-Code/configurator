@@ -1,0 +1,243 @@
+use serde::Serialize;
+use serde_json::{json, Value};
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BrandInfo {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub color: &'static str,
+    pub price_src: &'static str,
+    pub site: &'static str,
+    pub phones: &'static [&'static str],
+    pub emails: &'static [&'static str],
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FamilyDef {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub cats: &'static [&'static str],
+}
+
+pub const BRANDS: &[BrandInfo] = &[
+    BrandInfo { id: "e", name: "EKF", color: "#c2410c", price_src: "РРЦ с НДС, ekfgroup.com", site: "https://ekfgroup.com", phones: &["+7 (495) 788-88-15", "8 (800) 333-88-15"], emails: &["info@ekf.su"] },
+    BrandInfo { id: "k", name: "КЭАЗ", color: "#155a96", price_src: "с НДС, keaz.ru", site: "https://keaz.ru", phones: &["8 (800) 775-62-62", "+7 (4712) 39-99-11"], emails: &["keaz@keaz.ru"] },
+    BrandInfo { id: "a", name: "АКЭЛ", color: "#a3133c", price_src: "цен АКЭЛ нет", site: "https://ak-el.ru", phones: &["+7 (495) 128-02-54"], emails: &["ak-el@ak-el.ru"] },
+    BrandInfo { id: "o", name: "ОВЕН", color: "#007a5a", price_src: "с НДС, прайс owen.ru", site: "https://owen.ru", phones: &["+7 (495) 641-11-56", "8 (800) 775-63-83"], emails: &["sales@owen.ru", "support@owen.ru"] },
+    BrandInfo { id: "r", name: "Regul", color: "#1e40af", price_src: "цена по запросу (prosoftsystems.ru)", site: "https://prosoftsystems.ru", phones: &["+7 (343) 356-51-11"], emails: &["info@prosoftsystems.ru"] },
+    BrandInfo { id: "b", name: "АБАК", color: "#5b21b6", price_src: "цена по запросу (incomsystem.ru)", site: "https://incomsystem.ru", phones: &["+7 (843) 212-50-10"], emails: &["info@incomsystem.ru"] },
+    BrandInfo { id: "v", name: "VEDA MC", color: "#dc2626", price_src: "с НДС, drives.ru", site: "https://drives.ru", phones: &["+7 (495) 644-43-32"], emails: &["info@drives.ru"] },
+    BrandInfo { id: "m", name: "ONI", color: "#0284c7", price_src: "с НДС, прайс oni-system.com", site: "https://oni-system.com", phones: &["+7 (495) 502-79-81"], emails: &["info@oni-system.com"] },
+    BrandInfo { id: "w", name: "Wiren Board", color: "#4d7c0f", price_src: "с НДС, wirenboard.com", site: "https://wirenboard.com", phones: &["+7 (495) 150-66-19"], emails: &["info@wirenboard.com"] },
+    BrandInfo { id: "g", name: "Segnetics", color: "#0f766e", price_src: "цена по запросу (segnetics.com)", site: "https://segnetics.com", phones: &["+7 (812) 677-00-57"], emails: &["sales@segnetics.com"] },
+    BrandInfo { id: "n", name: "Chint", color: "#1d4ed8", price_src: "с сайта CHINT", site: "https://chint.ru", phones: &["+7 (495) 558-26-49", "+7 (800) 222-61-41"], emails: &[] },
+    BrandInfo { id: "l", name: "Selectric", color: "#9a3412", price_src: "с сайта selectric.ru", site: "https://selectric.ru", phones: &["+7 (499) 390-80-00"], emails: &["info@selectric.ru"] },
+    BrandInfo { id: "s", name: "Systeme Electric", color: "#6d28d9", price_src: "с сайта systeme.ru", site: "https://www.systeme.ru", phones: &["+7 (495) 777-99-88", "8 (800) 200-64-46"], emails: &["support@systeme.ru"] },
+    BrandInfo { id: "d", name: "Dekraft", color: "#b45309", price_src: "с сайта dek.ru", site: "https://www.dek.ru", phones: &["+7 (495) 777-99-88", "8 (800) 200-64-46"], emails: &["support@systeme.ru"] },
+    BrandInfo { id: "i", name: "IEK", color: "#047857", price_src: "РРЦ с НДС, прайс iek.ru", site: "https://www.iek.ru", phones: &["+7 (495) 542-22-22", "+7 (495) 542-22-27"], emails: &["info@iek.ru"] },
+    BrandInfo { id: "p", name: "Провенто", color: "#0f766e", price_src: "с НДС, прайс Провенто", site: "https://provento.ru", phones: &["8 (831) 437-44-44", "8 (800) 555-68-78"], emails: &["info@provento.ru"] },
+    BrandInfo { id: "c", name: "DKC", color: "#be123c", price_src: "цена по запросу (dkc.ru)", site: "https://www.dkc.ru", phones: &["+7 (495) 777-77-79", "8 (800) 250-52-63"], emails: &["info@dkc.ru"] },
+    BrandInfo { id: "x", name: "IPEX", color: "#0e7490", price_src: "цена по запросу (ipex.pro)", site: "https://ipex.pro", phones: &["+7 (347) 222-84-22"], emails: &["sale@ipex.pro"] },
+    BrandInfo { id: "h", name: "Shenler", color: "#0369a1", price_src: "с сайта bonpet.tech / shenler.pro", site: "https://bonpet.tech/nizkovoltnye-izdeliya/proizvoditel_shenler", phones: &["8 (800) 511-89-39"], emails: &["zakaz@bonpet.tech"] },
+    BrandInfo { id: "z", name: "Меандр", color: "#7c3aed", price_src: "розничная с НДС, meandr.ru", site: "https://meandr.ru", phones: &["+7 (812) 410-16-86", "8 (800) 555-79-85"], emails: &["info@meandr.ru"] },
+    BrandInfo { id: "j", name: "F&F", color: "#0284c7", price_src: "цена по запросу (fif.by)", site: "https://fif.by", phones: &["+375 (1592) 4-11-33"], emails: &["sales@fif.by"] },
+    BrandInfo { id: "nv", name: "Новатек-Электро", color: "#0369a1", price_src: "с НДС, novatek-electro.ru", site: "https://novatek-electro.ru", phones: &["+7 (812) 603-23-03", "8 (800) 222-37-08"], emails: &["sales@novatek-electro.ru"] },
+    BrandInfo { id: "bl", name: "Болид", color: "#be123c", price_src: "с НДС, bolid.ru/sale/price", site: "https://bolid.ru", phones: &["+7 (495) 775-71-55"], emails: &["sales@bolid.ru"] },
+    BrandInfo { id: "rb", name: "Рубеж", color: "#dc2626", price_src: "РРЦ с НДС, products.rubezh.ru", site: "https://products.rubezh.ru", phones: &["8 (800) 600-12-12"], emails: &["sales@rubezh.ru"] },
+    BrandInfo { id: "pc", name: "PERCo", color: "#0369a1", price_src: "с НДС, сайт perco.ru", site: "https://www.perco.ru", phones: &["8 (800) 333-52-53"], emails: &["mail@perco.ru"] },
+    BrandInfo { id: "el", name: "ЭЛЕМЕР", color: "#0f766e", price_src: "цена по запросу (elemer.ru)", site: "https://www.elemer.ru", phones: &["+7 (495) 988-48-55"], emails: &["elemer@elemer.ru"] },
+    BrandInfo { id: "rs", name: "РЭЛСИБ", color: "#1d4ed8", price_src: "с НДС, relsib.com", site: "https://relsib.com", phones: &["+7 (383) 383-02-90"], emails: &["relsib@relsib.com"] },
+    BrandInfo { id: "es", name: "Энергосервис", color: "#4338ca", price_src: "цена по запросу (enip2.ru)", site: "https://enip2.ru", phones: &["+7 (8182) 20-34-15"], emails: &["enip2@enip2.ru"] },
+    BrandInfo { id: "mx", name: "Moxa", color: "#007a5a", price_src: "цена по запросу (moxa.ru.com)", site: "https://moxa.ru.com", phones: &["+7 (495) 797-11-36"], emails: &["support@moxa.ru"] },
+    BrandInfo { id: "ky", name: "Kyland", color: "#0e7490", price_src: "цена по запросу (kyland.com.ru)", site: "https://kyland.com.ru", phones: &["+7 (495) 128-92-12"], emails: &["info@kyland.com.ru"] },
+    BrandInfo { id: "mw", name: "Mean Well", color: "#0284c7", price_src: "цена по запросу (дистрибьюторы РФ)", site: "https://www.mean-well.ru", phones: &["+7 (495) 727-07-08", "8 (800) 555-39-44"], emails: &["info@mean-well.ru"] },
+    BrandInfo { id: "si", name: "Siemens", color: "#009999", price_src: "ориентир РФ, siemens-pro.ru (парал. импорт)", site: "https://www.siemens-pro.ru", phones: &["+7 (495) 137-05-05"], emails: &["sales@siemens-pro.ru"] },
+    BrandInfo { id: "se", name: "Schneider", color: "#16a34a", price_src: "ориентир РФ, schneider-pro.ru (парал. импорт)", site: "https://schneider-pro.ru", phones: &["+7 (495) 128-90-15"], emails: &["zakaz@schneider-pro.ru"] },
+    BrandInfo { id: "dl", name: "Delta", color: "#2563eb", price_src: "цена по запросу (deltronics.ru)", site: "https://deltronics.ru", phones: &["+7 (495) 661-20-62"], emails: &["info@deltronics.ru"] },
+    BrandInfo { id: "q", name: "Энергомера", color: "#15803d", price_src: "цена по запросу (energomera.ru)", site: "https://www.energomera.ru", phones: &["8 (800) 200-75-27"], emails: &["concern@energomera.ru"] },
+    BrandInfo { id: "mr", name: "Меркурий", color: "#b91c1c", price_src: "цена по запросу (incotexcom.ru)", site: "https://www.incotexcom.ru", phones: &["+7 (495) 651-65-25"], emails: &["support@incotexcom.ru"] },
+    BrandInfo { id: "wk", name: "Werkel", color: "#0f766e", price_src: "с НДС, сайт werkel.ru", site: "https://werkel.ru", phones: &["8 (800) 555-37-04"], emails: &["info@werkel.ru"] },
+    BrandInfo { id: "ar", name: "Arlight", color: "#b45309", price_src: "с НДС, сайт arlight.ru", site: "https://arlight.ru", phones: &["+7 (495) 280-75-75"], emails: &["info@arlight.ru"] },
+    BrandInfo { id: "t", name: "КВТ", color: "#b45309", price_src: "цена по запросу (kvt.su)", site: "https://kvt.su", phones: &["+7 (4842) 70-19-19"], emails: &["info@kvt.su"] },
+    BrandInfo { id: "f", name: "Паритет", color: "#0e7490", price_src: "цена по запросу (paritet.su)", site: "https://paritet.su", phones: &["+7 (495) 995-99-55"], emails: &["sales@paritet.su"] },
+    BrandInfo { id: "y", name: "Кабель ГОСТ", color: "#4338ca", price_src: "биржевая цена по запросу", site: "https://podolskkabel.ru", phones: &["+7 (495) 926-44-00"], emails: &[] },
+    BrandInfo { id: "u", name: "Промрукав", color: "#ea580c", price_src: "базовая с НДС, b2b.promrukav.ru", site: "https://www.promrukav.ru", phones: &["+7 (495) 969-27-20"], emails: &["info@promrukav.ru"] },
+];
+
+pub const FAMILIES: &[FamilyDef] = &[
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_term", "o_sens", "el_kip", "rs_kip"] },
+    FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
+    FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "es_tm"] },
+    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "si_drv", "dl_drv", "m_motor", "l_motor"] },
+    FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "mcb", "avdt", "k_power", "k_din", "sd_break", "i_modul", "wk_mod", "se_mod"] },
+    FamilyDef { id: "uzo", title: "УЗО и дифзащита", cats: &["uzo", "sd_uzo", "surge"] },
+    FamilyDef { id: "switch", title: "Коммутация и контакторы", cats: &["vn", "km", "k_switch", "k_ctrl", "sd_ctrl", "i_switch", "k_hv"] },
+    FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
+    FamilyDef { id: "cab", title: "Шкафы и корпуса", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "x_frame", "x_panel", "x_door"] },
+    FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
+    FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
+    FamilyDef { id: "cable", title: "Кабель, шины и арматура", cats: &["c_power", "c_ctrl", "c_lug", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount", "dk_wire"] },
+    FamilyDef { id: "mount", title: "Монтаж и освещение", cats: &["ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
+    FamilyDef { id: "other", title: "Прочее и инструмент", cats: &["dk_lv", "dk_ex", "i_other", "sd_other", "dk_other", "k_nosec", "k_other", "e_other", "n_other", "x_acc", "l_other", "tool"] },
+];
+
+pub fn brand_info(id: &str) -> Option<&'static BrandInfo> {
+    BRANDS.iter().find(|b| b.id == id)
+}
+
+pub fn brand_name(id: &str) -> &str {
+    brand_info(id).map(|b| b.name).unwrap_or(id)
+}
+
+pub fn param_label(k: &str) -> &'static str {
+    match k {
+        "series" => "Серия",
+        "group" => "Группа",
+        "cur" => "Номинальный ток, А",
+        "poles" => "Полюса",
+        "icu" => "Откл. способность",
+        "trip" => "Расцепитель",
+        "curve" => "Характеристика",
+        "leak" => "Ток утечки, мА",
+        "type" => "Тип по утечке",
+        "coil" => "Катушка",
+        "range" => "Уставка реле",
+        "cnt" => "Контакты",
+        "kind" => "Вид реле",
+        "frame" => "Габарит",
+        "ip" => "Степень защиты",
+        "ik" => "Ударостойкость IK",
+        "color" => "Цвет",
+        "material" => "Материал",
+        "h" => "Высота, мм",
+        "w" => "Ширина, мм",
+        "d" => "Глубина, мм",
+        "env" => "Среда",
+        "bus" => "Интерфейс / шина",
+        "pwr" => "Питание",
+        "io_type" => "Тип каналов",
+        "ch" => "Каналов",
+        "di" => "DI",
+        "do" => "DO",
+        "ai" => "AI",
+        "ao" => "AO",
+        "kw" => "Мощность, кВт",
+        "phs" => "Сеть питания",
+        "rpm" => "Обороты",
+        "cores" => "Число жил",
+        "cs" => "Сечение, мм²",
+        "fire" => "Пожарная защита",
+        "bolt" => "Отверстие / болт",
+        _ => "Параметр",
+    }
+}
+
+pub fn ru_suppliers_json() -> Value {
+    json!({
+        "si": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт РФ",
+            "note": "Поставки через профильных поставщиков (склад РФ / под заказ 3–10 нед.). Проверяйте серийный номер MLFB, заводскую пломбу и возможность замены на ОВЕН / Regul / АБАК.",
+            "dealers": [
+                {"name": "Симэкс", "url": "https://www.simecs.ru", "city": "СПб"},
+                {"name": "Электрозип", "url": "https://elzipshop.ru", "city": "Мск/Казань"},
+                {"name": "Siemens-Pro", "url": "https://www.siemens-pro.ru", "city": "Мск"},
+                {"name": "Симатик-Маркет", "url": "https://simatic-market.ru", "city": "Мск"}
+            ]
+        },
+        "se": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт РФ",
+            "note": "Оригинальные серии Acti 9 и Easy9 доступны через параллельный импорт. Для официальных гарантийных проектов рассмотрите Systeme Electric.",
+            "dealers": [
+                {"name": "Schneider-Pro", "url": "https://schneider-pro.ru", "city": "Мск"},
+                {"name": "Электрозип", "url": "https://elzipshop.ru", "city": "Мск/Казань"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Русский Свет", "url": "https://russvet.ru", "city": "РФ"}
+            ]
+        },
+        "mw": {
+            "mode": "official",
+            "badge": "Официальные дистрибьюторы РФ",
+            "note": "Широкое наличие на складах в РФ (HDR/EDR/NDR/SDR/LRS/HLG). Проверяйте официальный дилерский канал во избежание подделок.",
+            "dealers": [
+                {"name": "ЭЛТЕХ", "url": "https://www.eltech.spb.ru", "city": "СПб/РФ"},
+                {"name": "Микро-Чип", "url": "https://www.mean-well.ru", "city": "Мск"},
+                {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"},
+                {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"}
+            ]
+        },
+        "dl": {
+            "mode": "official",
+            "badge": "Официальный дистрибьютор РФ",
+            "note": "Оборудование Delta Electronics (DVP, AS, DOP, VFD, CliQ/Chrome) поставляется со складов РФ и под заказ 2–6 нед.",
+            "dealers": [
+                {"name": "Стоик (Deltronics)", "url": "https://deltronics.ru", "city": "Мск/РФ"},
+                {"name": "ЭЛТЕХ", "url": "https://www.eltech.spb.ru", "city": "СПб/РФ"},
+                {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"}
+            ]
+        },
+        "mx": {
+            "mode": "parallel",
+            "badge": "Параллельный импорт / проектные поставки",
+            "note": "Коммутаторы EDS/PT, NPort и MGate доступны через специализированных дистрибьюторов пром. сетей (срок 2–8 нед.).",
+            "dealers": [
+                {"name": "Moxa.ru.com", "url": "https://moxa.ru.com", "city": "Мск/СПб"},
+                {"name": "IPC2U", "url": "https://ipc2u.ru", "city": "Мск/РФ"},
+                {"name": "ННЗ-IPC", "url": "https://nnz-ipc.ru", "city": "СПб/РФ"}
+            ]
+        },
+        "ky": {
+            "mode": "official",
+            "badge": "Официальные поставки РФ",
+            "note": "Промышленный Ethernet Kyland (SICOM, Opal, KIEN, KPS) — популярная альтернатива Moxa для энергетики и АСУ ТП.",
+            "dealers": [
+                {"name": "Kyland.com.ru", "url": "https://kyland.com.ru", "city": "Мск"},
+                {"name": "IPC2U", "url": "https://ipc2u.ru", "city": "Мск/РФ"},
+                {"name": "Авеон", "url": "https://aveon.ru", "city": "Екб/РФ"}
+            ]
+        },
+        "n": {
+            "mode": "official",
+            "badge": "Официальные дистрибьюторы РФ",
+            "note": "Официальное представительство и крупные склады электротехники по всей России.",
+            "dealers": [
+                {"name": "CHINT Россия", "url": "https://chint.ru", "city": "Мск/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Русский Свет", "url": "https://russvet.ru", "city": "РФ"}
+            ]
+        },
+        "h": {
+            "mode": "official",
+            "badge": "Официальные поставки РФ",
+            "note": "Промышленные реле и колодки Shenler поставляются через официального партнёра и дилеров.",
+            "dealers": [
+                {"name": "Bonpet.tech", "url": "https://bonpet.tech/nizkovoltnye-izdeliya/proizvoditel_shenler", "city": "РФ"},
+                {"name": "Промэлектроника", "url": "https://www.promelec.ru", "city": "Екб/РФ"}
+            ]
+        },
+        "j": {
+            "mode": "official",
+            "badge": "Поставки ЕАЭС / РФ",
+            "note": "Евроавтоматика F&F (Беларусь) — свободные поставки в РФ через электротехнические сети.",
+            "dealers": [
+                {"name": "F&F (fif.by)", "url": "https://fif.by", "city": "РБ/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Чип и Дип", "url": "https://www.chipdip.ru", "city": "РФ"}
+            ]
+        }
+    })
+}
+
+pub fn ru_aggregators_json() -> Value {
+    json!([
+        {"name": "eFind.ru", "desc": "Агрегатор наличия по складам РФ и СНГ", "tpl": "https://efind.ru/offer/{SKU}"},
+        {"name": "ЭТМ iPRO", "desc": "Крупнейший электротехнический дистрибьютор", "tpl": "https://www.etm.ru/catalog?searchValue={SKU}"},
+        {"name": "Чип и Дип", "desc": "Склады РФ, отгрузка с НДС", "tpl": "https://www.chipdip.ru/search?searchtext={SKU}"},
+        {"name": "Промэлектроника", "desc": "Электронные компоненты и БП со склада", "tpl": "https://www.promelec.ru/search/?query={SKU}"}
+    ])
+}
+
+pub fn ru_supplier_for(brand: &str) -> Option<Value> {
+    ru_suppliers_json().get(brand).cloned()
+}
