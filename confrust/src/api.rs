@@ -29,6 +29,7 @@ use std::time::Instant;
 const INDEX_HTML: &str = include_str!("../web/index.html");
 const APP_CSS: &str = include_str!("../web/app.css");
 const APP_JS: &str = include_str!("../web/app.js");
+const VIEWER3D_JS: &str = include_str!("../web/viewer3d.js");
 
 #[derive(Clone)]
 pub struct AppState {
@@ -38,12 +39,35 @@ pub struct AppState {
 
 pub fn build_router(state: AppState) -> Router {
     Router::new()
-        .route("/", get(|| async { Html(INDEX_HTML) }))
+        .route("/", get(|| async {
+            ([(header::CACHE_CONTROL, "no-cache")], Html(INDEX_HTML))
+        }))
         .route("/app.css", get(|| async {
-            ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], APP_CSS)
+            (
+                [
+                    (header::CONTENT_TYPE, "text/css; charset=utf-8"),
+                    (header::CACHE_CONTROL, "no-cache"),
+                ],
+                APP_CSS,
+            )
         }))
         .route("/app.js", get(|| async {
-            ([(header::CONTENT_TYPE, "application/javascript; charset=utf-8")], APP_JS)
+            (
+                [
+                    (header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                    (header::CACHE_CONTROL, "no-cache"),
+                ],
+                APP_JS,
+            )
+        }))
+        .route("/viewer3d.js", get(|| async {
+            (
+                [
+                    (header::CONTENT_TYPE, "application/javascript; charset=utf-8"),
+                    (header::CACHE_CONTROL, "no-cache"),
+                ],
+                VIEWER3D_JS,
+            )
         }))
         .route("/api/health", get(health))
         .route("/api/meta", get(meta))
@@ -160,7 +184,11 @@ async fn meta(State(st): State<AppState>) -> Json<Value> {
             "acc": cat.acc.len(),
             "prof": cat.prof.len(),
             "issues": cat.issues_count,
+            "direct_urls": cat.direct_urls,
+            "sku_urls": cat.sku_urls,
+            "total_with_url": cat.total_with_url,
         },
+        "url_coverage": &cat.url_stats,
         "brands": brands,
         "families": FAMILIES,
         "cats": cats,

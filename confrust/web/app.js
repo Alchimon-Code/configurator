@@ -20,7 +20,7 @@
     { id: 'sec', title: 'АПС / СКУД', short: 'АПС/СКУД', dot: 'rb', key: 'Alt+B' },
     { id: 'net', title: 'Сети / ТМ', short: 'Сети/ТМ', dot: 'mx', key: 'Alt+N' },
     { id: 'analogs', title: 'Подбор аналогов РФ', short: 'Аналоги РФ', dot: 'k', key: 'Alt+A' },
-    { id: 'layout', title: 'Компоновка шкафа 2D', short: 'Эскиз 2D', dot: 'p', key: 'Alt+G' },
+    { id: 'layout', title: 'Компоновка шкафа 2D / 3D', short: 'Эскиз 2D / 3D', dot: 'p', key: 'Alt+G' },
     { id: 'sld', title: 'Однолинейная схема ГОСТ', short: 'Схема 1-лин.', dot: 'k', key: 'Alt+S' },
     { id: 'avr', title: 'АВР 2/3 ввода и ДГУ', short: 'АВР / ДГУ', dot: 'hy', key: 'Alt+V' },
     { id: 'selectivity', title: 'Селективность и ВТХ', short: 'ВТХ / Селект.', dot: 'lg', key: 'Alt+E' },
@@ -95,6 +95,40 @@
   const VMODE_KEY = 'confrust-vmode';
   const CUSTOM_PRICES_KEY = 'confrust-custom-prices';
   const CAT_PAGE_LIMIT = 40;
+  const MAX_UNDO = 50;
+
+  const BOM_SECTIONS = ['Ввод и учёт', 'Защита', 'АСУ ТП / ПЛК', 'Корпус и монтаж'];
+
+  const STARTER_TEMPLATES = [
+    {
+      id: 'pump_owen',
+      title: 'ШУ насосной (ОВЕН ПЛК210 + ПЧ 4 кВт)',
+      badge: 'АСУ ТП + Привод',
+      desc: 'Контроллер ОВЕН ПЛК210, модули I/O, БП =24 В, частотный преобразователь 4 кВт с вводным автоматом, клеммы DIN и шкаф IP54.',
+      meta: '3Ф ~400 В · ПЛК210 + ПЧ 4 кВт · IP54',
+    },
+    {
+      id: 'board_63a',
+      title: 'ЩР 3Ф 63А (IEK/КЭАЗ + УЗО + учёт)',
+      badge: 'Электрика ЩР',
+      desc: 'Вводной автомат 3P C63, общее УЗО 4P 30 мА, УЗИП, отходящие линии C16/C10/3P/АВДТ, 3Ф счётчик с RS-485 и реле напряжения УЗМ.',
+      meta: '3Ф ~400 В · 63 А · Учёт + УЗО + УЗИП',
+    },
+    {
+      id: 'kip_exi',
+      title: 'Щит КИП Exi (КонтрАвт + ПЛК + БП 24В)',
+      badge: 'КИПиА Exi',
+      desc: 'Барьеры искрозащиты КонтрАвт КА5000Ex (AI/DI/AO [Ex ia Ga]), ПЛК ОВЕН, резервный БП =24 В Mean Well, клеммы DIN и корпус IP65.',
+      meta: '=24 В DC · [Ex ia Ga] · КонтрАвт + ПЛК',
+    },
+    {
+      id: 'avr_100a',
+      title: 'АВР 2 ввода 100А (сеть + ДГУ)',
+      badge: 'АВР / ДГУ',
+      desc: 'Схема АВР Сеть + ДГУ 100 А 3P, контроллер логики ПР200, ИБП цепей управления СКАТ-2400 DIN, вводные аппараты и шкаф НКУ IP54.',
+      meta: '3Ф ~400 В · 100 А · Сеть + ДГУ + ИБП',
+    },
+  ];
 
   let META = null;
   const BRAND_MAP = {};
@@ -112,6 +146,22 @@
   let toastTimer = null;
   let undoFn = null;
   let undoTimer = null;
+  let active3dCtrl = null;
+  let LAST_LAYOUT_DATA = null;
+  let specUndoStack = [];
+  let specRedoStack = [];
+  let specGrouped = false;
+  const collapsedSections = new Set();
+  let editingPriceIdx = null;
+  let roleFocusSnap = null;
+  const selectedCatMap = new Map(); // "b|s" -> item
+  let recentTools = [];
+  let sideFilterQ = '';
+  let cmdEntries = [];
+  let cmdSelIdx = 0;
+  let cmdSearchAbort = null;
+  let cmdSearchTimer = null;
+  let tplMode = 'replace';
   let catRangeOpen = {};
   let catExpParam = {};
   let catPFilter = {};
@@ -238,6 +288,12 @@
     cmp = loadJson('cmp', []);
     projects = loadJson('proj', {});
     specMult = Number(loadJson('mult', 1)) || 1;
+    specGrouped = Boolean(loadJson('specGrouped', false));
+    recentTools = loadJson('recentTools', []);
+    if (!Array.isArray(recentTools)) recentTools = [];
+    specUndoStack = [];
+    specRedoStack = [];
+    editingPriceIdx = null;
     $('#specMult').value = specMult;
     const pid = activeProfId();
     const pname = pid === '__guest__' ? 'Гость' : (pid === 'default' ? 'Общий' : (getProfiles().find(p => p.id === pid)?.name || 'Общий'));
@@ -245,8 +301,10 @@
     $('#profAvatar').textContent = pname.charAt(0).toUpperCase();
     $('#profHint').textContent = pid === '__guest__' ? 'временная сессия' : 'локальный профиль';
     updateCounters();
+    updateUndoButtons();
     renderSpec();
     renderProjectsDrawer();
+    if (META) renderSidebar();
   }
 
   function updateCounters() {
@@ -325,21 +383,81 @@
     return p.join(' · ');
   }
 
+  /* ---------- URL Traceability & Clipboard Helpers ---------- */
+  function resolveItemUrl(it) {
+    if (!it) return '';
+    const u = String(it.u || it.url || '').trim();
+    if (/^https?:\/\//i.test(u)) return u;
+    const site = BRAND_MAP[it.b || it.brand_id]?.site || '';
+    return /^https?:\/\//i.test(site) ? site : '';
+  }
+
+  function inferUrlKind(url, uk) {
+    if (uk === 'direct' || uk === 'sku') return uk;
+    const u = String(url || '').toLowerCase();
+    if (!u) return 'sku';
+    if (/[?&](q|query|search|searchstring|find|text|s)=|\/search\/|\/search\?/i.test(u)) return 'sku';
+    return 'direct';
+  }
+
+  function siteLinkHtml(it, opts = {}) {
+    const u = resolveItemUrl(it);
+    if (!u) return '';
+    const uk = inferUrlKind(u, it.uk);
+    const isDirect = uk === 'direct';
+    const bName = opts.brandName || BRAND_MAP[it.b || it.brand_id]?.name || it.b || '';
+    const tip = isDirect
+      ? `Прямая карточка товара на официальном сайте${bName ? ` (${bName})` : ''}`
+      : `Официальный поиск точного артикула на сайте${bName ? ` (${bName})` : ''}`;
+    if (opts.detail) {
+      const label = it.pg ? `PDF стр. ${it.pg}` : `На сайте (${bName ? `${bName}: ` : ''}${it.s || ''})`;
+      return `<a class="site-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}">↗ ${esc(label)}</a><span class="url-badge ${uk}" title="${esc(tip)}">${isDirect ? 'прямая карточка' : 'SKU-ссылка'}</span>`;
+    }
+    if (opts.full) {
+      return `<a class="site-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}">↗ Сайт</a><span class="url-badge ${uk}" title="${esc(tip)}">${isDirect ? 'прямая' : 'SKU'}</span>`;
+    }
+    return `<a class="url-badge ${uk}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}">↗ Сайт</a>`;
+  }
+
+  async function copyToClipboard(text) {
+    const s = String(text ?? '');
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(s);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = s;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch { return false; }
+  }
+
   function toast(msg, opts) {
     const wrap = $('#toasts');
     const el = document.createElement('div');
     el.className = 'toast';
-    if (opts && opts.undo) {
-      undoFn = opts.undo;
-      clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => { undoFn = null; }, 10000);
-      el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="undo-btn" data-undo>Отменить</button>`;
+    if (opts && (opts.undo || opts.undoStack)) {
+      if (opts.undo) {
+        undoFn = opts.undo;
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => { undoFn = null; }, 10000);
+        el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="undo-btn" data-undo>Отменить</button>`;
+      } else {
+        el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="undo-btn" data-undostack>Отменить</button>`;
+      }
     } else {
       el.textContent = msg;
     }
     wrap.appendChild(el);
     clearTimeout(toastTimer);
-    setTimeout(() => el.remove(), opts && opts.undo ? 7500 : 2800);
+    setTimeout(() => el.remove(), opts && (opts.undo || opts.undoStack) ? 8500 : 3000);
   }
 
   async function api(url, opts = {}) {
@@ -406,14 +524,70 @@
     if (cp) cp.hidden = !isCat;
   }
 
+  function recordRecentTool(viewId) {
+    if (!WIZ_MAP[viewId]) return;
+    recentTools = [viewId, ...recentTools.filter(x => x !== viewId)].slice(0, 6);
+    saveJson('recentTools', recentTools);
+  }
+
   function renderSidebar() {
     if (!META) return;
     syncSideTab();
+    const gq = (sideFilterQ || '').trim().toLowerCase();
+    const clrBtn = $('#sideFilterClear');
+    if (clrBtn) clrBtn.hidden = !gq;
+
+    const recBox = $('#sideRecent');
+    if (recBox) {
+      if (gq) {
+        // Unified live filter across all 24 tools + 80 brands + catalog categories
+        const matchedWiz = WIZARDS.filter(w => {
+          const grp = WIZARD_GROUPS.find(g => g.ids.includes(w.id));
+          return `${w.title} ${w.short} ${w.id} ${grp ? grp.title : ''}`.toLowerCase().includes(gq);
+        });
+        const matchedBrands = (META.brands || []).filter(b => b.count > 0 && `${b.name} ${b.id}`.toLowerCase().includes(gq)).slice(0, 12);
+        const matchedCats = (META.cats || []).filter(c => c.count > 0 && c.name.toLowerCase().includes(gq)).slice(0, 8);
+        const blocks = [];
+        if (matchedWiz.length) {
+          blocks.push(`<div class="side-recent-lbl">Инструменты (${matchedWiz.length})</div><div class="side-recent-chips">${matchedWiz.map(w => `<button type="button" class="chip${state.view === w.id ? ' on' : ''}" data-view="${w.id}" title="${esc(w.title)}">${esc(w.short)}</button>`).join('')}</div>`);
+        }
+        if (matchedBrands.length) {
+          blocks.push(`<div class="side-recent-lbl">Бренды (${matchedBrands.length})</div><div class="side-recent-chips">${matchedBrands.map(b => `<button type="button" class="chip${state.view === 'catalog' && state.brand === b.id ? ' on' : ''}" data-sidebrand="${esc(b.id)}"><span class="dot" style="background:${b.color}"></span>${esc(b.name)}<span class="cnt">${nf.format(b.count)}</span></button>`).join('')}</div>`);
+        }
+        if (matchedCats.length) {
+          blocks.push(`<div class="side-recent-lbl">Разделы каталога (${matchedCats.length})</div><div class="side-recent-chips">${matchedCats.map(c => `<button type="button" class="chip${state.view === 'catalog' && state.cat === c.id ? ' on' : ''}" data-cat="${esc(c.id)}">${esc(c.name.slice(0, 28))}</button>`).join('')}</div>`);
+        }
+        recBox.hidden = false;
+        recBox.innerHTML = blocks.length
+          ? blocks.join('')
+          : `<div class="small muted" style="padding:4px 6px">По «${esc(sideFilterQ)}» ничего не найдено. <button type="button" class="linkbtn" id="sideFilterResetBtn">Сбросить</button></div>`;
+      } else {
+        const recChips = recentTools.filter(id => WIZ_MAP[id]).slice(0, 4).map(id => {
+          const w = WIZ_MAP[id];
+          return `<button type="button" class="chip${state.view === w.id ? ' on' : ''}" data-view="${w.id}" title="${esc(w.title)}">${esc(w.short)}</button>`;
+        });
+        const favChips = favs.slice(0, 2).map(f => `<button type="button" class="chip" data-open="${esc(f.b)}|${esc(f.s)}" title="${esc(f.n)}">★ ${esc(f.s.slice(0, 14))}</button>`);
+        if (favs.length > 2) {
+          favChips.push(`<button type="button" class="chip" data-view="favs">★ Все (${favs.length})</button>`);
+        }
+        const blocks = [];
+        if (recChips.length) blocks.push(`<div class="side-recent-lbl">Недавние</div><div class="side-recent-chips">${recChips.join('')}</div>`);
+        if (favChips.length) blocks.push(`<div class="side-recent-lbl">Избранное</div><div class="side-recent-chips">${favChips.join('')}</div>`);
+        recBox.hidden = !blocks.length;
+        recBox.innerHTML = blocks.join('');
+      }
+    }
+
     $('#wizNav').innerHTML = WIZARD_GROUPS.map(g => {
-      const hasAct = g.ids.includes(state.view);
+      const grpIds = gq ? g.ids.filter(id => {
+        const w = WIZ_MAP[id];
+        return w && `${w.title} ${w.short} ${w.id} ${g.title}`.toLowerCase().includes(gq);
+      }) : g.ids;
+      if (gq && !grpIds.length) return '';
+      const hasAct = grpIds.includes(state.view);
       if (hasAct) state.openWizGrps.add(g.id);
-      const isOpen = state.openWizGrps.has(g.id);
-      const rows = isOpen ? g.ids.map(id => {
+      const isOpen = !!gq || state.openWizGrps.has(g.id);
+      const rows = isOpen ? grpIds.map(id => {
         const w = WIZ_MAP[id];
         if (!w) return '';
         return `<button type="button" class="wiz-nav-item${state.view === w.id ? ' active' : ''}" data-view="${w.id}" title="${esc(w.title)} (${w.key})">
@@ -424,13 +598,13 @@
       return `<div class="wiz-grp">
         <button type="button" class="wiz-grp-head" data-wgrp="${g.id}">
           <span>${isOpen ? '▾' : '▸'} ${esc(g.title)}</span>
-          <span class="nav-cnt">${g.ids.length}</span>
+          <span class="nav-cnt">${grpIds.length}</span>
         </button>
         ${isOpen ? `<div class="wiz-grp-items">${rows}</div>` : ''}
       </div>`;
     }).join('');
 
-    const filt = ($('#catFilter').value || '').trim().toLowerCase();
+    const filt = (($('#catFilter')?.value || '') || gq).trim().toLowerCase();
     // Auto-open active category's family
     if (state.view === 'catalog' && state.cat !== 'all') {
       const fam = META.families.find(f => f.cats.includes(state.cat));
@@ -453,30 +627,282 @@
           <span class="nav-item-l">${esc(c.name)}</span><span class="nav-cnt">${nf.format(c.count)}</span></button>`).join('')}</div>`);
       }
     }
-    $('#catTree').innerHTML = parts.join('');
+    $('#catTree').innerHTML = parts.join('') || '<div class="small muted" style="padding:6px">Разделы не найдены</div>';
     const activeCatBtn = $('#catTree').querySelector('.nav-item.active');
     if (activeCatBtn && !filt) activeCatBtn.scrollIntoView({ block: 'nearest' });
   }
 
-  /* ---------- Specification & Saved Projects ---------- */
-  function pushSpecRow(row) {
-    const accSig = row.acc && row.acc.length ? row.acc.map(a => `${a.k}:${a.q}`).sort().join(',') : '';
-    const ex = spec.find(r => r.b === row.b && r.s === row.s && (r.accSig || '') === accSig);
-    if (ex) ex.q += row.q;
-    else spec.push({
-      b: row.b, s: row.s, n: row.n, q: row.q, p: row.p ?? null,
-      u: row.u || '', role: row.role || '', k: row.k || '',
-      acc: row.acc || null, accSig,
-    });
+  /* ---------- Multi-Level Undo/Redo, BOM Sections & Starter Templates ---------- */
+  const deepClone = v => JSON.parse(JSON.stringify(v));
+
+  function classifyBomSection(r) {
+    const txt = `${r.role || ''} ${r.n || ''} ${r.s || ''}`.toLowerCase();
+    const b = String(r.b || '').toLowerCase();
+    if (/шкаф|корпус|бокс|щит(?!\s*управ)|клемм|рейк|din-рейк|перфокороб|короб|кабель|провод|вводн.*сальник|сальник|шина\s*(cu|al|n|pe|земл)|нагревател|термостат|вентилятор|решетк|светильник|ламп|заземл|штырь|молние|крышк|стопор|перемычк|маркиров|бирк|наконечн|гофро|лоток|труб/.test(txt) || ['p', 'c', 'cw', 'st', 'kl', 'dg', 'mt', 'px', 'wg', 'wm', 'rt', 'sg', 'zz', 'tl', 'sp', 'sv', 'u', 'y'].includes(b)) {
+      if (/реле|узип|контактор|автомат/.test(txt) && !/термостат|клемм/.test(txt)) {
+        // let protection check below handle relays/breakers from multi-category brands
+      } else {
+        return 'Корпус и монтаж';
+      }
+    }
+    if (/ввод|счётчик|счетчик|учёт|учет|авр|дгу|узип|опс1|ограничитель перенапр|выключатель нагрузки|рубильник|вн-|реле напряж|узм|рн-|ркф|трансформатор тока|тт\s|мccb|ва50|ва55|ва57|ва88|optimat|hgm|nzm|dpx3/.test(txt) || ['q', 'm', 'md', 'nv', 'hy', 'kn'].includes(b)) {
+      return 'Ввод и учёт';
+    }
+    if (/плк|plc|пр200|пр103|пр102|пр100|мв210|му210|мк210|мв110|му110|пч|частот|преобразовател|упп|vlt|gd20|gd200|vf-|e4-8400|sinamics|бп\s|блок питан|hdr-|ndr-|edr-|ибп|ups|скат|skat|барьер|exi|ка5\d\d\d|нпси|hmi|панель оператор|weintek|коммутатор|switch|moxa|kyland|qsw|шлюз|mgate|nport|датчик|расходомер|манометр|термометр|пид|регулятор|реле\s+промеж|реле\s+врем|ттр|твердотельн|вл-|ел-|рпо|рпм|my2n|my4n|g2r|finder/.test(txt) || ['o', 'si', 'r', 'abk', 'wb', 'on', 'v', 'dl', 'in', 'vs', 'rd', 'eh', 'wt', 'mw', 'ba', 'im', 'ka', 'em', 'me', 'wi', 'tk', 'kp', 'ra', 'h', 'fn', 'om', 'mx', 'ky', 'qt', 'td'].includes(b)) {
+      return 'АСУ ТП / ПЛК';
+    }
+    return 'Защита';
+  }
+
+  function updateUndoButtons() {
+    const uBtn = $('#specUndoBtn');
+    const rBtn = $('#specRedoBtn');
+    const gBtn = $('#specGroupBtn');
+    if (uBtn) {
+      uBtn.disabled = specUndoStack.length === 0;
+      const top = specUndoStack[specUndoStack.length - 1];
+      uBtn.title = top ? `Отменить: ${top.label} (Ctrl+Z)` : 'Отменить последнее изменение (Ctrl+Z)';
+    }
+    if (rBtn) {
+      rBtn.disabled = specRedoStack.length === 0;
+      const top = specRedoStack[specRedoStack.length - 1];
+      rBtn.title = top ? `Повторить: ${top.label} (Ctrl+Shift+Z)` : 'Повторить изменение (Ctrl+Shift+Z)';
+    }
+    if (gBtn) {
+      gBtn.classList.toggle('on', specGrouped);
+      gBtn.textContent = specGrouped ? 'Разделы ✓' : 'Разделы';
+      gBtn.title = specGrouped ? 'Показать плоским списком (разделы сохраняются)' : 'Автоматически разбить спецификацию по инженерным разделам';
+    }
+  }
+
+  function commitSpecMutation(label, mutatorFn, opts = {}) {
+    const snap = { spec: deepClone(spec), grouped: specGrouped, label };
+    if (opts.withPrices) snap.customPrices = deepClone(CUSTOM_PRICES);
+    specUndoStack.push(snap);
+    if (specUndoStack.length > MAX_UNDO) specUndoStack.shift();
+    specRedoStack = [];
+    editingPriceIdx = null;
+    mutatorFn();
     saveJson('spec', spec);
+    saveJson('specGrouped', specGrouped);
+    if (opts.withPrices) saveCustomPrices();
+    updateCounters();
+    updateUndoButtons();
+    renderSpec();
+    if (['layout', 'sld', 'cablesched', 'wiring'].includes(state.view)) scheduleWizRefresh(state.view);
+    if (opts.toastUndo) {
+      toast(opts.toastMsg || label, { undoStack: true });
+    }
+  }
+
+  function undoSpec() {
+    if (!specUndoStack.length) { toast('Нечего отменять'); return; }
+    const snap = specUndoStack.pop();
+    const redoSnap = { spec: deepClone(spec), grouped: specGrouped, label: snap.label };
+    if (snap.customPrices) redoSnap.customPrices = deepClone(CUSTOM_PRICES);
+    specRedoStack.push(redoSnap);
+    spec = snap.spec;
+    specGrouped = Boolean(snap.grouped);
+    if (snap.customPrices) {
+      CUSTOM_PRICES = snap.customPrices;
+      saveCustomPrices();
+    }
+    editingPriceIdx = null;
+    saveJson('spec', spec);
+    saveJson('specGrouped', specGrouped);
+    updateCounters();
+    updateUndoButtons();
+    renderSpec();
+    if (state.view === 'catalog' && snap.customPrices) renderCatalog();
+    if (['analogs', 'layout', 'sld', 'cablesched', 'wiring'].includes(state.view)) scheduleWizRefresh(state.view);
+    toast(`Отменено: ${snap.label}`);
+  }
+
+  function redoSpec() {
+    if (!specRedoStack.length) { toast('Нечего повторять'); return; }
+    const snap = specRedoStack.pop();
+    const undoSnap = { spec: deepClone(spec), grouped: specGrouped, label: snap.label };
+    if (snap.customPrices) undoSnap.customPrices = deepClone(CUSTOM_PRICES);
+    specUndoStack.push(undoSnap);
+    spec = snap.spec;
+    specGrouped = Boolean(snap.grouped);
+    if (snap.customPrices) {
+      CUSTOM_PRICES = snap.customPrices;
+      saveCustomPrices();
+    }
+    editingPriceIdx = null;
+    saveJson('spec', spec);
+    saveJson('specGrouped', specGrouped);
+    updateCounters();
+    updateUndoButtons();
+    renderSpec();
+    if (state.view === 'catalog' && snap.customPrices) renderCatalog();
+    if (['analogs', 'layout', 'sld', 'cablesched', 'wiring'].includes(state.view)) scheduleWizRefresh(state.view);
+    toast(`Повторено: ${snap.label}`);
+  }
+
+  function pushSpecRowRaw(row) {
+    const accSig = row.acc && row.acc.length ? row.acc.map(a => `${a.k}:${a.q}`).sort().join(',') : '';
+    const u = resolveItemUrl(row);
+    const uk = inferUrlKind(u, row.uk);
+    const ex = spec.find(r => r.b === row.b && r.s === row.s && (r.accSig || '') === accSig);
+    if (ex) {
+      ex.q += (Number(row.q) || 1);
+      if (!ex.u && u) { ex.u = u; ex.uk = uk; }
+      if (!ex.sec && row.sec) ex.sec = row.sec;
+    } else {
+      const next = {
+        b: row.b, s: row.s, n: row.n, q: Number(row.q) || 1, p: row.p ?? null,
+        u, uk, role: row.role || '', k: row.k || '',
+        sec: row.sec || (specGrouped ? classifyBomSection(row) : ''),
+        acc: row.acc || null, accSig,
+      };
+      spec.push(next);
+    }
     justAddedKey = `${row.b}|${row.s}`;
     setTimeout(() => { justAddedKey = ''; }, 1200);
     const badge = $('#specCount');
     if (badge) { badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
-    updateCounters();
-    renderSpec();
   }
-  function addToSpec(item) { pushSpecRow(item); }
+
+  function pushSpecRow(row, opts = {}) {
+    if (opts.noUndo) {
+      pushSpecRowRaw(row);
+      return;
+    }
+    commitSpecMutation(`Добавлено: ${row.s}`, () => { pushSpecRowRaw(row); });
+  }
+  function addToSpec(item, opts) { pushSpecRow(item, opts); }
+
+  function renderPresetCardsHtml(compact = false) {
+    return `<div class="preset-grid">${STARTER_TEMPLATES.map(t => `<button type="button" class="preset-card" data-applytpl="${esc(t.id)}">
+      <div class="preset-card-head">
+        <strong>${esc(t.title)}</strong>
+        <span class="tag info">${esc(t.badge)}</span>
+      </div>
+      ${compact ? '' : `<div class="preset-card-desc">${esc(t.desc)}</div>`}
+      <div class="preset-card-meta"><span>${esc(t.meta)}</span><span>1 клик →</span></div>
+    </button>`).join('')}</div>`;
+  }
+
+  function openTemplatesModal() {
+    const dlg = $('#templatesDlg');
+    const body = $('#templatesBody');
+    if (!dlg || !body) return;
+    tplMode = spec.length ? 'replace' : 'replace';
+    const modeBar = spec.length ? `<div class="row-gap" style="justify-content:space-between;margin-bottom:12px">
+      <span class="small muted">В спецификации уже есть <b>${spec.length}</b> поз. Выберите режим загрузки (отмена по <code>Ctrl+Z</code>):</span>
+      <div class="seg" role="group" aria-label="Режим применения шаблона">
+        <button type="button" class="${tplMode === 'replace' ? 'on' : ''}" data-tplmode="replace">Заменить текущую</button>
+        <button type="button" class="${tplMode === 'append' ? 'on' : ''}" data-tplmode="append">Добавить к текущей</button>
+      </div>
+    </div>` : '<p class="small muted" style="margin:0 0 12px">Выберите типовой промышленный шкаф — ConfRust мгновенно соберёт спецификацию из реальных артикулов каталога с ценами, ссылками и разбивкой по разделам.</p>';
+    body.innerHTML = `${modeBar}${renderPresetCardsHtml(false)}`;
+    if (!dlg.open) dlg.showModal();
+  }
+
+  async function applyStarterTemplate(tplId, mode = 'replace') {
+    const tpl = STARTER_TEMPLATES.find(t => t.id === tplId);
+    if (!tpl) return;
+    const post = (url, body) => api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const btns = document.querySelectorAll(`[data-applytpl="${tplId}"]`);
+    btns.forEach(b => { b.disabled = true; });
+    try {
+      const built = [];
+      const addBom = (rows, fallbackSec) => {
+        for (const r of (rows || [])) {
+          const u = resolveItemUrl(r);
+          built.push({
+            b: r.b, s: r.s, n: r.n, q: Number(r.q) || 1, p: r.p ?? null,
+            u, uk: inferUrlKind(u, r.uk), role: r.role || '', k: r.k || '',
+            sec: fallbackSec || classifyBomSection(r),
+          });
+        }
+      };
+      const addSearchHit = (res, q, role, sec) => {
+        const it = (res?.items || [])[0];
+        if (!it) return;
+        const u = resolveItemUrl(it);
+        built.push({ b: it.b, s: it.s, n: it.n, q, p: it.p ?? null, u, uk: inferUrlKind(u, it.uk), role, k: it.k || '', sec });
+      };
+
+      if (tplId === 'pump_owen') {
+        const [plcR, drvR, cabR, termR] = await Promise.all([
+          post('/api/wiz/owen_plc', { kind: 'plc', di: 16, do: 8, ai: 4, ao: 2, fdi: 0, eth: true, rs485: true, expand: true, add_psu: true, add_pm: false }),
+          post('/api/wiz/drive', { kw: 4, phs: '3Ф 380В', duty: 'norm', mode: 'vfd', add_cb: true, add_motor: false }),
+          post('/api/wiz/cabinet', { src: 'dim', h: 800, w: 600, d: 300, ip: 'IP54', mat: 'metal', tol: 'fit' }),
+          api('/api/items?brand=cw&q=CTS2.5UN&limit=2'),
+        ]);
+        const plcKit = (plcR.kits || []).find(k => /плк210/i.test(k.title + (k.bom?.[0]?.n || ''))) || (plcR.kits || [])[0];
+        const drvKit = (drvR.kits || []).find(k => k.brand === 'o' || k.brand === 'v') || (drvR.kits || [])[0];
+        const cabKit = (cabR.kits || [])[0];
+        if (drvKit) addBom(drvKit.bom);
+        if (plcKit) addBom(plcKit.bom, 'АСУ ТП / ПЛК');
+        addSearchHit(termR, 20, 'Клеммы DIN XT1', 'Корпус и монтаж');
+        if (cabKit) addBom(cabKit.bom, 'Корпус и монтаж');
+      } else if (tplId === 'board_63a') {
+        const [brdR, mtrR, cabR] = await Promise.all([
+          post('/api/wiz/board', { phs: '3p', in_type: 'mcb', in_cur: 63, rcd: true, uzo_leak: 30, spd: true, l16: 8, l10: 4, l3p: 2, avdt: 2, spare: 25 }),
+          post('/api/wiz/meter', { phs: '3p', cur: 63, tariff: 'multi', rs485: true, prot: 'meandr', avr: 'none', add_box: false }),
+          post('/api/wiz/cabinet', { src: 'fill', mod18: 48, plc_mods: 0, drives: 0, mccb: 0, spare: 25, ip: 'IP54', mat: 'metal', tol: 'fit' }),
+        ]);
+        const brdKit = (brdR.kits || []).find(k => k.brand === 'i' || k.brand === 'k') || (brdR.kits || [])[0];
+        const mtrKit = (mtrR.kits || [])[0];
+        const cabKit = (cabR.kits || [])[0];
+        if (mtrKit) addBom(mtrKit.bom, 'Ввод и учёт');
+        if (brdKit) addBom(brdKit.bom);
+        if (cabKit) addBom(cabKit.bom, 'Корпус и монтаж');
+      } else if (tplId === 'kip_exi') {
+        const [exiR, plcR, psuR, termR, cabR] = await Promise.all([
+          api('/api/items?brand=ka&cat=ka_exi&limit=6'),
+          post('/api/wiz/owen_plc', { kind: 'plc', di: 16, do: 8, ai: 8, ao: 2, fdi: 0, eth: true, rs485: true, expand: true, add_psu: true, add_pm: false }),
+          api('/api/items?brand=mw&q=HDR-60-24&limit=2'),
+          api('/api/items?brand=cw&q=CTS2.5UN&limit=2'),
+          post('/api/wiz/cabinet', { src: 'dim', h: 800, w: 600, d: 250, ip: 'IP65', mat: 'metal', tol: 'fit' }),
+        ]);
+        const exiItems = exiR.items || [];
+        const pickExi = (re, qty, role) => {
+          const it = exiItems.find(x => re.test(x.s + ' ' + x.n));
+          if (it) addSearchHit({ items: [it] }, qty, role, 'АСУ ТП / ПЛК');
+        };
+        pickExi(/5131/i, 4, 'Барьер AI 4–20 мА [Ex ia]');
+        pickExi(/5241/i, 4, 'Барьер DI NAMUR [Ex ia]');
+        pickExi(/5331/i, 2, 'Барьер AO клапан [Ex ia]');
+        pickExi(/НПСИ/i, 2, 'Нормирующий преобр. ТС');
+        const plcKit = (plcR.kits || [])[0];
+        if (plcKit) addBom(plcKit.bom, 'АСУ ТП / ПЛК');
+        addSearchHit(psuR, 1, 'Резервный БП =24 В DC', 'АСУ ТП / ПЛК');
+        addSearchHit(termR, 24, 'Клеммы искробезопасн. XT', 'Корпус и монтаж');
+        const cabKit = (cabR.kits || [])[0];
+        if (cabKit) addBom(cabKit.bom, 'Корпус и монтаж');
+      } else if (tplId === 'avr_100a') {
+        const avrR = await post('/api/wiz/avr', { scheme: 'grid_gen', current_a: 100, poles: '3P', arch: 'auto', ctrl: 'plc', ups_ctrl: true, add_cab: true });
+        const avrKit = (avrR.kits || []).find(k => k.sum > 0) || (avrR.kits || [])[0];
+        if (avrKit) addBom(avrKit.bom);
+      }
+
+      if (!built.length) {
+        toast('Не удалось подобрать позиции для шаблона — попробуйте другой шаблон.');
+        return;
+      }
+
+      const replace = mode === 'replace';
+      commitSpecMutation(`Шаблон «${tpl.title}»`, () => {
+        if (replace) spec = [];
+        specGrouped = true;
+        for (const r of built) pushSpecRowRaw(r);
+      }, { toastUndo: true, toastMsg: `Собран шаблон «${tpl.title}» (${built.length} поз.)` });
+
+      const dlg = $('#templatesDlg');
+      if (dlg && dlg.open) dlg.close();
+      if (state.view === 'layout') refreshWizardResults('layout');
+      if (state.view === 'analogs') refreshWizardResults('analogs');
+    } catch (e) {
+      toast(`Не удалось собрать шаблон: ${e.message}`);
+    } finally {
+      btns.forEach(b => { b.disabled = false; });
+    }
+  }
 
   function renderProjectsDrawer() {
     const dr = $('#projDrawer');
@@ -773,20 +1199,148 @@
       <button type="button" class="btn sm" id="pushSpecToTkpBtn" style="height:22px;padding:0 6px;font-size:10.5px">→ В узел</button>`;
   }
 
+  function renderSpecBulkBar() {
+    const bar = $('#specBulkBar');
+    if (!bar) return;
+    if (!spec.length) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML = `
+      <span class="small muted" style="font-weight:600">Пакет:</span>
+      <div class="row-gap" style="gap:4px">
+        <button type="button" class="btn sm" data-specbulk="rf" title="Заменить все позиции на аналоги РФ в 1 клик (с Undo)">РФ-аналоги</button>
+        <button type="button" class="btn sm" data-specbulk="x2" title="Умножить кол-во всех позиций ×2 (2 шкафа)">×2</button>
+        <button type="button" class="btn sm" data-specbulk="x3" title="Умножить кол-во всех позиций ×3 (3 шкафа)">×3</button>
+        <button type="button" class="btn sm" data-specbulk="tsv" title="Скопировать таблицу для Excel (TSV)">TSV</button>
+        <button type="button" class="btn sm" data-specbulk="links" title="Скопировать прямые ссылки поставщикам">↗ Ссылки</button>
+      </div>`;
+  }
+
+  async function copySpecLinks() {
+    if (!spec.length) { toast('Спецификация пуста'); return; }
+    const lines = [];
+    let idx = 0;
+    const fmtRow = (r, isAcc = false, qtyOverride = null) => {
+      const q = qtyOverride != null ? qtyOverride : r.q;
+      const u = resolveItemUrl(r) || '—';
+      const bName = BRAND_MAP[r.b]?.name || r.b;
+      if (isAcc) return `   ↳ ${r.n} — ${r.s} (${bName}) — ${q} шт. — ${u}`;
+      idx += 1;
+      return `${idx}. ${r.n} — ${r.s} (${bName}) — ${q} шт. — ${u}`;
+    };
+    if (specGrouped) {
+      const groups = new Map();
+      for (const s of BOM_SECTIONS) groups.set(s, []);
+      for (const r of spec) {
+        const sec = r.sec || classifyBomSection(r);
+        if (!groups.has(sec)) groups.set(sec, []);
+        groups.get(sec).push(r);
+      }
+      for (const [sec, items] of groups.entries()) {
+        if (!items.length) continue;
+        lines.push(`=== ${sec} ===`);
+        for (const r of items) {
+          lines.push(fmtRow(r));
+          for (const a of (r.acc || [])) lines.push(fmtRow(a, true, a.q * r.q));
+        }
+      }
+    } else {
+      for (const r of spec) {
+        lines.push(fmtRow(r));
+        for (const a of (r.acc || [])) lines.push(fmtRow(a, true, a.q * r.q));
+      }
+    }
+    const ok = await copyToClipboard(lines.join('\n'));
+    toast(ok ? `Скопировано ссылок для закупки: ${idx} поз.` : 'Не удалось скопировать в буфер обмена');
+  }
+
+  function findAdjacentSpecIdx(idx, dir) {
+    if (!specGrouped) {
+      const t = idx + dir;
+      return t >= 0 && t < spec.length ? t : -1;
+    }
+    const mySec = spec[idx]?.sec || classifyBomSection(spec[idx]);
+    for (let j = idx + dir; j >= 0 && j < spec.length; j += dir) {
+      if ((spec[j].sec || classifyBomSection(spec[j])) === mySec) return j;
+    }
+    return -1;
+  }
+
+  function renderSpecRowHtml(r, i) {
+    const ep = effPrice(r.b, r.s, r.p);
+    const unitP = ep.p;
+    const lineBase = unitP != null ? unitP * specMult * r.q : null;
+    const accSum = (r.acc || []).reduce((s, a) => s + ((effPrice(a.b, a.s, a.p).p || 0) * specMult * a.q * r.q), 0);
+    const accCount = (r.acc || []).length;
+    const accNote = accCount ? `<div class="spec-acc-tag">＋ ${accCount} аксесс. (${rub(accSum)})</div>` : '';
+    const flash = justAddedKey === `${r.b}|${r.s}` ? ' just-added' : '';
+    const secSel = specGrouped ? `<select class="spec-role-in" style="margin-top:2px;cursor:pointer" data-ssec="${i}" aria-label="Раздел спецификации">${BOM_SECTIONS.map(sn => `<option value="${esc(sn)}"${(r.sec || classifyBomSection(r)) === sn ? ' selected' : ''}>${esc(sn)}</option>`).join('')}</select>` : '';
+
+    let priceCtrl = '';
+    if (editingPriceIdx === i) {
+      const curVal = unitP != null ? Math.round(unitP) : '';
+      priceCtrl = `<span class="row-gap" style="gap:3px;flex-wrap:nowrap">
+        <input type="text" inputmode="decimal" class="spec-price-in" id="specPriceInput" data-spricein="${i}" value="${curVal}" placeholder="₽/шт" style="width:72px;height:22px;padding:0 5px;border:1px solid var(--accent);border-radius:var(--r-sm);background:var(--surface);font:600 12px var(--font-mono);text-align:right">
+        <button type="button" class="btn sm primary" style="height:22px;padding:0 6px;font-size:11px" data-spriceok="${i}" title="Сохранить свою цену">✓</button>
+        <button type="button" class="btn sm" style="height:22px;padding:0 5px;font-size:11px" data-spricecancel title="Отмена">×</button>
+      </span>`;
+    } else {
+      const pTxt = lineBase != null ? rub(lineBase + accSum) : 'по запросу';
+      const cBadge = ep.shared ? '<span class="custom-p-badge" title="Общая цена LAN">LAN</span>' : (ep.custom ? '<span class="custom-p-badge" title="Своя цена (нажмите для изменения)">своя</span>' : '');
+      priceCtrl = `<button type="button" class="spec-price-btn" data-sprice="${i}" title="Изменить цену за единицу (своя цена)">${pTxt}${cBadge}</button>`;
+    }
+
+    return `<div class="spec-row spec-item${flash}">
+      <div class="spec-row-top">
+        <div style="min-width:0;flex:1">
+          <div class="row-gap" style="gap:4px;margin-bottom:2px">
+            ${brandBadge(r.b)}
+            <button type="button" class="sku-btn" style="font-size:11px;padding:1px 5px" data-copy="${esc(r.s)}" title="Скопировать артикул">${esc(r.s)}</button>
+            ${siteLinkHtml(r, { compact: true })}
+          </div>
+          <button type="button" class="spec-row-link" data-open="${esc(r.b)}|${esc(r.s)}">${esc(r.n)}</button>
+          ${accNote}
+          <input type="text" class="spec-role-in" value="${esc(r.role || '')}" data-srole="${i}" placeholder="Примечание / роль…">
+          ${secSel}
+        </div>
+        <div class="spec-row-ctrls">
+          <button type="button" data-smove="${i}|-1" title="Переместить выше"${findAdjacentSpecIdx(i, -1) < 0 ? ' disabled' : ''}>↑</button>
+          <button type="button" data-smove="${i}|1" title="Переместить ниже"${findAdjacentSpecIdx(i, 1) < 0 ? ' disabled' : ''}>↓</button>
+          <button type="button" data-sdup="${i}" title="Дублировать строку (×2)">×2</button>
+          ${(r.k || accCount) ? `<button type="button" data-sedit="${i}" title="Настроить аксессуары">⚙</button>` : ''}
+          <button type="button" class="danger" data-sdel="${i}" title="Удалить позицию">×</button>
+        </div>
+      </div>
+      <div class="spec-row-bot">
+        <div class="stepper">
+          <button type="button" data-sstep="${i}|-1" aria-label="Меньше">−</button>
+          <input type="number" min="1" value="${r.q}" data-sqty="${i}" aria-label="Количество">
+          <button type="button" data-sstep="${i}|1" aria-label="Больше">+</button>
+        </div>
+        ${priceCtrl}
+      </div>
+    </div>`;
+  }
+
   function renderSpec() {
     const body = $('#specBody');
     const q = (state.specQ || '').trim().toLowerCase();
     $('#specFilterWrap').hidden = spec.length < 5;
     const qa = $('#specQuickAnalog');
     if (qa) qa.hidden = !spec.length;
+    renderSpecBulkBar();
     renderSpecTkpBar();
+    updateUndoButtons();
     if (!spec.length) {
       body.innerHTML = `<div class="spec-empty-card">
         <strong>Спецификация пока пуста</strong>
-        <p>Добавляйте позиции из каталога (80 брендов) или соберите готовый комплект за пару кликов:</p>
+        <p>Выберите готовый шаблон шкафа в 1 клик или добавьте позиции из каталога (80 брендов):</p>
+        ${renderPresetCardsHtml(true)}
         <div class="spec-empty-acts">
           <button type="button" class="btn sm" data-view="signals">＋ Подобрать ПЛК по сигналам</button>
-          <button type="button" class="btn sm" data-view="board">＋ Собрать щит ЩР / ВРУ</button>
           <button type="button" class="btn sm" id="specEmptyBulkBtn">＋ Вставить артикулы / Excel</button>
         </div>
       </div>`;
@@ -795,49 +1349,59 @@
       scheduleHintsRefresh();
       return;
     }
+
     let total = 0, unpriced = 0;
-    const rowsHtml = [];
+    const matchedEntries = [];
     spec.forEach((r, i) => {
       const ep = effPrice(r.b, r.s, r.p);
       const unitP = ep.p;
-      if (unitP != null) total += unitP * specMult * r.q; else unpriced += 1;
+      let rowSum = 0;
+      if (unitP != null) { rowSum += unitP * specMult * r.q; total += unitP * specMult * r.q; } else unpriced += 1;
       if (r.acc && r.acc.length) {
         for (const a of r.acc) {
           const aep = effPrice(a.b, a.s, a.p);
-          if (aep.p != null) total += aep.p * specMult * a.q * r.q; else unpriced += 1;
+          if (aep.p != null) { rowSum += aep.p * specMult * a.q * r.q; total += aep.p * specMult * a.q * r.q; } else unpriced += 1;
         }
       }
-      if (q && !`${r.s} ${r.n} ${r.role || ''} ${BRAND_MAP[r.b]?.name || ''}`.toLowerCase().includes(q)) return;
-      const lineBase = unitP != null ? unitP * specMult * r.q : null;
-      const accSum = (r.acc || []).reduce((s, a) => s + ((effPrice(a.b, a.s, a.p).p || 0) * specMult * a.q * r.q), 0);
-      const accCount = (r.acc || []).length;
-      const accNote = accCount ? `<div class="spec-acc-tag">＋ ${accCount} аксесс. (${rub(accSum)})</div>` : '';
-      const flash = justAddedKey === `${r.b}|${r.s}` ? ' just-added' : '';
-      rowsHtml.push(`<div class="spec-row spec-item${flash}">
-        <div class="spec-row-top">
-          <div style="min-width:0;flex:1">
-            <div class="row-gap" style="gap:4px;margin-bottom:2px">
-              ${brandBadge(r.b)}
-              <button type="button" class="sku-btn" style="font-size:11px;padding:1px 4px" data-copy="${esc(r.s)}">${esc(r.s)}</button>
-              ${(r.k || accCount) ? `<button type="button" class="btn sm" style="height:20px;padding:0 5px;font-size:11px" data-sedit="${i}" title="Настроить аксессуары">⚙</button>` : ''}
-            </div>
-            <button type="button" class="spec-row-link" data-open="${esc(r.b)}|${esc(r.s)}">${esc(r.n)}</button>
-            ${accNote}
-            <input type="text" class="spec-role-in" value="${esc(r.role || '')}" data-srole="${i}" placeholder="Примечание / роль…">
-          </div>
-          <button type="button" class="icon-btn" style="width:24px;height:24px;font-size:15px" data-sdel="${i}" title="Удалить">×</button>
-        </div>
-        <div class="spec-row-bot">
-          <div class="stepper">
-            <button type="button" data-sstep="${i}|-1" aria-label="Меньше">−</button>
-            <input type="number" min="1" value="${r.q}" data-sqty="${i}" aria-label="Количество">
-            <button type="button" data-sstep="${i}|1" aria-label="Больше">+</button>
-          </div>
-          <strong class="mono small">${lineBase != null ? rub(lineBase + accSum) : 'по запросу'}</strong>
-        </div>
-      </div>`);
+      if (q && !`${r.s} ${r.n} ${r.role || ''} ${r.sec || ''} ${BRAND_MAP[r.b]?.name || ''}`.toLowerCase().includes(q)) return;
+      matchedEntries.push({ r, i, rowSum });
     });
-    body.innerHTML = rowsHtml.join('') || '<div class="spec-empty">По фильтру ничего не найдено</div>';
+
+    if (!matchedEntries.length) {
+      body.innerHTML = `<div class="spec-empty">По фильтру «${esc(state.specQ)}» ничего не найдено<div style="margin-top:8px"><button type="button" class="btn sm" id="clearSpecQBtn">Сбросить фильтр</button></div></div>`;
+    } else if (specGrouped) {
+      const secOrder = [...BOM_SECTIONS];
+      const bySec = new Map();
+      for (const s of secOrder) bySec.set(s, []);
+      for (const entry of matchedEntries) {
+        const sec = entry.r.sec || classifyBomSection(entry.r);
+        if (!bySec.has(sec)) { bySec.set(sec, []); secOrder.push(sec); }
+        bySec.get(sec).push(entry);
+      }
+      const chunks = [];
+      for (const sec of secOrder) {
+        const list = bySec.get(sec) || [];
+        if (!list.length) continue;
+        const secTotal = list.reduce((acc, e) => acc + e.rowSum, 0);
+        const isCol = collapsedSections.has(sec);
+        chunks.push(`<button type="button" class="spec-sec-hdr${isCol ? ' collapsed' : ''}" data-spectglsec="${esc(sec)}">
+          <span class="spec-sec-title"><span>${isCol ? '▸' : '▾'}</span><span>${esc(sec)}</span><span class="spec-sec-cnt">(${list.length})</span></span>
+          <span class="spec-sec-sub">${secTotal > 0 ? rub(secTotal) : 'б/ц'}</span>
+        </button>`);
+        if (!isCol) {
+          chunks.push(`<div class="spec-sec-body">${list.map(e => renderSpecRowHtml(e.r, e.i)).join('')}</div>`);
+        }
+      }
+      body.innerHTML = chunks.join('');
+    } else {
+      body.innerHTML = matchedEntries.map(e => renderSpecRowHtml(e.r, e.i)).join('');
+    }
+
+    if (editingPriceIdx != null) {
+      const inp = $('#specPriceInput');
+      if (inp) { inp.focus(); inp.select(); }
+    }
+
     $('#specTotal').textContent = `${rub(total)}${unpriced ? ` (+${unpriced} б/ц)` : ''}`;
     updateCounters();
     scheduleHintsRefresh();
@@ -847,11 +1411,11 @@
     const out = [];
     for (const r of spec) {
       const ep = effPrice(r.b, r.s, r.p);
-      out.push({ b: r.b, s: r.s, n: r.n, role: r.role || '', q: r.q, p: ep.p, u: r.u || '' });
+      out.push({ b: r.b, s: r.s, n: r.n, role: r.role || '', q: r.q, p: ep.p, u: resolveItemUrl(r) });
       if (r.acc && r.acc.length) {
         for (const a of r.acc) {
           const aep = effPrice(a.b, a.s, a.p);
-          out.push({ b: a.b, s: a.s, n: `  ↳ ${a.n}`, role: `к ${r.s}`, q: a.q * r.q, p: aep.p, u: a.u || '' });
+          out.push({ b: a.b, s: a.s, n: `  ↳ ${a.n}`, role: `к ${r.s}`, q: a.q * r.q, p: aep.p, u: resolveItemUrl(a) });
         }
       }
     }
@@ -882,19 +1446,49 @@
     return `<div class="active-bar">${chips.map(([t, attr]) => `<span class="afchip">${esc(t)}<button type="button" ${attr} aria-label="Снять">×</button></span>`).join('')}<button type="button" class="linkbtn" data-clearfilters>Сбросить всё</button></div>`;
   }
 
+  const catSelKey = it => `${it.b}|${it.s}`;
+
+  function renderCatBulkBar() {
+    const bar = $('#catBulkBar');
+    if (!bar) return;
+    const n = selectedCatMap.size;
+    if (!n) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      return;
+    }
+    bar.hidden = false;
+    bar.innerHTML = `
+      <span class="cat-bulk-count">Выбрано позиций: <span class="count-pill">${n}</span></span>
+      <div class="cat-bulk-acts">
+        <button type="button" class="btn sm primary" id="catBulkAddBtn">＋ Добавить ${n} в спец.</button>
+        <button type="button" class="btn sm" id="catBulkClearBtn">Снять выбор</button>
+      </div>`;
+  }
+
+  function syncCatSelectAll() {
+    const chk = $('#catSelAll');
+    if (!chk || !LAST_ITEMS.length) return;
+    const onPage = LAST_ITEMS.filter(it => selectedCatMap.has(catSelKey(it))).length;
+    chk.checked = onPage === LAST_ITEMS.length;
+    chk.indeterminate = onPage > 0 && onPage < LAST_ITEMS.length;
+  }
+
   function renderCatalogList(items) {
     if (!items.length) return '<div class="empty-row">Ничего не найдено — попробуйте ослабить фильтры или область поиска.</div>';
     return `<div class="res-list">${items.map(it => {
       const sum = itemSummary(it);
       const isFav = favs.some(f => f.b === it.b && f.s === it.s);
       const inCmp = cmp.some(c => c.b === it.b && c.s === it.s);
-      return `<div class="res-row">
+      const isSel = selectedCatMap.has(catSelKey(it));
+      return `<div class="res-row${isSel ? ' selected' : ''}" data-catrow="${it.id}">
+        <input type="checkbox" class="cat-sel-chk" style="margin-top:4px" data-catsel="${it.id}" aria-label="Выбрать ${esc(it.s)}"${isSel ? ' checked' : ''}>
         <div class="res-main">
           <button type="button" class="res-title" data-open="${esc(it.b)}|${esc(it.s)}">${esc(it.n)}</button>
           <div class="res-meta">
             ${brandBadge(it.b)}
             <button type="button" class="sku-btn" data-copy="${esc(it.s)}" title="Скопировать артикул">${esc(it.s)}</button>
-            ${it.u ? `<a class="res-ext" href="${esc(it.u)}" target="_blank" rel="noopener" title="Открыть на сайте производителя">↗</a>` : ''}
+            ${siteLinkHtml(it, { full: true })}
             ${sum ? `<span>${esc(sum)}</span>` : ''}
             ${itemTagsHtml(it)}
           </div>
@@ -917,21 +1511,24 @@
       const sum = itemSummary(it);
       const isFav = favs.some(f => f.b === it.b && f.s === it.s);
       const inCmp = cmp.some(c => c.b === it.b && c.s === it.s);
-      return `<tr>
+      const isSel = selectedCatMap.has(catSelKey(it));
+      return `<tr class="${isSel ? 'selected' : ''}" data-catrow="${it.id}">
+        <td style="width:32px"><input type="checkbox" class="cat-sel-chk" data-catsel="${it.id}" aria-label="Выбрать ${esc(it.s)}"${isSel ? ' checked' : ''}></td>
         <td>${brandBadge(it.b)}</td>
-        <td style="white-space:nowrap"><button type="button" class="sku-btn" data-copy="${esc(it.s)}">${esc(it.s)}</button>${it.u ? ` <a class="res-ext" href="${esc(it.u)}" target="_blank" rel="noopener">↗</a>` : ''}</td>
+        <td style="white-space:nowrap"><div class="row-gap" style="gap:4px;flex-wrap:nowrap"><button type="button" class="sku-btn" data-copy="${esc(it.s)}" title="Скопировать артикул">${esc(it.s)}</button>${siteLinkHtml(it, { compact: true })}</div></td>
         <td class="cell-name"><button type="button" class="name-btn" data-open="${esc(it.b)}|${esc(it.s)}">${esc(it.n)}</button>${sum ? `<div class="t-sub">${esc(sum)}</div>` : ''}</td>
         <td>${itemTagsHtml(it) || '<span class="tag ok">актуальна</span>'}</td>
         <td class="num mono">${rubHtml(it.b, it.s, it.p)}</td>
         <td><div class="row-acts">
-          <button type="button" class="btn sm star-btn${isFav ? ' on' : ''}" data-fav="${it.id}">${isFav ? '★' : '☆'}</button>
-          <button type="button" class="btn sm${inCmp ? ' on' : ''}" data-cmp="${it.id}">${inCmp ? '✓' : '⇄'}</button>
-          <button type="button" class="btn sm primary" data-add="${it.id}">＋</button>
+          <button type="button" class="btn sm star-btn${isFav ? ' on' : ''}" data-fav="${it.id}" title="В избранное">${isFav ? '★' : '☆'}</button>
+          <button type="button" class="btn sm${inCmp ? ' on' : ''}" data-cmp="${it.id}" title="Сравнить">${inCmp ? '✓' : '⇄'}</button>
+          <button type="button" class="btn sm primary" data-add="${it.id}" title="Добавить в спецификацию">＋</button>
         </div></td>
       </tr>`;
     }).join('');
     return `<div class="tbl-wrap"><table class="data"><thead><tr>
-      <th>Бренд</th><th>Артикул</th><th>Наименование и параметры</th><th>Статус</th><th class="num">Цена с НДС</th><th style="text-align:right">Действия</th>
+      <th style="width:32px"><input type="checkbox" class="cat-sel-chk" id="catSelAll" aria-label="Выбрать все на странице"></th>
+      <th>Бренд</th><th>Артикул / Сайт</th><th>Наименование и параметры</th><th>Статус</th><th class="num">Цена с НДС</th><th style="text-align:right">Действия</th>
     </tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
@@ -1050,6 +1647,7 @@
               <div class="res-meta">
                 ${brandBadge(a.b)}
                 <button type="button" class="sku-btn" data-copy="${esc(a.s)}">${esc(a.s)}</button>
+                ${siteLinkHtml(a, { compact: true })}
                 ${statusTag(a.st)}${flagTag(a)}
                 ${a.used_count ? `<button type="button" class="linkbtn" data-usedacc="${esc(a.key)}">подходит к ${a.used_count} апп.</button>` : ''}
               </div>
@@ -1102,7 +1700,10 @@
       ${accPanel}
       <section class="tbl-panel">
         <div class="tbl-toolbar">
-          <span class="small muted">Показано ${data.items.length} из ${nf.format(data.total)}</span>
+          <div class="row-gap" style="gap:10px">
+            ${state.listMode === 'list' && data.items.length ? '<label class="chk" style="font-size:12.5px"><input type="checkbox" class="cat-sel-chk" id="catSelAll">Выбрать все на стр.</label>' : ''}
+            <span class="small muted">Показано ${data.items.length} из ${nf.format(data.total)}</span>
+          </div>
           <div class="row-gap">
             <div class="seg" role="group" aria-label="Плотность строк">
               <button type="button" class="${state.density === 'std' ? 'on' : ''}" data-density="std" title="Стандартная плотность">Комфорт</button>
@@ -1125,20 +1726,23 @@
         </div>
         ${state.listMode === 'table' ? renderCatalogTable(data.items) : renderCatalogList(data.items)}
         <div class="tbl-foot"><span>${nf.format(data.total)} позиций</span><div class="row-gap">${pagesHtml}</div></div>
-      </section>`;
+      </section>
+      <div class="cat-bulk-bar" id="catBulkBar" hidden></div>`;
+    syncCatSelectAll();
+    renderCatBulkBar();
   }
 
   /* ---------- Favorites + Recently Viewed ---------- */
   function renderFavs() {
     const favRows = favs.length ? favs.map((it, i) => `
-      <tr><td>${brandBadge(it.b)}</td><td><button type="button" class="sku-btn" data-copy="${esc(it.s)}">${esc(it.s)}</button></td>
+      <tr><td>${brandBadge(it.b)}</td><td style="white-space:nowrap"><div class="row-gap" style="gap:4px;flex-wrap:nowrap"><button type="button" class="sku-btn" data-copy="${esc(it.s)}">${esc(it.s)}</button>${siteLinkHtml(it, { compact: true })}</div></td>
       <td><button type="button" class="name-btn" data-open="${esc(it.b)}|${esc(it.s)}">${esc(it.n)}</button></td>
       <td class="num mono">${rubHtml(it.b, it.s, it.p)}</td>
       <td class="num"><button type="button" class="btn sm primary" data-favadd="${i}">＋</button> <button type="button" class="btn sm danger" data-favdel="${i}">×</button></td></tr>`).join('')
       : '<tr><td colspan="5" class="empty-row">Нажмите ☆ в каталоге или карточке товара, чтобы сохранить позицию.</td></tr>';
 
     const recRows = recent.length ? recent.map((it, i) => `
-      <tr><td>${brandBadge(it.b)}</td><td><button type="button" class="sku-btn" data-copy="${esc(it.s)}">${esc(it.s)}</button></td>
+      <tr><td>${brandBadge(it.b)}</td><td style="white-space:nowrap"><div class="row-gap" style="gap:4px;flex-wrap:nowrap"><button type="button" class="sku-btn" data-copy="${esc(it.s)}">${esc(it.s)}</button>${siteLinkHtml(it, { compact: true })}</div></td>
       <td><button type="button" class="name-btn" data-open="${esc(it.b)}|${esc(it.s)}">${esc(it.n)}</button></td>
       <td class="num mono">${rubHtml(it.b, it.s, it.p)}</td>
       <td class="num"><button type="button" class="btn sm primary" data-recadd="${i}">＋</button></td></tr>`).join('')
@@ -1150,11 +1754,11 @@
       </div>
       <section class="tbl-panel" style="margin-bottom:16px">
         <div class="tbl-toolbar"><strong>★ Избранное (${favs.length})</strong></div>
-        <div class="tbl-wrap"><table class="data"><thead><tr><th>Бренд</th><th>Артикул</th><th>Наименование</th><th class="num">Цена</th><th></th></tr></thead><tbody>${favRows}</tbody></table></div>
+        <div class="tbl-wrap"><table class="data"><thead><tr><th>Бренд</th><th>Артикул / Сайт</th><th>Наименование</th><th class="num">Цена</th><th></th></tr></thead><tbody>${favRows}</tbody></table></div>
       </section>
       <section class="tbl-panel">
         <div class="tbl-toolbar"><strong>Недавно просмотренные (${recent.length})</strong>${recent.length ? '<button type="button" class="btn sm" id="clearRecentBtn">Очистить недавние</button>' : ''}</div>
-        <div class="tbl-wrap"><table class="data"><thead><tr><th>Бренд</th><th>Артикул</th><th>Наименование</th><th class="num">Цена</th><th></th></tr></thead><tbody>${recRows}</tbody></table></div>
+        <div class="tbl-wrap"><table class="data"><thead><tr><th>Бренд</th><th>Артикул / Сайт</th><th>Наименование</th><th class="num">Цена</th><th></th></tr></thead><tbody>${recRows}</tbody></table></div>
       </section>`;
   }
 
@@ -1165,11 +1769,12 @@
       return;
     }
     const keys = [...new Set(cmp.flatMap(x => Object.keys(x.a || {})))];
-    const head = `<tr><th>Параметр</th>${cmp.map((x, i) => `<th><div class="row-gap" style="justify-content:space-between;flex-wrap:nowrap">${brandBadge(x.b)}<button type="button" class="btn sm danger" data-cmpdel="${i}">×</button></div><div style="margin-top:4px"><button type="button" class="name-btn" style="font-size:12.5px" data-open="${esc(x.b)}|${esc(x.s)}">${esc(x.s)}</button></div></th>`).join('')}</tr>`;
+    const head = `<tr><th>Параметр</th>${cmp.map((x, i) => `<th><div class="row-gap" style="justify-content:space-between;flex-wrap:nowrap">${brandBadge(x.b)}<button type="button" class="btn sm danger" data-cmpdel="${i}">×</button></div><div class="row-gap" style="margin-top:4px;gap:4px"><button type="button" class="name-btn" style="font-size:12.5px" data-open="${esc(x.b)}|${esc(x.s)}">${esc(x.s)}</button>${siteLinkHtml(x, { compact: true })}</div></th>`).join('')}</tr>`;
     const priceVals = cmp.map(x => effPrice(x.b, x.s, x.p).p ?? null);
     const priceDiff = new Set(priceVals.map(v => String(v))).size > 1;
     let body = `<tr class="${priceDiff ? 'diff-row' : ''}"><th>Название</th>${cmp.map(x => `<td style="max-width:220px;font-size:12.5px">${esc(x.n)}</td>`).join('')}</tr>`;
     body += `<tr class="${priceDiff ? 'diff-row' : ''}"><th>Цена с НДС</th>${cmp.map(x => `<td class="mono"><strong>${rubHtml(x.b, x.s, x.p)}</strong></td>`).join('')}</tr>`;
+    body += `<tr><th>Официальный сайт</th>${cmp.map(x => `<td><div class="row-gap" style="gap:4px">${siteLinkHtml(x, { full: true }) || '<span class="muted small">—</span>'}</div></td>`).join('')}</tr>`;
     body += `<tr><th>В спецификацию</th>${cmp.map((x, i) => `<td><button type="button" class="btn sm primary" data-cmpadd="${i}">＋ В спец.</button></td>`).join('')}</tr>`;
     for (const k of keys) {
       const vals = cmp.map(x => x.a?.[k] != null ? String(x.a[k]) : '—');
@@ -1255,7 +1860,7 @@
         return `<tr>
           <td class="bom-qty">${r.q}×</td>
           <td><button type="button" class="bom-link" data-open="${esc(r.b)}|${esc(r.s)}">${esc(r.n)}</button>
-            <div class="small muted"><button type="button" class="sku-btn" style="font-size:11px;padding:1px 4px" data-copy="${esc(r.s)}">${esc(r.s)}</button>${r.u ? ` <a class="res-ext" href="${esc(r.u)}" target="_blank" rel="noopener">↗</a>` : ''} · ${esc(r.role)}</div></td>
+            <div class="small muted row-gap" style="gap:5px;margin-top:2px"><button type="button" class="sku-btn" style="font-size:11px;padding:1px 5px" data-copy="${esc(r.s)}" title="Скопировать артикул">${esc(r.s)}</button>${siteLinkHtml(r, { compact: true })}<span>· ${esc(r.role)}</span></div></td>
           <td class="bom-price">${ep.p != null ? rub(ep.p * r.q) : 'по запросу'}</td>
         </tr>`;
       }).join('');
@@ -1276,8 +1881,16 @@
     }).join('')}</div>`;
   }
 
+  function destroy3dViewer() {
+    if (active3dCtrl) {
+      try { active3dCtrl.destroy(); } catch {}
+      active3dCtrl = null;
+    }
+  }
+
   /* ---------- Render Wizard Shell (called ONCE per tab/view switch) ---------- */
   function renderWizardShell(id) {
+    destroy3dViewer();
     let html = '';
     if (id === 'signals') {
       const s = state.sig;
@@ -1981,7 +2594,7 @@
       const l = state.layout;
       html = `${wizTabsHtml('layout')}
         <section class="panel">
-          <div class="panel-head"><h2>2D компоновка шкафа НКУ и фасад двери</h2>
+          <div class="panel-head"><h2>Компоновка шкафа НКУ 2D / 3D и фасад двери</h2>
             <div class="row-gap">
               <button type="button" class="btn sm dxf-btn" id="dlLayoutDxfBtn" title="Скачать чертёж монтажной панели в AutoCAD R2010 DXF (А3, штамп ГОСТ)">Панель .DXF</button>
               <button type="button" class="btn sm dxf-btn" id="dlDoorDxfBtn" title="Скачать чертёж фасада двери с таблицей вырезов в AutoCAD R2010 DXF">Фасад .DXF</button>
@@ -1990,7 +2603,7 @@
             </div>
           </div>
           <div class="wiz-opts" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:10px">
-            <div class="opt-grp"><span class="opt-lbl">Вид</span>${segHtml('layout', 'view_mode', l.view_mode, [['panel', 'Монтажная панель'], ['door', 'Фасад двери (вырезы)']])}</div>
+            <div class="opt-grp"><span class="opt-lbl">Вид</span>${segHtml('layout', 'view_mode', l.view_mode, [['panel', 'Монтажная панель 2D'], ['door', 'Фасад двери (вырезы)'], ['3d', '3D Модель (интерактив)']])}</div>
             <div class="opt-grp"><span class="opt-lbl">Размер шкафа</span>${segHtml('layout', 'auto_size', l.auto_size ? '1' : '0', [['1', 'Авто по спец.'], ['0', 'Вручную']], true)}</div>
             <div class="opt-grp"><span class="opt-lbl">IP</span>${segHtml('layout', 'ip', l.ip, [['IP31', 'IP31'], ['IP54', 'IP54'], ['IP65', 'IP65'], ['IP66', 'IP66']])}</div>
             <label class="chk"><input type="checkbox" data-wchk="layout|add_ducts"${l.add_ducts ? ' checked' : ''}>+ Перфокороба</label>
@@ -2225,7 +2838,8 @@
             box.innerHTML = '<div class="panel empty-row">Спецификация пуста — добавьте позиции, чтобы подобрать выгодные аналоги, либо откройте «Шпаргалка замены».</div>';
             return;
           }
-          const data = await post('/api/bom/migrate', { rows: flattenSpecForExport(), target_brand: state.analogs.target_brand, only_priced: state.analogs.only_priced });
+          const flatSrc = flattenSpecForExport();
+          const data = await post('/api/bom/migrate', { rows: flatSrc, target_brand: state.analogs.target_brand, only_priced: state.analogs.only_priced });
           LAST_MIGRATE = data;
           const diff = data.new_total - data.old_total;
           const diffPct = data.old_total > 0 ? Math.round((diff / data.old_total) * 100) : 0;
@@ -2240,11 +2854,12 @@
             </div>
             <div class="tbl-wrap"><table class="data"><thead><tr><th></th><th>Исходная позиция</th><th>Предлагаемый аналог</th><th class="num">Совп.</th><th class="num">Δ цены</th></tr></thead><tbody>
               ${data.rows.map((r, i) => {
-                if (!r.alts.length) return `<tr><td></td><td>${brandBadge(r.src_b)} <span class="mono small">${esc(r.src_s)}</span><div class="t-sub">${esc(r.src_n)}</div></td><td colspan="3" class="small muted">Точный аналог не найден</td></tr>`;
+                const srcUrlHtml = siteLinkHtml({ b: r.src_b, s: r.src_s, u: flatSrc[i]?.u || '' }, { compact: true });
+                if (!r.alts.length) return `<tr><td></td><td><div class="row-gap" style="gap:4px">${brandBadge(r.src_b)}<span class="mono small">${esc(r.src_s)}</span>${srcUrlHtml}</div><div class="t-sub">${esc(r.src_n)}</div></td><td colspan="3" class="small muted">Точный аналог не найден</td></tr>`;
                 const b = r.best;
                 return `<tr><td><input type="checkbox" data-migchk="${i}" checked></td>
-                  <td>${brandBadge(r.src_b)} <span class="mono small">${esc(r.src_s)}</span><div class="t-sub">${esc(r.src_n.slice(0, 48))} · ${r.qty} шт. (${rub(r.src_p)})</div></td>
-                  <td><select data-migsel="${i}" style="max-width:340px;height:28px;font-size:12px">${r.alts.map((a, j) => `<option value="${j}">${esc(BRAND_MAP[a.item.b]?.name || a.item.b)} · ${esc(a.item.s)} — ${rub(a.item.p)} (${a.score}%)</option>`).join('')}</select>
+                  <td><div class="row-gap" style="gap:4px">${brandBadge(r.src_b)}<button type="button" class="sku-btn" style="font-size:11px;padding:1px 4px" data-copy="${esc(r.src_s)}">${esc(r.src_s)}</button>${srcUrlHtml}</div><div class="t-sub">${esc(r.src_n.slice(0, 48))} · ${r.qty} шт. (${rub(r.src_p)})</div></td>
+                  <td><div class="row-gap" style="gap:5px;flex-wrap:nowrap"><select data-migsel="${i}" style="max-width:310px;height:28px;font-size:12px">${r.alts.map((a, j) => `<option value="${j}">${esc(BRAND_MAP[a.item.b]?.name || a.item.b)} · ${esc(a.item.s)} — ${rub(a.item.p)} (${a.score}%)</option>`).join('')}</select><span data-migurl="${i}">${siteLinkHtml(b.item, { compact: true })}</span></div>
                     <div class="t-sub">${esc((b.matched || []).join(' · '))}${b.diffs?.length ? ` · ⚠ ${esc(b.diffs.join(', '))}` : ''}</div></td>
                   <td class="num"><span class="analog-score${b.score < 70 ? ' mid' : ''}">${b.score}%</span></td>
                   <td class="num mono small">${b.price_delta_pct != null ? `${b.price_delta_pct > 0 ? '+' : ''}${b.price_delta_pct}%` : '—'}</td></tr>`;
@@ -2424,15 +3039,22 @@
           <div class="tbl-wrap"><table class="data"><thead><tr><th>Марка и сечение кабеля</th><th class="num">Линий</th><th class="num">По трассам</th><th class="num">Итого с запасом</th></tr></thead><tbody>${sumRows}</tbody></table></div>
         </section>` + renderKitCards([data.kit]);
       } else if (id === 'layout') {
+        destroy3dViewer();
         const data = await post('/api/wiz/layout', Object.assign({ rows: flattenSpecForExport() }, state.layout));
+        LAST_LAYOUT_DATA = data;
         LAST_LAYOUT_SVG = data.svg || '';
         LAST_DOOR_SVG = data.door_svg || '';
-        const isDoor = state.layout.view_mode === 'door';
+        const mode = state.layout.view_mode;
+        const isDoor = mode === 'door';
+        const is3d = mode === '3d';
         const cutouts = data.door_cutouts || [];
         const legend = data.device_legend || [];
         const depthWarn = !isDoor && data.depth_ok === false
           ? `<div class="flag-box err" style="margin-bottom:10px"><strong>Коллизия по глубине!</strong> Самый глубокий аппарат <b>${esc(data.deepest_tag)}</b> (Г=${data.max_dev_depth_mm} мм) оставляет зазор до двери Δ = ${data.depth_clearance_mm} мм — увеличьте глубину корпуса Г (или включите «Авто по спец.»).</div>`
           : '';
+        const stageHtml = is3d
+          ? '<div id="layout3dMount"></div>'
+          : `<div class="layout-svg-wrap">${isDoor ? data.door_svg : data.svg}</div>`;
         const doorTbl = isDoor ? `<section class="tbl-panel" style="margin:14px 0">
           <div class="tbl-toolbar"><strong>Таблица вырезов фасада двери (${cutouts.length})</strong><span class="small muted">Координаты центров от левого верхнего угла двери (петли слева, замок справа)</span></div>
           <div class="tbl-wrap"><table class="data"><thead><tr><th>Поз.</th><th>Элемент / Назначение</th><th>Вырез</th><th class="num">Центр X, мм</th><th class="num">Центр Y, мм</th></tr></thead><tbody>
@@ -2447,9 +3069,9 @@
         </section>` : (legend.length ? `<section class="tbl-panel" style="margin:14px 0">
           <div class="tbl-toolbar"><strong>Паспортные габариты и зоны охлаждения устройств (${legend.length})</strong><span class="small muted">Масштаб 1:1 мм по реальным чертежам производителей · учёт зазоров ПЧ/MCCB и глубины Г</span></div>
           <div class="tbl-wrap"><table class="data"><thead><tr><th>Поз.</th><th>Артикул / модель</th><th>Ш×В×Г, мм</th><th class="num">Зазор охл.</th><th>Монтаж</th><th>Справочник / серия</th><th class="num">P, Вт</th></tr></thead><tbody>
-            ${legend.map(d => `<tr>
+            ${legend.map(d => `<tr data-legend-tag="${esc(d.tag)}">
               <td class="mono"><strong>${esc(d.tag)}</strong></td>
-              <td class="small"><span class="mono">${esc(d.sku)}</span> <span class="muted">${esc(d.name)}</span></td>
+              <td class="small"><div class="row-gap" style="gap:5px"><button type="button" class="sku-btn" style="font-size:11px;padding:1px 4px" data-copy="${esc(d.sku)}">${esc(d.sku)}</button>${d.url ? siteLinkHtml({ u: d.url, s: d.sku, b: d.brand || '' }, { compact: true }) : ''}<span class="muted">${esc(d.name)}</span></div></td>
               <td class="mono small"><strong>${d.width_mm}×${d.height_mm}×${d.depth_mm}</strong></td>
               <td class="num mono small">${d.top_clear_mm >= 50 ? `<span class="tag warn">↑${d.top_clear_mm} мм</span>` : `${d.top_clear_mm} мм`}</td>
               <td class="small">${d.mount_type === 'plate' ? '<span class="tag">На панель</span>' : 'DIN TH35'}</td>
@@ -2463,7 +3085,31 @@
           isDoor ? ['Вырезов двери', `${cutouts.length} шт.`, 'HMI / арматура / вент.'] : ['Рядов / апп.', `${data.rails_count} / ${data.devices_count}`, `заполнение ${data.rail_fill_pct}%`],
           ['Макс. глубина / Δ', `${data.max_dev_depth_mm || 74} / Δ${data.depth_clearance_mm ?? '—'} мм`, `${data.deepest_tag || '—'} · ${data.depth_ok === false ? 'КОЛЛИЗИЯ !' : 'дверь OK'}`],
           ['Тепло / обдув', `${Math.round(data.total_heat_w)} / ${Math.round(data.nat_cooling_w)} Вт`, data.needs_fan ? 'нужен вентил.' : 'естеств. норма'],
-        ]) + depthWarn + `<div class="layout-svg-wrap">${isDoor ? data.door_svg : data.svg}</div>` + doorTbl + renderKitCards([data.kit]);
+        ]) + depthWarn + stageHtml + doorTbl + renderKitCards([data.kit]);
+
+        if (is3d) {
+          const mountEl = $('#layout3dMount');
+          if (mountEl) {
+            if (window.ConfRust3D && typeof window.ConfRust3D.mount === 'function' && data.scene_3d) {
+              const isDark = document.documentElement.classList.contains('dark');
+              active3dCtrl = window.ConfRust3D.mount(mountEl, data.scene_3d, {
+                dark: isDark,
+                onSelectDevice: dev => {
+                  document.querySelectorAll('[data-legend-tag]').forEach(tr => {
+                    tr.classList.toggle('selected', Boolean(dev && tr.dataset.legendTag === dev.tag));
+                  });
+                },
+                onOpenUrl: (url, dev) => {
+                  const target = url || (dev && resolveItemUrl(dev));
+                  if (target) window.open(target, '_blank', 'noopener,noreferrer');
+                  else if (dev && dev.brand_id && dev.sku) openDetail(dev.brand_id, dev.sku);
+                },
+              });
+            } else {
+              mountEl.innerHTML = '<div class="panel empty-row">3D-визуализатор недоступен — переключитесь на 2D-вид или обновите страницу.</div>';
+            }
+          }
+        }
       }
     } catch (e) {
       if (e.name === 'AbortError') return;
@@ -2563,7 +3209,7 @@
               <button type="button" class="sku-btn" style="font-size:11px;padding:1px 4px" data-copy="${esc(A.s)}">${esc(A.s)}</button>
               <span class="mono small">${rubHtml(A.b, A.s, A.p)}</span>
               ${statusTag(A.st)}
-              ${A.u ? `<a class="res-ext" href="${esc(A.u)}" target="_blank" rel="noopener">↗</a>` : ''}
+              ${siteLinkHtml(A, { compact: true })}
             </div>
             ${noteOn ? `<div class="acc-note">${esc(noteOn)}</div>` : ''}
             ${(A.f || []).map(f => `<div class="flag-box ${f[0]}" style="margin-top:4px;padding:4px 8px;font-size:11.5px">${esc(f[1])}</div>`).join('')}
@@ -2784,7 +3430,7 @@
             </div>
             ${sec.rows.length ? `<div class="tbl-wrap"><table class="data"><thead><tr><th>Позиция</th><th>Добавил</th><th class="num">Кол.</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
               ${sec.rows.map(r => `<tr>
-                <td>${brandBadge(r.b)} <button type="button" class="bom-link" data-open="${esc(r.b)}|${esc(r.s)}">${esc(r.n)}</button><div class="small muted mono">${esc(r.s)}</div></td>
+                <td>${brandBadge(r.b)} <button type="button" class="bom-link" data-open="${esc(r.b)}|${esc(r.s)}">${esc(r.n)}</button><div class="small muted row-gap" style="gap:4px;margin-top:2px"><span class="mono">${esc(r.s)}</span>${siteLinkHtml(r, { compact: true })}</div></td>
                 <td class="small muted">${esc(r.added_by || '—')}</td>
                 <td class="num"><span class="tkp-qty-ctrl"><button type="button" data-tkpqty="${esc(r.s)}|${Math.max(1, r.q - 1)}">−</button><span>${r.q}</span><button type="button" data-tkpqty="${esc(r.s)}|${r.q + 1}">+</button></span></td>
                 <td class="num mono">${r.p != null ? rub(r.p * p.mult * r.q) : 'по запросу'}</td>
@@ -2817,7 +3463,7 @@
     const it = d.item;
 
     // Record in Recently Viewed
-    recent = [{ b: it.b, s: it.s, n: it.n, p: it.p, u: it.u || '' }, ...recent.filter(r => !(r.b === it.b && r.s === it.s))].slice(0, 20);
+    recent = [{ b: it.b, s: it.s, n: it.n, p: it.p, u: resolveItemUrl(it), uk: inferUrlKind(it.u, it.uk) }, ...recent.filter(r => !(r.b === it.b && r.s === it.s))].slice(0, 20);
     saveJson('recent', recent);
 
     const accSel = {};
@@ -2836,12 +3482,12 @@
 
     const cpHtml = (d.cp_groups || []).length ? `
       <div class="cp-box"><strong>Совместимость (Провенто)</strong>
-        ${d.cp_groups.map(g => `<div class="cp-row"><span class="small muted">${esc(g.r)}:</span>${g.items.map(ci => ci.item ? `<button type="button" class="btn sm" data-open="${esc(ci.item.b)}|${esc(ci.item.s)}">${esc(ci.s)}</button>` : `<span class="small">${esc(ci.s)}</span>`).join('')}</div>`).join('')}
+        ${d.cp_groups.map(g => `<div class="cp-row"><span class="small muted">${esc(g.r)}:</span>${g.items.map(ci => ci.item ? `<button type="button" class="btn sm" data-open="${esc(ci.item.b)}|${esc(ci.item.s)}">${esc(ci.s)}</button>${siteLinkHtml(ci.item, { compact: true })}` : `<span class="small">${esc(ci.s)}</span>`).join('')}</div>`).join('')}
       </div>` : '';
 
     const repHtml = (d.replacements || []).length ? `
       <div class="rep-box"><strong>Замена / альтернатива</strong>
-        ${d.replacements.map(r => `<div class="cp-row">${r.item ? `<button type="button" class="btn sm" data-open="${esc(r.item.b)}|${esc(r.item.s)}">${esc(r.s)}</button>` : `<span class="mono">${esc(r.s)}</span>`}<span>${esc(r.note)}</span>${r.item ? `<span class="mono small">${rubHtml(r.item.b, r.item.s, r.item.p)}</span>` : ''}</div>`).join('')}
+        ${d.replacements.map(r => `<div class="cp-row">${r.item ? `<button type="button" class="btn sm" data-open="${esc(r.item.b)}|${esc(r.item.s)}">${esc(r.s)}</button>${siteLinkHtml(r.item, { compact: true })}` : `<span class="mono">${esc(r.s)}</span>`}<span>${esc(r.note)}</span>${r.item ? `<span class="mono small">${rubHtml(r.item.b, r.item.s, r.item.p)}</span>` : ''}</div>`).join('')}
       </div>` : '';
 
     const usedHtml = d.used_in_count > 0 ? `<div class="rep-box">Это аксессуар. <button type="button" class="linkbtn" data-usedacc="${esc(d.used_as_acc_key)}">Показать совместимые аппараты (${d.used_in_count})</button></div>` : '';
@@ -2889,7 +3535,7 @@
         <button type="button" class="btn sm" data-copy="${esc(kpStr)}">📋 Строка КП</button>
         <button type="button" class="btn sm star-btn${isFav ? ' on' : ''}" id="dlgFavBtn">${isFav ? '★ В избранном' : '☆ В избранное'}</button>
         <button type="button" class="btn sm${inCmp ? ' on' : ''}" id="dlgCmpBtn">${inCmp ? '✓ В сравнении' : '⇄ Сравнить'}</button>
-        ${it.u ? `<a class="btn sm" href="${esc(it.u)}" target="_blank" rel="noopener">${it.pg ? `PDF стр. ${it.pg}` : `На сайте (${esc(d.brand_name)}: ${esc(it.s)})`} ↗</a>` : ''}
+        ${siteLinkHtml(it, { detail: true, brandName: d.brand_name })}
       </div>
       ${flagsHtml}${cpHtml}${repHtml}${usedHtml}
       <div id="dlgAccWrap"></div>
@@ -2899,7 +3545,7 @@
           ${g.items.map((ci, ii) => `<div class="comp-item">
             <div style="min-width:0;flex:1">
               <div class="row-gap" style="gap:6px">${brandBadge(ci.item.b)}<button type="button" class="name-btn" style="font-size:13px" data-open="${esc(ci.item.b)}|${esc(ci.item.s)}">${esc(ci.item.n)}</button></div>
-              <div class="small muted"><span class="mono">${esc(ci.item.s)}</span> · ${esc(ci.role)} · рек. ${ci.rec_qty} шт.${ci.item.u ? ` <a class="res-ext" href="${esc(ci.item.u)}" target="_blank" rel="noopener">↗</a>` : ''}</div>
+              <div class="small muted row-gap" style="gap:5px;margin-top:2px"><span class="mono">${esc(ci.item.s)}</span>${siteLinkHtml(ci.item, { compact: true })}<span>· ${esc(ci.role)} · рек. ${ci.rec_qty} шт.</span></div>
             </div>
             <div class="row-gap">
               <strong class="mono small">${rubHtml(ci.item.b, ci.item.s, ci.item.p)}</strong>
@@ -2926,7 +3572,7 @@
         <div class="analog-list">${LAST_ANALOGS.map((a, i) => `<div class="analog-card">
           <div style="min-width:0;flex:1">
             <div class="row-gap" style="gap:6px">${brandBadge(a.item.b)}<button type="button" class="name-btn" style="font-size:13px" data-open="${esc(a.item.b)}|${esc(a.item.s)}">${esc(a.item.n)}</button></div>
-            <div class="small muted" style="margin-top:2px"><span class="mono">${esc(a.item.s)}</span> · ${esc(a.matched.join(' · '))}${a.diffs.length ? ` · ⚠ ${esc(a.diffs.join(', '))}` : ''}</div>
+            <div class="small muted row-gap" style="gap:5px;margin-top:2px"><span class="mono">${esc(a.item.s)}</span>${siteLinkHtml(a.item, { compact: true })}<span>· ${esc(a.matched.join(' · '))}${a.diffs.length ? ` · ⚠ ${esc(a.diffs.join(', '))}` : ''}</span></div>
           </div>
           <div class="row-gap">
             <span class="analog-score${a.score < 70 ? ' mid' : ''}">${a.score}%</span>
@@ -2974,7 +3620,7 @@
       </div>`).join('');
       body.innerHTML = `<div class="row-gap" style="margin-bottom:8px"><span class="small muted">Агрегаторы наличия:</span>${aggr}</div><div class="sup-grid">${cards}</div>`;
     } else if (t === 'brands') {
-      body.innerHTML = `<table class="data"><thead><tr><th>Бренд</th><th>Источник цен</th><th class="num">Позиций</th><th></th></tr></thead><tbody>${META.brands.map(b => `<tr><td>${brandBadge(b.id)}</td><td>${esc(b.price_src)}</td><td class="num">${nf.format(b.count)}</td><td><button type="button" class="btn sm" data-jumpbrand="${b.id}">Показать</button></td></tr>`).join('')}</tbody></table>`;
+      body.innerHTML = `<table class="data"><thead><tr><th>Бренд</th><th>Источник цен</th><th>Офиц. сайт</th><th class="num">Позиций</th><th></th></tr></thead><tbody>${META.brands.map(b => `<tr><td>${brandBadge(b.id)}</td><td>${esc(b.price_src)}</td><td>${b.site ? `<a class="site-link" href="${esc(b.site)}" target="_blank" rel="noopener noreferrer">↗ Сайт</a>` : '<span class="muted small">—</span>'}</td><td class="num">${nf.format(b.count)}</td><td><button type="button" class="btn sm" data-jumpbrand="${b.id}">Показать</button></td></tr>`).join('')}</tbody></table>`;
     } else if (t === 'prices') {
       const cnt = Object.keys(CUSTOM_PRICES).length;
       body.innerHTML = `<p class="small muted" style="margin-top:0">Загрузите свой прайс-лист (CSV <code>артикул;цена</code> или <code>бренд;артикул;цена</code>, либо JSON <code>{"HDR-60-24": 3100}</code>). Пользовательские цены применяются мгновенно во всём интерфейсе, расчётах и экспорте <code>.xlsx</code>.</p>
@@ -2998,10 +3644,19 @@
           ${list.map(p => `<tr><td>${esc(p.name)}</td><td class="num">${cur === p.id ? '<span class="tag ok">Активен</span>' : `<button type="button" class="btn sm" data-swprof="${esc(p.id)}">Выбрать</button>`} <button type="button" class="btn sm danger" data-delprof="${esc(p.id)}">×</button></td></tr>`).join('')}
         </tbody></table>`;
     } else if (t === 'server') {
+      const uc = META.url_coverage || {};
+      const totUrl = uc.total_with_url ?? META.totals.total_with_url ?? META.totals.items;
+      const dirUrl = uc.direct_urls ?? META.totals.direct_urls;
+      const skuUrl = uc.sku_urls ?? META.totals.sku_urls;
+      const covPct = uc.coverage_pct != null ? uc.coverage_pct : (META.totals.items ? ((totUrl / META.totals.items) * 100).toFixed(1) : '100.0');
+      const urlRow = dirUrl != null
+        ? `<tr><th>Прямые ссылки на сайты</th><td><span class="tag ok">${covPct}%</span> · ${nf.format(totUrl)} поз. (прямых карточек: ${nf.format(dirUrl)} · SKU-ссылок: ${nf.format(skuUrl || 0)})</td></tr>`
+        : '';
       body.innerHTML = `<table class="kv-tbl">
         <tr><th>Движок</th><td>ConfRust v${esc(META.engine_version)} (Rust + Axum + Tokio)</td></tr>
         <tr><th>Каталог</th><td>v${esc(META.data_version)} (${esc(META.date)})</td></tr>
         <tr><th>Позиций / с ценой</th><td>${nf.format(META.totals.items)} / ${nf.format(META.totals.priced)}</td></tr>
+        ${urlRow}
         <tr><th>Позиций с замечаниями</th><td>${nf.format(META.totals.issues || 0)}</td></tr>
         <tr><th>Брендов / разделов</th><td>${META.totals.brands} / ${META.totals.cats}</td></tr>
         <tr><th>Аксессуаров / профилей</th><td>${nf.format(META.totals.acc)} / ${nf.format(META.totals.prof)}</td></tr>
@@ -3009,7 +3664,14 @@
         <tr><th>Источник базы</th><td class="mono small">${esc(META.source)}</td></tr>
       </table>`;
     } else if (t === 'changelog') {
-      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v1.2.0 — Реальные чертежи устройств 1:1 мм, контроль глубины шкафа и строгие однолинейные схемы ГОСТ 2.755 / 2.702</h4>
+      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v1.3.0 — Интерактивный 3D шкаф НКУ (1:1 мм), 100% трассируемость ссылок и автоматизация инженерной рутины</h4>
+        <ul class="small" style="line-height:1.6;padding-left:18px">
+          <li><b>Интерактивная 3D-модель шкафа НКУ (100% оффлайн)</b>: 3-я вкладка <code>3D Модель (интерактив)</code> в мастере «Эскиз 2D / 3D» — орбитальное вращение, зум, панорамирование, 5 ракурсов камеры, плавное открытие двери 0°–115°, рентген корпуса (X-Ray), 3D-зоны охлаждения и дуги, тепловая карта Вт/см², взрыв-схема, клик по аппарату с 3D-инспектором и переходом на сайт, экспорт PNG и живая синхронизация Светлой/Тёмной темы.</li>
+          <li><b>100% прямые ссылки на официальные сайты производителей</b>: каждая из ~311 600 позиций во всех 80 брендах (Каталог, Спецификация, Комплекты мастеров, Карточка товара, Аналоги, Избранное, Сравнение, ТКП и 3D-инспектор) снабжена кнопкой <code>↗ Сайт</code> с индикатором типа (<code>прямая</code> карточка / <code>SKU</code>-ссылка) + копирование списка ссылок для закупки в 1 клик (<code>↗ Ссылки</code>).</li>
+          <li><b>Инженерная автоматизация рутины</b>: многоуровневая отмена/повтор (<code>Ctrl+Z</code> / <code>Ctrl+Shift+Z</code> / <code>Ctrl+Y</code>) с кнопками ↶/↷ и отменой в уведомлении, 4 готовых шаблона шкафов в 1 клик (ШУ насосной ПЛК210+ПЧ, ЩР 3Ф 63А, Щит КИП Exi КонтрАвт, АВР 100А Сеть+ДГУ), свёртываемые разделы спецификации с подитогами, быстрое редактирование цены/роли/порядка и дублирование строк <code>×2</code>, пакетный выбор в каталоге и пакетные действия в спецификации (РФ-аналоги, ×2/×3 шкафов, TSV, ссылки).</li>
+          <li><b>Быстрая навигация и типографика уровня инженерной САПР</b>: мгновенный фильтр 24 инструментов и 80 брендов в сайдбаре, панель недавних инструментов и избранного, обновлённая палитра команд <code>Ctrl+K</code> v2 с живым поиском SKU и калиброванные Светлая/Тёмная палитры (WCAG AA).</li>
+        </ul>
+        <h4 style="margin:12px 0 6px">ConfRust v1.2.0 — Реальные чертежи устройств 1:1 мм, контроль глубины шкафа и строгие однолинейные схемы ГОСТ 2.755 / 2.702</h4>
         <ul class="small" style="line-height:1.6;padding-left:18px">
           <li><b>Библиотека паспортных габаритов производителей (Ш×В×Г мм) и реальные виды спереди (SVG + AutoCAD DXF)</b>: точные габариты и детализированные чертежи для ОВЕН ПЛК210/МВ210/ПЧВ/ПР200, Mean Well HDR/NDR, IEK ВА47-29/ВА88/АВДТ32/КМИ/ОПС1, КЭАЗ OptiMat D, INVT GD20, VEDA VF, Siemens S7-1200, Regul R500/R050, АБАК К2/К3, Меркурий 230/231/234, Энергомера CE102M/CE301, Moxa EDS, Finder/Shenler/СТЭЗ РПМ (6.2 мм) и КонтрАвт КА5000Ex (12.5 мм).</li>
           <li><b>Умная компоновка шкафа НКУ + вид сбоку (контроль глубины Г)</b>: функциональное зонирование рядов, учёт тепловых/дуговых зазоров (100 мм для ПЧ, 50–90 мм для MCCB), автоматический подбор корпуса по всем трём габаритам В×Ш×Г, контроль коллизий с дверью и таблица паспортных габаритов в UI и AutoCAD R2010 DXF.</li>
@@ -3031,7 +3693,8 @@
         </ul>`;
     } else {
       body.innerHTML = `<table class="kv-tbl">
-        <tr><th><kbd>Ctrl+K</kbd></th><td>Быстрый переход</td></tr>
+        <tr><th><kbd>Ctrl+K</kbd></th><td>Быстрый переход: инструменты, шаблоны, бренды и живой поиск SKU</td></tr>
+        <tr><th><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd></th><td>Многоуровневая отмена / повтор изменений спецификации (также <code>Ctrl+Y</code>)</td></tr>
         <tr><th><kbd>/</kbd></th><td>Фокус в поиск (с автоисправлением раскладки RU↔EN)</td></tr>
         <tr><th><kbd>[</kbd> / <kbd>]</kbd></th><td>Свернуть / развернуть левую и правую панели (режим фокуса на чертежах)</td></tr>
         <tr><th><kbd>↑</kbd> / <kbd>↓</kbd></th><td>Шаг значения в мастере (<code>Shift</code> ×10)</td></tr>
@@ -3039,30 +3702,124 @@
         <tr><th><kbd>Alt+1…9, L, B, N, A, G, S, V, E, J, W, O, Z, H, K, P</kbd></th><td>24 инженерных конфигуратора</td></tr>
         <tr><th><kbd>Alt+D</kbd></th><td>Панель готовности проекта, ревизии и BOM Diff</td></tr>
         <tr><th><kbd>Alt+F</kbd> / <kbd>Alt+C</kbd></th><td>Избранное / Сравнение</td></tr>
-        <tr><th><kbd>Alt+T</kbd></th><td>Светлая / тёмная тема</td></tr>
+        <tr><th><kbd>Alt+T</kbd></th><td>Светлая / тёмная тема (синхронизируется с 3D-сценой)</td></tr>
       </table>`;
     }
   }
 
-  /* ---------- Command Palette ---------- */
+  /* ---------- Command Palette v2 (Tools + Templates + Brands + Categories + Live SKU Search) ---------- */
   function openCmd() {
     const dlg = $('#cmdDlg');
     $('#cmdInput').value = '';
+    cmdSelIdx = 0;
     renderCmdList('');
     if (!dlg.open) dlg.showModal();
     $('#cmdInput').focus();
   }
-  function renderCmdList(q) {
+
+  function renderCmdEntries(groups) {
+    cmdEntries = [];
+    const html = [];
+    for (const grp of groups) {
+      if (!grp.items.length) continue;
+      html.push(`<div class="cmd-group-hdr">${esc(grp.title)}</div>`);
+      for (const item of grp.items) {
+        const idx = cmdEntries.length;
+        cmdEntries.push(item);
+        html.push(`<button type="button" class="cmd-item${idx === cmdSelIdx ? ' sel' : ''}" data-cmdi="${idx}">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${item.html || esc(item.label)}</span>
+          <span class="cmd-item-sub" style="flex:none">${esc(item.meta || '')}</span>
+        </button>`);
+      }
+    }
+    if (!cmdEntries.length) {
+      $('#cmdList').innerHTML = '<div class="empty-row" style="padding:24px">Ничего не найдено — попробуйте ввести артикул или название бренда.</div>';
+      return;
+    }
+    if (cmdSelIdx >= cmdEntries.length) cmdSelIdx = 0;
+    $('#cmdList').innerHTML = html.join('');
+    const selEl = $('#cmdList').querySelector(`[data-cmdi="${cmdSelIdx}"]`);
+    if (selEl) selEl.classList.add('sel');
+  }
+
+  function renderCmdList(q, liveSkuHits = null) {
     const ql = (q || '').trim().toLowerCase();
-    const items = [
-      ...WIZARDS.map(w => ({ label: w.title, meta: w.key, act: () => navigate(w.id) })),
-      ...META.cats.filter(c => c.count > 0).map(c => ({ label: c.name, meta: `${nf.format(c.count)} поз.`, act: () => { state.cat = c.id; state.used_acc = ''; state.brand = ''; state.series = ''; state.filters = {}; state.ranges = {}; state.q = ''; $('#globalSearch').value = ''; $('#searchClear').hidden = true; navigate('catalog'); } })),
-      ...META.brands.map(b => ({ label: `Бренд: ${b.name}`, meta: `${nf.format(b.count)} поз.`, act: () => { state.brand = b.id; state.cat = 'all'; state.used_acc = ''; state.q = ''; navigate('catalog'); } })),
-    ].filter(x => !ql || x.label.toLowerCase().includes(ql)).slice(0, 22);
-    $('#cmdList').innerHTML = items.map((x, i) => `<button type="button" class="cmd-item${i === 0 ? ' sel' : ''}" data-cmdi="${i}"><span>${esc(x.label)}</span><span class="small muted mono">${esc(x.meta)}</span></button>`).join('');
-    $('#cmdList').querySelectorAll('[data-cmdi]').forEach((el, i) => {
-      el.onclick = () => { $('#cmdDlg').close(); items[i].act(); };
-    });
+    const wizMatches = WIZARDS
+      .filter(w => !ql || `${w.title} ${w.short} ${w.id}`.toLowerCase().includes(ql))
+      .slice(0, ql ? 8 : 6)
+      .map(w => ({ label: w.title, meta: w.key, act: () => navigate(w.id) }));
+
+    const tplMatches = STARTER_TEMPLATES
+      .filter(t => !ql || `${t.title} ${t.badge} ${t.desc} шаблон`.toLowerCase().includes(ql))
+      .slice(0, 4)
+      .map(t => ({
+        label: t.title,
+        html: `<strong>Шаблон:</strong> ${esc(t.title)}`,
+        meta: '1 клик → спец.',
+        act: () => applyStarterTemplate(t.id, spec.length ? 'append' : 'replace'),
+      }));
+
+    const brandMatches = (META?.brands || [])
+      .filter(b => b.count > 0 && (!ql || `${b.name} ${b.id}`.toLowerCase().includes(ql)))
+      .slice(0, ql ? 6 : 4)
+      .map(b => ({
+        label: `Бренд: ${b.name}`,
+        html: `${brandBadge(b.id)} ${esc(b.name)}`,
+        meta: `${nf.format(b.count)} поз.`,
+        act: () => { state.brand = b.id; state.cat = 'all'; state.used_acc = ''; state.q = ''; $('#globalSearch').value = ''; $('#searchClear').hidden = true; state.page = 1; navigate('catalog'); },
+      }));
+
+    const catMatches = (META?.cats || [])
+      .filter(c => c.count > 0 && (!ql || c.name.toLowerCase().includes(ql)))
+      .slice(0, ql ? 6 : 4)
+      .map(c => ({
+        label: c.name,
+        meta: `${nf.format(c.count)} поз.`,
+        act: () => { state.cat = c.id; state.used_acc = ''; state.brand = ''; state.series = ''; state.filters = {}; state.ranges = {}; state.q = ''; $('#globalSearch').value = ''; $('#searchClear').hidden = true; state.page = 1; navigate('catalog'); },
+      }));
+
+    const skuMatches = (liveSkuHits || []).map(it => ({
+      label: `${it.s} ${it.n}`,
+      html: `${brandBadge(it.b)} <span class="mono" style="font-weight:600">${esc(it.s)}</span> <span class="muted">${esc(it.n.slice(0, 52))}</span>`,
+      meta: effPrice(it.b, it.s, it.p).p != null ? rub(effPrice(it.b, it.s, it.p).p) : 'по запросу',
+      act: () => openDetail(it.b, it.s),
+    }));
+
+    const groups = [];
+    if (skuMatches.length) groups.push({ title: `Каталог SKU — живой поиск (${skuMatches.length})`, items: skuMatches });
+    if (wizMatches.length) groups.push({ title: 'Инструменты и мастера', items: wizMatches });
+    if (tplMatches.length) groups.push({ title: 'Готовые шаблоны шкафов', items: tplMatches });
+    if (brandMatches.length) groups.push({ title: 'Бренды (80)', items: brandMatches });
+    if (catMatches.length) groups.push({ title: 'Разделы каталога', items: catMatches });
+
+    if (ql.length >= 2 && liveSkuHits === null) {
+      groups.push({
+        title: 'Каталог SKU',
+        items: [{
+          label: `Искать «${q.trim()}» во всём каталоге`,
+          meta: 'Enter',
+          act: () => { state.q = q.trim(); state.used_acc = ''; state.page = 1; $('#globalSearch').value = state.q; $('#searchClear').hidden = false; navigate('catalog'); },
+        }],
+      });
+    }
+
+    renderCmdEntries(groups);
+  }
+
+  function scheduleCmdLiveSearch(q) {
+    clearTimeout(cmdSearchTimer);
+    if (cmdSearchAbort) { cmdSearchAbort.abort(); cmdSearchAbort = null; }
+    const val = (q || '').trim();
+    if (val.length < 2) return;
+    cmdSearchTimer = setTimeout(async () => {
+      cmdSearchAbort = new AbortController();
+      try {
+        const res = await api(`/api/items?q=${encodeURIComponent(val)}&limit=6`, { signal: cmdSearchAbort.signal });
+        if ($('#cmdDlg')?.open && ($('#cmdInput')?.value || '').trim() === val) {
+          renderCmdList(val, res.items || []);
+        }
+      } catch {}
+    }, 110);
   }
 
   /* ---------- Router ---------- */
@@ -3080,7 +3837,9 @@
   }
   function navigate(view) {
     if (view !== 'tkp') stopTkpPolling();
+    if (view !== 'layout') destroy3dViewer();
     state.view = view;
+    recordRecentTool(view);
     state.sideTabManual = false;
     $('#sidebar').classList.remove('open');
     $('#backdrop').hidden = true;
@@ -3099,12 +3858,71 @@
   });
   $('#searchClear').onclick = () => { $('#globalSearch').value = ''; $('#searchClear').hidden = true; state.q = ''; state.page = 1; render(); };
   $('#catFilter').addEventListener('input', renderSidebar);
+  if ($('#sideFilterInput')) {
+    $('#sideFilterInput').addEventListener('input', e => {
+      sideFilterQ = e.target.value || '';
+      renderSidebar();
+    });
+  }
+  if ($('#sideFilterClear')) {
+    $('#sideFilterClear').onclick = () => {
+      sideFilterQ = '';
+      if ($('#sideFilterInput')) $('#sideFilterInput').value = '';
+      renderSidebar();
+      $('#sideFilterInput')?.focus();
+    };
+  }
   $('#themeBtn').onclick = () => {
     const dark = document.documentElement.classList.toggle('dark');
     try { localStorage.setItem('confrust-theme', dark ? 'dark' : 'light'); } catch {}
+    if (active3dCtrl && typeof active3dCtrl.setTheme === 'function') {
+      try { active3dCtrl.setTheme(dark); } catch {}
+    }
   };
+  if ($('#templatesBtn')) $('#templatesBtn').onclick = openTemplatesModal;
+  if ($('#specTemplatesBtn')) $('#specTemplatesBtn').onclick = openTemplatesModal;
+  if ($('#specUndoBtn')) $('#specUndoBtn').onclick = undoSpec;
+  if ($('#specRedoBtn')) $('#specRedoBtn').onclick = redoSpec;
+  if ($('#specGroupBtn')) {
+    $('#specGroupBtn').onclick = () => {
+      if (!spec.length) { toast('Спецификация пуста'); return; }
+      if (!specGrouped) {
+        commitSpecMutation('Разбивка по разделам', () => {
+          specGrouped = true;
+          for (const r of spec) if (!r.sec) r.sec = classifyBomSection(r);
+        }, { toastUndo: true, toastMsg: 'Позиции разбиты по инженерным разделам' });
+      } else {
+        commitSpecMutation('Плоский список спецификации', () => {
+          specGrouped = false;
+        });
+      }
+    };
+  }
+  if ($('#copyLinksBtn')) $('#copyLinksBtn').onclick = copySpecLinks;
   $('#cmdBtn').onclick = openCmd;
-  $('#cmdInput').addEventListener('input', e => renderCmdList(e.target.value));
+  $('#cmdInput').addEventListener('input', e => {
+    cmdSelIdx = 0;
+    renderCmdList(e.target.value);
+    scheduleCmdLiveSearch(e.target.value);
+  });
+  $('#cmdInput').addEventListener('keydown', e => {
+    if (!cmdEntries.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      cmdSelIdx = (cmdSelIdx + (e.key === 'ArrowDown' ? 1 : -1) + cmdEntries.length) % cmdEntries.length;
+      const list = $('#cmdList');
+      list.querySelectorAll('.cmd-item').forEach((btn, idx) => btn.classList.toggle('sel', idx === cmdSelIdx));
+      list.querySelector(`[data-cmdi="${cmdSelIdx}"]`)?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const chosen = cmdEntries[cmdSelIdx];
+      if (chosen) { $('#cmdDlg').close(); chosen.act(); }
+    }
+  });
+  $('#cmdDlg')?.addEventListener('close', () => {
+    clearTimeout(cmdSearchTimer);
+    if (cmdSearchAbort) { cmdSearchAbort.abort(); cmdSearchAbort = null; }
+  });
   $('#favNavBtn').onclick = () => navigate('favs');
   $('#cmpNavBtn').onclick = () => navigate('cmp');
   $('#brandHome').onclick = e => { e.preventDefault(); state.q = ''; state.used_acc = ''; $('#globalSearch').value = ''; $('#searchClear').hidden = true; navigate('catalog'); };
@@ -3153,13 +3971,18 @@
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      if (Array.isArray(data.currentSpec)) spec = data.currentSpec;
-      else if (Array.isArray(data.spec)) spec = data.spec;
+      const nextSpec = Array.isArray(data.currentSpec) ? data.currentSpec : (Array.isArray(data.spec) ? data.spec : null);
       if (data.projects && typeof data.projects === 'object') projects = Object.assign({}, projects, data.projects);
       if (data.mult) specMult = Number(data.mult) || 1;
-      saveJson('spec', spec); saveJson('proj', projects); saveJson('mult', specMult);
+      saveJson('proj', projects); saveJson('mult', specMult);
       $('#specMult').value = specMult;
-      renderSpec(); renderProjectsDrawer(); toast('Импорт .json выполнен');
+      if (nextSpec) {
+        commitSpecMutation('Импорт .json', () => { spec = nextSpec; }, { toastUndo: true, toastMsg: `Импортировано позиций: ${nextSpec.length}` });
+      } else {
+        renderSpec();
+        toast('Импорт .json выполнен');
+      }
+      renderProjectsDrawer();
     } catch { toast('Ошибка чтения JSON файла'); }
     e.target.value = '';
   });
@@ -3171,9 +3994,8 @@
   });
   $('#clearSpecBtn').onclick = () => {
     if (!spec.length) return;
-    const prev = JSON.parse(JSON.stringify(spec));
-    spec = []; saveJson('spec', spec); renderSpec();
-    toast('Спецификация очищена', { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); } });
+    const cnt = spec.length;
+    commitSpecMutation('Очистка спецификации', () => { spec = []; }, { toastUndo: true, toastMsg: `Спецификация очищена (${cnt} поз.)` });
   };
   $('#copyTsvBtn').onclick = async () => {
     if (!spec.length) return;
@@ -3181,8 +4003,8 @@
     const tsv = ['Бренд\tАртикул\tНаименование\tРоль\tКол-во\tЦена\tСумма\tСсылка',
       ...exp.map(r => `${BRAND_MAP[r.b]?.name || r.b}\t${r.s}\t${r.n}\t${r.role}\t${r.q}\t${r.p != null ? (r.p * specMult).toFixed(2) : ''}\t${r.p != null ? (r.p * specMult * r.q).toFixed(2) : ''}\t${r.u || ''}`)
     ].join('\n');
-    await navigator.clipboard.writeText(tsv);
-    toast('Скопировано для Excel (TSV)');
+    const ok = await copyToClipboard(tsv);
+    toast(ok ? 'Скопировано для Excel (TSV)' : 'Не удалось скопировать в буфер');
   };
   $('#exportCsvBtn').onclick = () => {
     if (!spec.length) return;
@@ -3293,35 +4115,157 @@
         const opts = [...(r.item ? [r.item] : []), ...(r.alternatives || [])];
         if (!opts.length) return `<tr><td class="mono">${esc(r.query)}</td><td><span class="tag err">не найдено</span></td><td class="num">${r.qty}</td></tr>`;
         const selHtml = opts.length === 1
-          ? `<span>${esc(opts[0].n)}</span>`
-          : `<select data-bulksel="${i}" style="max-width:340px;height:26px;font-size:12px">${opts.map((o, j) => `<option value="${j}">${esc(BRAND_MAP[o.b]?.name || o.b)} · ${esc(o.s)} — ${esc(o.n.slice(0, 60))}</option>`).join('')}</select>`;
+          ? `<span>${esc(opts[0].n)}</span> ${siteLinkHtml(opts[0], { compact: true })}`
+          : `<select data-bulksel="${i}" style="max-width:340px;height:26px;font-size:12px">${opts.map((o, j) => `<option value="${j}">${esc(BRAND_MAP[o.b]?.name || o.b)} · ${esc(o.s)} — ${esc(o.n.slice(0, 60))}</option>`).join('')}</select> <span data-bulkurl="${i}">${siteLinkHtml(opts[0], { compact: true })}</span>`;
         const chk = `<input type="checkbox" data-bulkchk="${i}"${r.status !== 'fuzzy' ? ' checked' : ''}>`;
         const tag = r.status === 'ok' ? '' : (r.status === 'multi' ? '<span class="tag warn">дубли</span> ' : '<span class="tag info">≈ похожий</span> ');
         return `<tr><td class="mono">${chk} ${esc(r.query)}</td><td>${tag}${selHtml}</td><td class="num">${r.qty}</td></tr>`;
       }).join('')}</table>`;
   };
   $('#bulkAddBtn').onclick = () => {
-    let added = 0;
+    const picks = [];
     LAST_BULK_ROWS.forEach((r, i) => {
       const cb = document.querySelector(`[data-bulkchk="${i}"]`);
       if (!cb || !cb.checked) return;
       const opts = [...(r.item ? [r.item] : []), ...(r.alternatives || [])];
       const selEl = document.querySelector(`[data-bulksel="${i}"]`);
       const pick = opts[selEl ? Number(selEl.value) : 0];
-      if (pick) { addToSpec({ b: pick.b, s: pick.s, n: pick.n, q: r.qty, p: pick.p, u: pick.u || '', k: pick.k || '' }); added += 1; }
+      if (pick) picks.push({ b: pick.b, s: pick.s, n: pick.n, q: r.qty, p: pick.p, u: pick.u || '', uk: pick.uk || '', k: pick.k || '' });
     });
-    toast(`Добавлено позиций: ${added}`);
+    if (!picks.length) return;
+    commitSpecMutation(`Массовая вставка (${picks.length} поз.)`, () => {
+      for (const p of picks) pushSpecRowRaw(p);
+    }, { toastUndo: true, toastMsg: `Добавлено позиций: ${picks.length}` });
     $('#bulkDlg').close();
   };
 
+  function runQuickAnalogMigration(target) {
+    if (!spec.length) return;
+    api('/api/bom/migrate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: flattenSpecForExport(), target_brand: target, only_priced: true }) })
+      .then(res => {
+        let replaced = 0;
+        const flat = flattenSpecForExport();
+        const next = [];
+        (res.rows || []).forEach((r, i) => {
+          if (r.best && r.best.item) {
+            const p = r.best.item;
+            const u = resolveItemUrl(p);
+            next.push({ b: p.b, s: p.s, n: p.n, q: r.qty, p: p.p ?? null, u, uk: inferUrlKind(u, p.uk), k: p.k || '', role: `замена ${r.src_s}`, sec: specGrouped ? classifyBomSection(p) : '' });
+            replaced += 1;
+          } else if (flat[i]) {
+            next.push(Object.assign({}, flat[i], { n: flat[i].n.replace(/^\s+↳\s+/, ''), uk: inferUrlKind(flat[i].u) }));
+          }
+        });
+        if (!replaced) { toast('Аналоги для замены не найдены'); return; }
+        const delta = Math.round(res.new_total - res.old_total);
+        commitSpecMutation(`Замена на аналоги (${replaced} поз.)`, () => {
+          spec = next;
+        }, { toastUndo: true, toastMsg: `Заменено в 1 клик: ${replaced} поз. (${delta > 0 ? '+' : ''}${nf.format(delta)} ₽)` });
+        if (state.view === 'analogs') refreshWizardResults('analogs');
+      }).catch(e => toast(`Ошибка замены: ${e.message}`));
+  }
+
+  function saveInlineSpecPrice(idx) {
+    const r = spec[idx];
+    const inp = $('#specPriceInput');
+    if (!r || !inp) { editingPriceIdx = null; renderSpec(); return; }
+    const raw = String(inp.value || '').trim().replace(/\s/g, '').replace(',', '.');
+    const key = `${r.b}:${r.s}`.toLowerCase();
+    if (!raw) {
+      commitSpecMutation(`Сброс цены ${r.s}`, () => {
+        delete CUSTOM_PRICES[key];
+      }, { withPrices: true, toastUndo: true, toastMsg: `Своя цена сброшена для ${r.s}` });
+      if (state.view === 'catalog') renderCatalog();
+      return;
+    }
+    const val = parseFloat(raw);
+    if (isNaN(val) || val < 0) { toast('Введите корректную цену в рублях'); return; }
+    commitSpecMutation(`Своя цена ${r.s}`, () => {
+      CUSTOM_PRICES[key] = val;
+    }, { withPrices: true, toastUndo: true, toastMsg: `Задана своя цена для ${r.s}: ${rub(val)}` });
+    if (state.view === 'catalog') renderCatalog();
+  }
+
   /* ---------- Delegated Click Handler ---------- */
   document.addEventListener('click', e => {
+    const legTr = e.target.closest('tr[data-legend-tag]');
+    if (legTr && !e.target.closest('button, a') && active3dCtrl && typeof active3dCtrl.selectDevice === 'function') {
+      active3dCtrl.selectDevice(legTr.dataset.legendTag);
+      return;
+    }
     const el = e.target.closest('button, a');
     if (!el) return;
     const ds = el.dataset;
     if ('undo' in ds) { if (undoFn) { const f = undoFn; undoFn = null; f(); toast('Действие отменено'); } return; }
+    if ('undostack' in ds) { undoSpec(); return; }
+    if (ds.cmdi != null) { const entry = cmdEntries[Number(ds.cmdi)]; if (entry) { $('#cmdDlg')?.close(); entry.act(); } return; }
     if (ds.close) { document.getElementById(ds.close)?.close(); return; }
     if (ds.view) { navigate(ds.view); return; }
+    if (ds.sidebrand) {
+      state.brand = ds.sidebrand; state.cat = 'all'; state.used_acc = ''; state.q = ''; state.page = 1;
+      $('#globalSearch').value = ''; $('#searchClear').hidden = true;
+      sideFilterQ = ''; if ($('#sideFilterInput')) $('#sideFilterInput').value = '';
+      navigate('catalog'); return;
+    }
+    if (el.id === 'sideFilterResetBtn') {
+      sideFilterQ = ''; if ($('#sideFilterInput')) $('#sideFilterInput').value = '';
+      renderSidebar(); return;
+    }
+    if (el.id === 'clearSpecQBtn') {
+      state.specQ = ''; if ($('#specQ')) $('#specQ').value = '';
+      renderSpec(); return;
+    }
+    if (ds.tplmode) {
+      tplMode = ds.tplmode;
+      el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el));
+      return;
+    }
+    if (ds.applytpl) {
+      const mode = $('#templatesDlg')?.open ? tplMode : 'replace';
+      applyStarterTemplate(ds.applytpl, mode);
+      return;
+    }
+    if (ds.spectglsec) {
+      if (collapsedSections.has(ds.spectglsec)) collapsedSections.delete(ds.spectglsec);
+      else collapsedSections.add(ds.spectglsec);
+      renderSpec(); return;
+    }
+    if (ds.specbulk) {
+      if (!spec.length) return;
+      if (ds.specbulk === 'rf') { runQuickAnalogMigration('rf_domestic'); return; }
+      if (ds.specbulk === 'x2' || ds.specbulk === 'x3') {
+        const factor = ds.specbulk === 'x3' ? 3 : 2;
+        commitSpecMutation(`Умножение кол-ва ×${factor}`, () => {
+          for (const r of spec) r.q = Math.max(1, (Number(r.q) || 1) * factor);
+        }, { toastUndo: true, toastMsg: `Количество всех позиций умножено ×${factor} (${factor} шкафа)` });
+        return;
+      }
+      if (ds.specbulk === 'tsv') { $('#copyTsvBtn')?.click(); return; }
+      if (ds.specbulk === 'links') { copySpecLinks(); return; }
+    }
+    if (el.id === 'catBulkAddBtn') {
+      const items = [...selectedCatMap.values()];
+      if (!items.length) return;
+      commitSpecMutation(`Добавлено из каталога (${items.length} поз.)`, () => {
+        for (const it of items) {
+          pushSpecRowRaw({ b: it.b, s: it.s, n: it.n, q: 1, p: it.p, u: it.u || '', uk: it.uk || '', k: it.k || '' });
+        }
+      }, { toastUndo: true, toastMsg: `Добавлено в спецификацию: ${items.length} поз.` });
+      selectedCatMap.clear();
+      document.querySelectorAll('[data-catsel]').forEach(cb => { cb.checked = false; });
+      document.querySelectorAll('[data-catrow]').forEach(row => row.classList.remove('selected'));
+      syncCatSelectAll();
+      renderCatBulkBar();
+      return;
+    }
+    if (el.id === 'catBulkClearBtn') {
+      selectedCatMap.clear();
+      document.querySelectorAll('[data-catsel]').forEach(cb => { cb.checked = false; });
+      document.querySelectorAll('[data-catrow]').forEach(row => row.classList.remove('selected'));
+      syncCatSelectAll();
+      renderCatBulkBar();
+      return;
+    }
     if (ds.sidetab) { state.sideTab = ds.sidetab; state.sideTabManual = true; syncSideTab(); return; }
     if (ds.wgrp) { if (state.openWizGrps.has(ds.wgrp)) state.openWizGrps.delete(ds.wgrp); else state.openWizGrps.add(ds.wgrp); renderSidebar(); return; }
     if (ds.density) {
@@ -3358,27 +4302,59 @@
     if ('clearfilters' in ds) { state.brand = ''; state.series = ''; state.used_acc = ''; state.filters = {}; state.ranges = {}; state.pmin = null; state.pmax = null; state.only_priced = false; state.hide_gone = false; state.issues_only = false; state.page = 1; renderCatalog(); return; }
     if (ds.vmode) { state.listMode = ds.vmode; try { localStorage.setItem(VMODE_KEY, ds.vmode); } catch {} renderCatalog(); return; }
     if (ds.pg) { state.page = Math.max(1, parseInt(ds.pg, 10)); renderCatalog(); $('#mainView').scrollTop = 0; return; }
-    if (el.id === 'copyLinkBtn') { writeHash(true); navigator.clipboard?.writeText(location.href); toast('Ссылка скопирована'); return; }
-    if (ds.copy != null) { navigator.clipboard?.writeText(ds.copy); toast(`Скопировано: ${ds.copy.slice(0, 48)}`); return; }
+    if (el.id === 'copyLinkBtn') { writeHash(true); copyToClipboard(location.href); toast('Ссылка скопирована'); return; }
+    if (ds.copy != null) { copyToClipboard(ds.copy); toast(`Скопировано: ${ds.copy.slice(0, 48)}`); return; }
     if (ds.open) { const idx = ds.open.indexOf('|'); openDetail(ds.open.slice(0, idx), ds.open.slice(idx + 1)); return; }
     if (ds.findsku) { $('#detailDlg').close(); state.q = ds.findsku; state.cat = 'all'; state.qInCat = false; $('#globalSearch').value = ds.findsku; $('#searchClear').hidden = false; navigate('catalog'); return; }
     if (ds.usedacc) { if ($('#detailDlg').open) $('#detailDlg').close(); state.used_acc = ds.usedacc; state.q = ''; state.page = 1; navigate('catalog'); return; }
-    if (ds.addacc != null) { const a = LAST_ACC_HITS[Number(ds.addacc)]; if (a) { addToSpec({ b: a.b, s: a.s, n: a.n, q: 1, p: a.p, u: a.u || '', role: 'Аксессуар' }); toast(`Добавлено: ${a.s}`); } return; }
-    if (ds.add != null) { const it = LAST_ITEMS.find(x => x.id === Number(ds.add)); if (it) { addToSpec({ b: it.b, s: it.s, n: it.n, q: 1, p: it.p, u: it.u || '', k: it.k || '' }); toast(`Добавлено: ${it.s}`); } return; }
-    if (ds.fav != null) { const it = LAST_ITEMS.find(x => x.id === Number(ds.fav)); if (it) { const i = favs.findIndex(f => f.b === it.b && f.s === it.s); if (i >= 0) favs.splice(i, 1); else favs.unshift({ b: it.b, s: it.s, n: it.n, p: it.p, u: it.u || '' }); saveJson('favs', favs); updateCounters(); renderCatalog(); } return; }
+    if (ds.addacc != null) { const a = LAST_ACC_HITS[Number(ds.addacc)]; if (a) { addToSpec({ b: a.b, s: a.s, n: a.n, q: 1, p: a.p, u: a.u || '', uk: a.uk || '', role: 'Аксессуар' }); toast(`Добавлено: ${a.s}`); } return; }
+    if (ds.add != null) { const it = LAST_ITEMS.find(x => x.id === Number(ds.add)); if (it) { addToSpec({ b: it.b, s: it.s, n: it.n, q: 1, p: it.p, u: it.u || '', uk: it.uk || '', k: it.k || '' }); toast(`Добавлено: ${it.s}`); } return; }
+    if (ds.fav != null) { const it = LAST_ITEMS.find(x => x.id === Number(ds.fav)); if (it) { const i = favs.findIndex(f => f.b === it.b && f.s === it.s); if (i >= 0) favs.splice(i, 1); else favs.unshift({ b: it.b, s: it.s, n: it.n, p: it.p, u: resolveItemUrl(it), uk: inferUrlKind(it.u, it.uk) }); saveJson('favs', favs); updateCounters(); renderSidebar(); renderCatalog(); } return; }
     if (ds.favadd != null) { const it = favs[Number(ds.favadd)]; if (it) { addToSpec({ ...it, q: 1 }); toast(`Добавлено: ${it.s}`); } return; }
-    if (ds.favdel != null) { favs.splice(Number(ds.favdel), 1); saveJson('favs', favs); updateCounters(); renderFavs(); return; }
+    if (ds.favdel != null) { favs.splice(Number(ds.favdel), 1); saveJson('favs', favs); updateCounters(); renderSidebar(); renderFavs(); return; }
     if (ds.recadd != null) { const it = recent[Number(ds.recadd)]; if (it) { addToSpec({ ...it, q: 1 }); toast(`Добавлено: ${it.s}`); } return; }
     if (el.id === 'clearRecentBtn') { recent = []; saveJson('recent', recent); renderFavs(); return; }
     if (ds.cmp != null) { const it = LAST_ITEMS.find(x => x.id === Number(ds.cmp)); if (it) { const i = cmp.findIndex(c => c.b === it.b && c.s === it.s); if (i >= 0) cmp.splice(i, 1); else if (cmp.length >= 4) toast('Максимум 4 позиции'); else cmp.push(it); saveJson('cmp', cmp); updateCounters(); renderCatalog(); } return; }
     if (ds.cmpdel != null) { cmp.splice(Number(ds.cmpdel), 1); saveJson('cmp', cmp); updateCounters(); renderCompare(); return; }
-    if (ds.cmpadd != null) { const it = cmp[Number(ds.cmpadd)]; if (it) { addToSpec({ b: it.b, s: it.s, n: it.n, q: 1, p: it.p, u: it.u || '', k: it.k || '' }); toast(`Добавлено: ${it.s}`); } return; }
+    if (ds.cmpadd != null) { const it = cmp[Number(ds.cmpadd)]; if (it) { addToSpec({ b: it.b, s: it.s, n: it.n, q: 1, p: it.p, u: it.u || '', uk: it.uk || '', k: it.k || '' }); toast(`Добавлено: ${it.s}`); } return; }
     if (el.id === 'clearCmpBtn') { cmp = []; saveJson('cmp', cmp); updateCounters(); renderCompare(); return; }
     if (ds.sdel != null) {
       const idx = Number(ds.sdel), removed = spec[idx];
       if (!removed) return;
-      spec.splice(idx, 1); saveJson('spec', spec); renderSpec();
-      toast(`Удалено: ${removed.s}`, { undo: () => { spec.splice(idx, 0, removed); saveJson('spec', spec); renderSpec(); } });
+      commitSpecMutation(`Удаление ${removed.s}`, () => { spec.splice(idx, 1); }, { toastUndo: true, toastMsg: `Удалено: ${removed.s}` });
+      return;
+    }
+    if (ds.sdup != null) {
+      const idx = Number(ds.sdup), src = spec[idx];
+      if (!src) return;
+      commitSpecMutation(`Дубликат ${src.s}`, () => {
+        const copy = deepClone(src);
+        spec.splice(idx + 1, 0, copy);
+      }, { toastUndo: true, toastMsg: `Строка продублирована: ${src.s}` });
+      return;
+    }
+    if (ds.smove) {
+      const [idx, dir] = ds.smove.split('|').map(Number);
+      const target = findAdjacentSpecIdx(idx, dir);
+      if (target < 0 || !spec[idx]) return;
+      commitSpecMutation(`Перемещение ${spec[idx].s}`, () => {
+        const [item] = spec.splice(idx, 1);
+        spec.splice(target, 0, item);
+      });
+      return;
+    }
+    if (ds.sprice != null) {
+      editingPriceIdx = Number(ds.sprice);
+      renderSpec();
+      return;
+    }
+    if (ds.spriceok != null) {
+      saveInlineSpecPrice(Number(ds.spriceok));
+      return;
+    }
+    if ('spricecancel' in ds) {
+      editingPriceIdx = null;
+      renderSpec();
       return;
     }
     if (ds.sedit != null) {
@@ -3386,9 +4362,20 @@
       if (r) openDetail(r.b, r.s, { qty: r.q, editingIdx: idx, presetAcc: r.acc || [] });
       return;
     }
-    if (ds.sstep) { const [i, d] = ds.sstep.split('|').map(Number); if (spec[i]) { spec[i].q = Math.max(1, spec[i].q + d); saveJson('spec', spec); renderSpec(); } return; }
+    if (ds.sstep) {
+      const [i, d] = ds.sstep.split('|').map(Number);
+      if (spec[i]) {
+        const nextQ = Math.max(1, spec[i].q + d);
+        if (nextQ !== spec[i].q) commitSpecMutation(`Кол-во ${spec[i].s} → ${nextQ}`, () => { spec[i].q = nextQ; });
+      }
+      return;
+    }
     if (ds.mult) { specMult = Number(ds.mult) || 1; $('#specMult').value = specMult; saveJson('mult', specMult); renderSpec(); return; }
-    if (ds.projload) { spec = JSON.parse(JSON.stringify(projects[ds.projload] || [])); saveJson('spec', spec); renderSpec(); toast(`Загружен проект «${ds.projload}»`); return; }
+    if (ds.projload) {
+      const nm = ds.projload;
+      commitSpecMutation(`Загрузка «${nm}»`, () => { spec = deepClone(projects[nm] || []); }, { toastUndo: true, toastMsg: `Загружен проект «${nm}»` });
+      return;
+    }
     if (ds.projdiff) {
       const idx = ds.projdiff.indexOf('|');
       const kind = ds.projdiff.slice(0, idx), key = ds.projdiff.slice(idx + 1);
@@ -3408,7 +4395,10 @@
     if (ds.projtab) { projTab = ds.projtab; if (projTab === 'lan') refreshWorkspace(); else renderProjectsDrawer(); return; }
     if (ds.lanload) {
       const p = SHARED_PROJECTS.find(x => x.id === ds.lanload);
-      if (p) { spec = JSON.parse(JSON.stringify(p.rows || [])); specMult = Number(p.mult) || 1; $('#specMult').value = specMult; saveJson('spec', spec); saveJson('mult', specMult); renderSpec(); toast(`Загружен общий проект «${p.name}»`); }
+      if (p) {
+        specMult = Number(p.mult) || 1; $('#specMult').value = specMult; saveJson('mult', specMult);
+        commitSpecMutation(`Загрузка LAN «${p.name}»`, () => { spec = deepClone(p.rows || []); }, { toastUndo: true, toastMsg: `Загружен общий проект «${p.name}»` });
+      }
       return;
     }
     if (ds.landel) {
@@ -3431,29 +4421,8 @@
       return;
     }
     if (el.id === 'specQuickAnalogBtn' || ds.applyvar) {
-      if (!spec.length) return;
       const target = ds.applyvar || $('#specQuickAnalogTarget')?.value || 'best_priced';
-      const prev = JSON.parse(JSON.stringify(spec));
-      api('/api/bom/migrate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: flattenSpecForExport(), target_brand: target, only_priced: true }) })
-        .then(res => {
-          let replaced = 0;
-          const flat = flattenSpecForExport();
-          const next = [];
-          (res.rows || []).forEach((r, i) => {
-            if (r.best && r.best.item) {
-              const p = r.best.item;
-              next.push({ b: p.b, s: p.s, n: p.n, q: r.qty, p: p.p ?? null, u: p.u || '', k: p.k || '', role: `замена ${r.src_s}` });
-              replaced += 1;
-            } else if (flat[i]) {
-              next.push(Object.assign({}, flat[i], { n: flat[i].n.replace(/^\s+↳\s+/, '') }));
-            }
-          });
-          if (!replaced) { toast('Аналоги для замены не найдены'); return; }
-          spec = next; saveJson('spec', spec); renderSpec();
-          if (state.view === 'analogs') refreshWizardResults('analogs');
-          const delta = Math.round(res.new_total - res.old_total);
-          toast(`Заменено в 1 клик: ${replaced} поз. (${delta > 0 ? '+' : ''}${nf.format(delta)} ₽)`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); if (state.view === 'analogs') refreshWizardResults('analogs'); } });
-        }).catch(e => toast(`Ошибка замены: ${e.message}`));
+      runQuickAnalogMigration(target);
       return;
     }
     if (el.id === 'xtFromSpecBtn') {
@@ -3534,9 +4503,9 @@
     if (el.id === 'tkpPullSpecBtn' && TKP_STATE.detail) {
       const merged = [];
       for (const s of TKP_STATE.detail.project.sections) {
-        for (const r of s.rows) merged.push({ b: r.b, s: r.s, n: r.n, q: r.q, p: r.p ?? null, u: r.u || '', role: s.title });
+        for (const r of s.rows) merged.push({ b: r.b, s: r.s, n: r.n, q: r.q, p: r.p ?? null, u: resolveItemUrl(r), uk: inferUrlKind(r.u, r.uk), role: s.title, sec: classifyBomSection(r) });
       }
-      spec = merged; saveJson('spec', spec); renderSpec(); toast(`Загружено в спецификацию: ${merged.length} поз.`);
+      commitSpecMutation(`Импорт из ТКП (${merged.length} поз.)`, () => { spec = merged; }, { toastUndo: true, toastMsg: `Загружено в спецификацию: ${merged.length} поз.` });
       return;
     }
     if (el.id === 'tkpCmtBtn') {
@@ -3565,7 +4534,6 @@
       navigate('catalog'); return;
     }
     if (el.id === 'applyMigBtn' && LAST_MIGRATE) {
-      const prev = JSON.parse(JSON.stringify(spec));
       let replaced = 0;
       const flat = flattenSpecForExport();
       const next = [];
@@ -3574,14 +4542,15 @@
         const selEl = document.querySelector(`[data-migsel="${i}"]`);
         if (cb && cb.checked && r.alts.length) {
           const pick = r.alts[selEl ? Number(selEl.value) : 0].item;
-          next.push({ b: pick.b, s: pick.s, n: pick.n, q: r.qty, p: pick.p ?? null, u: pick.u || '', k: pick.k || '', role: `замена ${r.src_s}` });
+          const u = resolveItemUrl(pick);
+          next.push({ b: pick.b, s: pick.s, n: pick.n, q: r.qty, p: pick.p ?? null, u, uk: inferUrlKind(u, pick.uk), k: pick.k || '', role: `замена ${r.src_s}`, sec: specGrouped ? classifyBomSection(pick) : '' });
           replaced += 1;
         } else if (flat[i]) {
-          next.push(Object.assign({}, flat[i], { n: flat[i].n.replace(/^\s+↳\s+/, '') }));
+          next.push(Object.assign({}, flat[i], { n: flat[i].n.replace(/^\s+↳\s+/, ''), uk: inferUrlKind(flat[i].u) }));
         }
       });
-      spec = next; saveJson('spec', spec); renderSpec(); refreshWizardResults('analogs');
-      toast(`Заменено позиций: ${replaced}`, { undo: () => { spec = prev; saveJson('spec', spec); renderSpec(); } });
+      commitSpecMutation(`Замена аналогов (${replaced} поз.)`, () => { spec = next; }, { toastUndo: true, toastMsg: `Заменено позиций: ${replaced}` });
+      refreshWizardResults('analogs');
       return;
     }
     if (el.id === 'dlWiringXlsxBtn') {
@@ -3697,7 +4666,12 @@
       if (w) { w.document.write(`<!doctype html><meta charset="utf-8"><title>Однолинейная схема</title><body style="margin:0;padding:12px">${LAST_SLD_SVG}<script>window.print();<\/script></body>`); w.document.close(); }
       return;
     }
-    if (el.id === 'dlSvgBtn' && (LAST_LAYOUT_SVG || LAST_DOOR_SVG)) {
+    if (el.id === 'dlSvgBtn' && (LAST_LAYOUT_SVG || LAST_DOOR_SVG || active3dCtrl)) {
+      if (state.layout.view_mode === '3d' && active3dCtrl && typeof active3dCtrl.exportPng === 'function') {
+        active3dCtrl.exportPng();
+        toast('Снимок 3D-модели .PNG скачан');
+        return;
+      }
       const isDoor = state.layout.view_mode === 'door';
       const svgText = isDoor ? LAST_DOOR_SVG : LAST_LAYOUT_SVG;
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml' })); a.download = isDoor ? 'confrust_door_facade.svg' : 'confrust_layout.svg'; a.click();
@@ -3728,8 +4702,23 @@
         .then(r => { refreshWorkspace(); renderInfo(); toast(`Опубликовано общих цен в LAN: ${r.count}`); });
       return;
     }
-    if (ds.addkit) { const k = LAST_KITS.get(ds.addkit); if (k) { for (const r of k.bom) addToSpec(r); toast(`Комплект «${k.title}» добавлен (${k.bom.length} поз.)`); } return; }
-    if (ds.copykit) { const k = LAST_KITS.get(ds.copykit); if (k) { navigator.clipboard?.writeText(`${k.title}\n` + k.bom.map(r => `${r.q}× ${r.s} — ${r.n}`).join('\n')); toast('Комплект скопирован'); } return; }
+    if (ds.addkit) {
+      const k = LAST_KITS.get(ds.addkit);
+      if (k) {
+        commitSpecMutation(`Комплект «${k.title}»`, () => {
+          for (const r of k.bom) pushSpecRowRaw(r);
+        }, { toastUndo: true, toastMsg: `Комплект «${k.title}» добавлен (${k.bom.length} поз.)` });
+      }
+      return;
+    }
+    if (ds.copykit) {
+      const k = LAST_KITS.get(ds.copykit);
+      if (k) {
+        copyToClipboard(`${k.title}\n` + k.bom.map(r => `${r.q}× ${r.s} — ${r.n}${resolveItemUrl(r) ? ` — ${resolveItemUrl(r)}` : ''}`).join('\n'));
+        toast('Комплект со ссылками скопирован');
+      }
+      return;
+    }
 
     // Wizard controls (zero shell wipe except structural mode switches!)
     if (ds.preset) {
@@ -3764,8 +4753,8 @@
     // Detail dialog & accessory configurator
     if (DLG_CTX) {
       const it = DLG_CTX.detail.item, pr = DLG_CTX.detail.prof_raw, accMap = DLG_CTX.detail.prof_acc || {};
-      if (el.id === 'dlgAddQuick') { addToSpec({ b: it.b, s: it.s, n: it.n, q: 1, p: it.p, u: it.u || '', k: it.k || '' }); toast(`Добавлено: ${it.s}`); return; }
-      if (el.id === 'dlgFavBtn') { const i = favs.findIndex(f => f.b === it.b && f.s === it.s); if (i >= 0) favs.splice(i, 1); else favs.unshift({ b: it.b, s: it.s, n: it.n, p: it.p, u: it.u || '' }); saveJson('favs', favs); updateCounters(); el.classList.toggle('on', i < 0); el.textContent = i < 0 ? '★ В избранном' : '☆ В избранное'; return; }
+      if (el.id === 'dlgAddQuick') { addToSpec({ b: it.b, s: it.s, n: it.n, q: 1, p: it.p, u: it.u || '', uk: it.uk || '', k: it.k || '' }); toast(`Добавлено: ${it.s}`); return; }
+      if (el.id === 'dlgFavBtn') { const i = favs.findIndex(f => f.b === it.b && f.s === it.s); if (i >= 0) favs.splice(i, 1); else favs.unshift({ b: it.b, s: it.s, n: it.n, p: it.p, u: resolveItemUrl(it), uk: inferUrlKind(it.u, it.uk) }); saveJson('favs', favs); updateCounters(); renderSidebar(); el.classList.toggle('on', i < 0); el.textContent = i < 0 ? '★ В избранном' : '☆ В избранное'; return; }
       if (el.id === 'dlgCmpBtn') { const i = cmp.findIndex(c => c.b === it.b && c.s === it.s); if (i >= 0) cmp.splice(i, 1); else if (cmp.length >= 4) { toast('Максимум 4 позиции'); return; } else cmp.push(it); saveJson('cmp', cmp); updateCounters(); el.classList.toggle('on', i < 0); el.textContent = i < 0 ? '✓ В сравнении' : '⇄ Сравнить'; return; }
       if (ds.acctgl && pr) {
         const k = ds.acctgl;
@@ -3784,11 +4773,16 @@
       if (el.id === 'dlgQtyInc') { DLG_CTX.qty += 1; renderDetailAccSection(); return; }
       if (el.id === 'dlgAddKitBtn' || el.id === 'dlgUpdSpecBtn') {
         const accArr = Object.entries(DLG_CTX.accSel).filter(([k]) => accMap[k]).map(([k, q]) => {
-          const A = accMap[k]; return { k, b: A.b, s: A.s, n: A.n, q, p: A.p ?? null, u: A.u || '' };
+          const A = accMap[k]; return { k, b: A.b, s: A.s, n: A.n, q, p: A.p ?? null, u: resolveItemUrl(A), uk: inferUrlKind(A.u, A.uk) };
         });
-        const newRow = { b: it.b, s: it.s, n: it.n, q: DLG_CTX.qty, p: it.p ?? null, u: it.u || '', k: it.k || '', role: '', acc: accArr, accSig: accArr.map(a => `${a.k}:${a.q}`).sort().join(',') };
+        const newRow = { b: it.b, s: it.s, n: it.n, q: DLG_CTX.qty, p: it.p ?? null, u: resolveItemUrl(it), uk: inferUrlKind(it.u, it.uk), k: it.k || '', role: '', acc: accArr, accSig: accArr.map(a => `${a.k}:${a.q}`).sort().join(',') };
         if (el.id === 'dlgUpdSpecBtn' && DLG_CTX.editingIdx != null && spec[DLG_CTX.editingIdx]) {
-          spec[DLG_CTX.editingIdx] = newRow; saveJson('spec', spec); renderSpec(); toast('Строка спецификации обновлена');
+          const editIdx = DLG_CTX.editingIdx;
+          const keepSec = spec[editIdx].sec || '';
+          const keepRole = spec[editIdx].role || '';
+          newRow.sec = keepSec;
+          newRow.role = keepRole;
+          commitSpecMutation(`Обновление ${it.s}`, () => { spec[editIdx] = newRow; }, { toastUndo: true, toastMsg: 'Строка спецификации обновлена' });
         } else {
           pushSpecRow(newRow); toast(`Добавлен комплект: ${it.s}${accArr.length ? ` (+${accArr.length} аксесс.)` : ''}`);
         }
@@ -3928,6 +4922,75 @@
     if (t.id === 'chkHideGone') { state.hide_gone = t.checked; state.page = 1; renderCatalog(); return; }
     if (t.id === 'chkIssues') { state.issues_only = t.checked; state.page = 1; renderCatalog(); return; }
     if (t.id === 'chkCmpDiff') { state.cmpDiffOnly = t.checked; renderCompare(); return; }
+    if (t.id === 'catSelAll') {
+      const checked = t.checked;
+      for (const it of LAST_ITEMS) {
+        const k = catSelKey(it);
+        if (checked) selectedCatMap.set(k, it);
+        else selectedCatMap.delete(k);
+      }
+      document.querySelectorAll('[data-catsel]').forEach(cb => { cb.checked = checked; });
+      document.querySelectorAll('[data-catrow]').forEach(row => row.classList.toggle('selected', checked));
+      syncCatSelectAll();
+      renderCatBulkBar();
+      return;
+    }
+    if (t.dataset.catsel != null) {
+      const it = LAST_ITEMS.find(x => x.id === Number(t.dataset.catsel));
+      if (it) {
+        const k = catSelKey(it);
+        if (t.checked) selectedCatMap.set(k, it);
+        else selectedCatMap.delete(k);
+        const rowEl = t.closest('[data-catrow]');
+        if (rowEl) rowEl.classList.toggle('selected', t.checked);
+        syncCatSelectAll();
+        renderCatBulkBar();
+      }
+      return;
+    }
+    if (t.dataset.migsel != null && LAST_MIGRATE) {
+      const i = Number(t.dataset.migsel);
+      const r = LAST_MIGRATE.rows?.[i];
+      const pick = r?.alts?.[Number(t.value)]?.item;
+      const urlSpan = document.querySelector(`[data-migurl="${i}"]`);
+      if (urlSpan && pick) urlSpan.innerHTML = siteLinkHtml(pick, { compact: true });
+      return;
+    }
+    if (t.dataset.ssec != null) {
+      const i = Number(t.dataset.ssec);
+      if (spec[i] && spec[i].sec !== t.value) {
+        const nextSec = t.value;
+        commitSpecMutation(`Раздел ${spec[i].s} → ${nextSec}`, () => { spec[i].sec = nextSec; });
+      }
+      return;
+    }
+    if (t.dataset.bulksel != null && LAST_BULK_ROWS) {
+      const i = Number(t.dataset.bulksel);
+      const r = LAST_BULK_ROWS[i];
+      const opts = r ? [...(r.item ? [r.item] : []), ...(r.alternatives || [])] : [];
+      const pick = opts[Number(t.value)];
+      const urlSpan = document.querySelector(`[data-bulkurl="${i}"]`);
+      if (urlSpan && pick) urlSpan.innerHTML = siteLinkHtml(pick, { compact: true });
+      return;
+    }
+    if (t.dataset.srole != null) {
+      const i = Number(t.dataset.srole);
+      if (spec[i]) {
+        const val = t.value;
+        if (roleFocusSnap && roleFocusSnap.idx === i && roleFocusSnap.prevRole !== val) {
+          const prevSpec = deepClone(spec);
+          prevSpec[i].role = roleFocusSnap.prevRole;
+          specUndoStack.push({ spec: prevSpec, grouped: specGrouped, label: `Примечание ${spec[i].s}` });
+          if (specUndoStack.length > MAX_UNDO) specUndoStack.shift();
+          specRedoStack = [];
+          updateUndoButtons();
+        }
+        spec[i].role = val;
+        saveJson('spec', spec);
+        roleFocusSnap = null;
+      }
+      return;
+    }
     if (t.id === 'sortSel') { state.sort = t.value; state.page = 1; renderCatalog(); return; }
     if (t.id === 'analogTargetSel') { state.analogs.target_brand = t.value; refreshWizardResults('analogs'); return; }
     if (t.id === 'tkpStageSel' && TKP_STATE.activeId) {
@@ -3960,7 +5023,10 @@
     }
     if (t.dataset.sqty != null) {
       const i = Number(t.dataset.sqty);
-      if (spec[i]) { spec[i].q = Math.max(1, parseInt(t.value, 10) || 1); saveJson('spec', spec); renderSpec(); }
+      if (spec[i]) {
+        const nextQ = Math.max(1, parseInt(t.value, 10) || 1);
+        if (nextQ !== spec[i].q) commitSpecMutation(`Кол-во ${spec[i].s} → ${nextQ}`, () => { spec[i].q = nextQ; });
+      }
       return;
     }
     if (t.dataset.wchk) {
@@ -3977,6 +5043,14 @@
     }
   });
 
+  document.addEventListener('focusin', e => {
+    const t = e.target;
+    if (t.dataset?.srole != null) {
+      const i = Number(t.dataset.srole);
+      if (spec[i]) roleFocusSnap = { idx: i, prevRole: spec[i].role || '' };
+    }
+  });
+
   document.addEventListener('toggle', e => {
     const t = e.target;
     if (t.dataset?.accsec && DLG_CTX) DLG_CTX.openSecs[t.dataset.accsec] = t.open;
@@ -3984,6 +5058,10 @@
 
   document.addEventListener('keydown', e => {
     const t = e.target;
+    if (t.id === 'specPriceInput' && editingPriceIdx != null) {
+      if (e.key === 'Enter') { e.preventDefault(); saveInlineSpecPrice(editingPriceIdx); return; }
+      if (e.key === 'Escape') { e.preventDefault(); editingPriceIdx = null; renderSpec(); return; }
+    }
     if (t.dataset?.win && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
       const [wiz, key] = t.dataset.win.split('|');
@@ -3997,9 +5075,14 @@
       return;
     }
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); openCmd(); return; }
-    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#globalSearch').focus(); return; }
-    if (e.key === '[' && !e.ctrlKey && !e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#sideCollapseBtn')?.click(); return; }
-    if (e.key === ']' && !e.ctrlKey && !e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#specToggle')?.click(); return; }
+    const inEditable = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !inEditable) {
+      if (e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); undoSpec(); return; }
+      if ((e.code === 'KeyZ' && e.shiftKey) || e.code === 'KeyY') { e.preventDefault(); redoSpec(); return; }
+    }
+    if (e.key === '/' && !inEditable) { e.preventDefault(); $('#globalSearch').focus(); return; }
+    if (e.key === '[' && !e.ctrlKey && !e.altKey && !inEditable) { e.preventDefault(); $('#sideCollapseBtn')?.click(); return; }
+    if (e.key === ']' && !e.ctrlKey && !e.altKey && !inEditable) { e.preventDefault(); $('#specToggle')?.click(); return; }
     if (e.altKey) {
       const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyS: 'sld', KeyV: 'avr', KeyE: 'selectivity', KeyJ: 'cablesched', KeyW: 'wiring', KeyO: 'lighting', KeyZ: 'grounding', KeyH: 'heating', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
       if (map[e.code]) { e.preventDefault(); navigate(map[e.code]); return; }
@@ -4008,6 +5091,7 @@
     }
   });
 
+  window.addEventListener('beforeunload', destroy3dViewer);
   window.addEventListener('hashchange', () => { readHash(); render(); });
   window.addEventListener('storage', () => reloadProfileState());
 

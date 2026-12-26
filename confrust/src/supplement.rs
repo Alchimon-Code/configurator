@@ -3,24 +3,11 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
 fn url_enc(s: &str) -> String {
-    let mut out = String::with_capacity(s.len() * 2);
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            b' ' => out.push('+'),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
+    crate::meta::url_encode_component(s)
 }
 
 fn cw_slug(sku: &str) -> String {
-    sku.to_lowercase()
-        .replace('.', "-")
-        .replace('/', "-")
-        .replace('(', "")
-        .replace(')', "")
-        .replace(' ', "-")
+    crate::meta::slugify_sku(sku)
 }
 
 fn ensure_cat(raw: &mut RawCore, id: &str, name: &str) {
@@ -866,9 +853,9 @@ pub fn inject_supplement(raw: &mut RawCore) {
     }
 
     // =========================================================================
-    // 10. Phoenix Contact (px) — https://www.phoenixcontact.com/en-pc/search?q=<SKU>
+    // 10. Phoenix Contact (px) — https://www.phoenixcontact.com/pc/products/<SKU>
     // =========================================================================
-    let px_u = |sku: &str| format!("https://www.phoenixcontact.com/en-pc/search?q={}", url_enc(sku));
+    let px_u = |sku: &str| format!("https://www.phoenixcontact.com/pc/products/{}", url_enc(sku));
     for (s, n, p, gr, ser) in [
         ("3047028", "Торцевая крышка D-UT 2,5/10 серая для клемм UT 2,5–10 Phoenix Contact", 145.0, "Торцевые крышки", "UT"),
         ("3030417", "Торцевая крышка D-ST 2,5 / D-PT 2,5 серая для Push-in PT 2,5 Phoenix Contact", 155.0, "Торцевые крышки", "PT"),

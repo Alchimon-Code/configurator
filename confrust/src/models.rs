@@ -99,6 +99,9 @@ pub struct Item {
     pub st: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub u: Option<String>,
+    /// URL traceability kind: "direct" (official product/PDF page) | "sku" (official SKU deep-link)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uk: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pg: Option<Value>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -138,7 +141,13 @@ impl Item {
     pub fn attr_f64(&self, k: &str) -> Option<f64> {
         self.a.get(k).and_then(|v| match v {
             Value::Number(n) => n.as_f64(),
-            Value::String(s) => s.replace(',', ".").parse::<f64>().ok(),
+            Value::String(s) => {
+                if !s.contains(',') {
+                    s.parse::<f64>().ok()
+                } else {
+                    s.replace(',', ".").parse::<f64>().ok()
+                }
+            }
             _ => None,
         })
     }
@@ -157,9 +166,20 @@ pub struct Accessory {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub u: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub uk: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub pg: Option<Value>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub f: Vec<(String, String)>,
+}
+
+/// Summary of catalog-wide official SKU URL traceability coverage (exposed in /api/meta).
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct UrlCoverageStats {
+    pub direct_urls: usize,
+    pub sku_urls: usize,
+    pub total_with_url: usize,
+    pub coverage_pct: f64,
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -306,6 +326,10 @@ pub struct ItemBrief {
     pub p: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub st: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub u: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uk: Option<String>,
 }
 
 #[derive(Debug, Serialize)]

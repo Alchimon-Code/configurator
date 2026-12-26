@@ -1,6 +1,10 @@
 use crate::catalog::Catalog;
+use crate::meta::{resolve_official_url, BRANDS};
 use crate::models::ExportRow;
-use crate::wizards::dev_cad::{logical_sort_key, render_device_svg, resolve_device_cad, trunc_chars, xml_esc, VisualKind};
+use crate::wizards::dev_cad::{
+    door_cutout_depths, logical_sort_key, render_device_svg, resolve_device_cad, trunc_chars,
+    xml_esc, VisualKind,
+};
 use crate::wizards::{finalize_kit, push_item, BomRow, Kit};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -37,20 +41,146 @@ fn d_25() -> u32 { 25 }
 pub struct DoorCutout {
     pub tag: String,
     pub label: String,
+    pub kind: &'static str, // "hmi" | "meter" | "fan" | "grille" | "button" | "lamp"
     pub shape: &'static str, // "rect" | "circle"
     pub cx_mm: f64,          // от левого края двери
     pub cy_mm: f64,          // от верхнего края двери
     pub w_mm: f64,           // ширина выреза (или диаметр)
     pub h_mm: f64,           // высота выреза (или диаметр)
+    pub inward_depth_mm: f64,
+    pub outer_depth_mm: f64,
     pub fill: &'static str,
     pub stroke: &'static str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Duct3D {
+    pub kind: &'static str, // "left" | "right" | "top" | "row"
+    pub x_mm: f64,
+    pub y_mm: f64,
+    pub w_mm: f64,
+    pub h_mm: f64,
+    pub d_mm: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Rail3D {
+    pub row_idx: usize,
+    pub x_mm: f64,
+    pub y_mm: f64,
+    pub w_mm: f64,
+    pub h_mm: f64,
+    pub d_mm: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Device3D {
+    pub tag: String,
+    pub short: String,
+    pub sku: String,
+    pub brand: String,
+    pub brand_id: String,
+    pub name: String,
+    pub url: String,
+    pub uk: String,
+    pub visual: VisualKind,
+    pub poles: u8,
+    pub mount_type: &'static str, // "din" | "plate"
+    pub x_mm: f64,
+    pub y_mm: f64,
+    pub z_mm: f64, // смещение от плоскости монтажной панели (0 для панели, 15 мм для DIN TH35)
+    pub w_mm: f64,
+    pub h_mm: f64,
+    pub d_mm: f64,
+    pub top_clear_mm: f64,
+    pub bot_clear_mm: f64,
+    pub heat_w: f64,
+    pub cad_ref: String,
+    pub fill: &'static str,
+    pub stroke: &'static str,
+    pub collision: bool,
+    pub clearance_mm: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DoorCutout3D {
+    pub tag: String,
+    pub label: String,
+    pub kind: &'static str,
+    pub shape: &'static str,
+    pub cx_mm: f64,
+    pub cy_mm: f64,
+    pub w_mm: f64,
+    pub h_mm: f64,
+    pub inward_depth_mm: f64,
+    pub outer_depth_mm: f64,
+    pub fill: &'static str,
+    pub stroke: &'static str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct TerminalStrip3D {
+    pub x_mm: f64,
+    pub y_mm: f64,
+    pub w_mm: f64,
+    pub h_mm: f64,
+    pub d_mm: f64,
+    pub count: usize,
+    pub n_bus_x: f64,
+    pub n_bus_y: f64,
+    pub n_bus_w: f64,
+    pub n_bus_h: f64,
+    pub pe_bus_x: f64,
+    pub pe_bus_y: f64,
+    pub pe_bus_w: f64,
+    pub pe_bus_h: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CableGland3D {
+    pub label: String,
+    pub cx_mm: f64,
+    pub cz_mm: f64,
+    pub dia_mm: f64,
+    pub kind: &'static str, // "power" | "ctrl" | "pe"
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Scene3D {
+    pub cab_h: f64,
+    pub cab_w: f64,
+    pub cab_d: f64,
+    pub ip: String,
+    pub is_demo: bool,
+    pub plate_x: f64,
+    pub plate_y: f64,
+    pub plate_w: f64,
+    pub plate_h: f64,
+    pub plate_offset_mm: f64,
+    pub door_protrusion_mm: f64,
+    pub max_dev_depth_mm: f64,
+    pub depth_clearance_mm: f64,
+    pub depth_ok: bool,
+    pub deepest_tag: String,
+    pub needs_fan: bool,
+    pub total_heat_w: f64,
+    pub nat_cooling_w: f64,
+    pub ducts: Vec<Duct3D>,
+    pub rails_3d: Vec<Rail3D>,
+    pub devices: Vec<Device3D>,
+    pub door_cutouts: Vec<DoorCutout3D>,
+    pub terminals: Option<TerminalStrip3D>,
+    pub glands: Vec<CableGland3D>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct LayoutLegendRow {
     pub tag: String,
     pub sku: String,
+    pub brand: String,
     pub name: String,
+    pub url: String,
+    pub uk: String,
     pub width_mm: f64,
     pub height_mm: f64,
     pub depth_mm: f64,
@@ -80,6 +210,7 @@ pub struct LayoutResp {
     pub svg: String,
     pub door_svg: String,
     pub door_cutouts: Vec<DoorCutout>,
+    pub scene_3d: Scene3D,
     pub kit: Kit,
 }
 
@@ -90,7 +221,12 @@ pub struct DevBlock {
     pub tag: String,
     pub short: String,
     pub sku: String,
+    pub full_sku: String,
+    pub brand_id: String,
+    pub brand: String,
     pub name: String,
+    pub url: String,
+    pub uk: String,
     pub width_mm: f64,
     pub height_mm: f64,
     pub depth_mm: f64,
@@ -139,12 +275,47 @@ pub struct LayoutPlan {
     pub devices_count: usize,
 }
 
+fn brand_name_and_site(brand_id: &str) -> (String, &'static str) {
+    if let Some(info) = BRANDS.iter().find(|b| b.id == brand_id) {
+        (info.name.to_string(), info.site)
+    } else if brand_id.trim().is_empty() {
+        ("НКУ".to_string(), "")
+    } else {
+        (brand_id.to_uppercase(), "")
+    }
+}
+
+fn resolve_item_url(cat: &Catalog, brand_id: &str, sku: &str, row_u: &str, fallback: &str) -> (String, String) {
+    if let Some(it) = cat.find_bs(brand_id, sku) {
+        if let Some(u) = it
+            .u
+            .as_deref()
+            .map(str::trim)
+            .filter(|u| u.starts_with("http://") || u.starts_with("https://"))
+        {
+            let uk = it.uk.clone().unwrap_or_else(|| "direct".to_string());
+            return (u.to_string(), uk);
+        }
+    }
+    let raw = if !row_u.trim().is_empty() {
+        Some(row_u.trim())
+    } else if !fallback.trim().is_empty() {
+        Some(fallback.trim())
+    } else {
+        None
+    };
+    let (url, uk) = resolve_official_url(brand_id, sku, raw);
+    (url, uk.to_string())
+}
+
 fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
     let q = (row.q.max(1.0).ceil() as usize).min(48);
     let db = cat.find_bs(&row.b, &row.s);
     let Some(spec) = resolve_device_cad(db, row) else {
         return Vec::new();
     };
+    let (brand_name, brand_site) = brand_name_and_site(&row.b);
+    let (item_url, item_uk) = resolve_item_url(cat, &row.b, &row.s, &row.u, brand_site);
 
     let short = db
         .and_then(|x| {
@@ -168,7 +339,12 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
             tag: String::new(),
             short: short.clone(),
             sku: trunc_chars(&row.s, 16),
+            full_sku: row.s.clone(),
+            brand_id: row.b.clone(),
+            brand: brand_name.clone(),
             name: row.n.clone(),
+            url: item_url.clone(),
+            uk: item_uk.clone(),
             width_mm: spec.width_mm,
             height_mm: spec.height_mm,
             depth_mm: spec.depth_mm,
@@ -188,26 +364,77 @@ fn classify_row(cat: &Catalog, row: &ExportRow) -> Vec<DevBlock> {
     blocks
 }
 
-fn demo_blocks() -> Vec<DevBlock> {
+fn demo_blocks(cat: &Catalog) -> Vec<DevBlock> {
+    let mk = |prefix: &'static str,
+              tag: &str,
+              short: &str,
+              brand_id: &str,
+              sku: &str,
+              name: &str,
+              w: f64,
+              h: f64,
+              d: f64,
+              tc: f64,
+              bc: f64,
+              sc: f64,
+              heat: f64,
+              poles: u8,
+              mount_type: &'static str,
+              visual: VisualKind,
+              zone: u8,
+              fill: &'static str,
+              stroke: &'static str,
+              cad_ref: &str,
+              fallback_url: &str|
+     -> DevBlock {
+        let (brand, _) = brand_name_and_site(brand_id);
+        let (url, uk) = resolve_item_url(cat, brand_id, sku, "", fallback_url);
+        DevBlock {
+            prefix,
+            tag: tag.into(),
+            short: short.into(),
+            sku: trunc_chars(sku, 16),
+            full_sku: sku.into(),
+            brand_id: brand_id.into(),
+            brand,
+            name: name.into(),
+            url,
+            uk,
+            width_mm: w,
+            height_mm: h,
+            depth_mm: d,
+            top_clear_mm: tc,
+            bot_clear_mm: bc,
+            side_clear_mm: sc,
+            heat_w: heat,
+            poles,
+            mount_type,
+            visual,
+            zone,
+            fill,
+            stroke,
+            cad_ref: cad_ref.into(),
+        }
+    };
     // Реалистичный промышленный шкаф автоматики и распределения с паспортными габаритами (мм)
     vec![
-        DevBlock { prefix: "QF", tag: "QF1".into(), short: "3P 100А".into(), sku: "ВА88-32 100А".into(), name: "Вводной силовой автомат IEK ВА88-32 3P 100А".into(), width_mm: 76.0, height_mm: 120.0, depth_mm: 92.0, top_clear_mm: 50.0, bot_clear_mm: 35.0, side_clear_mm: 10.0, heat_w: 9.0, poles: 3, mount_type: "plate", visual: VisualKind::Mccb, zone: 0, fill: "#fee2e2", stroke: "#991b1b", cad_ref: "IEK ВА88-32 · 76×120×92 мм".into() },
-        DevBlock { prefix: "WH", tag: "WH1".into(), short: "3Ф учёт".into(), sku: "Меркурий 231".into(), name: "Счётчик 3-фазный Меркурий 231 AM-01".into(), width_mm: 157.0, height_mm: 142.0, depth_mm: 74.0, top_clear_mm: 25.0, bot_clear_mm: 35.0, side_clear_mm: 10.0, heat_w: 2.0, poles: 3, mount_type: "din", visual: VisualKind::Meter, zone: 0, fill: "#f1f5f9", stroke: "#334155", cad_ref: "Меркурий 231 · 157×142×74 мм".into() },
-        DevBlock { prefix: "FV", tag: "FV1".into(), short: "3P II кл.".into(), sku: "ОПС1-C 3P".into(), name: "УЗИП IEK ОПС1-C 3P 40кА".into(), width_mm: 54.0, height_mm: 90.0, depth_mm: 65.0, top_clear_mm: 25.0, bot_clear_mm: 25.0, side_clear_mm: 0.0, heat_w: 0.5, poles: 3, mount_type: "din", visual: VisualKind::Spd, zone: 0, fill: "#fef9c3", stroke: "#a16207", cad_ref: "IEK ОПС1 3P (3M) · 54×90×65 мм".into() },
-        DevBlock { prefix: "QFD", tag: "QFD1".into(), short: "2P C16 30мА".into(), sku: "АВДТ32 C16".into(), name: "Дифавтомат IEK АВДТ32 C16 30мА".into(), width_mm: 36.0, height_mm: 81.0, depth_mm: 74.0, top_clear_mm: 25.0, bot_clear_mm: 25.0, side_clear_mm: 0.0, heat_w: 3.2, poles: 2, mount_type: "din", visual: VisualKind::Rcd, zone: 1, fill: "#ffedd5", stroke: "#c2410c", cad_ref: "IEK АВДТ32 2P (2M) · 36×81×74 мм".into() },
-        DevBlock { prefix: "QF", tag: "QF2".into(), short: "3P C25".into(), sku: "ВА47-29 3C25".into(), name: "Автомат IEK ВА47-29 3P C25".into(), width_mm: 53.4, height_mm: 81.0, depth_mm: 74.0, top_clear_mm: 25.0, bot_clear_mm: 25.0, side_clear_mm: 0.0, heat_w: 4.5, poles: 3, mount_type: "din", visual: VisualKind::Mcb, zone: 1, fill: "#eff6ff", stroke: "#1d4ed8", cad_ref: "IEK ВА47-29 3P (3M) · 53.4×81×74 мм".into() },
-        DevBlock { prefix: "QF", tag: "QF3".into(), short: "1P C16".into(), sku: "ВА47-29 1C16".into(), name: "Автомат IEK ВА47-29 1P C16".into(), width_mm: 17.8, height_mm: 81.0, depth_mm: 74.0, top_clear_mm: 25.0, bot_clear_mm: 25.0, side_clear_mm: 0.0, heat_w: 1.5, poles: 1, mount_type: "din", visual: VisualKind::Mcb, zone: 1, fill: "#eff6ff", stroke: "#1d4ed8", cad_ref: "IEK ВА47-29 1P (1M) · 17.8×81×74 мм".into() },
-        DevBlock { prefix: "QF", tag: "QF4".into(), short: "1P C10".into(), sku: "ВА47-29 1C10".into(), name: "Автомат IEK ВА47-29 1P C10".into(), width_mm: 17.8, height_mm: 81.0, depth_mm: 74.0, top_clear_mm: 25.0, bot_clear_mm: 25.0, side_clear_mm: 0.0, heat_w: 1.5, poles: 1, mount_type: "din", visual: VisualKind::Mcb, zone: 1, fill: "#eff6ff", stroke: "#1d4ed8", cad_ref: "IEK ВА47-29 1P (1M) · 17.8×81×74 мм".into() },
-        DevBlock { prefix: "KM", tag: "KM1".into(), short: "25А 230В".into(), sku: "КМИ-22510".into(), name: "Контактор IEK КМИ-22510 25А".into(), width_mm: 56.0, height_mm: 84.0, depth_mm: 93.0, top_clear_mm: 30.0, bot_clear_mm: 30.0, side_clear_mm: 2.0, heat_w: 4.8, poles: 3, mount_type: "din", visual: VisualKind::Contactor, zone: 1, fill: "#dbeafe", stroke: "#1d4ed8", cad_ref: "IEK КМИ-22510 · 56×84×93 мм".into() },
-        DevBlock { prefix: "KV", tag: "KV1".into(), short: "УЗМ-51М".into(), sku: "УЗМ-51М".into(), name: "Реле напряжения Меандр УЗМ-51М".into(), width_mm: 35.0, height_mm: 85.0, depth_mm: 66.0, top_clear_mm: 25.0, bot_clear_mm: 25.0, side_clear_mm: 0.0, heat_w: 1.5, poles: 2, mount_type: "din", visual: VisualKind::RelaySlim, zone: 1, fill: "#f3e8ff", stroke: "#7e22ce", cad_ref: "Меандр УЗМ-51М · 35×85×66 мм".into() },
-        DevBlock { prefix: "G", tag: "G1".into(), short: "24В 60Вт".into(), sku: "HDR-60-24".into(), name: "Блок питания Mean Well HDR-60-24".into(), width_mm: 52.5, height_mm: 90.0, depth_mm: 54.5, top_clear_mm: 40.0, bot_clear_mm: 40.0, side_clear_mm: 5.0, heat_w: 8.4, poles: 1, mount_type: "din", visual: VisualKind::PsuHdr, zone: 2, fill: "#fef3c7", stroke: "#b45309", cad_ref: "Mean Well HDR-60 (3M) · 52.5×90×54.5 мм".into() },
-        DevBlock { prefix: "A", tag: "A1".into(), short: "ПЛК210".into(), sku: "ПЛК210-03-CS".into(), name: "Контроллер ОВЕН ПЛК210-03-CS".into(), width_mm: 105.0, height_mm: 124.0, depth_mm: 83.0, top_clear_mm: 50.0, bot_clear_mm: 50.0, side_clear_mm: 0.0, heat_w: 8.5, poles: 1, mount_type: "din", visual: VisualKind::PlcCpu, zone: 2, fill: "#dcfce7", stroke: "#15803d", cad_ref: "ОВЕН ПЛК210 · 105×124×83 мм".into() },
-        DevBlock { prefix: "A", tag: "A2".into(), short: "МВ210".into(), sku: "МВ210-214".into(), name: "Модуль ввода ОВЕН МВ210-214 (DI)".into(), width_mm: 42.0, height_mm: 124.0, depth_mm: 83.0, top_clear_mm: 50.0, bot_clear_mm: 50.0, side_clear_mm: 0.0, heat_w: 4.0, poles: 1, mount_type: "din", visual: VisualKind::PlcIo, zone: 2, fill: "#d1fae5", stroke: "#047857", cad_ref: "ОВЕН МВ210 · 42×124×83 мм".into() },
-        DevBlock { prefix: "A", tag: "A3".into(), short: "МУ210".into(), sku: "МУ210-401".into(), name: "Модуль вывода ОВЕН МУ210-401 (DO)".into(), width_mm: 42.0, height_mm: 124.0, depth_mm: 83.0, top_clear_mm: 50.0, bot_clear_mm: 50.0, side_clear_mm: 0.0, heat_w: 4.0, poles: 1, mount_type: "din", visual: VisualKind::PlcIo, zone: 2, fill: "#d1fae5", stroke: "#047857", cad_ref: "ОВЕН МУ210 · 42×124×83 мм".into() },
-        DevBlock { prefix: "U", tag: "U1".into(), short: "8×RJ45".into(), sku: "EDS-208".into(), name: "Коммутатор Moxa EDS-208 (8 портов)".into(), width_mm: 40.0, height_mm: 100.0, depth_mm: 86.5, top_clear_mm: 35.0, bot_clear_mm: 35.0, side_clear_mm: 5.0, heat_w: 6.5, poles: 1, mount_type: "din", visual: VisualKind::EthSwitch, zone: 2, fill: "#e0f2fe", stroke: "#0369a1", cad_ref: "Moxa EDS-208 · 40×100×86.5 мм".into() },
-        DevBlock { prefix: "K", tag: "K1".into(), short: "24В 4CO".into(), sku: "55.34.9.024".into(), name: "Реле промежуточное Finder 55.34 24VDC".into(), width_mm: 27.0, height_mm: 78.0, depth_mm: 74.0, top_clear_mm: 20.0, bot_clear_mm: 20.0, side_clear_mm: 0.0, heat_w: 1.0, poles: 1, mount_type: "din", visual: VisualKind::RelayPlug, zone: 2, fill: "#fae8ff", stroke: "#86198f", cad_ref: "Finder 55.34 на колодке · 27×78×74 мм".into() },
-        DevBlock { prefix: "UZ", tag: "UZ1".into(), short: "4 кВт".into(), sku: "GD20-004G-4".into(), name: "Преобразователь частоты INVT GD20 4 кВт".into(), width_mm: 126.0, height_mm: 220.0, depth_mm: 166.0, top_clear_mm: 100.0, bot_clear_mm: 100.0, side_clear_mm: 20.0, heat_w: 128.0, poles: 3, mount_type: "plate", visual: VisualKind::Vfd, zone: 3, fill: "#ede9fe", stroke: "#5b21b6", cad_ref: "INVT GD20 4 кВт · 126×220×166 мм".into() },
-        DevBlock { prefix: "G", tag: "G2".into(), short: "24В 120Вт".into(), sku: "NDR-120-24".into(), name: "Блок питания Mean Well NDR-120-24".into(), width_mm: 40.0, height_mm: 125.2, depth_mm: 113.5, top_clear_mm: 50.0, bot_clear_mm: 50.0, side_clear_mm: 10.0, heat_w: 14.4, poles: 1, mount_type: "din", visual: VisualKind::PsuNdr, zone: 3, fill: "#fef3c7", stroke: "#92400e", cad_ref: "Mean Well NDR-120 · 40×125.2×113.5 мм".into() },
+        mk("QF", "QF1", "3P 100А", "i", "ВА88-32 100А", "Вводной силовой автомат IEK ВА88-32 3P 100А", 76.0, 120.0, 92.0, 50.0, 35.0, 10.0, 9.0, 3, "plate", VisualKind::Mccb, 0, "#fee2e2", "#991b1b", "IEK ВА88-32 · 76×120×92 мм", "https://www.iek.ru/products/catalog/silovoe_oborudovanie_zashchity_i_kommutatsii/avtomaticheskie_vyklyuchateli_v_litom_korpuse/va88/"),
+        mk("WH", "WH1", "3Ф учёт", "mr", "Меркурий 231", "Счётчик 3-фазный Меркурий 231 AM-01", 157.0, 142.0, 74.0, 25.0, 35.0, 10.0, 2.0, 3, "din", VisualKind::Meter, 0, "#f1f5f9", "#334155", "Меркурий 231 · 157×142×74 мм", "https://www.incotexcom.ru/catalogue/electric-meters/three-phase/merkurij-231-am-01"),
+        mk("FV", "FV1", "3P II кл.", "i", "ОПС1-C 3P", "УЗИП IEK ОПС1-C 3P 40кА", 54.0, 90.0, 65.0, 25.0, 25.0, 0.0, 0.5, 3, "din", VisualKind::Spd, 0, "#fef9c3", "#a16207", "IEK ОПС1 3P (3M) · 54×90×65 мм", "https://www.iek.ru/products/catalog/modulnoe_oborudovanie/ustroystva_zashchity_ot_impulsnykh_perenapryazheniy/ops1/"),
+        mk("QFD", "QFD1", "2P C16 30мА", "i", "АВДТ32 C16", "Дифавтомат IEK АВДТ32 C16 30мА", 36.0, 81.0, 74.0, 25.0, 25.0, 0.0, 3.2, 2, "din", VisualKind::Rcd, 1, "#ffedd5", "#c2410c", "IEK АВДТ32 2P (2M) · 36×81×74 мм", "https://www.iek.ru/products/catalog/modulnoe_oborudovanie/zashchitnye_ustroystva_modulnye/avdt32/"),
+        mk("QF", "QF2", "3P C25", "i", "ВА47-29 3C25", "Автомат IEK ВА47-29 3P C25", 53.4, 81.0, 74.0, 25.0, 25.0, 0.0, 4.5, 3, "din", VisualKind::Mcb, 1, "#eff6ff", "#1d4ed8", "IEK ВА47-29 3P (3M) · 53.4×81×74 мм", "https://www.iek.ru/products/catalog/modulnoe_oborudovanie/zashchitnye_ustroystva_modulnye/va47_29/"),
+        mk("QF", "QF3", "1P C16", "i", "ВА47-29 1C16", "Автомат IEK ВА47-29 1P C16", 17.8, 81.0, 74.0, 25.0, 25.0, 0.0, 1.5, 1, "din", VisualKind::Mcb, 1, "#eff6ff", "#1d4ed8", "IEK ВА47-29 1P (1M) · 17.8×81×74 мм", "https://www.iek.ru/products/catalog/modulnoe_oborudovanie/zashchitnye_ustroystva_modulnye/va47_29/"),
+        mk("QF", "QF4", "1P C10", "i", "ВА47-29 1C10", "Автомат IEK ВА47-29 1P C10", 17.8, 81.0, 74.0, 25.0, 25.0, 0.0, 1.5, 1, "din", VisualKind::Mcb, 1, "#eff6ff", "#1d4ed8", "IEK ВА47-29 1P (1M) · 17.8×81×74 мм", "https://www.iek.ru/products/catalog/modulnoe_oborudovanie/zashchitnye_ustroystva_modulnye/va47_29/"),
+        mk("KM", "KM1", "25А 230В", "i", "КМИ-22510", "Контактор IEK КМИ-22510 25А", 56.0, 84.0, 93.0, 30.0, 30.0, 2.0, 4.8, 3, "din", VisualKind::Contactor, 1, "#dbeafe", "#1d4ed8", "IEK КМИ-22510 · 56×84×93 мм", "https://www.iek.ru/products/catalog/oborudovanie_kommutatsii_i_upravleniya/kontaktory_malogabaritnye_kmi/"),
+        mk("KV", "KV1", "УЗМ-51М", "z", "УЗМ-51М", "Реле напряжения Меандр УЗМ-51М", 35.0, 85.0, 66.0, 25.0, 25.0, 0.0, 1.5, 2, "din", VisualKind::RelaySlim, 1, "#f3e8ff", "#7e22ce", "Меандр УЗМ-51М · 35×85×66 мм", "https://meandr.ru/uzm51m"),
+        mk("G", "G1", "24В 60Вт", "mw", "HDR-60-24", "Блок питания Mean Well HDR-60-24", 52.5, 90.0, 54.5, 40.0, 40.0, 5.0, 8.4, 1, "din", VisualKind::PsuHdr, 2, "#fef3c7", "#b45309", "Mean Well HDR-60 (3M) · 52.5×90×54.5 мм", "https://www.mean-well.ru/store/HDR-60-24/"),
+        mk("A", "A1", "ПЛК210", "o", "ПЛК210-03-CS", "Контроллер ОВЕН ПЛК210-03-CS", 105.0, 124.0, 83.0, 50.0, 50.0, 0.0, 8.5, 1, "din", VisualKind::PlcCpu, 2, "#dcfce7", "#15803d", "ОВЕН ПЛК210 · 105×124×83 мм", "https://owen.ru/product/plk210"),
+        mk("A", "A2", "МВ210", "o", "МВ210-214", "Модуль ввода ОВЕН МВ210-214 (DI)", 42.0, 124.0, 83.0, 50.0, 50.0, 0.0, 4.0, 1, "din", VisualKind::PlcIo, 2, "#d1fae5", "#047857", "ОВЕН МВ210 · 42×124×83 мм", "https://owen.ru/product/moduli_diskretnogo_vvoda_s_ethernet"),
+        mk("A", "A3", "МУ210", "o", "МУ210-401", "Модуль вывода ОВЕН МУ210-401 (DO)", 42.0, 124.0, 83.0, 50.0, 50.0, 0.0, 4.0, 1, "din", VisualKind::PlcIo, 2, "#d1fae5", "#047857", "ОВЕН МУ210 · 42×124×83 мм", "https://owen.ru/product/moduli_diskretnogo_vivoda_s_ethernet"),
+        mk("U", "U1", "8×RJ45", "mx", "EDS-208", "Коммутатор Moxa EDS-208 (8 портов)", 40.0, 100.0, 86.5, 35.0, 35.0, 5.0, 6.5, 1, "din", VisualKind::EthSwitch, 2, "#e0f2fe", "#0369a1", "Moxa EDS-208 · 40×100×86.5 мм", "https://moxa.ru.com/product/eds-208/"),
+        mk("K", "K1", "24В 4CO", "fn", "55.34.9.024", "Реле промежуточное Finder 55.34 24VDC", 27.0, 78.0, 74.0, 20.0, 20.0, 0.0, 1.0, 1, "din", VisualKind::RelayPlug, 2, "#fae8ff", "#86198f", "Finder 55.34 на колодке · 27×78×74 мм", "https://www.findernet.com/ru/russia/series/seriya-55-rele-obshchego-naznacheniya-7-10-a/"),
+        mk("UZ", "UZ1", "4 кВт", "in", "GD20-004G-4", "Преобразователь частоты INVT GD20 4 кВт", 126.0, 220.0, 166.0, 100.0, 100.0, 20.0, 128.0, 3, "plate", VisualKind::Vfd, 3, "#ede9fe", "#5b21b6", "INVT GD20 4 кВт · 126×220×166 мм", "https://www.invt.com/products/goodrive20-series-mini-general-vector-vfd"),
+        mk("G", "G2", "24В 120Вт", "mw", "NDR-120-24", "Блок питания Mean Well NDR-120-24", 40.0, 125.2, 113.5, 50.0, 50.0, 10.0, 14.4, 1, "din", VisualKind::PsuNdr, 3, "#fef3c7", "#92400e", "Mean Well NDR-120 · 40×125.2×113.5 мм", "https://www.mean-well.ru/store/NDR-120-24/"),
     ]
 }
 
@@ -344,7 +571,7 @@ pub fn compute_layout_plan(cat: &Catalog, req: &LayoutReq) -> LayoutPlan {
     }
     if blocks.is_empty() {
         is_demo = true;
-        blocks = demo_blocks();
+        blocks = demo_blocks(cat);
     }
 
     blocks.sort_by_key(|b| (b.zone, logical_sort_key(b.visual, b.prefix)));
@@ -495,8 +722,11 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         for b in &r.blocks {
             device_legend.push(LayoutLegendRow {
                 tag: b.tag.clone(),
-                sku: b.sku.clone(),
+                sku: b.full_sku.clone(),
+                brand: b.brand.clone(),
                 name: b.name.clone(),
+                url: b.url.clone(),
+                uk: b.uk.clone(),
                 width_mm: b.width_mm,
                 height_mm: b.height_mm,
                 depth_mm: b.depth_mm,
@@ -847,13 +1077,238 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
     let door_cutouts = compute_door_cutouts(cat, req, cab_w, cab_h, needs_fan);
     let door_svg = render_door_svg(cab_w, cab_h, &door_cutouts);
 
+    // === ПОСТРОЕНИЕ ТОЧНОЙ 1:1 ММ 3D-СЦЕНЫ ШКАФА (Scene3D) ===
+    let plate_offset_mm = 22.0;
+    let p_x_3d = 24.0;
+    let p_y_3d = 24.0;
+    let p_w_3d = cab_w - 48.0;
+    let p_h_3d = cab_h - 48.0;
+    let duct_w_3d = if req.add_ducts { 36.0 } else { 0.0 };
+    let inner_x_3d = p_x_3d + duct_w_3d + 10.0;
+    let inner_w_3d = (p_w_3d - duct_w_3d * 2.0 - 20.0).max(120.0);
+
+    let mut ducts_3d: Vec<Duct3D> = Vec::new();
+    if req.add_ducts {
+        ducts_3d.push(Duct3D {
+            kind: "left",
+            x_mm: p_x_3d + 4.0,
+            y_mm: p_y_3d + 10.0,
+            w_mm: duct_w_3d,
+            h_mm: p_h_3d - 20.0,
+            d_mm: 60.0,
+        });
+        ducts_3d.push(Duct3D {
+            kind: "right",
+            x_mm: p_x_3d + p_w_3d - duct_w_3d - 4.0,
+            y_mm: p_y_3d + 10.0,
+            w_mm: duct_w_3d,
+            h_mm: p_h_3d - 20.0,
+            d_mm: 60.0,
+        });
+        ducts_3d.push(Duct3D {
+            kind: "top",
+            x_mm: inner_x_3d,
+            y_mm: p_y_3d + 14.0,
+            w_mm: inner_w_3d,
+            h_mm: 28.0,
+            d_mm: 60.0,
+        });
+    }
+
+    let mut rails_3d: Vec<Rail3D> = Vec::new();
+    let mut devices_3d: Vec<Device3D> = Vec::with_capacity(devices_count);
+    for (ri, r) in rows.iter().enumerate() {
+        let cy_3d = p_y_3d + r.center_y_mm;
+        if let Some(dy_rel) = r.duct_above_y_mm {
+            ducts_3d.push(Duct3D {
+                kind: "row",
+                x_mm: inner_x_3d,
+                y_mm: p_y_3d + dy_rel,
+                w_mm: inner_w_3d,
+                h_mm: 28.0,
+                d_mm: 60.0,
+            });
+        }
+        if r.mount_type == "din" {
+            rails_3d.push(Rail3D {
+                row_idx: ri,
+                x_mm: inner_x_3d,
+                y_mm: cy_3d,
+                w_mm: inner_w_3d,
+                h_mm: 35.0,
+                d_mm: 15.0,
+            });
+        }
+
+        let mut x_cur_3d = inner_x_3d + 6.0;
+        for (bi, b) in r.blocks.iter().enumerate() {
+            if bi > 0 {
+                let prev = &r.blocks[bi - 1];
+                let base: f64 = if matches!(
+                    b.visual,
+                    VisualKind::Mcb
+                        | VisualKind::Rcd
+                        | VisualKind::Spd
+                        | VisualKind::PlcIo
+                        | VisualKind::ExiBarrier
+                        | VisualKind::RelaySlim
+                ) && prev.visual == b.visual
+                {
+                    1.5
+                } else {
+                    4.0
+                };
+                x_cur_3d += base.max(prev.side_clear_mm.max(b.side_clear_mm));
+            }
+            let by_3d = cy_3d - b.height_mm / 2.0;
+            let z_mm = if b.mount_type == "din" { 15.0 } else { 0.0 };
+            let clearance_mm =
+                ((cab_d - (plate_offset_mm + z_mm + b.depth_mm + door_protrusion_mm)) * 10.0)
+                    .round()
+                    / 10.0;
+            let collision = clearance_mm < 10.0;
+
+            devices_3d.push(Device3D {
+                tag: b.tag.clone(),
+                short: b.short.clone(),
+                sku: b.full_sku.clone(),
+                brand: b.brand.clone(),
+                brand_id: b.brand_id.clone(),
+                name: b.name.clone(),
+                url: b.url.clone(),
+                uk: b.uk.clone(),
+                visual: b.visual,
+                poles: b.poles,
+                mount_type: b.mount_type,
+                x_mm: (x_cur_3d * 10.0).round() / 10.0,
+                y_mm: (by_3d * 10.0).round() / 10.0,
+                z_mm,
+                w_mm: b.width_mm,
+                h_mm: b.height_mm,
+                d_mm: b.depth_mm,
+                top_clear_mm: b.top_clear_mm,
+                bot_clear_mm: b.bot_clear_mm,
+                heat_w: b.heat_w,
+                cad_ref: b.cad_ref.clone(),
+                fill: b.fill,
+                stroke: b.stroke,
+                collision,
+                clearance_mm,
+            });
+            x_cur_3d += b.width_mm;
+        }
+    }
+
+    let terminals_3d = if req.add_terminals {
+        let ty = p_y_3d + p_h_3d - 56.0;
+        let xt_w = (inner_w_3d * 0.68).max(110.0);
+        let n_t = ((xt_w - 14.0) / 6.8).clamp(8.0, 52.0) as usize;
+        let bx = inner_x_3d + xt_w + 14.0;
+        let bw = (inner_w_3d - xt_w - 14.0).max(40.0);
+        Some(TerminalStrip3D {
+            x_mm: inner_x_3d,
+            y_mm: ty,
+            w_mm: xt_w,
+            h_mm: 32.0,
+            d_mm: 52.0,
+            count: n_t,
+            n_bus_x: bx,
+            n_bus_y: ty + 2.0,
+            n_bus_w: bw,
+            n_bus_h: 12.0,
+            pe_bus_x: bx,
+            pe_bus_y: ty + 18.0,
+            pe_bus_w: bw,
+            pe_bus_h: 12.0,
+        })
+    } else {
+        None
+    };
+
+    // Кабельные вводы (сальники PG / M) в нижней панели ввода шкафа
+    let mut glands: Vec<CableGland3D> = Vec::new();
+    let gland_cz = (plate_offset_mm + 52.0).clamp(58.0, (cab_d - 52.0).max(60.0));
+    let n_pwr: usize = if cab_w >= 500.0 { 2 } else { 1 };
+    let n_ctrl: usize = ((cab_w - 220.0) / 58.0).clamp(2.0, 7.0) as usize;
+    let total_g = n_pwr + n_ctrl + 1;
+    let g_left = p_x_3d + 54.0;
+    let g_right = (p_x_3d + p_w_3d - 54.0).max(g_left + 80.0);
+    let g_step = if total_g > 1 {
+        (g_right - g_left) / ((total_g - 1) as f64)
+    } else {
+        0.0
+    };
+    for gi in 0..total_g {
+        let cx_mm = ((g_left + (gi as f64) * g_step) * 10.0).round() / 10.0;
+        let (label, dia_mm, kind) = if gi < n_pwr {
+            ("M32", 32.0, "power")
+        } else if gi == total_g - 1 {
+            ("PE M16", 16.0, "pe")
+        } else {
+            ("M20", 20.0, "ctrl")
+        };
+        glands.push(CableGland3D {
+            label: label.into(),
+            cx_mm,
+            cz_mm: gland_cz,
+            dia_mm,
+            kind,
+        });
+    }
+
+    let door_cutouts_3d: Vec<DoorCutout3D> = door_cutouts
+        .iter()
+        .map(|c| DoorCutout3D {
+            tag: c.tag.clone(),
+            label: c.label.clone(),
+            kind: c.kind,
+            shape: c.shape,
+            cx_mm: c.cx_mm,
+            cy_mm: c.cy_mm,
+            w_mm: c.w_mm,
+            h_mm: c.h_mm,
+            inward_depth_mm: c.inward_depth_mm,
+            outer_depth_mm: c.outer_depth_mm,
+            fill: c.fill,
+            stroke: c.stroke,
+        })
+        .collect();
+
+    let total_heat_rounded = (total_heat_w * 10.0).round() / 10.0;
+    let scene_3d = Scene3D {
+        cab_h,
+        cab_w,
+        cab_d,
+        ip: req.ip.clone(),
+        is_demo,
+        plate_x: p_x_3d,
+        plate_y: p_y_3d,
+        plate_w: p_w_3d,
+        plate_h: p_h_3d,
+        plate_offset_mm,
+        door_protrusion_mm,
+        max_dev_depth_mm,
+        depth_clearance_mm,
+        depth_ok,
+        deepest_tag: deepest_tag.clone(),
+        needs_fan,
+        total_heat_w: total_heat_rounded,
+        nat_cooling_w,
+        ducts: ducts_3d,
+        rails_3d,
+        devices: devices_3d,
+        door_cutouts: door_cutouts_3d,
+        terminals: terminals_3d,
+        glands,
+    };
+
     LayoutResp {
         cab_h,
         cab_w,
         cab_d,
         rails_count: rails.len() as u32,
         rail_fill_pct,
-        total_heat_w: (total_heat_w * 10.0).round() / 10.0,
+        total_heat_w: total_heat_rounded,
         nat_cooling_w,
         needs_fan,
         max_dev_depth_mm,
@@ -866,6 +1321,7 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         svg,
         door_svg,
         door_cutouts,
+        scene_3d,
         kit,
     }
 }
@@ -892,42 +1348,54 @@ pub fn compute_door_cutouts(cat: &Catalog, req: &LayoutReq, cab_w: f64, cab_h: f
                 } else {
                     (192.0_f64.min(cab_w - 90.0), 138.0)
                 };
+                let (in_d, out_d) = door_cutout_depths("hmi");
                 out.push(DoorCutout {
                     tag: "PV1 (HMI)".into(),
                     label: trunc_chars(&r.s, 14),
+                    kind: "hmi",
                     shape: "rect",
                     cx_mm: cab_w * 0.48,
                     cy_mm: (cab_h * 0.28).max(115.0),
                     w_mm: w.max(120.0),
                     h_mm: h,
+                    inward_depth_mm: in_d,
+                    outer_depth_mm: out_d,
                     fill: "#dbeafe",
                     stroke: "#1d4ed8",
                 });
             }
         } else if nl.contains("выносной пульт") || r.s.contains("-RCP") || r.s.contains("-KP") {
             meter_n += 1;
+            let (in_d, out_d) = door_cutout_depths("meter");
             out.push(DoorCutout {
                 tag: format!("UZ-P{meter_n}"),
                 label: trunc_chars(&r.s, 12),
+                kind: "meter",
                 shape: "rect",
                 cx_mm: (cab_w * 0.25 + (meter_n as f64 - 1.0) * 110.0).min(cab_w - 90.0),
                 cy_mm: (cab_h * 0.24).max(95.0),
                 w_mm: 85.0,
                 h_mm: 115.0,
+                inward_depth_mm: in_d,
+                outer_depth_mm: out_d,
                 fill: "#ede9fe",
                 stroke: "#6d28d9",
             });
         } else if nl.contains("индикатор") || nl.contains("энми") || nl.contains("amb-ld") || nl.contains("ecd110") || nl.contains("ecd2") {
             meter_n += 1;
             let sz = if nl.contains("48×48") || nl.contains("ecd110") { 45.0 } else { 92.0 };
+            let (in_d, out_d) = door_cutout_depths("meter");
             out.push(DoorCutout {
                 tag: format!("PI{meter_n}"),
                 label: trunc_chars(&r.s, 10),
+                kind: "meter",
                 shape: "rect",
                 cx_mm: (cab_w * 0.28 + (meter_n as f64 - 1.0) * 115.0).min(cab_w - 95.0),
                 cy_mm: (cab_h * 0.22).max(85.0),
                 w_mm: sz,
                 h_mm: sz,
+                inward_depth_mm: in_d,
+                outer_depth_mm: out_d,
                 fill: "#fef3c7",
                 stroke: "#b45309",
             });
@@ -941,14 +1409,19 @@ pub fn compute_door_cutouts(cat: &Catalog, req: &LayoutReq, cab_w: f64, cab_h: f
                 let step = ((cab_w - 130.0) / 5.0).clamp(44.0, 68.0);
                 let col_x = 76.0 + ((btn_n - 1) % 5) as f64 * step;
                 let extra_y = ((btn_n - 1) / 5) as f64 * 54.0;
+                let kind = if nl.contains("ламп") { "lamp" } else { "button" };
+                let (in_d, out_d) = door_cutout_depths(kind);
                 out.push(DoorCutout {
-                    tag: if nl.contains("ламп") { format!("HL{btn_n}") } else { format!("SB{btn_n}") },
+                    tag: if kind == "lamp" { format!("HL{btn_n}") } else { format!("SB{btn_n}") },
                     label: "Ø22.5".into(),
+                    kind,
                     shape: "circle",
                     cx_mm: col_x,
                     cy_mm: row_y + extra_y,
                     w_mm: 22.5,
                     h_mm: 22.5,
+                    inward_depth_mm: in_d,
+                    outer_depth_mm: out_d,
                     fill: if nl.contains("красн") || nl.contains("стоп") { "#fee2e2" } else if nl.contains("зелен") || nl.contains("пуск") { "#dcfce7" } else { "#fef9c3" },
                     stroke: if nl.contains("красн") || nl.contains("стоп") { "#dc2626" } else if nl.contains("зелен") || nl.contains("пуск") { "#15803d" } else { "#a16207" },
                 });
@@ -961,24 +1434,28 @@ pub fn compute_door_cutouts(cat: &Catalog, req: &LayoutReq, cab_w: f64, cab_h: f
     // Базовый комплект светосигнальной арматуры двери ШУ (если не задан явно)
     if !has_btn {
         let base_y = if has_hmi { (cab_h * 0.56).max(cab_h * 0.28 + 135.0) } else { cab_h * 0.42 };
-        let items: &[(&str, &str, &str, &str)] = &[
-            ("HL1", "Сеть", "#fef9c3", "#a16207"),
-            ("HL2", "Работа", "#dcfce7", "#15803d"),
-            ("HL3", "Авария", "#fee2e2", "#dc2626"),
-            ("SB1", "Пуск", "#dcfce7", "#15803d"),
-            ("SB2", "Стоп", "#fee2e2", "#dc2626"),
+        let items: &[(&str, &str, &str, &str, &str)] = &[
+            ("HL1", "Сеть", "lamp", "#fef9c3", "#a16207"),
+            ("HL2", "Работа", "lamp", "#dcfce7", "#15803d"),
+            ("HL3", "Авария", "lamp", "#fee2e2", "#dc2626"),
+            ("SB1", "Пуск", "button", "#dcfce7", "#15803d"),
+            ("SB2", "Стоп", "button", "#fee2e2", "#dc2626"),
         ];
         let step = ((cab_w - 140.0) / 4.0).clamp(44.0, 74.0);
         let start_x = (cab_w - step * 4.0) / 2.0;
-        for (i, &(tag, lbl, fill, stroke)) in items.iter().enumerate() {
+        for (i, &(tag, lbl, kind, fill, stroke)) in items.iter().enumerate() {
+            let (in_d, out_d) = door_cutout_depths(kind);
             out.push(DoorCutout {
                 tag: tag.into(),
                 label: lbl.into(),
+                kind,
                 shape: "circle",
                 cx_mm: start_x + (i as f64) * step,
                 cy_mm: base_y.min(cab_h - 170.0),
                 w_mm: 22.5,
                 h_mm: 22.5,
+                inward_depth_mm: in_d,
+                outer_depth_mm: out_d,
                 fill,
                 stroke,
             });
@@ -987,25 +1464,33 @@ pub fn compute_door_cutouts(cat: &Catalog, req: &LayoutReq, cab_w: f64, cab_h: f
 
     // Принудительная вентиляция двери (фильтр-вентилятор снизу + выходная решётка сверху)
     if needs_fan || has_fan_cut {
+        let (fan_in, fan_out) = door_cutout_depths("fan");
+        let (gr_in, gr_out) = door_cutout_depths("grille");
         out.push(DoorCutout {
             tag: "M1 (Вент.)".into(),
             label: "125×125 IP54".into(),
+            kind: "fan",
             shape: "rect",
             cx_mm: 105.0,
             cy_mm: cab_h - 105.0,
             w_mm: 125.0,
             h_mm: 125.0,
+            inward_depth_mm: fan_in,
+            outer_depth_mm: fan_out,
             fill: "#e0f2fe",
             stroke: "#0369a1",
         });
         out.push(DoorCutout {
             tag: "Решётка".into(),
             label: "125×125 IP54".into(),
+            kind: "grille",
             shape: "rect",
             cx_mm: cab_w - 115.0,
             cy_mm: 95.0,
             w_mm: 125.0,
             h_mm: 125.0,
+            inward_depth_mm: gr_in,
+            outer_depth_mm: gr_out,
             fill: "#f1f5f9",
             stroke: "#475569",
         });
@@ -1100,4 +1585,62 @@ fn render_door_svg(cab_w: f64, cab_h: f64, cutouts: &[DoorCutout]) -> String {
         pad_t + cab_h + 32.0, cutouts.len()
     ));
     svg
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scene3d_geometry_urls_and_collision_integrity() {
+        let cat = crate::catalog::Catalog::load_embedded().expect("catalog load");
+        // 1. Demo cabinet auto-sized
+        let resp = calc_layout(
+            &cat,
+            &LayoutReq {
+                rows: vec![],
+                cab_h: 800.0,
+                cab_w: 600.0,
+                cab_d: 250.0,
+                auto_size: true,
+                ip: "IP54".into(),
+                spare_pct: 25,
+                add_ducts: true,
+                add_terminals: true,
+            },
+        );
+        let s3 = &resp.scene_3d;
+        assert_eq!(s3.plate_offset_mm, 22.0);
+        assert!(s3.depth_ok);
+        assert!(s3.ducts.len() >= 3);
+        assert!(!s3.rails_3d.is_empty());
+        assert_eq!(s3.devices.len(), resp.devices_count);
+        assert!(s3.terminals.is_some());
+        assert!(!s3.glands.is_empty());
+        assert!(s3.door_cutouts.iter().any(|c| c.kind == "fan" && (c.inward_depth_mm - 55.0).abs() < 0.1));
+        assert!(s3.door_cutouts.iter().any(|c| (c.kind == "button" || c.kind == "lamp") && (c.inward_depth_mm - 35.0).abs() < 0.1));
+        for d in &s3.devices {
+            assert!(d.url.starts_with("https://"), "device {} missing https url: {}", d.tag, d.url);
+            assert!(!d.brand.is_empty());
+            assert!(!d.collision, "auto-sized cabinet should not collide on {}", d.tag);
+        }
+
+        // 2. Shallow manual cabinet (200mm) must flag 3D depth collision!
+        let shallow = calc_layout(
+            &cat,
+            &LayoutReq {
+                rows: vec![],
+                cab_h: 1000.0,
+                cab_w: 600.0,
+                cab_d: 200.0,
+                auto_size: false,
+                ip: "IP54".into(),
+                spare_pct: 25,
+                add_ducts: true,
+                add_terminals: true,
+            },
+        );
+        assert!(!shallow.scene_3d.depth_ok);
+        assert!(shallow.scene_3d.devices.iter().any(|d| d.collision && d.tag == "UZ1"));
+    }
 }

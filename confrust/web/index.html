@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ConfRust — Конфигуратор электрооборудования и ПЛК</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpolygon points='17.5 4 7.5 18 16 18 14.5 28 24.5 14 16 14 17.5 4' fill='none' stroke='%23ffffff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>ConfRust — Инженерный конфигуратор электрооборудования и ПЛК</title>
 <script>
 (function(){try{var qp=new URLSearchParams(location.search).get('theme');if(qp==='dark'||qp==='light')localStorage.setItem('confrust-theme',qp);if(localStorage.getItem('confrust-theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}})();
 </script>
@@ -13,7 +15,7 @@
 <header class="topbar" id="topbar">
   <div class="topbar-l">
     <button type="button" class="icon-btn mobile-only" id="sideToggle" aria-label="Меню разделов">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <button type="button" class="icon-btn desktop-only" id="sideCollapseBtn" title="Свернуть / развернуть левую панель ([)" aria-label="Свернуть навигацию">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
@@ -31,13 +33,17 @@
   </div>
 
   <div class="search-wrap">
-    <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="globalSearch" type="search" placeholder="Артикул, название, ABB S201, ZANDZ, Теплолюкс, ЭМИС, КонтрАвт, ИМПУЛЬС, WIKA…" autocomplete="off" aria-label="Поиск по каталогу">
     <button type="button" class="kbd-btn" id="cmdBtn" title="Быстрый переход (Ctrl+K)">Ctrl+K</button>
     <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>×</button>
   </div>
 
   <div class="topbar-r">
+    <button type="button" class="btn ghost" id="templatesBtn" title="Готовые инженерные шаблоны шкафов и щитов (1 клик)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="desktop-only">Шаблоны</span>
+    </button>
     <button type="button" class="btn ghost" id="favNavBtn" title="Избранное и недавние (Alt+F)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
       <span class="desktop-only">Избранное</span>
@@ -74,7 +80,13 @@
       <button type="button" class="side-mode-btn on" role="tab" data-sidetab="tools">Инструменты <span class="cnt">24</span></button>
       <button type="button" class="side-mode-btn" role="tab" data-sidetab="catalog">Каталог <span class="cnt">80</span></button>
     </div>
+    <div class="side-search-wrap">
+      <svg class="side-search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input class="side-filter-global" id="sideFilterInput" type="search" placeholder="Фильтр разделов и брендов…" autocomplete="off" aria-label="Быстрый фильтр навигации">
+      <button type="button" class="side-filter-clear" id="sideFilterClear" aria-label="Очистить фильтр" hidden>×</button>
+    </div>
     <div class="side-scroll">
+      <div class="side-recent" id="sideRecent" hidden></div>
       <div class="side-sec" id="sideToolsPane">
         <div class="wiz-groups" id="wizNav"></div>
       </div>
@@ -104,7 +116,7 @@
 
   <aside class="spec-panel" id="specPanel" aria-label="Спецификация">
     <div class="spec-head">
-      <div style="min-width:0">
+      <div class="spec-head-title">
         <h2>Спецификация</h2>
         <span class="muted small" id="specMeta">0 позиций</span>
       </div>
@@ -115,27 +127,41 @@
       </div>
     </div>
     <div class="proj-drawer" id="projDrawer" hidden>
-      <div class="seg" style="width:100%;margin-bottom:6px">
-        <button type="button" class="on" data-projtab="local" style="flex:1">Личные</button>
-        <button type="button" data-projtab="lan" style="flex:1">Общие LAN</button>
+      <div class="seg proj-seg">
+        <button type="button" class="on" data-projtab="local">Личные</button>
+        <button type="button" data-projtab="lan">Общие LAN</button>
       </div>
       <div class="proj-save-row">
         <input type="text" id="projNameInput" placeholder="Название проекта…" maxlength="48">
         <button type="button" class="btn sm primary" id="projSaveBtn">Сохранить</button>
-        <button type="button" class="btn sm" id="projSnapBtn" title="Сохранить быстрый снимок ревизии для сравнения (BOM Diff)">📸 Рев.</button>
+        <button type="button" class="btn sm" id="projSnapBtn" title="Сохранить быстрый снимок ревизии для сравнения (BOM Diff)">Рев.</button>
       </div>
       <div id="projList" class="proj-list"></div>
-      <div class="row-gap" style="margin-top:6px">
+      <div class="row-gap proj-io-row">
         <button type="button" class="btn sm" id="projExportBtn">Экспорт .json</button>
         <button type="button" class="btn sm" id="projImportBtn">Импорт .json</button>
         <button type="button" class="btn sm" id="projShareLanBtn" title="Опубликовать текущую спецификацию на сервере для коллег в сети">В LAN</button>
         <input type="file" id="projImportFile" accept=".json,application/json" hidden>
       </div>
     </div>
+    <div class="spec-undo-bar" id="specUndoBar">
+      <div class="spec-undo-grp">
+        <button type="button" class="btn sm spec-icon-btn" id="specUndoBtn" title="Отменить последнее изменение (Ctrl+Z)" aria-label="Отменить" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button type="button" class="btn sm spec-icon-btn" id="specRedoBtn" title="Повторить изменение (Ctrl+Shift+Z)" aria-label="Повторить" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+      </div>
+      <div class="spec-undo-grp">
+        <button type="button" class="btn sm" id="specGroupBtn" title="Автоматически сгруппировать позиции по инженерным разделам">Разделы</button>
+        <button type="button" class="btn sm" id="specTemplatesBtn" title="Собрать готовый комплект шкафа в 1 клик">Шаблоны</button>
+      </div>
+    </div>
     <div class="spec-tools-bar">
       <button type="button" class="btn sm" id="specAuditBtn" title="Инженерный аудит спецификации">Аудит</button>
       <button type="button" class="btn sm" data-view="analogs" title="Подбор аналогов и импортозамещение РФ">Аналоги</button>
-      <button type="button" class="btn sm" data-view="layout" title="2D SVG/DXF компоновка шкафа и двери">Эскиз 2D</button>
+      <button type="button" class="btn sm" data-view="layout" title="2D и интерактивная 3D компоновка шкафа и двери">2D / 3D</button>
       <button type="button" class="btn sm" data-view="sld" title="Однолинейная схема ГОСТ 2.702 + AutoCAD DXF">1-лин.</button>
       <button type="button" class="btn sm" id="specDocBtn" title="Печать КП, ГОСТ Р 21.1101 (.docx и .xlsx)">КП/ГОСТ</button>
     </div>
@@ -172,8 +198,9 @@
         <option value="ka">НПФ КонтрАвт (Exi)</option>
         <option value="im">ИМПУЛЬС ИБП (РФ)</option>
       </select>
-      <button type="button" class="btn sm" id="specQuickAnalogBtn" title="Заменить всю спецификацию на аналоги в один клик (с отменой Undo)">⚡ В 1 клик → Аналоги</button>
+      <button type="button" class="btn sm" id="specQuickAnalogBtn" title="Заменить всю спецификацию на аналоги в один клик (с отменой Undo)">В 1 клик → Аналоги</button>
     </div>
+    <div class="spec-bulk-bar" id="specBulkBar" hidden></div>
     <div class="spec-tkp-bar" id="specTkpBar" hidden></div>
     <div class="spec-smart-hints" id="specSmartHints" hidden></div>
     <div class="spec-filter-wrap" id="specFilterWrap" hidden>
@@ -203,6 +230,7 @@
       <div class="spec-util-row">
         <button type="button" class="spec-util-btn" id="exportCsvBtn" title="Скачать CSV (UTF-8 для Excel)">.csv</button>
         <button type="button" class="spec-util-btn" id="copyTsvBtn" title="Копировать TSV для вставки в Excel">TSV</button>
+        <button type="button" class="spec-util-btn accent" id="copyLinksBtn" title="Скопировать список позиций с прямыми ссылками на сайты для закупки / ТКП">↗ Ссылки</button>
         <button type="button" class="spec-util-btn" id="specToCabBtn" title="Подобрать габариты шкафа НКУ по составу спецификации">Шкаф НКУ</button>
         <button type="button" class="spec-util-btn danger" id="clearSpecBtn" title="Очистить спецификацию">Очистить</button>
       </div>
@@ -212,6 +240,14 @@
 
 <button type="button" class="to-top" id="backToTop" aria-label="Наверх" hidden>↑ Наверх</button>
 <div class="backdrop" id="backdrop" hidden></div>
+
+<dialog class="modal wide" id="templatesDlg" aria-label="Готовые инженерные шаблоны шкафов">
+  <div class="modal-head">
+    <h3>Готовые шаблоны шкафов и щитов</h3>
+    <button type="button" class="icon-btn" data-close="templatesDlg" aria-label="Закрыть">×</button>
+  </div>
+  <div class="modal-body" id="templatesBody"></div>
+</dialog>
 
 <dialog class="modal wide" id="detailDlg" aria-label="Карточка товара">
   <div class="modal-head">
@@ -294,12 +330,13 @@
 </dialog>
 
 <dialog class="modal cmd-modal" id="cmdDlg" aria-label="Быстрый переход">
-  <input id="cmdInput" class="cmd-input" type="search" placeholder="Перейти к инструменту, разделу, бренду…" autocomplete="off">
+  <input id="cmdInput" class="cmd-input" type="search" placeholder="Перейти к инструменту, шаблону, бренду или артикулу…" autocomplete="off">
   <div class="cmd-list" id="cmdList"></div>
 </dialog>
 
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
+<script src="/viewer3d.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

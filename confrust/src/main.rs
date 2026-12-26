@@ -1032,4 +1032,84 @@ mod tests {
         let sld_dxf = dxf::build_sld_dxf(&cat, &sld_req, &meta);
         assert!(sld_dxf.contains("AC1024") && sld_dxf.contains("ARC\n") && sld_dxf.contains("TA1 ") && sld_dxf.contains("PEN") && sld_dxf.contains("ГОСТ 2.755-87") && sld_dxf.trim_end().ends_with("EOF"));
     }
+
+    #[test]
+    fn v130_full_url_coverage_scene3d_and_perf() {
+        let cat = load_test_catalog();
+
+        // 1. 100.0% official SKU URL coverage across ALL ~311,579 items, 80 brands, and all accessories
+        assert_eq!(meta::BRANDS.len(), 80);
+        assert!(cat.items.len() >= 311_000, "items={}", cat.items.len());
+        assert_eq!(cat.total_with_url, cat.items.len());
+        assert_eq!(cat.direct_urls + cat.sku_urls, cat.items.len());
+        assert_eq!(cat.url_stats.coverage_pct, 100.0);
+        assert!(cat.direct_urls >= 200_000 && cat.sku_urls >= 100_000);
+
+        for it in &cat.items {
+            let u = it.u.as_deref().expect("item must have resolved https URL");
+            assert!(u.starts_with("https://"), "non-https URL on {}:{}: {u}", it.b, it.s);
+            assert!(!meta::is_generic_url(u), "generic/homepage URL on {}:{}: {u}", it.b, it.s);
+            assert!(
+                matches!(it.uk.as_deref(), Some("direct" | "sku")),
+                "invalid uk on {}:{}: {:?}",
+                it.b,
+                it.s,
+                it.uk
+            );
+        }
+        for acc in cat.acc.values() {
+            let u = acc.u.as_deref().expect("acc must have resolved https URL");
+            assert!(u.starts_with("https://") && !meta::is_generic_url(u), "bad acc URL: {u}");
+            assert!(matches!(acc.uk.as_deref(), Some("direct" | "sku")));
+        }
+
+        // 2. Interactive 3D Cabinet Scene3D geometry + device URLs + shallow-depth collision
+        let rows = vec![
+            models::ExportRow { b: "i".into(), s: "ВА88-32 3P 100А".into(), n: "Выключатель в литом корпусе IEK ВА88-32 3P 100А".into(), role: "Ввод".into(), q: 1.0, p: Some(6800.0), u: String::new() },
+            models::ExportRow { b: "o".into(), s: "ПЛК210-03-CS".into(), n: "Контроллер ОВЕН ПЛК210-03-CS".into(), role: "ПЛК".into(), q: 1.0, p: Some(49800.0), u: String::new() },
+            models::ExportRow { b: "in".into(), s: "GD20-004G-4".into(), n: "Преобразователь частоты INVT GD20-004G-4 4 кВт".into(), role: "Насос".into(), q: 1.0, p: Some(22900.0), u: String::new() },
+            models::ExportRow { b: "mw".into(), s: "HDR-60-24".into(), n: "Блок питания Mean Well HDR-60-24".into(), role: "БП 24В".into(), q: 1.0, p: Some(3200.0), u: String::new() },
+            models::ExportRow { b: "wt".into(), s: "cMT2108X2".into(), n: "Панель оператора HMI Weintek cMT2108X2 (10.1\")".into(), role: "HMI".into(), q: 1.0, p: Some(52900.0), u: String::new() },
+        ];
+        let lay_ok = wizards::layout::calc_layout(&cat, &wizards::layout::LayoutReq {
+            rows: rows.clone(),
+            cab_h: 1000.0, cab_w: 800.0, cab_d: 300.0, auto_size: true,
+            ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+        });
+        let s3d = &lay_ok.scene_3d;
+        assert!(s3d.depth_ok && (s3d.plate_offset_mm - 22.0).abs() < 0.1);
+        assert!(!s3d.ducts.is_empty() && !s3d.rails_3d.is_empty() && !s3d.devices.is_empty());
+        assert!(!s3d.door_cutouts.is_empty() && s3d.terminals.is_some() && !s3d.glands.is_empty());
+        for d in &s3d.devices {
+            assert!(d.url.starts_with("https://") && !meta::is_generic_url(&d.url), "bad 3D device URL on {}: {}", d.sku, d.url);
+            assert!(d.uk == "direct" || d.uk == "sku", "bad 3D device uk on {}: {}", d.sku, d.uk);
+            assert!(d.w_mm > 0.0 && d.h_mm > 0.0 && d.d_mm > 0.0);
+        }
+        for row in &lay_ok.device_legend {
+            assert!(row.url.starts_with("https://"), "bad legend URL on {}: {}", row.sku, row.url);
+        }
+
+        let lay_shallow = wizards::layout::calc_layout(&cat, &wizards::layout::LayoutReq {
+            rows,
+            cab_h: 1000.0, cab_w: 800.0, cab_d: 200.0, auto_size: false,
+            ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+        });
+        assert!(!lay_shallow.scene_3d.depth_ok && lay_shallow.scene_3d.depth_clearance_mm < 0.0);
+        assert!(lay_shallow.scene_3d.devices.iter().any(|d| d.collision), "expected 3D collision flag on shallow 200mm cabinet");
+
+        // 3. Fast search integrity (exact SKU, RU->EN flip, lookalike, price_asc + hide_gone)
+        let r_exact = cat.search(&models::SearchParams {
+            q: "6ES7214-1AG40-0XB0".into(),
+            cat: String::new(), brand: String::new(), series: String::new(),
+            only_priced: false, hide_gone: false, issues_only: false,
+            sort: "def".into(), page: 1, limit: 10,
+            filters: String::new(), ranges: String::new(), used_acc: String::new(),
+            pmin: None, pmax: None,
+        });
+        assert_eq!(r_exact.total, 1);
+        assert_eq!(r_exact.items[0].s, "6ES7214-1AG40-0XB0");
+        assert!(r_exact.items[0].u.as_deref().unwrap_or("").starts_with("https://"));
+        assert!(matches!(r_exact.items[0].uk.as_deref(), Some("direct" | "sku")));
+        assert!(r_exact.took_us < 100_000, "exact SKU search too slow: {}us", r_exact.took_us);
+    }
 }

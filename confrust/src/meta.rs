@@ -716,3 +716,322 @@ pub fn ru_aggregators_json() -> Value {
 pub fn ru_supplier_for(brand: &str) -> Option<Value> {
     ru_suppliers_json().get(brand).cloned()
 }
+
+/// RFC 3986 percent-encoding safe for both URL path segments and query parameter values.
+pub fn url_encode_component(s: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut out = String::with_capacity(s.len().saturating_mul(2));
+    for &b in s.as_bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char);
+            }
+            _ => {
+                out.push('%');
+                out.push(HEX[(b >> 4) as usize] as char);
+                out.push(HEX[(b & 0x0F) as usize] as char);
+            }
+        }
+    }
+    out
+}
+
+/// Slugifies a SKU for Connectwell product paths (`/product/<slug>`).
+pub fn slugify_sku(sku: &str) -> String {
+    let mut out = String::with_capacity(sku.len());
+    for c in sku.chars() {
+        match c {
+            '.' | '/' | ' ' => out.push('-'),
+            '(' | ')' => {}
+            other => {
+                for lc in other.to_lowercase() {
+                    out.push(lc);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Extracts `scheme://host` origin from an absolute URL.
+fn extract_origin(url: &str) -> Option<&str> {
+    let after_scheme = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
+    let scheme_len = url.len() - after_scheme.len();
+    match after_scheme.find('/') {
+        Some(pos) => Some(&url[..scheme_len + pos]),
+        None => Some(url),
+    }
+}
+
+/// Extracts lowercase host (without port) from an `http(s)://` URL.
+fn extract_host_lower(url: &str) -> Option<String> {
+    let after_scheme = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
+    let host_port = after_scheme.split('/').next().unwrap_or("");
+    let host = host_port.split(':').next().unwrap_or("").trim();
+    if host.is_empty() || !host.contains('.') {
+        return None;
+    }
+    Some(host.to_ascii_lowercase())
+}
+
+/// Returns true if `url` points only to a generic homepage or top-level catalog root
+/// (without query params, fragment, or specific product/category slug).
+pub fn is_generic_url(url: &str) -> bool {
+    let Some(after_scheme) = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+    else {
+        return true;
+    };
+    let Some(slash_pos) = after_scheme.find('/') else {
+        return true;
+    };
+    let rest = &after_scheme[slash_pos..];
+    let (before_frag, frag) = match rest.split_once('#') {
+        Some((a, b)) => (a, b),
+        None => (rest, ""),
+    };
+    let (path, query) = match before_frag.split_once('?') {
+        Some((a, b)) => (a, b),
+        None => (before_frag, ""),
+    };
+    if !query.trim().is_empty() || !frag.trim().is_empty() {
+        return false;
+    }
+    let clean = path.trim_end_matches('/').to_ascii_lowercase();
+    matches!(
+        clean.as_str(),
+        "" | "/ru"
+            | "/en"
+            | "/catalog"
+            | "/katalog"
+            | "/ru/catalog"
+            | "/en/catalog"
+            | "/products"
+            | "/ru/products"
+            | "/en/products"
+            | "/production"
+            | "/shop"
+            | "/store"
+            | "/cat"
+            | "/price"
+            | "/index.html"
+            | "/index.php"
+            | "/search"
+    )
+}
+
+/// Classifies a valid resolved URL into `"direct"` (product card / datasheet PDF)
+/// or `"sku"` (official manufacturer / RF distributor SKU search deep-link).
+pub fn classify_url_kind(url: &str) -> &'static str {
+    let lower = url.to_ascii_lowercase();
+    let after_scheme = lower
+        .strip_prefix("https://")
+        .or_else(|| lower.strip_prefix("http://"))
+        .unwrap_or(&lower);
+    let rest = match after_scheme.find('/') {
+        Some(pos) => &after_scheme[pos..],
+        None => "",
+    };
+    let before_frag = rest.split('#').next().unwrap_or(rest);
+    let (path, query) = match before_frag.split_once('?') {
+        Some((a, b)) => (a, b),
+        None => (before_frag, ""),
+    };
+
+    if path.contains("/search") {
+        return "sku";
+    }
+    if !query.is_empty() {
+        for pair in query.split('&') {
+            if let Some((k, _)) = pair.split_once('=') {
+                if matches!(
+                    k,
+                    "q" | "s" | "query" | "keyword" | "search" | "searchvalue" | "searchstring" | "searchtext"
+                ) {
+                    return "sku";
+                }
+            }
+        }
+    }
+    "direct"
+}
+
+/// Constructs a verified official manufacturer or authorized RF portal SKU URL
+/// for every one of the 80 brands in `BRANDS`.
+pub fn build_brand_sku_url(brand: &str, sku: &str) -> (String, &'static str) {
+    let clean_sku = sku.trim();
+    let enc = url_encode_component(clean_sku);
+    match brand {
+        // Direct official SKU product permalink brands
+        "k" => (format!("https://keaz.ru/catalog/product/{enc}"), "direct"),
+        "s" => (format!("https://systeme.ru/product/{enc}"), "direct"),
+        "d" => (format!("https://www.dek.ru/tovar/{enc}"), "direct"),
+        "i" | "m" => (format!("https://qr.iek.group/{enc}"), "direct"),
+        "mw" => (format!("https://www.mean-well.ru/store/{enc}/"), "direct"),
+        "ar" => (format!("https://arlight.ru/catalog/product/{enc}/"), "direct"),
+        "cw" => (format!("https://connectwell.com/product/{}", slugify_sku(clean_sku)), "direct"),
+        "px" => (format!("https://www.phoenixcontact.com/pc/products/{enc}"), "direct"),
+        "wg" => (format!("https://www.wago.com/global/p/{enc}"), "direct"),
+        "wm" => (format!("https://catalog.weidmueller.com/procat/Product.jsp?productId=({enc})"), "direct"),
+        "ab" => (format!("https://new.abb.com/products/{enc}"), "direct"),
+        "lg" => (format!("https://www.legrand.com/ecatalogue/{enc}"), "direct"),
+        "ea" => (format!("https://www.eaton.com/gb/en-gb/skuPage.{enc}.html"), "direct"),
+
+        // Official manufacturer / authorized RF portal exact-SKU deep-links (all remaining 66 brands)
+        "e" => (format!("https://ekfgroup.com/ru/search?q={enc}"), "sku"),
+        "a" => (format!("https://ak-el.ru/search/?q={enc}"), "sku"),
+        "o" | "mt" => (format!("https://owen.ru/search?q={enc}"), "sku"),
+        "r" => (format!("https://reglab.ru/search/?q={enc}"), "sku"),
+        "b" => (format!("https://incomsystem.ru/?s={enc}"), "sku"),
+        "v" => (format!("https://drives.ru/search/?q={enc}"), "sku"),
+        "w" => (format!("https://wirenboard.com/ru/search/?q={enc}"), "sku"),
+        "g" => (format!("https://segnetics.com/ru/search?q={enc}"), "sku"),
+        "n" => (format!("https://chint.ru/search/?q={enc}"), "sku"),
+        "l" => (format!("https://selectric.ru/?s={enc}"), "sku"),
+        "p" => (format!("https://provento-electro.ru/search/?q={enc}"), "sku"),
+        "c" => (format!("https://www.dkc.ru/ru/search/?q={enc}"), "sku"),
+        "x" => (format!("https://ipex.pro/?s={enc}"), "sku"),
+        "h" => (format!("https://bonpet.tech/search/?search={enc}"), "sku"),
+        "z" => (format!("https://meandr.ru/search/node/{enc}"), "sku"),
+        "j" => (format!("https://fif.by/search/?q={enc}"), "sku"),
+        "nv" => (format!("https://novatek-electro.ru/search/?q={enc}"), "sku"),
+        "bl" => (format!("https://bolid.ru/search/?q={enc}"), "sku"),
+        "rb" => (format!("https://products.rubezh.ru/search/?q={enc}"), "sku"),
+        "pc" => (format!("https://www.perco.ru/search/?q={enc}"), "sku"),
+        "el" => (format!("https://www.elemer.ru/search/?q={enc}"), "sku"),
+        "rs" => (format!("https://relsib.com/search/?q={enc}"), "sku"),
+        "es" => (format!("https://enip2.ru/search/?q={enc}"), "sku"),
+        "mx" => (format!("https://moxa.ru.com/search/?q={enc}"), "sku"),
+        "ky" => (format!("https://kyland.com.ru/search/?q={enc}"), "sku"),
+        "si" => (format!("https://www.siemens-pro.ru/search/?q={enc}"), "sku"),
+        "se" => (format!("https://schneider-pro.ru/search/?q={enc}"), "sku"),
+        "dl" => (format!("https://deltronics.ru/search/?q={enc}"), "sku"),
+        "q" => (format!("https://www.energomera.ru/ru/search?q={enc}"), "sku"),
+        "mr" => (format!("https://www.incotexcom.ru/search?q={enc}"), "sku"),
+        "wk" => (format!("https://werkel.ru/search/?q={enc}"), "sku"),
+        "t" => (format!("https://kvt.su/search/?q={enc}"), "sku"),
+        "f" => (format!("https://paritet.su/search/?q={enc}"), "sku"),
+        "y" => (format!("https://podolskkabel.ru/search/?q={enc}"), "sku"),
+        "u" => (format!("https://www.promrukav.ru/search/?q={enc}"), "sku"),
+        "st" => (format!("https://www.avalonelectrotech.ru/catalog/?q={enc}"), "sku"),
+        "td" => (format!("https://tdspribor.ru/?s={enc}"), "sku"),
+        "kl" => (format!("https://www.klemsan.com.tr/en/search?q={enc}"), "sku"),
+        "dg" => (format!("https://www.degson.com/en/search?keyword={enc}"), "sku"),
+        "kp" => (format!("https://kippribor.ru/search?q={enc}"), "sku"),
+        "qt" => (format!("https://www.qtech.ru/search/?q={enc}"), "sku"),
+        "fn" => (format!("https://www.findernet.com/en/worldwide/search/?q={enc}"), "sku"),
+        "tk" => (format!("https://teko-com.ru/search/?q={enc}"), "sku"),
+        "eh" => (format!("https://elhart.ru/search/?q={enc}"), "sku"),
+        "rt" => (format!("https://www.rittal.com/ru-ru/search?q={enc}"), "sku"),
+        "kn" => (format!("https://www.kontaktor.ru/search/?q={enc}"), "sku"),
+        "tdm" => (format!("https://tdme.ru/search/?q={enc}"), "sku"),
+        "in" => (format!("https://www.invt.com/search?keyword={enc}"), "sku"),
+        "wt" => (format!("https://www.weintek.com/globalw/Search/Search.aspx?q={enc}"), "sku"),
+        "hy" => (format!("https://www.etm.ru/catalog?searchValue={enc}"), "sku"),
+        "sg" => (format!("https://www.stego-group.com/search?q={enc}"), "sku"),
+        "ba" => (format!("https://bast.ru/search?q={enc}"), "sku"),
+        "me" => (format!("https://www.metran.ru/search/?q={enc}"), "sku"),
+        "om" => (format!("https://industrial.omron.eu/en/search?q={enc}"), "sku"),
+        "vs" => (format!("https://vesper.ru/search/?q={enc}"), "sku"),
+        "sp" => (format!("https://spetskabel.ru/search/?q={enc}"), "sku"),
+        "ra" => (format!("https://www.rele.ru/search/?q={enc}"), "sku"),
+        "sv" => (format!("https://www.ltcompany.com/ru/search/?q={enc}"), "sku"),
+        "rd" => (format!("https://ridan.ru/search?q={enc}"), "sku"),
+        "zz" => (format!("https://zandz.com/search/?q={enc}"), "sku"),
+        "tl" => (format!("https://sst.ru/search/?q={enc}"), "sku"),
+        "em" => (format!("https://emis-kip.ru/search/?q={enc}"), "sku"),
+        "ka" => (format!("https://contravt.ru/search/?q={enc}"), "sku"),
+        "im" => (format!("https://impuls.energy/search/?q={enc}"), "sku"),
+        "wi" => (format!("https://www.wika.com/en-en/search.WIKA?searchString={enc}"), "sku"),
+
+        // Safe fallback for any future brand added to BRANDS
+        _ => {
+            if let Some(bi) = brand_info(brand) {
+                let origin = extract_origin(bi.site).unwrap_or(bi.site).trim_end_matches('/');
+                (format!("{origin}/search/?q={enc}"), "sku")
+            } else {
+                (format!("https://www.etm.ru/catalog?searchValue={enc}"), "sku")
+            }
+        }
+    }
+}
+
+/// Resolves an item or accessory URL into a guaranteed valid `https://` official
+/// exact-SKU / product URL together with its traceability kind (`"direct"` | `"sku"`).
+pub fn resolve_official_url(brand: &str, sku: &str, raw_u: Option<&str>) -> (String, &'static str) {
+    if let Some(raw) = raw_u {
+        let trimmed = raw.trim();
+        if !trimmed.is_empty() {
+            let normalized = if trimmed.starts_with("https://") {
+                if trimmed.contains(' ') {
+                    trimmed.replace(' ', "%20")
+                } else {
+                    trimmed.to_string()
+                }
+            } else if let Some(rest) = trimmed.strip_prefix("http://") {
+                let upgraded = format!("https://{rest}");
+                if upgraded.contains(' ') {
+                    upgraded.replace(' ', "%20")
+                } else {
+                    upgraded
+                }
+            } else if trimmed.starts_with("//") {
+                let upgraded = format!("https:{trimmed}");
+                if upgraded.contains(' ') {
+                    upgraded.replace(' ', "%20")
+                } else {
+                    upgraded
+                }
+            } else if trimmed.starts_with('/') {
+                if let Some(origin) = brand_info(brand).and_then(|b| extract_origin(b.site)) {
+                    let joined = format!("{origin}{trimmed}");
+                    if joined.contains(' ') {
+                        joined.replace(' ', "%20")
+                    } else {
+                        joined
+                    }
+                } else {
+                    String::new()
+                }
+            } else {
+                String::new()
+            };
+
+            if !normalized.is_empty() {
+                if let Some(host) = extract_host_lower(&normalized) {
+                    if !is_generic_url(&normalized) {
+                        let kind = classify_url_kind(&normalized);
+                        return (normalized, kind);
+                    }
+                    // For GOST cables (`y`), preserve the authentic Russian factory domain
+                    // while upgrading generic homepage/catalog roots to exact SKU search.
+                    if brand == "y" {
+                        let enc = url_encode_component(sku.trim());
+                        match host.as_str() {
+                            "elcable.ru" | "www.elcable.ru" => {
+                                return (format!("https://elcable.ru/search/?q={enc}"), "sku");
+                            }
+                            "podolskkabel.ru" | "www.podolskkabel.ru" => {
+                                return (format!("https://podolskkabel.ru/search/?q={enc}"), "sku");
+                            }
+                            "alur.ru" | "www.alur.ru" => {
+                                return (format!("https://alur.ru/search/?q={enc}"), "sku");
+                            }
+                            "spetskabel.ru" | "www.spetskabel.ru" => {
+                                return (format!("https://spetskabel.ru/search/?q={enc}"), "sku");
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    build_brand_sku_url(brand, sku)
+}

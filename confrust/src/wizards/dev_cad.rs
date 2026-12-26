@@ -142,6 +142,18 @@ fn extract_cur_a(db: Option<&Item>, nl: &str) -> f64 {
     crate::wizards::parse_num_before_units(nl, &["а", "a"]).unwrap_or(16.0)
 }
 
+/// Возвращает глубину выступа элемента двери внутрь шкафа и наружу от полотна двери (мм).
+pub fn door_cutout_depths(kind: &str) -> (f64, f64) {
+    match kind {
+        "hmi" => (44.0, 8.0),
+        "meter" => (52.0, 10.0),
+        "fan" => (55.0, 18.0),
+        "grille" => (22.0, 16.0),
+        "lamp" => (35.0, 14.0),
+        _ => (35.0, 15.0), // button / selector Ø22.5
+    }
+}
+
 /// Инженерный порядок расстановки слева направо внутри функциональной зоны шкафа НКУ.
 pub fn logical_sort_key(visual: VisualKind, prefix: &str) -> u8 {
     match visual {
@@ -568,7 +580,11 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
     }
 
     // 9. Твердотельные реле SSR с радиатором
-    if cid == "kp_ssr" && nl.contains("твердотельн") {
+    if (cid == "kp_ssr" && nl.contains("твердотельн"))
+        || nl.contains("твердотельн")
+        || sku_l.starts_with("hd-")
+        || sku_l.starts_with("ht-")
+    {
         return Some(DeviceCadSpec {
             prefix: "K",
             width_mm: 45.0,
