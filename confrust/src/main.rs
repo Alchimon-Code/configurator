@@ -249,8 +249,9 @@ async fn main() {
 mod tests {
     use super::*;
 
-    fn load_test_catalog() -> Catalog {
-        Catalog::load_embedded().expect("Встроенный каталог должен загружаться без ошибок")
+    fn load_test_catalog() -> &'static Catalog {
+        static CAT: std::sync::OnceLock<Catalog> = std::sync::OnceLock::new();
+        CAT.get_or_init(|| Catalog::load_embedded().expect("Встроенный каталог должен загружаться без ошибок"))
     }
 
     #[test]
@@ -962,5 +963,73 @@ mod tests {
         assert_eq!(dash.checks.len(), 6);
         assert_eq!(dash.bundle_files.len(), 10);
         assert!((dash.rf_share_pct - 100.0).abs() < 0.1);
+    }
+
+    #[test]
+    fn v120_real_cad_dimensions_depth_check_and_gost_2755_sld() {
+        let cat = load_test_catalog();
+        let meta = models::ProjectMeta {
+            project: "ШУ-120".into(),
+            object: "Насосная станция".into(),
+            customer: "ООО Инжиниринг".into(),
+            author: "ГИП".into(),
+        };
+
+        // 1. Паспортные габариты устройств (Ш×В×Г мм) и зазоры охлаждения
+        let rows = vec![
+            models::ExportRow { b: "i".into(), s: "ВА88-32 3P 100А".into(), n: "Выключатель в литом корпусе IEK ВА88-32 3P 100А".into(), role: "Ввод".into(), q: 1.0, p: Some(6800.0), u: String::new() },
+            models::ExportRow { b: "mw".into(), s: "HDR-60-24".into(), n: "Блок питания Mean Well HDR-60-24".into(), role: "24VDC".into(), q: 1.0, p: Some(3200.0), u: String::new() },
+            models::ExportRow { b: "mw".into(), s: "NDR-120-24".into(), n: "Блок питания Mean Well NDR-120-24".into(), role: "24VDC силовое".into(), q: 1.0, p: Some(5400.0), u: String::new() },
+            models::ExportRow { b: "o".into(), s: "ПЛК210-03-CS".into(), n: "Контроллер ОВЕН ПЛК210-03-CS".into(), role: "ПЛК".into(), q: 1.0, p: Some(49800.0), u: String::new() },
+            models::ExportRow { b: "o".into(), s: "МВ210-214".into(), n: "Модуль ввода ОВЕН МВ210-214 (32 DI)".into(), role: "Ввод DI".into(), q: 1.0, p: Some(15200.0), u: String::new() },
+            models::ExportRow { b: "ka".into(), s: "КА5131Ex".into(), n: "Барьер искрозащиты КонтрАвт КА5131Ex".into(), role: "Exi".into(), q: 2.0, p: Some(9850.0), u: String::new() },
+            models::ExportRow { b: "in".into(), s: "GD20-004G-4".into(), n: "Преобразователь частоты INVT GD20-004G-4 4 кВт".into(), role: "Насос М1".into(), q: 1.0, p: Some(22900.0), u: String::new() },
+            models::ExportRow { b: "mr".into(), s: "Меркурий 231 AM-01".into(), n: "Счётчик электроэнергии 3Ф Меркурий 231".into(), role: "Учёт".into(), q: 1.0, p: Some(4600.0), u: String::new() },
+            models::ExportRow { b: "i".into(), s: "ОПС1-C 3P".into(), n: "УЗИП IEK ОПС1-C 3P".into(), role: "УЗИП".into(), q: 1.0, p: Some(3900.0), u: String::new() },
+            models::ExportRow { b: "i".into(), s: "АВДТ32 C16 30мА".into(), n: "Дифавтомат IEK АВДТ32 2P C16 30мА".into(), role: "Розетки".into(), q: 1.0, p: Some(1950.0), u: String::new() },
+        ];
+
+        let auto_lay = wizards::layout::calc_layout(&cat, &wizards::layout::LayoutReq {
+            rows: rows.clone(),
+            cab_h: 800.0, cab_w: 600.0, cab_d: 250.0, auto_size: true,
+            ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+        });
+        assert!(auto_lay.depth_ok && auto_lay.cab_d >= 300.0, "expected >=300mm depth for 166mm VFD, got {}", auto_lay.cab_d);
+        assert!((auto_lay.max_dev_depth_mm - 166.0).abs() < 1.0, "expected 166mm VFD depth, got {}", auto_lay.max_dev_depth_mm);
+        assert!(auto_lay.svg.contains("Сбоку · Г") && auto_lay.svg.contains("охл. 100 мм") && auto_lay.svg.contains("дуга 50 мм"));
+        assert!(auto_lay.device_legend.iter().any(|d| d.cad_ref.contains("105×124×83")));
+        assert!(auto_lay.device_legend.iter().any(|d| d.cad_ref.contains("52.5×90×54.5")));
+        assert!(auto_lay.device_legend.iter().any(|d| d.cad_ref.contains("12.5×114.5×112.5")));
+
+        // 2. Ручной слишком мелкий шкаф (Г=200 мм) должен выявить коллизию глубины!
+        let shallow_lay = wizards::layout::calc_layout(&cat, &wizards::layout::LayoutReq {
+            rows: rows.clone(),
+            cab_h: 1000.0, cab_w: 800.0, cab_d: 200.0, auto_size: false,
+            ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+        });
+        assert!(!shallow_lay.depth_ok && shallow_lay.depth_clearance_mm < 0.0, "expected depth collision for 200mm cabinet");
+
+        // 3. AutoCAD R2010 DXF компоновки с детализированными чертежами, видом сбоку и экспликацией
+        let lay_dxf = dxf::build_layout_dxf(&cat, &wizards::layout::LayoutReq {
+            rows: rows.clone(),
+            cab_h: 1000.0, cab_w: 800.0, cab_d: 300.0, auto_size: true,
+            ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+        }, &meta);
+        assert!(lay_dxf.contains("AC1024") && lay_dxf.contains("ШxВxГ, мм") && lay_dxf.contains("Зазор Δ=") && lay_dxf.trim_end().ends_with("EOF"));
+
+        // 4. Строгая однолинейная схема ГОСТ 2.702-2011 / ГОСТ 2.755-87 (SVG + DXF) с ТТ TA1 (>=100А), PEN-перемычкой TN-C-S, УЗИП, ПЧ+двигатель
+        let sld_req = wizards::sld::SldReq {
+            rows,
+            title: "ШУ-120".into(),
+            supply: "3P400".into(),
+            earthing: "TN-C-S".into(),
+            ks: 0.75,
+            cos_phi: 0.9,
+        };
+        let sld = wizards::sld::calc_sld(&cat, &sld_req);
+        assert!(sld.has_meter && sld.has_spd && sld.incomer.cur_a >= 100.0);
+        assert!(sld.svg.contains("ГОСТ 2.755-87") && sld.svg.contains("TA1 (") && sld.svg.contains("PEN") && sld.svg.contains("A 4.0 4.0") && sld.svg.contains("№ группы / Обозначение"));
+        let sld_dxf = dxf::build_sld_dxf(&cat, &sld_req, &meta);
+        assert!(sld_dxf.contains("AC1024") && sld_dxf.contains("ARC\n") && sld_dxf.contains("TA1 ") && sld_dxf.contains("PEN") && sld_dxf.contains("ГОСТ 2.755-87") && sld_dxf.trim_end().ends_with("EOF"));
     }
 }

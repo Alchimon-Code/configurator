@@ -3,6 +3,7 @@ pub mod board;
 pub mod cable_bus;
 pub mod cablesched;
 pub mod calcs;
+pub mod dev_cad;
 pub mod drive;
 pub mod grounding;
 pub mod heating;

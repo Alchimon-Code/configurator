@@ -253,11 +253,13 @@ html:not(.dark) .ico-sun { display: none; }
   grid-template-columns: var(--side-w) minmax(0, 1fr) var(--spec-w);
   height: calc(100dvh - var(--topbar-h));
 }
-body.side-collapsed .shell { grid-template-columns: 0px minmax(0, 1fr) var(--spec-w); }
-body.spec-collapsed .shell { grid-template-columns: var(--side-w) minmax(0, 1fr) 0px; }
-body.side-collapsed.spec-collapsed .shell { grid-template-columns: 0px minmax(0, 1fr) 0px; }
-body.side-collapsed .sidebar { overflow: hidden; border-right: 0; pointer-events: none; opacity: 0; }
-body.spec-collapsed .spec-panel { overflow: hidden; border-left: 0; pointer-events: none; opacity: 0; }
+@media (min-width: 1121px) {
+  body.side-collapsed .shell { grid-template-columns: 0px minmax(0, 1fr) var(--spec-w); }
+  body.spec-collapsed .shell { grid-template-columns: var(--side-w) minmax(0, 1fr) 0px; }
+  body.side-collapsed.spec-collapsed .shell { grid-template-columns: 0px minmax(0, 1fr) 0px; }
+  body.side-collapsed .sidebar { overflow: hidden; border-right: 0; pointer-events: none; opacity: 0; }
+  body.spec-collapsed .spec-panel { overflow: hidden; border-left: 0; pointer-events: none; opacity: 0; }
+}
 
 /* Sidebar */
 .sidebar {

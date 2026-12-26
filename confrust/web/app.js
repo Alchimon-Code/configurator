@@ -2429,6 +2429,10 @@
         LAST_DOOR_SVG = data.door_svg || '';
         const isDoor = state.layout.view_mode === 'door';
         const cutouts = data.door_cutouts || [];
+        const legend = data.device_legend || [];
+        const depthWarn = !isDoor && data.depth_ok === false
+          ? `<div class="flag-box err" style="margin-bottom:10px"><strong>Коллизия по глубине!</strong> Самый глубокий аппарат <b>${esc(data.deepest_tag)}</b> (Г=${data.max_dev_depth_mm} мм) оставляет зазор до двери Δ = ${data.depth_clearance_mm} мм — увеличьте глубину корпуса Г (или включите «Авто по спец.»).</div>`
+          : '';
         const doorTbl = isDoor ? `<section class="tbl-panel" style="margin:14px 0">
           <div class="tbl-toolbar"><strong>Таблица вырезов фасада двери (${cutouts.length})</strong><span class="small muted">Координаты центров от левого верхнего угла двери (петли слева, замок справа)</span></div>
           <div class="tbl-wrap"><table class="data"><thead><tr><th>Поз.</th><th>Элемент / Назначение</th><th>Вырез</th><th class="num">Центр X, мм</th><th class="num">Центр Y, мм</th></tr></thead><tbody>
@@ -2440,13 +2444,26 @@
               <td class="num mono">${Math.round(c.cy_mm)}</td>
             </tr>`).join('')}
           </tbody></table></div>
-        </section>` : '';
+        </section>` : (legend.length ? `<section class="tbl-panel" style="margin:14px 0">
+          <div class="tbl-toolbar"><strong>Паспортные габариты и зоны охлаждения устройств (${legend.length})</strong><span class="small muted">Масштаб 1:1 мм по реальным чертежам производителей · учёт зазоров ПЧ/MCCB и глубины Г</span></div>
+          <div class="tbl-wrap"><table class="data"><thead><tr><th>Поз.</th><th>Артикул / модель</th><th>Ш×В×Г, мм</th><th class="num">Зазор охл.</th><th>Монтаж</th><th>Справочник / серия</th><th class="num">P, Вт</th></tr></thead><tbody>
+            ${legend.map(d => `<tr>
+              <td class="mono"><strong>${esc(d.tag)}</strong></td>
+              <td class="small"><span class="mono">${esc(d.sku)}</span> <span class="muted">${esc(d.name)}</span></td>
+              <td class="mono small"><strong>${d.width_mm}×${d.height_mm}×${d.depth_mm}</strong></td>
+              <td class="num mono small">${d.top_clear_mm >= 50 ? `<span class="tag warn">↑${d.top_clear_mm} мм</span>` : `${d.top_clear_mm} мм`}</td>
+              <td class="small">${d.mount_type === 'plate' ? '<span class="tag">На панель</span>' : 'DIN TH35'}</td>
+              <td class="small muted">${esc(d.cad_ref)}</td>
+              <td class="num mono small">${d.heat_w}</td>
+            </tr>`).join('')}
+          </tbody></table></div>
+        </section>` : '');
         box.innerHTML = kpiHtml([
           ['Шкаф НКУ', `${data.cab_h}×${data.cab_w}×${data.cab_d}`, data.is_demo ? 'демо-пример' : 'по спецификации'],
-          isDoor ? ['Вырезов двери', `${cutouts.length} шт.`, 'HMI / арматура / вент.'] : ['Реек DIN / апп.', `${data.rails_count} / ${data.devices_count}`, `заполнение ${data.rail_fill_pct}%`],
-          ['Тепловыделение', `${data.total_heat_w} Вт`, `отвод ${data.nat_cooling_w} Вт`],
-          ['Охлаждение', data.needs_fan ? 'Нужен вентил.' : 'Естественное', data.needs_fan ? 'ΔT > 10°C' : 'норма'],
-        ]) + `<div class="layout-svg-wrap">${isDoor ? data.door_svg : data.svg}</div>` + doorTbl + renderKitCards([data.kit]);
+          isDoor ? ['Вырезов двери', `${cutouts.length} шт.`, 'HMI / арматура / вент.'] : ['Рядов / апп.', `${data.rails_count} / ${data.devices_count}`, `заполнение ${data.rail_fill_pct}%`],
+          ['Макс. глубина / Δ', `${data.max_dev_depth_mm || 74} / Δ${data.depth_clearance_mm ?? '—'} мм`, `${data.deepest_tag || '—'} · ${data.depth_ok === false ? 'КОЛЛИЗИЯ !' : 'дверь OK'}`],
+          ['Тепло / обдув', `${Math.round(data.total_heat_w)} / ${Math.round(data.nat_cooling_w)} Вт`, data.needs_fan ? 'нужен вентил.' : 'естеств. норма'],
+        ]) + depthWarn + `<div class="layout-svg-wrap">${isDoor ? data.door_svg : data.svg}</div>` + doorTbl + renderKitCards([data.kit]);
       }
     } catch (e) {
       if (e.name === 'AbortError') return;
@@ -2992,7 +3009,13 @@
         <tr><th>Источник базы</th><td class="mono small">${esc(META.source)}</td></tr>
       </table>`;
     } else if (t === 'changelog') {
-      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v1.1.0 — Профессиональный интерфейс рабочего места и раздел авторских прав</h4>
+      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v1.2.0 — Реальные чертежи устройств 1:1 мм, контроль глубины шкафа и строгие однолинейные схемы ГОСТ 2.755 / 2.702</h4>
+        <ul class="small" style="line-height:1.6;padding-left:18px">
+          <li><b>Библиотека паспортных габаритов производителей (Ш×В×Г мм) и реальные виды спереди (SVG + AutoCAD DXF)</b>: точные габариты и детализированные чертежи для ОВЕН ПЛК210/МВ210/ПЧВ/ПР200, Mean Well HDR/NDR, IEK ВА47-29/ВА88/АВДТ32/КМИ/ОПС1, КЭАЗ OptiMat D, INVT GD20, VEDA VF, Siemens S7-1200, Regul R500/R050, АБАК К2/К3, Меркурий 230/231/234, Энергомера CE102M/CE301, Moxa EDS, Finder/Shenler/СТЭЗ РПМ (6.2 мм) и КонтрАвт КА5000Ex (12.5 мм).</li>
+          <li><b>Умная компоновка шкафа НКУ + вид сбоку (контроль глубины Г)</b>: функциональное зонирование рядов, учёт тепловых/дуговых зазоров (100 мм для ПЧ, 50–90 мм для MCCB), автоматический подбор корпуса по всем трём габаритам В×Ш×Г, контроль коллизий с дверью и таблица паспортных габаритов в UI и AutoCAD R2010 DXF.</li>
+          <li><b>Строгие однолинейные схемы по ГОСТ 2.702-2011 / ГОСТ 2.755-87 / ГОСТ 2.721-74 / ГОСТ 21.613 (SVG + DXF)</b>: аутентичные УГО QF (крестик «×», тепловой ⊓ и электромагнитный ⊃ расцепители на пунктирной связи), QS (рубильник с ⊥), QFD (тор ТТНП с пунктирной связью), KM + KK + M 3~ (контакторная дуга, тепловое реле, заземлённый двигатель), UZ (ПЧ ~/f~ + QF + M 3~), G (БП ~/= + QF), WH1 + трансформаторы тока TA1 при I ≥ 100 А, FV1 (варистор УЗИП к PE), знак заземления PE, перемычка PEN при TN-C-S, засечки числа жил и единая таблица фидеров.</li>
+        </ul>
+        <h4 style="margin:12px 0 6px">ConfRust v1.1.0 — Профессиональный интерфейс рабочего места и раздел авторских прав</h4>
         <ul class="small" style="line-height:1.6;padding-left:18px">
           <li><b>Авторские права (© 2025–2026 Alchimon-Code)</b>: добавлена выделенная вкладка «Авторские права» в Справке и быстрая ссылка в подвале навигации с реквизитами правообладателя, условиями использования и уведомлением о товарных знаках.</li>
           <li><b>Структурированный сайдбар (2 вкладки + 4 инженерные дисциплины)</b>: вместо плоской стены из 24 плиток — чистый переключатель «Инструменты (24) / Каталог (80)» и 4 свёртываемые дисциплины (АСУ ТП и ПЛК, Электрика и НКУ, Инженерные расчёты, Документация и КП) с акцентным маркером и горячими клавишами.</li>

@@ -209,9 +209,16 @@ pub fn calc_sld(cat: &Catalog, req: &SldReq) -> SldResp {
                     1
                 }
             });
-        let cur_a = db.and_then(|x| x.attr_f64("cur")).unwrap_or(16.0).max(1.0);
+        let cur_a = db
+            .and_then(|x| x.attr_f64("cur"))
+            .or_else(|| crate::wizards::parse_num_before_units(&nl, &["а", "a"]))
+            .unwrap_or(16.0)
+            .max(1.0);
         let curve = db.and_then(|x| x.attr_str("curve")).unwrap_or_else(|| "C".into());
-        let leak_ma = db.and_then(|x| x.attr_f64("leak")).map(|v| v.round() as u32);
+        let leak_ma = db
+            .and_then(|x| x.attr_f64("leak"))
+            .or_else(|| crate::wizards::parse_num_before_units(&nl, &["ма", "ma"]))
+            .map(|v| v.round() as u32);
         let bname = brand_name(&row.b).to_string();
 
         // Определяем тип аппарата
@@ -231,7 +238,7 @@ pub fn calc_sld(cat: &Catalog, req: &SldReq) -> SldResp {
                 });
             }
             continue;
-        } else if matches!(cid, "mccb" | "acb" | "k_power") || nl.contains("литом корпусе") {
+        } else if matches!(cid, "mccb" | "acb" | "k_power" | "kn_pwr" | "hy_pwr") || nl.contains("литом корпусе") {
             let is_better = incomer_cand.as_ref().map(|ic| cur_a > ic.cur_a).unwrap_or(true);
             if q == 1 && is_better {
                 incomer_cand = Some(SldIncomer {
@@ -248,13 +255,13 @@ pub fn calc_sld(cat: &Catalog, req: &SldReq) -> SldResp {
             }
             let kw_est = (3.0_f64.sqrt() * 0.40 * cur_a * 0.72 * cos_phi * 10.0).round() / 10.0;
             ("mccb", "QF", kw_est, (cur_a * 0.72 * 10.0).round() / 10.0, poles.max(3))
-        } else if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
+        } else if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv" | "vs_drv" | "rd_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
             let kw = db.and_then(|x| x.attr_f64("kw")).unwrap_or(2.2);
             let p3 = db.and_then(|x| x.attr_str("phs")).map(|s| !s.contains("1Ф")).unwrap_or(is_3p);
             let ir = if p3 { kw * 1000.0 / (3.0_f64.sqrt() * 400.0 * 0.85 * 0.88) } else { kw * 1000.0 / (230.0 * 0.82 * 0.85) };
             ("vfd", "UZ", kw, (ir * 10.0).round() / 10.0, if p3 { 3 } else { 1 })
-        } else if matches!(cid, "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu") || nl.contains("блок питания") || nl.contains("hdr-") || nl.contains("ndr-") {
-            let w = db.and_then(|x| x.attr_f64("watts")).unwrap_or(60.0);
+        } else if matches!(cid, "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu" | "ba_ups" | "im_ups") || nl.contains("блок питания") || nl.contains("hdr-") || nl.contains("ndr-") {
+            let w = db.and_then(|x| x.attr_f64("watts").or_else(|| x.attr_f64("pw"))).unwrap_or(60.0);
             let kw = ((w / 1000.0) * 100.0).round() / 100.0;
             let ir = ((w / 230.0 / 0.85) * 10.0).round() / 10.0;
             ("psu", "G", kw.max(0.05), ir.max(0.3), 1)
@@ -268,7 +275,7 @@ pub fn calc_sld(cat: &Catalog, req: &SldReq) -> SldResp {
             let ir = (cur_a * 0.65 * 10.0).round() / 10.0;
             let kw = 3.0_f64.sqrt() * 0.40 * ir * 0.85;
             ("km", "KM", (kw * 10.0).round() / 10.0, ir, 3)
-        } else if matches!(cid, "mcb" | "k_din" | "sd_break" | "i_modul" | "wk_mod" | "se_mod") || nl.contains("автомат") {
+        } else if matches!(cid, "mcb" | "k_din" | "sd_break" | "i_modul" | "wk_mod" | "se_mod" | "ab_mod" | "lg_mod" | "ea_mod" | "tdm_mod") || nl.contains("автомат") {
             let ir = (cur_a * 0.72 * 10.0).round() / 10.0;
             let kw = if poles >= 3 { 3.0_f64.sqrt() * 0.40 * ir * cos_phi } else { 0.23 * ir * cos_phi };
             ("mcb", "QF", (kw * 10.0).round() / 10.0, ir, poles)
@@ -432,7 +439,8 @@ pub fn calc_sld(cat: &Catalog, req: &SldReq) -> SldResp {
 
     let svg = render_sld_svg(
         title,
-        if is_3p { "3~ 400 В 50 Гц" } else { "1~ 230 В 50 Гц" },
+        if is_3p { "3~ 400/230 В 50 Гц" } else { "1~ 230 В 50 Гц" },
+        is_3p,
         earthing,
         &final_incomer,
         has_meter,
@@ -442,6 +450,8 @@ pub fn calc_sld(cat: &Catalog, req: &SldReq) -> SldResp {
         p_calc_kw,
         i_calc_a,
         &incomer_cable,
+        l_kw,
+        imbalance_pct,
     );
 
     SldResp {
@@ -468,10 +478,104 @@ pub fn calc_sld(cat: &Catalog, req: &SldReq) -> SldResp {
     }
 }
 
+/// УГО автоматического выключателя QF по ГОСТ 2.755-87:
+/// верхний контакт с «×» (автоматическое отключение), подвижный нож влево,
+/// пунктирная механическая связь с тепловым (⊓) и электромагнитным (⊃) расцепителями.
+fn svg_ugo_qf(svg: &mut String, x: f64, y_top: f64, col: &str, thick: f64, with_releases: bool) {
+    let y_c = y_top + 6.0;
+    let y_h = y_top + 30.0;
+    let bx = x - 11.0;
+    let by = y_c + 2.0;
+    svg.push_str(&format!(
+        r##"<line x1="{x:.1}" y1="{y_top:.1}" x2="{x:.1}" y2="{y_c:.1}" stroke="{col}" stroke-width="{thick:.1}"/>
+        <line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="1.6"/>
+        <line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="1.6"/>
+        <line x1="{x:.1}" y1="{y_h:.1}" x2="{bx:.1}" y2="{by:.1}" stroke="{col}" stroke-width="{thick:.1}"/>
+        <circle cx="{x:.1}" cy="{y_h:.1}" r="2.1" fill="{col}"/>"##,
+        x - 3.6, y_c - 3.6, x + 3.6, y_c + 3.6,
+        x + 3.6, y_c - 3.6, x - 3.6, y_c + 3.6
+    ));
+    if with_releases {
+        // Пунктирная кинематическая связь к расцепителям слева (ГОСТ 2.755-87 табл. 13)
+        let mx = (x + bx) / 2.0;
+        let my = (y_h + by) / 2.0;
+        let rx = mx - 13.0;
+        svg.push_str(&format!(
+            r##"<line x1="{mx:.1}" y1="{my:.1}" x2="{rx:.1}" y2="{my:.1}" stroke="{col}" stroke-width="1.0" stroke-dasharray="2.6 1.8"/>
+            <polyline points="{rx:.1},{:.1} {:.1},{:.1} {:.1},{:.1} {rx:.1},{:.1}" fill="none" stroke="{col}" stroke-width="1.2"/>
+            <path d="M {rx:.1} {:.1} A 4.0 4.0 0 0 0 {rx:.1} {:.1}" fill="none" stroke="{col}" stroke-width="1.2"/>"##,
+            my - 7.5, rx - 4.2, my - 7.5, rx - 4.2, my - 1.5, my - 1.5,
+            my + 1.0, my + 8.5
+        ));
+    }
+}
+
+/// УГО выключателя нагрузки / рубильника QS по ГОСТ 2.755-87:
+/// верхний контакт с поперечиной ⊥ + малый круг выключателя нагрузки, без расцепителей.
+fn svg_ugo_qs(svg: &mut String, x: f64, y_top: f64, col: &str, thick: f64) {
+    let y_c = y_top + 6.0;
+    let y_h = y_top + 30.0;
+    svg.push_str(&format!(
+        r##"<line x1="{x:.1}" y1="{y_top:.1}" x2="{x:.1}" y2="{y_c:.1}" stroke="{col}" stroke-width="{thick:.1}"/>
+        <line x1="{:.1}" y1="{y_c:.1}" x2="{:.1}" y2="{y_c:.1}" stroke="{col}" stroke-width="1.8"/>
+        <circle cx="{x:.1}" cy="{:.1}" r="2.6" fill="#ffffff" stroke="{col}" stroke-width="1.4"/>
+        <line x1="{x:.1}" y1="{y_h:.1}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="{thick:.1}"/>
+        <circle cx="{x:.1}" cy="{y_h:.1}" r="2.1" fill="{col}"/>"##,
+        x - 5.5, x + 5.5, y_c + 3.0, x - 11.0, y_c + 2.0
+    ));
+}
+
+/// УГО контактора KM по ГОСТ 2.755-87: полукруглая дуга на верхнем контакте + нож влево.
+fn svg_ugo_km(svg: &mut String, x: f64, y_top: f64, col: &str) {
+    let y_c = y_top + 5.0;
+    let y_h = y_top + 25.0;
+    svg.push_str(&format!(
+        r##"<line x1="{x:.1}" y1="{y_top:.1}" x2="{x:.1}" y2="{y_c:.1}" stroke="{col}" stroke-width="1.6"/>
+        <path d="M {:.1} {:.1} A 4.2 4.2 0 0 1 {:.1} {:.1}" fill="none" stroke="{col}" stroke-width="1.5"/>
+        <line x1="{x:.1}" y1="{y_h:.1}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="1.6"/>
+        <circle cx="{x:.1}" cy="{y_h:.1}" r="1.9" fill="{col}"/>"##,
+        x - 3.6, y_c - 1.5, x + 1.8, y_c + 4.0,
+        x - 9.0, y_c + 2.0
+    ));
+}
+
+/// УГО теплового реле KK по ГОСТ 2.755-87 (прямоугольный изгиб ⊓ на линии).
+fn svg_ugo_kk(svg: &mut String, x: f64, y_top: f64, col: &str) {
+    svg.push_str(&format!(
+        r##"<polyline points="{x:.1},{y_top:.1} {x:.1},{:.1} {:.1},{:.1} {:.1},{:.1} {x:.1},{:.1} {x:.1},{:.1}" fill="none" stroke="{col}" stroke-width="1.5"/>"##,
+        y_top + 3.0, x - 6.0, y_top + 3.0, x - 6.0, y_top + 11.0, y_top + 11.0, y_top + 14.0
+    ));
+}
+
+/// УГО заземления PE по ГОСТ 2.721-74 (3 убывающих горизонтальных штриха).
+fn svg_ugo_gnd(svg: &mut String, x: f64, y_top: f64, col: &str) {
+    let y1 = y_top + 9.0;
+    svg.push_str(&format!(
+        r##"<line x1="{x:.1}" y1="{y_top:.1}" x2="{x:.1}" y2="{y1:.1}" stroke="{col}" stroke-width="1.4"/>
+        <line x1="{:.1}" y1="{y1:.1}" x2="{:.1}" y2="{y1:.1}" stroke="{col}" stroke-width="1.6"/>
+        <line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="1.4"/>
+        <line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="1.2"/>"##,
+        x - 7.5, x + 7.5,
+        x - 4.8, y1 + 3.2, x + 4.8, y1 + 3.2,
+        x - 2.2, y1 + 6.4, x + 2.2, y1 + 6.4
+    ));
+}
+
+/// Засечка числа проводников по ГОСТ 2.702 (косая черта + цифра 3 / 4 / 5).
+fn svg_wire_count(svg: &mut String, x: f64, y: f64, count: u8) {
+    svg.push_str(&format!(
+        r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="{:.1}" y="{:.1}" font-size="8.2" font-weight="700" fill="#0f172a">{count}</text>"##,
+        x - 4.5, y + 4.5, x + 4.5, y - 4.5,
+        x + 6.5, y - 2.0
+    ));
+}
+
 #[allow(clippy::too_many_arguments)]
 fn render_sld_svg(
     title: &str,
     supply_lbl: &str,
+    is_3p: bool,
     earthing: &str,
     incomer: &SldIncomer,
     has_meter: bool,
@@ -481,211 +585,382 @@ fn render_sld_svg(
     p_calc_kw: f64,
     i_calc_a: f64,
     incomer_cable: &str,
+    l_kw: [f64; 3],
+    imbalance_pct: f64,
 ) -> String {
     let n = feeders.len().max(1);
-    let col_w = 112.0_f64;
-    let pad_x = 42.0_f64;
-    let vb_w = (pad_x * 2.0 + (n as f64) * col_w).max(680.0);
-    let vb_h = 460.0_f64;
-    let bus_y = 186.0_f64;
-    let cx = vb_w / 2.0;
+    let hdr_col_w = 152.0_f64;
+    let col_w = 114.0_f64;
+    let pad_l = 16.0_f64;
+    let pad_r = 18.0_f64;
+    let table_x0 = pad_l;
+    let feeders_x0 = table_x0 + hdr_col_w;
+    let table_x1 = feeders_x0 + (n as f64) * col_w;
+    let vb_w = (table_x1 + pad_r).max(840.0);
+    let bus_y = 204.0_f64;
+    let tbl_y0 = 376.0_f64;
+    let row_h = [22.0, 26.0, 26.0, 24.0, 22.0, 20.0, 24.0];
+    let tbl_h: f64 = row_h.iter().sum();
+    let vb_h = tbl_y0 + tbl_h + 44.0;
+    let cx = feeders_x0 + ((n as f64) * col_w) / 2.0;
 
-    let mut svg = String::with_capacity(12288);
+    let mut svg = String::with_capacity(20_480);
     svg.push_str(&format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vb_w:.0} {vb_h:.0}" width="100%" style="max-height:520px;background:#ffffff;border-radius:8px;font-family:Segoe UI,Arial,sans-serif">
-        <defs><pattern id="sgrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" stroke-width="0.7"/></pattern></defs>
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {vb_w:.0} {vb_h:.0}" width="100%" style="max-height:590px;background:#ffffff;border-radius:8px;font-family:Segoe UI,Arial,sans-serif">
+        <defs><pattern id="sgrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" stroke-width="0.65"/></pattern></defs>
         <rect x="0" y="0" width="{vb_w:.0}" height="{vb_h:.0}" fill="url(#sgrid)"/>
-        <rect x="6" y="6" width="{:.0}" height="{:.0}" fill="none" stroke="#cbd5e1" stroke-width="1"/>"##,
+        <rect x="6" y="6" width="{:.0}" height="{:.0}" fill="none" stroke="#334155" stroke-width="1.4"/>"##,
         vb_w - 12.0, vb_h - 12.0
     ));
 
-    // Заголовок схемы
+    // Заголовок схемы по ГОСТ 2.702-2011 / ГОСТ 2.755-87
     svg.push_str(&format!(
-        r##"<text x="20" y="26" font-size="13" font-weight="700" fill="#0f172a">Однолинейная схема {t} (ГОСТ 2.702)</text>
-        <text x="20" y="42" font-size="10.5" fill="#475569">Ввод: {supply_lbl} · {earthing} · {ic} · Pуст={p_inst_kw:.1} кВт · Pр={p_calc_kw:.1} кВт · Iр={i_calc_a:.1} А</text>"##,
+        r##"<text x="18" y="25" font-size="13" font-weight="700" fill="#0f172a">Схема электрическая принципиальная однолинейная {t} (ГОСТ 2.702-2011, ГОСТ 2.755-87)</text>
+        <text x="18" y="40" font-size="10" fill="#475569">Питание: {supply_lbl} · Система {earthing} · Вводной кабель: {ic} · Pуст={p_inst_kw:.2} кВт · Pр={p_calc_kw:.2} кВт · Iр={i_calc_a:.1} А</text>"##,
         t = xml_esc(title),
         ic = xml_esc(incomer_cable),
     ));
 
-    // Ввод сверху к вводному аппарату QF1/QS1
+    // Ввод сверху к вводному аппарату QF1 / QS1
+    let inc_wires: u8 = match (is_3p, earthing) {
+        (true, "TN-C-S") => 4,
+        (true, _) => 5,
+        (false, _) => 3,
+    };
     svg.push_str(&format!(
-        r##"<line x1="{cx:.1}" y1="54" x2="{cx:.1}" y2="84" stroke="#0f172a" stroke-width="2.2"/>
-        <circle cx="{cx:.1}" cy="54" r="3" fill="#0f172a"/>
-        <text x="{:.1}" y="66" font-size="10" font-weight="600" fill="#334155">Ввод {supply_lbl}</text>"##,
-        cx + 8.0
+        r##"<circle cx="{cx:.1}" cy="52" r="3" fill="#0f172a"/>
+        <line x1="{cx:.1}" y1="52" x2="{cx:.1}" y2="82" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="{:.1}" y="62" font-size="9.5" font-weight="700" fill="#0f172a">Ввод {supply_lbl} ({earthing})</text>"##,
+        cx + 14.0
     ));
-    // УГО вводного автомата (ГОСТ 2.721)
+    svg_wire_count(&mut svg, cx, 68.0, inc_wires);
+
+    // Строгое УГО вводного аппарата (QF с расцепителями ⊓/⊃ ИЛИ QS рубильник с ⊥)
+    let is_qs = incomer.tag.starts_with("QS");
+    if is_qs {
+        svg_ugo_qs(&mut svg, cx, 82.0, "#0f172a", 2.2);
+    } else {
+        svg_ugo_qf(&mut svg, cx, 82.0, "#0f172a", 2.2, true);
+    }
     svg.push_str(&format!(
-        r##"<line x1="{cx:.1}" y1="84" x2="{:.1}" y2="112" stroke="#0f172a" stroke-width="2.2"/>
-        <line x1="{:.1}" y1="80" x2="{:.1}" y2="88" stroke="#0f172a" stroke-width="1.8"/>
-        <line x1="{:.1}" y1="80" x2="{:.1}" y2="88" stroke="#0f172a" stroke-width="1.8"/>
-        <circle cx="{cx:.1}" cy="114" r="2.2" fill="#0f172a"/>
-        <line x1="{cx:.1}" y1="114" x2="{cx:.1}" y2="{bus_y:.1}" stroke="#0f172a" stroke-width="2.2"/>
+        r##"<line x1="{cx:.1}" y1="112" x2="{cx:.1}" y2="{bus_y:.1}" stroke="#0f172a" stroke-width="2.2"/>
         <text x="{:.1}" y="94" font-size="11" font-weight="700" fill="#b91c1c">{tag}</text>
-        <text x="{:.1}" y="108" font-size="9.5" fill="#334155">{p}P {cr}{cur:.0}А · {sku}</text>"##,
-        cx - 12.0,
-        cx - 4.0, cx + 4.0,
-        cx + 4.0, cx - 4.0,
-        cx + 12.0,
-        cx + 12.0,
+        <text x="{:.1}" y="107" font-size="9.2" font-weight="600" fill="#1e293b">{p}P {cr}{cur:.0} А</text>
+        <text x="{:.1}" y="118" font-size="8.4" fill="#475569">{sku}</text>"##,
+        cx + 12.0, cx + 12.0, cx + 12.0,
         tag = xml_esc(&incomer.tag),
         p = incomer.poles,
         cr = xml_esc(&incomer.curve),
         cur = incomer.cur_a,
-        sku = xml_esc(&trunc_chars(&incomer.sku, 18)),
+        sku = xml_esc(&trunc_chars(&incomer.sku, 22)),
     ));
 
-    // Счётчик WH слева от ввода
+    // Счётчик электроэнергии WH1 по ГОСТ 2.721 (+ трансформаторы тока TA1 при I >= 100 А!)
     if has_meter {
-        let mx = cx - 96.0;
+        let wy = 152.0;
+        let wx = cx - 96.0;
+        if incomer.cur_a >= 100.0 {
+            let ct_n = ((incomer.cur_a / 50.0).ceil() as u32 * 50).max(100);
+            svg.push_str(&format!(
+                r##"<circle cx="{cx:.1}" cy="{wy:.1}" r="7.5" fill="none" stroke="#0f172a" stroke-width="1.6"/>
+                <line x1="{:.1}" y1="{wy:.1}" x2="{:.1}" y2="{wy:.1}" stroke="#0f172a" stroke-width="1.2"/>
+                <text x="{:.1}" y="{:.1}" text-anchor="end" font-size="8.5" font-weight="700" fill="#0f172a">TA1 ({ct_n}/5А)</text>"##,
+                cx - 7.5, wx + 46.0, cx - 10.0, wy - 10.0
+            ));
+        } else {
+            svg.push_str(&format!(
+                r##"<circle cx="{cx:.1}" cy="{wy:.1}" r="2.4" fill="#0f172a"/>
+                <line x1="{cx:.1}" y1="{wy:.1}" x2="{:.1}" y2="{wy:.1}" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 2"/>"##,
+                wx + 46.0
+            ));
+        }
+        // Прямоугольник счётчика с верхней полосой по ГОСТ 2.721
         svg.push_str(&format!(
-            r##"<line x1="{mx:.1}" y1="142" x2="{cx:.1}" y2="142" stroke="#334155" stroke-width="1.3" stroke-dasharray="3 2"/>
-            <rect x="{:.1}" y="128" width="44" height="28" rx="3" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
-            <text x="{:.1}" y="146" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">WH</text>"##,
-            mx - 44.0, mx - 22.0
+            r##"<rect x="{wx:.1}" y="{:.1}" width="46" height="36" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+            <line x1="{wx:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="#0f172a" stroke-width="1.2"/>
+            <text x="{:.1}" y="{:.1}" text-anchor="middle" font-size="8" font-weight="700" fill="#334155">WH1</text>
+            <text x="{:.1}" y="{:.1}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Wh</text>
+            <text x="{:.1}" y="{:.1}" text-anchor="middle" font-size="7.8" fill="#64748b">кл. 1.0 ({})</text>"##,
+            wy - 18.0,
+            wy - 8.0, wx + 46.0, wy - 8.0,
+            wx + 23.0, wy - 10.5,
+            wx + 23.0, wy + 8.0,
+            wx + 23.0, wy + 29.0, if is_3p { "3Ф" } else { "1Ф" }
         ));
     }
-    // УЗИП FV справа от ввода
+
+    // УЗИП FV1 по ГОСТ Р 51992 / ГОСТ 2.728 (варистор _/ соединённый с шиной PE!)
     if has_spd {
-        let sx = cx + 92.0;
+        let fx_s = cx + 114.0;
+        let fy_t = 148.0;
         svg.push_str(&format!(
-            r##"<line x1="{cx:.1}" y1="148" x2="{sx:.1}" y2="148" stroke="#334155" stroke-width="1.3"/>
-            <rect x="{sx:.1}" y="136" width="38" height="24" rx="3" fill="#fef9c3" stroke="#a16207" stroke-width="1.4"/>
-            <text x="{:.1}" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#854d0e">FV</text>
-            <line x1="{:.1}" y1="160" x2="{:.1}" y2="174" stroke="#15803d" stroke-width="1.3"/>
-            <line x1="{:.1}" y1="174" x2="{:.1}" y2="174" stroke="#15803d" stroke-width="1.4"/>
-            <line x1="{:.1}" y1="178" x2="{:.1}" y2="178" stroke="#15803d" stroke-width="1.2"/>"##,
-            sx + 19.0,
-            sx + 19.0, sx + 19.0,
-            sx + 11.0, sx + 27.0,
-            sx + 14.0, sx + 24.0
+            r##"<circle cx="{cx:.1}" cy="{fy_t:.1}" r="2.5" fill="#0f172a"/>
+            <line x1="{cx:.1}" y1="{fy_t:.1}" x2="{fx_s:.1}" y2="{fy_t:.1}" stroke="#0f172a" stroke-width="1.5"/>
+            <line x1="{fx_s:.1}" y1="{fy_t:.1}" x2="{fx_s:.1}" y2="158" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="{:.1}" y="158" width="18" height="28" fill="#fefce8" stroke="#854d0e" stroke-width="1.5"/>
+            <polyline points="{:.1},182 {:.1},182 {:.1},162" fill="none" stroke="#854d0e" stroke-width="1.5"/>
+            <line x1="{fx_s:.1}" y1="186" x2="{fx_s:.1}" y2="{:.1}" stroke="#16a34a" stroke-width="1.6"/>
+            <circle cx="{fx_s:.1}" cy="{:.1}" r="2.5" fill="#16a34a"/>
+            <text x="{:.1}" y="170" font-size="9.5" font-weight="700" fill="#854d0e">FV1</text>
+            <text x="{:.1}" y="181" font-size="8" fill="#64748b">УЗИП II кл.</text>"##,
+            fx_s - 9.0,
+            fx_s - 6.0, fx_s - 2.0, fx_s + 5.0,
+            bus_y + 22.0, bus_y + 22.0,
+            fx_s + 13.0, fx_s + 13.0
         ));
     }
 
-    // Главная сборная шина L1/L2/L3 + N + PE
-    let bus_l = pad_x + 20.0;
-    let bus_r = vb_w - pad_x - 20.0;
+    // Главная сборная шина L1-L3 + N + PE + знак заземления ГОСТ 2.721 (+ перемычка PEN при TN-C-S)
+    let bus_l = feeders_x0 - 20.0;
+    let bus_r = table_x1 - 10.0;
+    let bus_n_y = bus_y + 11.0;
+    let bus_pe_y = bus_y + 22.0;
     svg.push_str(&format!(
-        r##"<line x1="{bus_l:.1}" y1="{bus_y:.1}" x2="{bus_r:.1}" y2="{bus_y:.1}" stroke="#0f172a" stroke-width="3.4"/>
-        <text x="{:.1}" y="{:.1}" font-size="9.5" font-weight="700" fill="#0f172a">L1-L3</text>
-        <line x1="{bus_l:.1}" y1="{:.1}" x2="{bus_r:.1}" y2="{:.1}" stroke="#2563eb" stroke-width="1.6"/>
-        <text x="{:.1}" y="{:.1}" font-size="9" font-weight="700" fill="#1d4ed8">N</text>
-        <line x1="{bus_l:.1}" y1="{:.1}" x2="{bus_r:.1}" y2="{:.1}" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="6 3"/>
-        <text x="{:.1}" y="{:.1}" font-size="9" font-weight="700" fill="#15803d">PE</text>"##,
-        bus_l - 34.0, bus_y + 3.0,
-        bus_y + 11.0, bus_y + 11.0, bus_l - 16.0, bus_y + 14.0,
-        bus_y + 21.0, bus_y + 21.0, bus_l - 22.0, bus_y + 24.0
+        r##"<line x1="{bus_l:.1}" y1="{bus_y:.1}" x2="{bus_r:.1}" y2="{bus_y:.1}" stroke="#0f172a" stroke-width="3.2"/>
+        <text x="{:.1}" y="{:.1}" text-anchor="end" font-size="9.5" font-weight="700" fill="#0f172a">{}</text>
+        <line x1="{bus_l:.1}" y1="{bus_n_y:.1}" x2="{bus_r:.1}" y2="{bus_n_y:.1}" stroke="#2563eb" stroke-width="1.6"/>
+        <text x="{:.1}" y="{:.1}" text-anchor="end" font-size="9" font-weight="700" fill="#1d4ed8">Шина N</text>
+        <line x1="{bus_l:.1}" y1="{bus_pe_y:.1}" x2="{bus_r:.1}" y2="{bus_pe_y:.1}" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="7 3 2 3"/>
+        <text x="{:.1}" y="{:.1}" text-anchor="end" font-size="9" font-weight="700" fill="#15803d">Шина PE</text>"##,
+        bus_l - 6.0, bus_y + 3.0, if is_3p { "Шина L1,L2,L3" } else { "Шина L" },
+        bus_l - 6.0, bus_n_y + 3.0,
+        bus_l - 6.0, bus_pe_y + 3.0
     ));
+    // Знак заземления ГОСТ 2.721 на шине PE слева
+    let gnd_x = bus_l + 10.0;
+    svg.push_str(&format!(r##"<circle cx="{gnd_x:.1}" cy="{bus_pe_y:.1}" r="2.2" fill="#16a34a"/>"##));
+    svg_ugo_gnd(&mut svg, gnd_x, bus_pe_y, "#15803d");
+    // При TN-C-S — перемычка разделения PEN → PE + N!
+    if earthing == "TN-C-S" {
+        let px_j = bus_l + 24.0;
+        svg.push_str(&format!(
+            r##"<line x1="{px_j:.1}" y1="{bus_n_y:.1}" x2="{px_j:.1}" y2="{bus_pe_y:.1}" stroke="#0f172a" stroke-width="1.8"/>
+            <circle cx="{px_j:.1}" cy="{bus_n_y:.1}" r="2.2" fill="#2563eb"/>
+            <circle cx="{px_j:.1}" cy="{bus_pe_y:.1}" r="2.2" fill="#16a34a"/>
+            <text x="{:.1}" y="{:.1}" font-size="7.5" font-weight="700" fill="#0f172a">PEN</text>"##,
+            px_j + 4.0, bus_pe_y + 11.0
+        ));
+    }
 
-    // Отходящие фидеры
-    let start_x = (vb_w - (n as f64) * col_w) / 2.0 + col_w / 2.0;
+    // Отходящие фидеры (строгие УГО по ГОСТ 2.755-87 / ГОСТ 2.721-74)
     for (idx, f) in feeders.iter().enumerate() {
-        let fx = start_x + (idx as f64) * col_w;
+        let fx = feeders_x0 + (idx as f64 + 0.5) * col_w;
         let stroke_col = match f.kind.as_str() {
             "rcd" => "#c2410c",
-            "vfd" => "#6d28d9",
+            "vfd" => "#5b21b6",
             "psu" => "#b45309",
             "plc" => "#047857",
             "km" => "#1d4ed8",
-            _ => "#1e40af",
+            "mccb" => "#991b1b",
+            _ => "#0f172a",
         };
-        // Отпайка от шины
+        // Отпайка от сборной шины
         svg.push_str(&format!(
-            r##"<circle cx="{fx:.1}" cy="{bus_y:.1}" r="3" fill="#0f172a"/>
-            <line x1="{fx:.1}" y1="{bus_y:.1}" x2="{fx:.1}" y2="236" stroke="#0f172a" stroke-width="1.6"/>"##
+            r##"<circle cx="{fx:.1}" cy="{bus_y:.1}" r="2.8" fill="#0f172a"/>
+            <line x1="{fx:.1}" y1="{bus_y:.1}" x2="{fx:.1}" y2="246" stroke="#0f172a" stroke-width="1.6"/>"##
         ));
 
-        // УГО аппарата фидера
+        let line_bot_y: f64;
         match f.kind.as_str() {
-            "vfd" => {
+            "rcd" => {
+                // АВДТ: QF с тепловым/ЭМ расцепителем + ТТНП (тор) + пунктирная связь к ножу
+                svg_ugo_qf(&mut svg, fx, 246.0, stroke_col, 1.8, true);
                 svg.push_str(&format!(
-                    r##"<rect x="{:.1}" y="236" width="32" height="32" rx="3" fill="#ede9fe" stroke="{stroke_col}" stroke-width="1.5"/>
-                    <line x1="{:.1}" y1="268" x2="{:.1}" y2="236" stroke="{stroke_col}" stroke-width="1"/>
-                    <text x="{:.1}" y="249" font-size="8.5" font-weight="700" fill="{stroke_col}">~</text>
-                    <text x="{:.1}" y="263" font-size="8.5" font-weight="700" fill="{stroke_col}">f</text>"##,
-                    fx - 16.0, fx - 16.0, fx + 16.0, fx - 11.0, fx + 4.0
+                    r##"<line x1="{fx:.1}" y1="276" x2="{fx:.1}" y2="296" stroke="{stroke_col}" stroke-width="1.6"/>
+                    <ellipse cx="{fx:.1}" cy="288" rx="9.5" ry="4.2" fill="none" stroke="{stroke_col}" stroke-width="1.4"/>
+                    <polyline points="{:.1},288 {:.1},288 {:.1},264 {:.1},264" fill="none" stroke="{stroke_col}" stroke-width="1.0" stroke-dasharray="2.5 1.8"/>"##,
+                    fx - 9.5, fx - 18.0, fx - 18.0, fx - 5.5
                 ));
+                line_bot_y = 296.0;
+            }
+            "km" => {
+                // Магнитный пускатель: защитный АВ + контактор KM (дуга ГОСТ) + тепловое реле KK (⊓) + двигатель M 3~
+                svg_ugo_qf(&mut svg, fx, 246.0, "#0f172a", 1.5, false);
+                svg_ugo_km(&mut svg, fx, 276.0, stroke_col);
+                svg_ugo_kk(&mut svg, fx, 301.0, stroke_col);
+                svg.push_str(&format!(
+                    r##"<line x1="{fx:.1}" y1="315" x2="{fx:.1}" y2="332" stroke="{stroke_col}" stroke-width="1.5"/>
+                    <circle cx="{fx:.1}" cy="346" r="14" fill="#eff6ff" stroke="{stroke_col}" stroke-width="1.6"/>
+                    <text x="{fx:.1}" y="345" text-anchor="middle" font-size="10.5" font-weight="700" fill="{stroke_col}">M</text>
+                    <text x="{fx:.1}" y="355" text-anchor="middle" font-size="7.5" fill="{stroke_col}">{}</text>
+                    <text x="{:.1}" y="311" font-size="7.8" font-weight="600" fill="{stroke_col}">KK{}</text>"##,
+                    if f.poles >= 3 { "3~" } else { "1~" },
+                    fx + 10.0, idx + 1
+                ));
+                svg_ugo_gnd(&mut svg, fx + 21.0, 346.0, "#15803d");
+                svg.push_str(&format!(r##"<line x1="{:.1}" y1="346" x2="{:.1}" y2="346" stroke="#15803d" stroke-width="1.2"/>"##, fx + 14.0, fx + 21.0));
+                line_bot_y = 360.0;
+            }
+            "vfd" => {
+                // ПЧ: вводной автомат QF + блок преобразователя ~/f~ + двигатель M 3~ с PE!
+                svg_ugo_qf(&mut svg, fx, 246.0, "#0f172a", 1.5, false);
+                svg.push_str(&format!(
+                    r##"<line x1="{fx:.1}" y1="276" x2="{fx:.1}" y2="286" stroke="{stroke_col}" stroke-width="1.5"/>
+                    <rect x="{:.1}" y="286" width="30" height="28" fill="#f5f3ff" stroke="{stroke_col}" stroke-width="1.6"/>
+                    <line x1="{:.1}" y1="314" x2="{:.1}" y2="286" stroke="{stroke_col}" stroke-width="1.1"/>
+                    <text x="{:.1}" y="298" font-size="8.5" font-weight="700" fill="{stroke_col}">~</text>
+                    <text x="{:.1}" y="310" font-size="8" font-weight="700" fill="{stroke_col}">f~</text>
+                    <line x1="{fx:.1}" y1="314" x2="{fx:.1}" y2="332" stroke="{stroke_col}" stroke-width="1.5"/>
+                    <circle cx="{fx:.1}" cy="346" r="14" fill="#f5f3ff" stroke="{stroke_col}" stroke-width="1.6"/>
+                    <text x="{fx:.1}" y="345" text-anchor="middle" font-size="10.5" font-weight="700" fill="{stroke_col}">M</text>
+                    <text x="{fx:.1}" y="355" text-anchor="middle" font-size="7.5" fill="{stroke_col}">3~</text>"##,
+                    fx - 15.0, fx - 15.0, fx + 15.0, fx - 10.5, fx + 2.0
+                ));
+                svg_ugo_gnd(&mut svg, fx + 21.0, 346.0, "#15803d");
+                svg.push_str(&format!(r##"<line x1="{:.1}" y1="346" x2="{:.1}" y2="346" stroke="#15803d" stroke-width="1.2"/>"##, fx + 14.0, fx + 21.0));
+                line_bot_y = 360.0;
             }
             "psu" => {
+                // БП: автомат защиты QF + преобразователь ~/= по ГОСТ 2.721
+                svg_ugo_qf(&mut svg, fx, 246.0, "#0f172a", 1.5, false);
                 svg.push_str(&format!(
-                    r##"<rect x="{:.1}" y="236" width="32" height="28" rx="3" fill="#fef3c7" stroke="{stroke_col}" stroke-width="1.5"/>
-                    <line x1="{:.1}" y1="264" x2="{:.1}" y2="236" stroke="{stroke_col}" stroke-width="1"/>
-                    <text x="{:.1}" y="248" font-size="8.5" font-weight="700" fill="{stroke_col}">~</text>
-                    <text x="{:.1}" y="260" font-size="8.5" font-weight="700" fill="{stroke_col}">=</text>"##,
-                    fx - 16.0, fx - 16.0, fx + 16.0, fx - 11.0, fx + 4.0
+                    r##"<line x1="{fx:.1}" y1="276" x2="{fx:.1}" y2="288" stroke="{stroke_col}" stroke-width="1.5"/>
+                    <rect x="{:.1}" y="288" width="30" height="28" fill="#fffbeb" stroke="{stroke_col}" stroke-width="1.6"/>
+                    <line x1="{:.1}" y1="316" x2="{:.1}" y2="288" stroke="{stroke_col}" stroke-width="1.1"/>
+                    <text x="{:.1}" y="300" font-size="8.5" font-weight="700" fill="{stroke_col}">~</text>
+                    <text x="{:.1}" y="312" font-size="9" font-weight="700" fill="{stroke_col}">=</text>
+                    <text x="{:.1}" y="330" font-size="8" font-weight="700" fill="{stroke_col}">=24 В</text>"##,
+                    fx - 15.0, fx - 15.0, fx + 15.0, fx - 10.5, fx + 4.0, fx + 8.0
                 ));
+                line_bot_y = 316.0;
             }
             "plc" => {
+                // ПЛК: функциональный блок A1 по ГОСТ 2.702
                 svg.push_str(&format!(
-                    r##"<rect x="{:.1}" y="236" width="34" height="28" rx="3" fill="#dcfce7" stroke="{stroke_col}" stroke-width="1.5"/>
-                    <text x="{fx:.1}" y="254" text-anchor="middle" font-size="9" font-weight="700" fill="{stroke_col}">ПЛК</text>"##,
-                    fx - 17.0
+                    r##"<rect x="{:.1}" y="248" width="38" height="32" fill="#ecfdf5" stroke="{stroke_col}" stroke-width="1.6"/>
+                    <text x="{fx:.1}" y="263" text-anchor="middle" font-size="9.5" font-weight="700" fill="{stroke_col}">ПЛК</text>
+                    <text x="{fx:.1}" y="274" text-anchor="middle" font-size="7.5" fill="#065f46">=24 В</text>"##,
+                    fx - 19.0
                 ));
-            }
-            "rcd" => {
-                svg.push_str(&format!(
-                    r##"<line x1="{fx:.1}" y1="236" x2="{:.1}" y2="262" stroke="{stroke_col}" stroke-width="1.8"/>
-                    <circle cx="{fx:.1}" cy="264" r="2" fill="{stroke_col}"/>
-                    <ellipse cx="{fx:.1}" cy="274" rx="9" ry="4" fill="none" stroke="{stroke_col}" stroke-width="1.3"/>"##,
-                    fx - 10.0
-                ));
+                line_bot_y = 280.0;
             }
             _ => {
-                // Классический автомат QF / KM
-                svg.push_str(&format!(
-                    r##"<line x1="{fx:.1}" y1="236" x2="{:.1}" y2="262" stroke="{stroke_col}" stroke-width="1.8"/>
-                    <line x1="{:.1}" y1="233" x2="{:.1}" y2="239" stroke="{stroke_col}" stroke-width="1.5"/>
-                    <line x1="{:.1}" y1="233" x2="{:.1}" y2="239" stroke="{stroke_col}" stroke-width="1.5"/>
-                    <circle cx="{fx:.1}" cy="264" r="2" fill="{stroke_col}"/>"##,
-                    fx - 10.0, fx - 3.0, fx + 3.0, fx + 3.0, fx - 3.0
-                ));
+                // Классический автомат QF (MCB / MCCB) строго по ГОСТ 2.755-87 с ⊓ и ⊃!
+                let thk = if f.kind == "mccb" { 2.1 } else { 1.7 };
+                svg_ugo_qf(&mut svg, fx, 246.0, stroke_col, thk, true);
+                line_bot_y = 276.0;
             }
         }
 
-        // Отходящая линия к клеммнику и таблице нагрузок (без наложения на текст!)
-        let bot_y = if f.kind == "rcd" { 278.0 } else { 268.0 };
-        svg.push_str(&format!(
-            r##"<line x1="{fx:.1}" y1="{bot_y:.1}" x2="{fx:.1}" y2="306" stroke="#334155" stroke-width="1.5"/>
-            <polygon points="{fx:.1},312 {:.1},302 {:.1},302" fill="#334155"/>"##,
-            fx - 4.0, fx + 4.0
-        ));
-
-        // Подпись аппарата справа от УГО + табличная карточка фидера снизу (ГОСТ 2.702)
-        let spec_str = if let Some(lk) = f.leak_ma {
-            format!("{}P {}{:.0}А {}мА", f.poles, f.curve, f.cur_a, lk)
-        } else if f.kind == "vfd" {
-            format!("{:.1} кВт {}", f.kw, f.phase)
+        // Отходящая линия к клеммнику XT + засечка числа жил кабеля по ГОСТ 2.702
+        if line_bot_y < tbl_y0 - 6.0 {
+            svg.push_str(&format!(
+                r##"<line x1="{fx:.1}" y1="{line_bot_y:.1}" x2="{fx:.1}" y2="{:.1}" stroke="#0f172a" stroke-width="1.5"/>"##,
+                tbl_y0
+            ));
+            if !matches!(f.kind.as_str(), "km" | "vfd" | "plc") {
+                let wc: u8 = if f.poles >= 3 { 5 } else { 3 };
+                svg_wire_count(&mut svg, fx, (line_bot_y + tbl_y0) / 2.0 - 4.0, wc);
+            }
+            // Клемма XT на входе в таблицу
+            svg.push_str(&format!(
+                r##"<circle cx="{fx:.1}" cy="{:.1}" r="2.8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>"##,
+                tbl_y0 - 4.0
+            ));
         } else {
-            format!("{}P {}{:.0}А", f.poles, f.curve, f.cur_a)
+            svg.push_str(&format!(
+                r##"<line x1="{fx:.1}" y1="{line_bot_y:.1}" x2="{fx:.1}" y2="{tbl_y0:.1}" stroke="#0f172a" stroke-width="1.4"/>"##
+            ));
+        }
+
+        // Позиционное обозначение и фаза справа от УГО (ГОСТ 2.710-81)
+        let tx = if matches!(f.kind.as_str(), "vfd" | "psu" | "plc") { fx + 20.0 } else { fx + 10.0 };
+        let spec_short = if let Some(lk) = f.leak_ma {
+            format!("{}{:.0}А/{lk}мА", f.curve, f.cur_a)
+        } else if f.kind == "vfd" {
+            format!("{:.1} кВт", f.kw)
+        } else if f.kind == "plc" {
+            "АСУ ТП".into()
+        } else {
+            format!("{}{:.0}А", f.curve, f.cur_a)
         };
-        let tx = fx + 19.0;
         svg.push_str(&format!(
-            r##"<text x="{tx:.1}" y="248" text-anchor="start" font-size="10.5" font-weight="700" fill="{stroke_col}">{tag}</text>
-            <text x="{tx:.1}" y="261" text-anchor="start" font-size="8.5" font-weight="600" fill="#334155">{ph}</text>
-            <rect x="{:.1}" y="314" width="{:.1}" height="128" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
-            <rect x="{:.1}" y="314" width="{:.1}" height="20" rx="4" fill="#e2e8f0"/>
-            <text x="{fx:.1}" y="328" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Гр.{num} · {tag}</text>
-            <text x="{fx:.1}" y="349" text-anchor="middle" font-size="9" font-weight="700" fill="{stroke_col}">{sp}</text>
-            <text x="{fx:.1}" y="365" text-anchor="middle" font-size="8.5" fill="#1e293b">{role}</text>
-            <text x="{fx:.1}" y="381" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0f172a">{kw:.2} кВт · {ir:.1} А</text>
-            <text x="{fx:.1}" y="397" text-anchor="middle" font-size="8" fill="#475569">{cab}</text>
-            <text x="{fx:.1}" y="413" text-anchor="middle" font-size="8" fill="#64748b">{br}</text>
-            <text x="{fx:.1}" y="429" text-anchor="middle" font-size="7.8" font-family="Consolas,monospace" fill="#334155">{sku}</text>"##,
-            fx - col_w * 0.46, col_w * 0.92,
-            fx - col_w * 0.46, col_w * 0.92,
+            r##"<text x="{tx:.1}" y="258" text-anchor="start" font-size="10" font-weight="700" fill="{stroke_col}">{tag}</text>
+            <text x="{tx:.1}" y="270" text-anchor="start" font-size="8.2" font-weight="600" fill="#334155">{sp}</text>
+            <text x="{tx:.1}" y="280" text-anchor="start" font-size="7.8" fill="#64748b">{ph}</text>"##,
             tag = xml_esc(&f.tag),
+            sp = xml_esc(&spec_short),
             ph = xml_esc(&f.phase),
-            num = idx + 1,
-            sp = xml_esc(&spec_str),
-            role = xml_esc(&trunc_chars(&f.role, 16)),
-            kw = f.kw,
-            ir = f.ir_a,
-            cab = xml_esc(&trunc_chars(&f.cable, 17)),
-            br = xml_esc(&trunc_chars(&f.brand, 15)),
-            sku = xml_esc(&trunc_chars(&f.sku, 15)),
         ));
     }
 
-    svg.push_str("</svg>");
+    // === ЕДИНАЯ ТАБЛИЦА ДАННЫХ ФИДЕРОВ ПО ГОСТ 2.702 / ГОСТ 21.613 ===
+    svg.push_str(&format!(
+        r##"<rect x="{table_x0:.1}" y="{tbl_y0:.1}" width="{:.1}" height="{tbl_h:.1}" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+        <rect x="{table_x0:.1}" y="{tbl_y0:.1}" width="{hdr_col_w:.1}" height="{tbl_h:.1}" fill="#f8fafc" stroke="#0f172a" stroke-width="1.1"/>
+        <rect x="{table_x0:.1}" y="{tbl_y0:.1}" width="{:.1}" height="{:.1}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.0"/>"##,
+        table_x1 - table_x0, table_x1 - table_x0, row_h[0]
+    ));
+    let row_labels = [
+        "№ группы / Обозначение",
+        "Наименование потребителя",
+        "Аппарат защиты / уставка",
+        "Марка и сечение кабеля",
+        "Pу, кВт / Iр, А",
+        "Фаза питания",
+        "Бренд / артикул",
+    ];
+    let mut ry_cur = tbl_y0;
+    for (ri, &rh) in row_h.iter().enumerate() {
+        if ri > 0 {
+            svg.push_str(&format!(
+                r##"<line x1="{table_x0:.1}" y1="{ry_cur:.1}" x2="{table_x1:.1}" y2="{ry_cur:.1}" stroke="#475569" stroke-width="0.9"/>"##
+            ));
+        }
+        svg.push_str(&format!(
+            r##"<text x="{:.1}" y="{:.1}" font-size="8.8" font-weight="700" fill="#0f172a">{}</text>"##,
+            table_x0 + 7.0, ry_cur + rh * 0.64, row_labels[ri]
+        ));
+        ry_cur += rh;
+    }
+
+    for (idx, f) in feeders.iter().enumerate() {
+        let col_x0 = feeders_x0 + (idx as f64) * col_w;
+        let fx = col_x0 + col_w / 2.0;
+        svg.push_str(&format!(
+            r##"<line x1="{col_x0:.1}" y1="{tbl_y0:.1}" x2="{col_x0:.1}" y2="{:.1}" stroke="#475569" stroke-width="0.9"/>"##,
+            tbl_y0 + tbl_h
+        ));
+        let app_str = if let Some(lk) = f.leak_ma {
+            format!("{}P {}{:.0}А / {lk}мА", f.poles, f.curve, f.cur_a)
+        } else if f.kind == "vfd" {
+            format!("ПЧ {:.1} кВт + QF", f.kw)
+        } else if f.kind == "km" {
+            format!("QF + KM {:.0}А + KK", f.cur_a)
+        } else if f.kind == "psu" {
+            "QF + БП =24В".into()
+        } else {
+            format!("{}P {}{:.0}А", f.poles, f.curve, f.cur_a)
+        };
+        let vals = [
+            format!("Гр.{} · {}", idx + 1, f.tag),
+            trunc_chars(&f.role, 16),
+            trunc_chars(&app_str, 17),
+            trunc_chars(&f.cable, 17),
+            format!("{:.2} кВт / {:.1} А", f.kw, f.ir_a),
+            f.phase.clone(),
+            trunc_chars(&format!("{} {}", f.brand, f.sku), 18),
+        ];
+        let mut cy_r = tbl_y0;
+        for (ri, val) in vals.iter().enumerate() {
+            let rh = row_h[ri];
+            let fw = if ri == 0 || ri == 4 { "700" } else { "500" };
+            let fs = if ri == 6 { 7.6 } else if ri == 0 { 9.0 } else { 8.3 };
+            let col = if ri == 0 { "#0f172a" } else if ri == 2 { "#1e40af" } else { "#1e293b" };
+            svg.push_str(&format!(
+                r##"<text x="{fx:.1}" y="{:.1}" text-anchor="middle" font-size="{fs:.1}" font-weight="{fw}" fill="{col}">{}</text>"##,
+                cy_r + rh * 0.64, xml_esc(val)
+            ));
+            cy_r += rh;
+        }
+    }
+
+    // Технические примечания внизу схемы (ГОСТ 2.702 / ПУЭ-7)
+    let note_y = tbl_y0 + tbl_h + 16.0;
+    svg.push_str(&format!(
+        r##"<text x="18" y="{note_y:.1}" font-size="8.6" font-weight="600" fill="#334155">Примечания: 1. УГО выполнены по ГОСТ 2.755-87, ГОСТ 2.721-74, ГОСТ 2.710-81. 2. Система заземления: {earthing}, защитные проводники PE подключить к шине PE.</text>
+        <text x="18" y="{:.1}" font-size="8.6" fill="#475569">3. Распределение нагрузок по фазам: L1 = {:.2} кВт, L2 = {:.2} кВт, L3 = {:.2} кВт (несимметрия фаз {:.1}% · норма ≤ 15%).</text></svg>"##,
+        note_y + 14.0, l_kw[0], l_kw[1], l_kw[2], imbalance_pct
+    ));
     svg
 }
