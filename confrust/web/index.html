@@ -15,16 +15,19 @@
     <button type="button" class="icon-btn mobile-only" id="sideToggle" aria-label="Меню разделов">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
+    <button type="button" class="icon-btn desktop-only" id="sideCollapseBtn" title="Свернуть / развернуть левую панель ([)" aria-label="Свернуть навигацию">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+    </button>
     <a class="brand" href="#view=catalog" id="brandHome">
       <span class="brand-mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       </span>
       <span class="brand-text">
         <strong>ConfRust</strong>
         <span class="brand-sub" id="brandSub">Rust Engine</span>
       </span>
     </a>
-    <span class="pill rust-pill" id="latencyPill" title="Время выполнения последнего запроса на сервере Rust">Rust</span>
+    <span class="pill rust-pill" id="latencyPill" title="Время ответа локального движка Rust">Rust</span>
   </div>
 
   <div class="search-wrap">
@@ -57,8 +60,8 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
       <span class="desktop-only">Справка</span>
     </button>
-    <button type="button" class="btn primary" id="specToggle">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+    <button type="button" class="btn primary" id="specToggle" title="Показать / скрыть панель спецификации (])">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
       <span>Спецификация</span>
       <span class="count-pill on-primary" id="specCount">0</span>
     </button>
@@ -67,14 +70,16 @@
 
 <div class="shell">
   <aside class="sidebar" id="sidebar" aria-label="Навигация">
+    <div class="side-mode-bar" role="tablist" aria-label="Разделы навигации">
+      <button type="button" class="side-mode-btn on" role="tab" data-sidetab="tools">Инструменты <span class="cnt">24</span></button>
+      <button type="button" class="side-mode-btn" role="tab" data-sidetab="catalog">Каталог <span class="cnt">80</span></button>
+    </div>
     <div class="side-scroll">
-      <div class="side-sec">
-        <div class="side-label">Конфигураторы (24)</div>
-        <div class="wiz-grid-nav" id="wizNav"></div>
+      <div class="side-sec" id="sideToolsPane">
+        <div class="wiz-groups" id="wizNav"></div>
       </div>
-      <div class="side-sec">
-        <div class="side-label">Каталог оборудования</div>
-        <input class="side-filter" id="catFilter" type="search" placeholder="Фильтр разделов…" aria-label="Фильтр разделов">
+      <div class="side-sec" id="sideCatPane" hidden>
+        <input class="side-filter" id="catFilter" type="search" placeholder="Фильтр разделов каталога…" aria-label="Фильтр разделов">
         <div id="catTree"></div>
       </div>
     </div>
@@ -85,6 +90,10 @@
           <strong id="profName">Общий</strong>
           <small id="profHint">локальный профиль</small>
         </span>
+      </button>
+      <button type="button" class="side-copy-btn" id="sideCopyrightBtn" title="Авторские права и лицензия ConfRust">
+        <span>© 2025–2026 Alchimon-Code</span>
+        <span>Права</span>
       </button>
     </div>
   </aside>
@@ -124,11 +133,11 @@
       </div>
     </div>
     <div class="spec-tools-bar">
-      <button type="button" class="btn sm" id="specAuditBtn" title="Инженерный аудит спецификации">✓ Аудит</button>
-      <button type="button" class="btn sm" data-view="analogs" title="Подбор аналогов и замена западных брендов">Аналоги</button>
-      <button type="button" class="btn sm" data-view="layout" title="2D SVG/DXF эскиз компоновки шкафа">Эскиз 2D</button>
-      <button type="button" class="btn sm" data-view="sld" title="Однолинейная схема ГОСТ 2.702 + AutoCAD DXF">Схема 1-л.</button>
-      <button type="button" class="btn sm primary span2" id="specDocBtn" title="Печать КП, ГОСТ Р 21.1101 (.docx и .xlsx)">КП / ГОСТ .docx</button>
+      <button type="button" class="btn sm" id="specAuditBtn" title="Инженерный аудит спецификации">Аудит</button>
+      <button type="button" class="btn sm" data-view="analogs" title="Подбор аналогов и импортозамещение РФ">Аналоги</button>
+      <button type="button" class="btn sm" data-view="layout" title="2D SVG/DXF компоновка шкафа и двери">Эскиз 2D</button>
+      <button type="button" class="btn sm" data-view="sld" title="Однолинейная схема ГОСТ 2.702 + AutoCAD DXF">1-лин.</button>
+      <button type="button" class="btn sm" id="specDocBtn" title="Печать КП, ГОСТ Р 21.1101 (.docx и .xlsx)">КП/ГОСТ</button>
     </div>
     <div class="spec-quick-analog" id="specQuickAnalog" hidden>
       <select id="specQuickAnalogTarget" aria-label="Целевой бренд для замены">
@@ -190,12 +199,12 @@
       <div class="spec-actions">
         <button type="button" class="btn sm primary" id="exportXlsxBtn">Скачать .xlsx</button>
         <button type="button" class="btn sm zip-btn" id="exportBundleBtn" title="Полный комплект проекта в 1 ZIP (10 файлов): КП .xlsx, ГОСТ .docx, 4× AutoCAD .dxf, Каб. журнал, Э4, Паспорт ПСИ и Аудит">Пакет .ZIP</button>
-        <button type="button" class="btn sm" id="exportCsvBtn" title="Скачать CSV (UTF-8 для Excel)">.csv</button>
-        <button type="button" class="btn sm" id="copyTsvBtn" title="Копировать TSV для вставки в Excel">TSV</button>
       </div>
-      <div class="spec-actions">
-        <button type="button" class="btn sm" id="specToCabBtn" style="flex:1" title="Пересчитать габариты шкафа НКУ по составу спецификации">Подобрать шкаф</button>
-        <button type="button" class="btn sm danger" id="clearSpecBtn" title="Очистить спецификацию">Очистить</button>
+      <div class="spec-util-row">
+        <button type="button" class="spec-util-btn" id="exportCsvBtn" title="Скачать CSV (UTF-8 для Excel)">.csv</button>
+        <button type="button" class="spec-util-btn" id="copyTsvBtn" title="Копировать TSV для вставки в Excel">TSV</button>
+        <button type="button" class="spec-util-btn" id="specToCabBtn" title="Подобрать габариты шкафа НКУ по составу спецификации">Шкаф НКУ</button>
+        <button type="button" class="spec-util-btn danger" id="clearSpecBtn" title="Очистить спецификацию">Очистить</button>
       </div>
     </div>
   </aside>
@@ -219,7 +228,8 @@
     <button type="button" class="icon-btn" data-close="infoDlg" aria-label="Закрыть">×</button>
   </div>
   <div class="modal-tabs" id="infoTabs">
-    <button type="button" class="tab on" data-itab="suppliers">Поставщики РФ</button>
+    <button type="button" class="tab on" data-itab="copyright">Авторские права</button>
+    <button type="button" class="tab" data-itab="suppliers">Поставщики РФ</button>
     <button type="button" class="tab" data-itab="brands" id="brandsTabBtn">Бренды (80)</button>
     <button type="button" class="tab" data-itab="prices">Цены CSV/JSON</button>
     <button type="button" class="tab" data-itab="profile">Профиль</button>

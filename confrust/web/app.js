@@ -32,6 +32,13 @@
     { id: 'terminals', title: 'Конфигуратор клемм DIN', short: 'Клеммы DIN', dot: 'cw', key: 'Alt+K' },
     { id: 'tkp', title: 'Совместное ТКП под процесс', short: 'ТКП / LAN', dot: 'td', key: 'Alt+P' },
   ];
+  const WIZARD_GROUPS = [
+    { id: 'asu', title: 'АСУ ТП и ПЛК', ids: ['signals', 'owen_plc', 'drive', 'net', 'sec'] },
+    { id: 'nku', title: 'Электрика и НКУ', ids: ['board', 'cabinet', 'avr', 'selectivity', 'terminals', 'meter', 'eui'] },
+    { id: 'calc', title: 'Инженерные расчёты', ids: ['cable', 'busbar', 'lighting', 'grounding', 'heating', 'calcs'] },
+    { id: 'docs', title: 'Документация и КП', ids: ['layout', 'sld', 'cablesched', 'wiring', 'analogs', 'tkp'] },
+  ];
+  const WIZ_MAP = Object.fromEntries(WIZARDS.map(w => [w.id, w]));
 
   const SIG_PRESETS = [
     { id: '60di', lbl: '60 DI', v: { di: 60, do: 0, ai: 0, ait: 0, ao: 0, fdi: 0 } },
@@ -155,8 +162,12 @@
     filters: {},
     ranges: {},
     openFams: new Set(['plc', 'auto', 'drive', 'cab']),
+    openWizGrps: new Set(['asu', 'nku', 'calc', 'docs']),
+    sideTab: 'tools',
+    sideTabManual: false,
+    density: (() => { try { return localStorage.getItem('confrust-density') === 'compact' ? 'compact' : 'std'; } catch { return 'std'; } })(),
     cmpDiffOnly: false,
-    infoTab: 'suppliers',
+    infoTab: 'copyright',
     specQ: '',
 
     sig: { di: 60, do: 16, ai: 8, ait: 4, ao: 2, fdi: 0, res: 20, out: 'trans', max16: false, onboard: true, owen_arch: 'eth', regul_mode: 'r500', si_mode: 's1200', red: false, paz: false, group: 'all' },
@@ -383,14 +394,40 @@
     }
   }
 
-  /* ---------- Sidebar (2x6 Wizard Grid + 14 Equipment Families) ---------- */
+  /* ---------- Sidebar (2-Tab Workbench: 4 Grouped Disciplines + 15 Catalog Families) ---------- */
+  function syncSideTab() {
+    if (!state.sideTabManual) {
+      state.sideTab = state.view === 'catalog' ? 'catalog' : 'tools';
+    }
+    const isCat = state.sideTab === 'catalog';
+    document.querySelectorAll('[data-sidetab]').forEach(b => b.classList.toggle('on', b.dataset.sidetab === state.sideTab));
+    const tp = $('#sideToolsPane'), cp = $('#sideCatPane');
+    if (tp) tp.hidden = isCat;
+    if (cp) cp.hidden = !isCat;
+  }
+
   function renderSidebar() {
     if (!META) return;
-    $('#wizNav').innerHTML = WIZARDS.map(w => {
-      const col = BRAND_MAP[w.dot]?.color || '#3b82f6';
-      return `<button type="button" class="wiz-tile${state.view === w.id ? ' active' : ''}" data-view="${w.id}" title="${esc(w.title)} (${w.key})">
-        <span class="dot" style="background:${col}"></span><span>${esc(w.short)}</span>
-      </button>`;
+    syncSideTab();
+    $('#wizNav').innerHTML = WIZARD_GROUPS.map(g => {
+      const hasAct = g.ids.includes(state.view);
+      if (hasAct) state.openWizGrps.add(g.id);
+      const isOpen = state.openWizGrps.has(g.id);
+      const rows = isOpen ? g.ids.map(id => {
+        const w = WIZ_MAP[id];
+        if (!w) return '';
+        return `<button type="button" class="wiz-nav-item${state.view === w.id ? ' active' : ''}" data-view="${w.id}" title="${esc(w.title)} (${w.key})">
+          <span class="wiz-nav-l"><span>${esc(w.short)}</span></span>
+          <span class="wiz-nav-key">${esc(w.key.replace('Alt+', '⌥'))}</span>
+        </button>`;
+      }).join('') : '';
+      return `<div class="wiz-grp">
+        <button type="button" class="wiz-grp-head" data-wgrp="${g.id}">
+          <span>${isOpen ? '▾' : '▸'} ${esc(g.title)}</span>
+          <span class="nav-cnt">${g.ids.length}</span>
+        </button>
+        ${isOpen ? `<div class="wiz-grp-items">${rows}</div>` : ''}
+      </div>`;
     }).join('');
 
     const filt = ($('#catFilter').value || '').trim().toLowerCase();
@@ -744,7 +781,15 @@
     if (qa) qa.hidden = !spec.length;
     renderSpecTkpBar();
     if (!spec.length) {
-      body.innerHTML = `<div class="spec-empty">Добавьте позиции из каталога, карточки с аксессуарами или любого из ${WIZARDS.length} конфигураторов.</div>`;
+      body.innerHTML = `<div class="spec-empty-card">
+        <strong>Спецификация пока пуста</strong>
+        <p>Добавляйте позиции из каталога (80 брендов) или соберите готовый комплект за пару кликов:</p>
+        <div class="spec-empty-acts">
+          <button type="button" class="btn sm" data-view="signals">＋ Подобрать ПЛК по сигналам</button>
+          <button type="button" class="btn sm" data-view="board">＋ Собрать щит ЩР / ВРУ</button>
+          <button type="button" class="btn sm" id="specEmptyBulkBtn">＋ Вставить артикулы / Excel</button>
+        </div>
+      </div>`;
       $('#specTotal').textContent = '0 ₽';
       updateCounters();
       scheduleHintsRefresh();
@@ -1059,6 +1104,10 @@
         <div class="tbl-toolbar">
           <span class="small muted">Показано ${data.items.length} из ${nf.format(data.total)}</span>
           <div class="row-gap">
+            <div class="seg" role="group" aria-label="Плотность строк">
+              <button type="button" class="${state.density === 'std' ? 'on' : ''}" data-density="std" title="Стандартная плотность">Комфорт</button>
+              <button type="button" class="${state.density === 'compact' ? 'on' : ''}" data-density="compact" title="Компактная плотность таблицы и списка">Компакт</button>
+            </div>
             <div class="seg" role="group" aria-label="Вид списка">
               <button type="button" class="${state.listMode === 'list' ? 'on' : ''}" data-vmode="list">Список</button>
               <button type="button" class="${state.listMode === 'table' ? 'on' : ''}" data-vmode="table">Таблица</button>
@@ -1142,10 +1191,19 @@
   }
 
   /* ---------- Wizard Shared UI Helpers ---------- */
-  const wizTabsHtml = active => `<div class="wiz-tabs" role="tablist">${WIZARDS.map(w => {
-    const col = BRAND_MAP[w.dot]?.color || '#3b82f6';
-    return `<button type="button" class="chip${w.id === active ? ' on' : ''}" role="tab" aria-selected="${w.id === active}" data-view="${w.id}"><span class="dot" style="background:${col}"></span>${esc(w.short)}</button>`;
-  }).join('')}<button type="button" class="btn sm ghost" data-view="catalog" style="margin-left:auto">← Каталог</button></div>`;
+  const wizTabsHtml = active => {
+    const grp = WIZARD_GROUPS.find(g => g.ids.includes(active)) || WIZARD_GROUPS[0];
+    const sibs = grp.ids.map(id => {
+      const w = WIZ_MAP[id];
+      return w ? `<button type="button" class="chip${w.id === active ? ' on' : ''}" role="tab" aria-selected="${w.id === active}" data-view="${w.id}" title="${esc(w.title)} (${w.key})">${esc(w.short)}</button>` : '';
+    }).join('');
+    return `<nav class="wiz-crumb-bar" aria-label="Навигация по разделу">
+      <button type="button" class="btn sm ghost" data-view="catalog" style="height:27px;padding:0 8px">← Каталог</button>
+      <span class="wiz-crumb-sep">│</span>
+      <span class="wiz-crumb-grp">${esc(grp.title)}</span>
+      <div class="wiz-crumb-siblings" role="tablist">${sibs}</div>
+    </nav>`;
+  };
 
   const segHtml = (st, key, cur, opts, rerenderShell = false) =>
     `<div class="seg">${opts.map(([v, l]) => `<button type="button" class="${String(cur) === String(v) ? 'on' : ''}" data-seg="${st}|${key}|${esc(v)}"${rerenderShell ? ' data-shell="1"' : ''}>${esc(l)}</button>`).join('')}</div>`;
@@ -2869,7 +2927,28 @@
     const t = state.infoTab;
     document.querySelectorAll('#infoTabs .tab').forEach(b => b.classList.toggle('on', b.dataset.itab === t));
     const body = $('#infoBody');
-    if (t === 'suppliers') {
+    if (t === 'copyright') {
+      body.innerHTML = `<div class="copy-hero">
+          <h4>© 2025–2026 Alchimon-Code · Все права защищены</h4>
+          <p>Исключительные авторские права на программный комплекс <strong>ConfRust v${esc(META.engine_version)}</strong> принадлежат автору и правообладателю <strong>Alchimon-Code</strong>.</p>
+        </div>
+        <table class="kv-tbl" style="margin-bottom:12px">
+          <tr><th>Программа</th><td><strong>ConfRust</strong> — автономный инженерный конфигуратор электрооборудования, НКУ и АСУ ТП</td></tr>
+          <tr><th>Правообладатель (автор)</th><td><strong>Alchimon-Code</strong></td></tr>
+          <tr><th>Контакт автора</th><td><a class="linkbtn" href="mailto:alchimon.code@gmail.com">alchimon.code@gmail.com</a></td></tr>
+          <tr><th>Официальный репозиторий</th><td><a class="linkbtn" href="https://github.com/Alchimon-Code/configurator/tree/ConfRust" target="_blank" rel="noopener">github.com/Alchimon-Code/configurator (ветка ConfRust) ↗</a></td></tr>
+          <tr><th>Версия / сборка</th><td class="mono">ConfRust v${esc(META.engine_version)} · база каталога v${esc(META.data_version)} (${META.totals.brands} брендов, ${nf.format(META.totals.items)} поз.)</td></tr>
+        </table>
+        <div class="copy-card">
+          <strong>Объект авторского права и условия использования</strong><br>
+          Исключительные права распространяются на архитектуру приложения, исходный код серверной части (Rust), математические модули расчётов и подбора, генераторы чертежей и документов (AutoCAD DXF, Word DOCX, Excel XLSX), пользовательский интерфейс и структуру локальной базы данных.<br>
+          Разрешается свободное использование официальной сборки <code>ConfRust.exe</code> для инженерных расчётов, подбора оборудования, формирования спецификаций, КП и проектной документации. Модификация исходного кода, удаление уведомлений об авторстве и распространение изменённых версий без согласия правообладателя (<strong>Alchimon-Code</strong>) не допускаются.
+        </div>
+        <div class="copy-card" style="margin-bottom:0">
+          <strong>Права на товарные знаки производителей</strong><br>
+          Все упоминаемые в каталоге торговые марки, логотипы, наименования серий, артикулы и ссылки на официальные сайты (${META.totals.brands} производителей: ОВЕН, КЭАЗ, IEK, EKF, Systeme Electric, Провенто, DKC, Connectwell, СТЭЗ, ABB, Siemens, Schneider Electric, WIKA, ZANDZ и др.) являются собственностью их законных правообладателей и используются исключительно в справочно-информационных целях для подбора и проектирования.
+        </div>`;
+    } else if (t === 'suppliers') {
       const aggr = META.ru_aggregators.map(a => `<a class="btn sm" href="${esc(a.tpl.replace('{SKU}', ''))}" target="_blank" rel="noopener">${esc(a.name)} ↗</a>`).join('');
       const cards = Object.entries(META.ru_suppliers).map(([bid, s]) => `<div class="sup-card">
         <div class="row-gap" style="justify-content:space-between">${brandBadge(bid)}<span class="tag ${s.mode === 'official' ? 'ok' : 'warn'}">${esc(s.badge)}</span></div>
@@ -2913,21 +2992,25 @@
         <tr><th>Источник базы</th><td class="mono small">${esc(META.source)}</td></tr>
       </table>`;
     } else if (t === 'changelog') {
-      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v1.0.0 — Производственный релиз (80 брендов · 311 579 поз. · 24 мастера · 10-файловый .ZIP)</h4>
+      body.innerHTML = `<h4 style="margin:0 0 6px">ConfRust v1.1.0 — Профессиональный интерфейс рабочего места и раздел авторских прав</h4>
+        <ul class="small" style="line-height:1.6;padding-left:18px">
+          <li><b>Авторские права (© 2025–2026 Alchimon-Code)</b>: добавлена выделенная вкладка «Авторские права» в Справке и быстрая ссылка в подвале навигации с реквизитами правообладателя, условиями использования и уведомлением о товарных знаках.</li>
+          <li><b>Структурированный сайдбар (2 вкладки + 4 инженерные дисциплины)</b>: вместо плоской стены из 24 плиток — чистый переключатель «Инструменты (24) / Каталог (80)» и 4 свёртываемые дисциплины (АСУ ТП и ПЛК, Электрика и НКУ, Инженерные расчёты, Документация и КП) с акцентным маркером и горячими клавишами.</li>
+          <li><b>Однострочная полоса навигации внутри раздела</b>: освобождает ~90 px полезной высоты над сгибом в каждом конфигураторе.</li>
+          <li><b>Сворачиваемые боковые панели (<code>[</code> и <code>]</code>) + плотность строк «Комфорт / Компакт»</b>: раскрытие чертежей 2D/SLD/ВТХ и таблиц на 100% ширины монитора.</li>
+          <li><b>Эргономика панели «Спецификация»</b>: компактная 1-строчная панель инструментов, оптимизированный подвал (+130 px для позиций спецификации) и полезное пустое состояние со стартовыми действиями.</li>
+        </ul>
+        <h4 style="margin:12px 0 6px">ConfRust v1.0.0 — Производственный релиз (80 брендов · 311 579 поз. · 24 мастера · 10-файловый .ZIP)</h4>
         <ul class="small" style="line-height:1.6;padding-left:18px">
           <li><b>Умный поиск v2</b>: автоматическое исправление раскладки клавиатуры RU ↔ EN (<code>рвк-60-24</code> → <code>hdr-60-24</code>, <code>ы201</code> → <code>s201</code>) и быстрые фильтры диапазона цен прямо в каталоге.</li>
           <li><b>Сравнение ревизий спецификации (BOM Diff)</b>: 1-клик снятие ревизий («📸 Рев.»), построчное сравнение любых двух версий (<code>+ Добавлено</code>, <code>− Удалено</code>, <code>Δ Изменено</code>, Δ суммы и %) и копирование текстового отчёта заказчику.</li>
           <li><b>Панель готовности проекта (<code>Alt+D</code>)</b>: итоговый индекс готовности 0–100%, контроль 6 инженерных критериев (цены, Co-Pilot 15 правил, аудит НКУ, доля РФ, штамп ЕСКД) и чек-лист 10-файлового пакета <code>.ZIP</code>.</li>
-        </ul>
-        <h4 style="margin:12px 0 6px">ConfRust v0.9.0 / v0.8.0</h4>
-        <ul class="small" style="line-height:1.55;padding-left:18px">
-          <li><b>80 брендов</b> (+ZANDZ, ССТ/Теплолюкс, АО ЭМИС, НПФ КонтрАвт Exi, ИМПУЛЬС ИБП, WIKA; Веспер, Спецкабель, Реле и Автоматика, Световые Технологии, Ридан, Eaton).</li>
-          <li><b>Заземление и молниезащита (ПУЭ-7 + AutoCAD DXF, <code>Alt+Z</code>)</b>, <b>Электрообогрев труб (<code>Alt+H</code>)</b>, <b>Сборочный пакет Э4 / Бирки / Паспорт ПСИ (<code>Alt+W</code>)</b>, <b>Освещённость СП 52 (<code>Alt+O</code>)</b>, <b>12 калькуляторов</b>, <b>АВР + DXF</b> и <b>ВТХ селективность</b>.</li>
         </ul>`;
     } else {
       body.innerHTML = `<table class="kv-tbl">
         <tr><th><kbd>Ctrl+K</kbd></th><td>Быстрый переход</td></tr>
         <tr><th><kbd>/</kbd></th><td>Фокус в поиск (с автоисправлением раскладки RU↔EN)</td></tr>
+        <tr><th><kbd>[</kbd> / <kbd>]</kbd></th><td>Свернуть / развернуть левую и правую панели (режим фокуса на чертежах)</td></tr>
         <tr><th><kbd>↑</kbd> / <kbd>↓</kbd></th><td>Шаг значения в мастере (<code>Shift</code> ×10)</td></tr>
         <tr><th><kbd>Alt+0</kbd></th><td>Каталог</td></tr>
         <tr><th><kbd>Alt+1…9, L, B, N, A, G, S, V, E, J, W, O, Z, H, K, P</kbd></th><td>24 инженерных конфигуратора</td></tr>
@@ -2975,6 +3058,7 @@
   function navigate(view) {
     if (view !== 'tkp') stopTkpPolling();
     state.view = view;
+    state.sideTabManual = false;
     $('#sidebar').classList.remove('open');
     $('#backdrop').hidden = true;
     $('#mainView').scrollTop = 0;
@@ -3001,10 +3085,23 @@
   $('#favNavBtn').onclick = () => navigate('favs');
   $('#cmpNavBtn').onclick = () => navigate('cmp');
   $('#brandHome').onclick = e => { e.preventDefault(); state.q = ''; state.used_acc = ''; $('#globalSearch').value = ''; $('#searchClear').hidden = true; navigate('catalog'); };
-  $('#infoBtn').onclick = () => { state.infoTab = 'suppliers'; renderInfo(); $('#infoDlg').showModal(); };
+  $('#infoBtn').onclick = () => { state.infoTab = 'copyright'; renderInfo(); $('#infoDlg').showModal(); };
+  if ($('#sideCopyrightBtn')) $('#sideCopyrightBtn').onclick = () => { state.infoTab = 'copyright'; renderInfo(); $('#infoDlg').showModal(); };
   $('#profileBtn').onclick = () => { state.infoTab = 'profile'; renderInfo(); $('#infoDlg').showModal(); };
   $('#sideToggle').onclick = () => { $('#sidebar').classList.add('open'); $('#backdrop').hidden = false; };
-  $('#specToggle').onclick = () => { if (window.innerWidth <= 1180) { $('#specPanel').classList.toggle('open'); $('#backdrop').hidden = !$('#specPanel').classList.contains('open'); } };
+  if ($('#sideCollapseBtn')) $('#sideCollapseBtn').onclick = () => {
+    const col = document.body.classList.toggle('side-collapsed');
+    try { localStorage.setItem('confrust-side-collapsed', col ? '1' : '0'); } catch {}
+  };
+  $('#specToggle').onclick = () => {
+    if (window.innerWidth <= 1180) {
+      $('#specPanel').classList.toggle('open');
+      $('#backdrop').hidden = !$('#specPanel').classList.contains('open');
+    } else {
+      const col = document.body.classList.toggle('spec-collapsed');
+      try { localStorage.setItem('confrust-spec-collapsed', col ? '1' : '0'); } catch {}
+    }
+  };
   $('#specClose').onclick = () => { $('#specPanel').classList.remove('open'); $('#backdrop').hidden = true; };
   $('#backdrop').onclick = () => { $('#sidebar').classList.remove('open'); $('#specPanel').classList.remove('open'); $('#backdrop').hidden = true; };
 
@@ -3202,6 +3299,15 @@
     if ('undo' in ds) { if (undoFn) { const f = undoFn; undoFn = null; f(); toast('Действие отменено'); } return; }
     if (ds.close) { document.getElementById(ds.close)?.close(); return; }
     if (ds.view) { navigate(ds.view); return; }
+    if (ds.sidetab) { state.sideTab = ds.sidetab; state.sideTabManual = true; syncSideTab(); return; }
+    if (ds.wgrp) { if (state.openWizGrps.has(ds.wgrp)) state.openWizGrps.delete(ds.wgrp); else state.openWizGrps.add(ds.wgrp); renderSidebar(); return; }
+    if (ds.density) {
+      state.density = ds.density === 'compact' ? 'compact' : 'std';
+      document.body.classList.toggle('density-compact', state.density === 'compact');
+      try { localStorage.setItem('confrust-density', state.density); } catch {}
+      renderCatalog(); return;
+    }
+    if (el.id === 'specEmptyBulkBtn') { $('#bulkOpenBtn')?.click(); return; }
     if (ds.fam) { if (state.openFams.has(ds.fam)) state.openFams.delete(ds.fam); else state.openFams.add(ds.fam); renderSidebar(); return; }
     if (ds.cat) { state.cat = ds.cat; state.used_acc = ''; state.brand = ''; state.series = ''; state.filters = {}; state.ranges = {}; state.page = 1; state.q = ''; $('#globalSearch').value = ''; $('#searchClear').hidden = true; navigate('catalog'); return; }
     if (ds.qscope) { state.qInCat = ds.qscope === 'cat'; state.page = 1; renderCatalog(); return; }
@@ -3869,6 +3975,8 @@
     }
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') { e.preventDefault(); openCmd(); return; }
     if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#globalSearch').focus(); return; }
+    if (e.key === '[' && !e.ctrlKey && !e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#sideCollapseBtn')?.click(); return; }
+    if (e.key === ']' && !e.ctrlKey && !e.altKey && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); $('#specToggle')?.click(); return; }
     if (e.altKey) {
       const map = { Digit0: 'catalog', Digit1: 'signals', Digit2: 'owen_plc', Digit3: 'drive', Digit4: 'board', Digit5: 'cable', Digit6: 'busbar', Digit7: 'cabinet', Digit8: 'calcs', Digit9: 'meter', KeyL: 'eui', KeyB: 'sec', KeyN: 'net', KeyA: 'analogs', KeyG: 'layout', KeyS: 'sld', KeyV: 'avr', KeyE: 'selectivity', KeyJ: 'cablesched', KeyW: 'wiring', KeyO: 'lighting', KeyZ: 'grounding', KeyH: 'heating', KeyK: 'terminals', KeyP: 'tkp', KeyF: 'favs', KeyC: 'cmp' };
       if (map[e.code]) { e.preventDefault(); navigate(map[e.code]); return; }
@@ -3881,6 +3989,11 @@
   window.addEventListener('storage', () => reloadProfileState());
 
   async function boot() {
+    document.body.classList.toggle('density-compact', state.density === 'compact');
+    try {
+      if (localStorage.getItem('confrust-side-collapsed') === '1') document.body.classList.add('side-collapsed');
+      if (localStorage.getItem('confrust-spec-collapsed') === '1') document.body.classList.add('spec-collapsed');
+    } catch {}
     META = await api('/api/meta');
     for (const b of META.brands) BRAND_MAP[b.id] = b;
     for (const c of META.cats) CAT_MAP[c.id] = c;
