@@ -146,6 +146,17 @@ pub struct CableGland3D {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct Wire3D {
+    pub id: String,
+    pub net: &'static str, // "L1" | "L2" | "L3" | "N" | "PE" | "DC24"
+    pub from_tag: String,
+    pub to_tag: String,
+    pub section_mm2: f64,
+    pub label: String,
+    pub points: Vec<[f64; 3]>, // [x_mm, y_mm, z_from_plate_mm]
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct Scene3D {
     pub cab_h: f64,
     pub cab_w: f64,
@@ -171,6 +182,7 @@ pub struct Scene3D {
     pub door_cutouts: Vec<DoorCutout3D>,
     pub terminals: Option<TerminalStrip3D>,
     pub glands: Vec<CableGland3D>,
+    pub wires: Vec<Wire3D>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1275,6 +1287,18 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         .collect();
 
     let total_heat_rounded = (total_heat_w * 10.0).round() / 10.0;
+    let wires_3d = build_wires_3d(
+        cab_h,
+        plate_offset_mm,
+        p_x_3d,
+        p_y_3d,
+        p_w_3d,
+        p_h_3d,
+        &ducts_3d,
+        &devices_3d,
+        terminals_3d.as_ref(),
+        &glands,
+    );
     let scene_3d = Scene3D {
         cab_h,
         cab_w,
@@ -1300,6 +1324,7 @@ pub fn calc_layout(cat: &Catalog, req: &LayoutReq) -> LayoutResp {
         door_cutouts: door_cutouts_3d,
         terminals: terminals_3d,
         glands,
+        wires: wires_3d,
     };
 
     LayoutResp {
@@ -1338,12 +1363,19 @@ pub fn compute_door_cutouts(cat: &Catalog, req: &LayoutReq, cab_w: f64, cab_h: f
         let nl = r.n.to_lowercase();
         let db = cat.find_bs(&r.b, &r.s);
         let c = db.map(|x| x.c.as_str()).unwrap_or("");
-        if matches!(c, "wt_hmi" | "o_hmi" | "m_hmi") || nl.contains("панель оператора") || nl.contains("hmi") {
+        if matches!(c, "wt_hmi" | "o_hmi" | "m_hmi")
+            || nl.contains("панель оператора")
+            || nl.contains("hmi")
+            || r.s.to_lowercase().contains("etg-070")
+            || r.s.to_lowercase().contains("etg-100")
+            || r.s.to_lowercase().contains("etg-150-eps-")
+        {
             if !nl.contains("сервер") && !nl.contains("шлюз") && !has_hmi {
                 has_hmi = true;
+                let sl = r.s.to_lowercase();
                 let (w, h) = if nl.contains("15") {
                     (352.0_f64.min(cab_w - 110.0), 279.0)
-                } else if nl.contains("10") {
+                } else if nl.contains("10") || sl.contains("etg-100") || sl.contains("-101-") {
                     (260.0_f64.min(cab_w - 100.0), 202.0)
                 } else {
                     (192.0_f64.min(cab_w - 90.0), 138.0)
@@ -1381,9 +1413,21 @@ pub fn compute_door_cutouts(cat: &Catalog, req: &LayoutReq, cab_w: f64, cab_h: f
                 fill: "#ede9fe",
                 stroke: "#6d28d9",
             });
-        } else if nl.contains("индикатор") || nl.contains("энми") || nl.contains("amb-ld") || nl.contains("ecd110") || nl.contains("ecd2") {
+        } else if nl.contains("индикатор")
+            || nl.contains("энми")
+            || nl.contains("amb-ld")
+            || nl.contains("ecd110")
+            || nl.contains("ecd2")
+            || (nl.contains("регистратор") && (nl.contains("рмт 59") || nl.contains("рмт-59") || nl.contains("рмт 69") || nl.contains("рмт-69")))
+        {
             meter_n += 1;
-            let sz = if nl.contains("48×48") || nl.contains("ecd110") { 45.0 } else { 92.0 };
+            let sz = if nl.contains("48×48") || nl.contains("ecd110") {
+                45.0
+            } else if nl.contains("рмт 59") || nl.contains("рмт-59") || nl.contains("рмт 69") || nl.contains("рмт-69") {
+                138.0_f64.min(cab_w * 0.28)
+            } else {
+                92.0
+            };
             let (in_d, out_d) = door_cutout_depths("meter");
             out.push(DoorCutout {
                 tag: format!("PI{meter_n}"),
@@ -1587,6 +1631,557 @@ fn render_door_svg(cab_w: f64, cab_h: f64, cutouts: &[DoorCutout]) -> String {
     svg
 }
 
+/// Строит 3D-трассы монтажных проводов по ГОСТ Р 50462 (`L1/L2/L3`, `N`, `PE`, `=24В`)
+/// строго ортогонально через перфорированные кабель-каналы с разделением силовых и цепей управления.
+#[allow(clippy::too_many_arguments)]
+fn build_wires_3d(
+    cab_h: f64,
+    plate_offset_mm: f64,
+    plate_x: f64,
+    plate_y: f64,
+    plate_w: f64,
+    plate_h: f64,
+    ducts: &[Duct3D],
+    devices: &[Device3D],
+    terminals: Option<&TerminalStrip3D>,
+    glands: &[CableGland3D],
+) -> Vec<Wire3D> {
+    if devices.is_empty() {
+        return Vec::new();
+    }
+
+    let left_x = ducts
+        .iter()
+        .find(|d| d.kind == "left")
+        .map(|d| d.x_mm + d.w_mm * 0.5)
+        .unwrap_or(plate_x + 18.0);
+    let right_x = ducts
+        .iter()
+        .find(|d| d.kind == "right")
+        .map(|d| d.x_mm + d.w_mm * 0.5)
+        .unwrap_or(plate_x + plate_w - 18.0);
+
+    let mut h_ducts: Vec<f64> = ducts
+        .iter()
+        .filter(|d| d.kind == "top" || d.kind == "row")
+        .map(|d| d.y_mm + d.h_mm * 0.5)
+        .collect();
+    if h_ducts.is_empty() {
+        h_ducts.push(plate_y + 22.0);
+    }
+    let xt_corridor_y = terminals
+        .map(|t| (t.y_mm - 16.0).max(plate_y + 40.0))
+        .unwrap_or(plate_y + plate_h - 40.0);
+    h_ducts.push(xt_corridor_y);
+    h_ducts.sort_by(|a, b| a.total_cmp(b));
+
+    let nearest_above = |y: f64| -> f64 {
+        h_ducts
+            .iter()
+            .copied()
+            .filter(|&dy| dy <= y + 6.0)
+            .last()
+            .unwrap_or(h_ducts[0])
+    };
+    let nearest_below = |y: f64| -> f64 {
+        h_ducts
+            .iter()
+            .copied()
+            .find(|&dy| dy >= y - 6.0)
+            .unwrap_or(*h_ducts.last().unwrap())
+    };
+
+    // Раздельные дорожки и глубины внутри короба по ГОСТ Р 50462, чтобы жгуты не сливались!
+    let net_lane = |net: &str| -> (f64, f64, bool) {
+        // (lane_offset_mm, z_inside_duct_mm, prefer_left_vertical_duct)
+        match net {
+            "L1" => (-6.5, 42.0, true),
+            "L2" => (-2.0, 44.5, true),
+            "L3" => (2.5, 47.0, true),
+            "N" => (6.5, 36.0, false),
+            "PE" => (9.5, 30.0, false),
+            _ => (-8.5, 49.5, false), // DC24 (=24В) — правый короб (ЭМС-разделение!)
+        }
+    };
+
+    let dev_term_z = |d: &Device3D| -> f64 {
+        match d.visual {
+            VisualKind::Mccb => d.z_mm + 20.0,
+            VisualKind::Vfd => d.z_mm + (d.d_mm * 0.56).min(64.0),
+            VisualKind::Mcb | VisualKind::Rcd | VisualKind::LoadSwitch | VisualKind::Spd => {
+                d.z_mm + (d.d_mm * 0.55).min(48.0)
+            }
+            _ => d.z_mm + (d.d_mm * 0.62).min(56.0),
+        }
+    };
+
+    let pole_x = |d: &Device3D, pole_idx: usize, total_poles: usize| -> f64 {
+        let p = total_poles.max(1);
+        let pad = (d.w_mm * 0.14).clamp(2.5, 14.0);
+        let span = (d.w_mm - pad * 2.0).max(2.0);
+        if p == 1 {
+            d.x_mm + d.w_mm * 0.5
+        } else {
+            d.x_mm + pad + span * (pole_idx as f64) / ((p - 1) as f64)
+        }
+    };
+
+    let r1 = |v: f64| (v * 10.0).round() / 10.0;
+
+    let mut wires: Vec<Wire3D> = Vec::with_capacity(devices.len() * 3 + 12);
+    let mut seq = 0usize;
+
+    let mut push_wire = |net: &'static str,
+                         from_tag: String,
+                         to_tag: String,
+                         section_mm2: f64,
+                         label: String,
+                         raw_pts: Vec<[f64; 3]>| {
+        let mut pts: Vec<[f64; 3]> = Vec::with_capacity(raw_pts.len());
+        for p in raw_pts {
+            let rp = [r1(p[0]), r1(p[1]), r1(p[2])];
+            if let Some(prev) = pts.last() {
+                if (prev[0] - rp[0]).abs() + (prev[1] - rp[1]).abs() + (prev[2] - rp[2]).abs() < 0.8 {
+                    continue;
+                }
+            }
+            pts.push(rp);
+        }
+        if pts.len() >= 2 {
+            seq += 1;
+            wires.push(Wire3D {
+                id: format!("W{seq:02}"),
+                net,
+                from_tag,
+                to_tag,
+                section_mm2,
+                label,
+                points: pts,
+            });
+        }
+    };
+
+    // Ортогональная трассировка между двумя точками через горизонтальные и вертикальные перфокороба
+    let route_ortho = |p1: [f64; 3],
+                       exit_up1: bool,
+                       p2: [f64; 3],
+                       enter_top2: bool,
+                       net: &str,
+                       force_side: Option<bool>|
+     -> Vec<[f64; 3]> {
+        let (lane, z_duct, pref_left) = net_lane(net);
+        let y_d1 = (if exit_up1 { nearest_above(p1[1]) } else { nearest_below(p1[1]) }) + lane;
+        let y_d2 = (if enter_top2 { nearest_above(p2[1]) } else { nearest_below(p2[1]) }) + lane;
+        let use_left = force_side.unwrap_or(pref_left);
+        let x_side = (if use_left { left_x } else { right_x }) + lane * 0.75;
+
+        let mut pts = Vec::with_capacity(8);
+        pts.push(p1);
+        pts.push([p1[0], y_d1, p1[2]]);
+        pts.push([p1[0], y_d1, z_duct]);
+        if (y_d1 - y_d2).abs() < 10.0 {
+            pts.push([p2[0], y_d1, z_duct]);
+            pts.push([p2[0], y_d1, p2[2]]);
+        } else {
+            pts.push([x_side, y_d1, z_duct]);
+            pts.push([x_side, y_d2, z_duct]);
+            pts.push([p2[0], y_d2, z_duct]);
+            pts.push([p2[0], y_d2, p2[2]]);
+        }
+        pts.push(p2);
+        pts
+    };
+
+    // Ключевые узлы шкафа
+    let incomer_idx = devices
+        .iter()
+        .position(|d| matches!(d.visual, VisualKind::Mccb | VisualKind::LoadSwitch))
+        .or_else(|| devices.iter().position(|d| d.visual == VisualKind::Mcb))
+        .unwrap_or(0);
+    let incomer = &devices[incomer_idx];
+    let meter_idx = devices.iter().position(|d| d.visual == VisualKind::Meter);
+    let spd_idx = devices.iter().position(|d| d.visual == VisualKind::Spd);
+    let psu_idx = devices
+        .iter()
+        .position(|d| matches!(d.visual, VisualKind::PsuHdr | VisualKind::PsuNdr));
+    let plc_idx = devices.iter().position(|d| d.visual == VisualKind::PlcCpu);
+
+    let pwr_glands: Vec<&CableGland3D> = glands.iter().filter(|g| g.kind == "power").collect();
+    let ctrl_glands: Vec<&CableGland3D> = glands.iter().filter(|g| g.kind == "ctrl").collect();
+    let pe_gland = glands.iter().find(|g| g.kind == "pe").or_else(|| glands.last());
+
+    let gland_pt = |g: &CableGland3D, dx: f64| -> [f64; 3] {
+        [
+            g.cx_mm + dx,
+            cab_h - 6.0,
+            (g.cz_mm - plate_offset_mm).clamp(18.0, 52.0),
+        ]
+    };
+
+    let n_bus_pt = |slot: usize| -> [f64; 3] {
+        if let Some(t) = terminals {
+            let fx = t.n_bus_x + 6.0 + ((slot % 6) as f64) * ((t.n_bus_w - 12.0).max(8.0) / 5.0);
+            [fx, t.n_bus_y + t.n_bus_h * 0.5, 28.0]
+        } else {
+            [right_x - 24.0, plate_y + plate_h - 36.0, 28.0]
+        }
+    };
+    let pe_bus_pt = |slot: usize| -> [f64; 3] {
+        if let Some(t) = terminals {
+            let fx = t.pe_bus_x + 6.0 + ((slot % 6) as f64) * ((t.pe_bus_w - 12.0).max(8.0) / 5.0);
+            [fx, t.pe_bus_y + t.pe_bus_h * 0.5, 28.0]
+        } else {
+            [right_x - 24.0, plate_y + plate_h - 18.0, 28.0]
+        }
+    };
+
+    let mut xt_cursor: usize = 0;
+    let xt_total = terminals.map(|t| t.count.min(26)).unwrap_or(16).max(6);
+    let mut next_xt_x = || -> f64 {
+        let slot = xt_cursor % xt_total;
+        xt_cursor += 1;
+        if let Some(t) = terminals {
+            let sw = (t.w_mm - 14.0) / (xt_total as f64);
+            t.x_mm + 7.0 + (slot as f64 + 0.5) * sw
+        } else {
+            plate_x + 56.0 + (slot as f64) * 14.0
+        }
+    };
+    let xt_top_y = terminals.map(|t| t.y_mm + 4.0).unwrap_or(plate_y + plate_h - 52.0);
+    let xt_bot_y = terminals.map(|t| t.y_mm + t.h_mm - 4.0).unwrap_or(plate_y + plate_h - 24.0);
+    let xt_z = 42.0;
+
+    // 1. Вводной питающий кабель: нижний силовой сальник → левый короб → верхний ввод автомата QF1
+    let main_sec = if incomer.visual == VisualKind::Mccb { 16.0 } else { 6.0 };
+    let inc_poles = (incomer.poles as usize).clamp(1, 3);
+    let phases: [&'static str; 3] = ["L1", "L2", "L3"];
+    if let Some(g_in) = pwr_glands.first() {
+        let inc_z = dev_term_z(incomer);
+        for pi in 0..inc_poles {
+            let net = phases[pi];
+            let p_from = gland_pt(g_in, (pi as f64 - 1.0) * 5.0);
+            let p_to = [pole_x(incomer, pi, inc_poles), incomer.y_mm + 4.0, inc_z];
+            let (lane, z_duct, _) = net_lane(net);
+            let y_top = nearest_above(incomer.y_mm) + lane;
+            let x_l = left_x + lane * 0.75;
+            let pts = vec![
+                p_from,
+                [p_from[0], xt_corridor_y + lane, p_from[2]],
+                [p_from[0], xt_corridor_y + lane, z_duct],
+                [x_l, xt_corridor_y + lane, z_duct],
+                [x_l, y_top, z_duct],
+                [p_to[0], y_top, z_duct],
+                [p_to[0], y_top, p_to[2]],
+                p_to,
+            ];
+            push_wire(
+                net,
+                format!("Ввод {}", g_in.label),
+                incomer.tag.clone(),
+                main_sec,
+                format!("{net} (ПуГВ {main_sec:.0} мм²): Ввод → {}", incomer.tag),
+                pts,
+            );
+        }
+        // Вводной N → Шина N
+        let p_n_in = gland_pt(g_in, 8.0);
+        let p_n_bus = n_bus_pt(0);
+        push_wire(
+            "N",
+            format!("Ввод {}", g_in.label),
+            "N_BUS".into(),
+            main_sec,
+            format!("N (ПуГВ {main_sec:.0} мм²): Ввод → Шина N"),
+            vec![
+                p_n_in,
+                [p_n_in[0], xt_bot_y + 12.0, 32.0],
+                [p_n_bus[0], xt_bot_y + 12.0, 32.0],
+                p_n_bus,
+            ],
+        );
+    }
+    // Вводной PE → Шина PE
+    if let Some(g_pe) = pe_gland {
+        let p_pe_in = gland_pt(g_pe, 0.0);
+        let p_pe_bus = pe_bus_pt(0);
+        push_wire(
+            "PE",
+            g_pe.label.clone(),
+            "PE_BUS".into(),
+            main_sec,
+            format!("PE (ПуГВ {main_sec:.0} мм²): Ввод → Шина PE"),
+            vec![
+                p_pe_in,
+                [p_pe_in[0], xt_bot_y + 14.0, 28.0],
+                [p_pe_bus[0], xt_bot_y + 14.0, 28.0],
+                p_pe_bus,
+            ],
+        );
+    }
+
+    // 2. Вводной автомат → Счётчик WH (если есть) и УЗИП FV (если есть)
+    let inc_z = dev_term_z(incomer);
+    let feed_src_idx = if let Some(mi) = meter_idx {
+        let m = &devices[mi];
+        let mz = dev_term_z(m);
+        for pi in 0..inc_poles {
+            let net = phases[pi];
+            let p1 = [pole_x(incomer, pi, inc_poles), incomer.y_mm + incomer.h_mm - 4.0, inc_z];
+            let p2 = [pole_x(m, pi, inc_poles), m.y_mm + m.h_mm - 8.0, mz];
+            let pts = route_ortho(p1, false, p2, false, net, Some(true));
+            push_wire(
+                net,
+                incomer.tag.clone(),
+                m.tag.clone(),
+                main_sec,
+                format!("{net} (ПуГВ {main_sec:.0} мм²): {} → {}", incomer.tag, m.tag),
+                pts,
+            );
+        }
+        // Нейтраль счётчика
+        let pn1 = [m.x_mm + m.w_mm - 14.0, m.y_mm + m.h_mm - 8.0, mz];
+        let pn2 = n_bus_pt(1);
+        let pts_n = route_ortho(pn1, false, pn2, true, "N", Some(false));
+        push_wire("N", m.tag.clone(), "N_BUS".into(), 2.5, format!("N (ПуГВ 2.5 мм²): {} → Шина N", m.tag), pts_n);
+        mi
+    } else {
+        incomer_idx
+    };
+
+    if let Some(si) = spd_idx {
+        let sp = &devices[si];
+        let spz = dev_term_z(sp);
+        let sp_p = (sp.poles as usize).clamp(1, 3);
+        for pi in 0..sp_p {
+            let net = phases[pi];
+            let p1 = [pole_x(incomer, pi % inc_poles, inc_poles), incomer.y_mm + incomer.h_mm - 4.0, inc_z];
+            let p2 = [pole_x(sp, pi, sp_p), sp.y_mm + 4.0, spz];
+            let pts = route_ortho(p1, false, p2, true, net, Some(true));
+            push_wire(net, incomer.tag.clone(), sp.tag.clone(), 10.0, format!("{net} (ПуГВ 10 мм²): {} → {}", incomer.tag, sp.tag), pts);
+        }
+        // Заземление УЗИП → Шина PE
+        let p_sp_pe = [sp.x_mm + sp.w_mm * 0.5, sp.y_mm + sp.h_mm - 4.0, spz];
+        let pts_pe = route_ortho(p_sp_pe, false, pe_bus_pt(1), true, "PE", Some(false));
+        push_wire("PE", sp.tag.clone(), "PE_BUS".into(), 10.0, format!("PE (ПуГВ 10 мм²): {} → Шина PE", sp.tag), pts_pe);
+    }
+
+    // 3. Распределение питания от вводного узла к группам (АВ, АВДТ, Контакторы, ПЧ, БП)
+    let feed_src = &devices[feed_src_idx];
+    let feed_z = dev_term_z(feed_src);
+    let mut phase_rr = 0usize;
+    let mut n_slot = 2usize;
+    let mut pe_slot = 2usize;
+    let mut ctrl_gland_rr = 0usize;
+
+    for (di, dev) in devices.iter().enumerate() {
+        if di == incomer_idx || Some(di) == meter_idx || Some(di) == spd_idx {
+            continue;
+        }
+        let dz = dev_term_z(dev);
+        match dev.visual {
+            VisualKind::Mcb | VisualKind::Rcd | VisualKind::Contactor | VisualKind::Ssr | VisualKind::Vfd => {
+                let is_3p = dev.poles >= 3 || matches!(dev.visual, VisualKind::Vfd | VisualKind::Contactor);
+                let sec = if dev.visual == VisualKind::Vfd { 4.0 } else if is_3p { 4.0 } else { 2.5 };
+                let p_cnt = if is_3p { 3 } else { 1 };
+                for pi in 0..p_cnt {
+                    let net = if is_3p {
+                        phases[pi]
+                    } else {
+                        let p = phases[phase_rr % 3];
+                        phase_rr += 1;
+                        p
+                    };
+                    let p_src = [pole_x(feed_src, pi % inc_poles, inc_poles), feed_src.y_mm + feed_src.h_mm - 4.0, feed_z];
+                    let p_dst = [pole_x(dev, pi, p_cnt), dev.y_mm + 4.0, dz];
+                    let pts = route_ortho(p_src, false, p_dst, true, net, Some(true));
+                    push_wire(
+                        net,
+                        feed_src.tag.clone(),
+                        dev.tag.clone(),
+                        sec,
+                        format!("{net} (ПуГВ {sec} мм²): {} → {}", feed_src.tag, dev.tag),
+                        pts,
+                    );
+                }
+                // Нейтраль для УЗО/АВДТ
+                if dev.visual == VisualKind::Rcd {
+                    let p_n_dev = [dev.x_mm + dev.w_mm - 6.0, dev.y_mm + 4.0, dz];
+                    let pts_n = route_ortho(n_bus_pt(n_slot), true, p_n_dev, true, "N", Some(false));
+                    n_slot += 1;
+                    push_wire("N", "N_BUS".into(), dev.tag.clone(), 2.5, format!("N (ПуГВ 2.5 мм²): Шина N → {}", dev.tag), pts_n);
+                }
+                // PE-заземление для ПЧ (ЭМС)
+                if dev.visual == VisualKind::Vfd {
+                    let p_vfd_pe = [dev.x_mm + dev.w_mm - 12.0, dev.y_mm + dev.h_mm - 10.0, dz];
+                    let pts_pe = route_ortho(p_vfd_pe, false, pe_bus_pt(pe_slot), true, "PE", Some(false));
+                    pe_slot += 1;
+                    push_wire("PE", dev.tag.clone(), "PE_BUS".into(), 4.0, format!("PE (ПуГВ 4 мм²): {} → Шина PE", dev.tag), pts_pe);
+                }
+
+                // Отходящая линия с низа аппарата → клеммник XT1 → нижний кабельный ввод!
+                let out_phases = if is_3p { 3 } else { 1 };
+                for pi in 0..out_phases {
+                    let net = if is_3p { phases[pi] } else { phases[(phase_rr.saturating_sub(1)) % 3] };
+                    let xt_x = next_xt_x();
+                    let p_dev_out = [pole_x(dev, pi, out_phases), dev.y_mm + dev.h_mm - 4.0, dz];
+                    let p_xt_top = [xt_x, xt_top_y, xt_z];
+                    let pts_xt = route_ortho(p_dev_out, false, p_xt_top, true, net, Some(true));
+                    push_wire(
+                        net,
+                        dev.tag.clone(),
+                        "XT1".into(),
+                        sec,
+                        format!("{net} (ПуГВ {sec} мм²): {} → XT1", dev.tag),
+                        pts_xt,
+                    );
+                    // От клеммы XT1 к кабельному вводу (один жгут на линию для чистоты чертежа)
+                    if pi == 0 {
+                        let target_g = if dev.visual == VisualKind::Vfd || is_3p {
+                            pwr_glands.last().copied().or_else(|| ctrl_glands.first().copied())
+                        } else if !ctrl_glands.is_empty() {
+                            let g = ctrl_glands[ctrl_gland_rr % ctrl_glands.len()];
+                            ctrl_gland_rr += 1;
+                            Some(g)
+                        } else {
+                            pwr_glands.last().copied()
+                        };
+                        if let Some(g) = target_g {
+                            let p_xt_bot = [xt_x, xt_bot_y, xt_z];
+                            let p_gl = gland_pt(g, 0.0);
+                            push_wire(
+                                net,
+                                "XT1".into(),
+                                g.label.clone(),
+                                sec,
+                                format!("{net} (отх. {}): XT1 → {}", dev.tag, g.label),
+                                vec![p_xt_bot, [xt_x, xt_bot_y + 12.0, p_gl[2]], [p_gl[0], xt_bot_y + 12.0, p_gl[2]], p_gl],
+                            );
+                        }
+                    }
+                }
+            }
+            VisualKind::PsuHdr | VisualKind::PsuNdr => {
+                // Питание AC 230В (L1 + N + PE) на БП =24В
+                let p_l = [dev.x_mm + dev.w_mm * 0.28, dev.y_mm + dev.h_mm - 5.0, dz];
+                let p_src = [pole_x(feed_src, 0, inc_poles), feed_src.y_mm + feed_src.h_mm - 4.0, feed_z];
+                push_wire(
+                    "L1",
+                    feed_src.tag.clone(),
+                    dev.tag.clone(),
+                    1.5,
+                    format!("L1 (ПуГВ 1.5 мм²): {} → {} (AC)", feed_src.tag, dev.tag),
+                    route_ortho(p_src, false, p_l, false, "L1", Some(true)),
+                );
+                let p_n = [dev.x_mm + dev.w_mm * 0.56, dev.y_mm + dev.h_mm - 5.0, dz];
+                push_wire(
+                    "N",
+                    "N_BUS".into(),
+                    dev.tag.clone(),
+                    1.5,
+                    format!("N (ПуГВ 1.5 мм²): Шина N → {}", dev.tag),
+                    route_ortho(n_bus_pt(n_slot), true, p_n, false, "N", Some(false)),
+                );
+                n_slot += 1;
+                let p_pe = [dev.x_mm + dev.w_mm * 0.80, dev.y_mm + dev.h_mm - 5.0, dz];
+                push_wire(
+                    "PE",
+                    "PE_BUS".into(),
+                    dev.tag.clone(),
+                    1.5,
+                    format!("PE (ПуГВ 1.5 мм²): Шина PE → {}", dev.tag),
+                    route_ortho(pe_bus_pt(pe_slot), true, p_pe, false, "PE", Some(false)),
+                );
+                pe_slot += 1;
+                // Выход шины =24В DC на клеммник XT1 (питание датчиков/приводов поля)
+                let xt_x = next_xt_x();
+                let p_dc_out = [dev.x_mm + dev.w_mm * 0.50, dev.y_mm + 5.0, dz];
+                let p_xt = [xt_x, xt_top_y, xt_z];
+                push_wire(
+                    "DC24",
+                    dev.tag.clone(),
+                    "XT1".into(),
+                    1.5,
+                    format!("=24В DC (ПуГВ 1.5 мм²): {} → XT1", dev.tag),
+                    route_ortho(p_dc_out, true, p_xt, true, "DC24", Some(false)),
+                );
+            }
+            VisualKind::PlcCpu | VisualKind::PlcIo | VisualKind::EthSwitch | VisualKind::ExiBarrier | VisualKind::RelayPlug | VisualKind::RelaySlim => {
+                // Реле контроля напряжения KV питается от сети L1 + N; остальная автоматика — от шины =24В!
+                if dev.tag.starts_with("KV") {
+                    let p_src = [pole_x(feed_src, 0, inc_poles), feed_src.y_mm + feed_src.h_mm - 4.0, feed_z];
+                    let p_kv = [dev.x_mm + dev.w_mm * 0.35, dev.y_mm + 4.0, dz];
+                    push_wire("L1", feed_src.tag.clone(), dev.tag.clone(), 2.5, format!("L1 (ПуГВ 2.5 мм²): {} → {}", feed_src.tag, dev.tag), route_ortho(p_src, false, p_kv, true, "L1", Some(true)));
+                    let p_kvn = [dev.x_mm + dev.w_mm * 0.72, dev.y_mm + 4.0, dz];
+                    push_wire("N", "N_BUS".into(), dev.tag.clone(), 1.5, format!("N (ПуГВ 1.5 мм²): Шина N → {}", dev.tag), route_ortho(n_bus_pt(n_slot), true, p_kvn, true, "N", Some(false)));
+                    n_slot += 1;
+                } else {
+                    // Питание шины =24В DC от БП → ПЛК / I/O / Коммутатор / Exi / Реле
+                    if let Some(pi_psu) = psu_idx {
+                        let psu = &devices[pi_psu];
+                        let p_dc_src = [psu.x_mm + psu.w_mm * 0.5, psu.y_mm + 5.0, dev_term_z(psu)];
+                        let p_dc_dst = [dev.x_mm + dev.w_mm * 0.35, dev.y_mm + 5.0, dz];
+                        push_wire(
+                            "DC24",
+                            psu.tag.clone(),
+                            dev.tag.clone(),
+                            1.0,
+                            format!("=24В (ПуГВ 1.0 мм²): {} → {}", psu.tag, dev.tag),
+                            route_ortho(p_dc_src, true, p_dc_dst, true, "DC24", Some(false)),
+                        );
+                    }
+                    // Сигнальная линия DI/DO/AI с низа модуля/реле → правый короб → клеммы XT1 → сальник M20
+                    if !matches!(dev.visual, VisualKind::EthSwitch) {
+                        let xt_x = next_xt_x();
+                        let p_sig = [dev.x_mm + dev.w_mm * 0.65, dev.y_mm + dev.h_mm - 5.0, dz];
+                        let p_xt = [xt_x, xt_top_y, xt_z];
+                        push_wire(
+                            "DC24",
+                            dev.tag.clone(),
+                            "XT1".into(),
+                            0.75,
+                            format!("=24В сигнал (ПуГВ 0.75 мм²): {} → XT1", dev.tag),
+                            route_ortho(p_sig, false, p_xt, true, "DC24", Some(false)),
+                        );
+                        if !ctrl_glands.is_empty() {
+                            let g = ctrl_glands[ctrl_gland_rr % ctrl_glands.len()];
+                            ctrl_gland_rr += 1;
+                            let p_gl = gland_pt(g, 0.0);
+                            push_wire(
+                                "DC24",
+                                "XT1".into(),
+                                g.label.clone(),
+                                0.75,
+                                format!("=24В (датчики/упр. {}): XT1 → {}", dev.tag, g.label),
+                                vec![[xt_x, xt_bot_y, xt_z], [xt_x, xt_bot_y + 10.0, p_gl[2]], [p_gl[0], xt_bot_y + 10.0, p_gl[2]], p_gl],
+                            );
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    // 4. Цепь управления ПЛК → ПЧ (Пуск/Стоп/RS-485 =24В)
+    if let Some(pi_plc) = plc_idx {
+        let plc = &devices[pi_plc];
+        for vfd in devices.iter().filter(|d| d.visual == VisualKind::Vfd) {
+            let p1 = [plc.x_mm + plc.w_mm * 0.72, plc.y_mm + plc.h_mm - 5.0, dev_term_z(plc)];
+            let p2 = [vfd.x_mm + vfd.w_mm * 0.30, vfd.y_mm + vfd.h_mm - 12.0, dev_term_z(vfd)];
+            push_wire(
+                "DC24",
+                plc.tag.clone(),
+                vfd.tag.clone(),
+                0.75,
+                format!("=24В упр./Modbus: {} → {}", plc.tag, vfd.tag),
+                route_ortho(p1, false, p2, false, "DC24", Some(false)),
+            );
+        }
+    }
+
+    wires
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1617,6 +2212,19 @@ mod tests {
         assert_eq!(s3.devices.len(), resp.devices_count);
         assert!(s3.terminals.is_some());
         assert!(!s3.glands.is_empty());
+        assert!(s3.wires.len() >= 20, "expected >=20 3D routed wires, got {}", s3.wires.len());
+        for net in ["L1", "L2", "L3", "N", "PE", "DC24"] {
+            assert!(
+                s3.wires.iter().any(|w| w.net == net && w.points.len() >= 4),
+                "missing ГОСТ Р 50462 net {net} in scene_3d.wires"
+            );
+        }
+        for w in &s3.wires {
+            assert!(!w.from_tag.is_empty() && !w.to_tag.is_empty() && w.points.len() >= 2);
+            for pt in &w.points {
+                assert!(pt[0].is_finite() && pt[1].is_finite() && pt[2].is_finite());
+            }
+        }
         assert!(s3.door_cutouts.iter().any(|c| c.kind == "fan" && (c.inward_depth_mm - 55.0).abs() < 0.1));
         assert!(s3.door_cutouts.iter().any(|c| (c.kind == "button" || c.kind == "lamp") && (c.inward_depth_mm - 35.0).abs() < 0.1));
         for d in &s3.devices {
@@ -1642,5 +2250,56 @@ mod tests {
         );
         assert!(!shallow.scene_3d.depth_ok);
         assert!(shallow.scene_3d.devices.iter().any(|d| d.collision && d.tag == "UZ1"));
+    }
+
+    #[test]
+    fn v140_new_brands_cad_dimensions_and_door_hmi() {
+        let cat = crate::catalog::Catalog::load_embedded().expect("catalog load");
+        let rows = vec![
+            ExportRow { b: "m".into(), s: "PLR-S-CPU-1004R-AC-BE".into(), n: "Программируемое реле ONI PLR-S".into(), role: "ПЛК".into(), q: 1.0, p: Some(12000.0), u: String::new() },
+            ExportRow { b: "m".into(), s: "PLC-M-CPU-1410R-DC".into(), n: "Контроллер ONI PLC-M".into(), role: "ПЛК".into(), q: 1.0, p: Some(28000.0), u: String::new() },
+            ExportRow { b: "m".into(), s: "A650-33E040TM".into(), n: "Преобразователь частоты ONI A650 4 кВт".into(), role: "ПЧ".into(), q: 1.0, p: Some(25000.0), u: String::new() },
+            ExportRow { b: "m".into(), s: "ETG-150-EPS-101-0000".into(), n: "Панель оператора HMI ONI 10.1\"".into(), role: "HMI".into(), q: 1.0, p: Some(42000.0), u: String::new() },
+            ExportRow { b: "iv".into(), s: "IBD402M43B".into(), n: "Преобразователь частоты INNOVERT IBD 4 кВт".into(), role: "Насос".into(), q: 1.0, p: Some(21000.0), u: String::new() },
+            ExportRow { b: "sl".into(), s: "IS1000".into(), n: "Стабилизатор напряжения Штиль ИнСтаб IS1000".into(), role: "Стаб".into(), q: 1.0, p: Some(18500.0), u: String::new() },
+            ExportRow { b: "el".into(), s: "ЭЛЕМЕР-БРИЗ-ДИ".into(), n: "Барьер искрозащиты ЭЛЕМЕР-БРИЗ-ДИ".into(), role: "Exi".into(), q: 1.0, p: Some(8900.0), u: String::new() },
+            ExportRow { b: "el".into(), s: "РМТ-59М-6".into(), n: "Регистратор многоканальный ЭЛЕМЕР РМТ-59М-6".into(), role: "Рег.".into(), q: 1.0, p: Some(64000.0), u: String::new() },
+            ExportRow { b: "pm".into(), s: "БЗК-М-220".into(), n: "Блок защиты котла ПРОМА БЗК-М-220".into(), role: "Котёл".into(), q: 1.0, p: Some(14500.0), u: String::new() },
+            ExportRow { b: "vz".into(), s: "ТСРВ-024М".into(), n: "Тепловычислитель Взлёт ТСРВ-024М".into(), role: "Учёт".into(), q: 1.0, p: Some(36000.0), u: String::new() },
+            ExportRow { b: "mz".into(), s: "MC8.32".into(), n: "Контроллер МЗТА Контар MC8.32".into(), role: "ИТП".into(), q: 1.0, p: Some(24000.0), u: String::new() },
+            // Field sensors & accessories must NOT become DIN devices inside the panel:
+            ExportRow { b: "el".into(), s: "АИР-10H-ДИ-1.6".into(), n: "Датчик давления ЭЛЕМЕР АИР-10H".into(), role: "Поле".into(), q: 2.0, p: Some(11500.0), u: String::new() },
+            ExportRow { b: "pm".into(), s: "ДДМ-03-160-ДИ".into(), n: "Датчик-реле давления ПРОМА ДДМ-03".into(), role: "Поле".into(), q: 1.0, p: Some(4900.0), u: String::new() },
+            ExportRow { b: "t".into(), s: "PG21-IP68-КВТ".into(), n: "Кабельный ввод PG21 IP68 КВТ".into(), role: "Ввод".into(), q: 4.0, p: Some(120.0), u: String::new() },
+            ExportRow { b: "vt".into(), s: "V1-I0-70072-01000-6503650".into(), n: "Светильник VARTON Айсберг 36W IP65".into(), role: "Свет".into(), q: 2.0, p: Some(3200.0), u: String::new() },
+        ];
+        let resp = calc_layout(
+            &cat,
+            &LayoutReq {
+                rows,
+                cab_h: 1000.0,
+                cab_w: 800.0,
+                cab_d: 300.0,
+                auto_size: true,
+                ip: "IP54".into(),
+                spare_pct: 25,
+                add_ducts: true,
+                add_terminals: true,
+            },
+        );
+        // 10 panel/DIN devices (ETG HMI goes to door; 4 field sensors/accessories skipped!)
+        assert_eq!(resp.devices_count, 10, "expected 10 internal CAD devices, got {}", resp.devices_count);
+        assert!(resp.door_cutouts.iter().any(|c| c.kind == "hmi" && c.w_mm >= 250.0), "ONI 10.1\" HMI should appear on door");
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("ONI PLR-S") && (d.width_mm - 71.2).abs() < 0.2));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("ONI PLC-M") && (d.width_mm - 70.0).abs() < 0.2));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("ONI A650") && (d.top_clear_mm - 100.0).abs() < 0.1));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("INNOVERT IBD") && (d.top_clear_mm - 100.0).abs() < 0.1));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("Штиль ИнСтаб IS1000") && (d.width_mm - 165.0).abs() < 0.2));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("ЭЛЕМЕР-БРИЗ") && (d.width_mm - 17.5).abs() < 0.2));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("ЭЛЕМЕР РМТ-59М") && (d.width_mm - 144.0).abs() < 0.2));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("ПРОМА БЗК-М") && (d.width_mm - 105.0).abs() < 0.2));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("Взлёт ТСРВ-024М") && (d.width_mm - 205.0).abs() < 0.2));
+        assert!(resp.device_legend.iter().any(|d| d.cad_ref.contains("МЗТА Контар") && (d.width_mm - 140.0).abs() < 0.2));
+        assert!(!resp.scene_3d.wires.is_empty(), "expected 3D wires on custom v1.4.0 cabinet");
     }
 }

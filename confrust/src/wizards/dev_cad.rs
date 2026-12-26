@@ -121,6 +121,9 @@ fn extract_vfd_kw(db: Option<&Item>, nl: &str, sku_l: &str) -> f64 {
         }
     }
     for (pat, kw) in [
+        ("553", 55.0), ("223", 22.0), ("113", 11.0), ("752", 7.5), ("552", 5.5), ("402", 4.0),
+        ("222", 2.2), ("152", 1.5), ("751", 0.75), ("371", 0.37),
+        ("e110", 11.0), ("e075", 7.5), ("e040", 4.0), ("e022", 2.2), ("e015", 1.5), ("e15tm", 15.0),
         ("075", 75.0), ("055", 55.0), ("045", 45.0), ("037", 37.0), ("030", 30.0),
         ("022", 22.0), ("018", 18.5), ("015", 15.0), ("011", 11.0), ("7r5", 7.5),
         ("5r5", 5.5), ("004", 4.0), ("2r2", 2.2), ("1r5", 1.5), ("0r7", 0.75),
@@ -183,18 +186,22 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
     let sku_l = row.s.to_lowercase();
     let cid = db.map(|x| x.c.as_str()).unwrap_or("");
 
-    // Пропускаем шкафы, кабели, лотки, клеммы, HMI-двери, датчики и мелкий крепёж
+    // Пропускаем шкафы, кабели, лотки, клеммы, HMI-двери, полевые датчики/светильники/арматуру КВТ/РОСМА/ГОРЭЛТЕХ
     if matches!(
         cid,
-        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "fn_clim" | "sg_clim"
-            | "c_power" | "c_ctrl" | "c_lug" | "u_pipe" | "u_tray" | "u_chan"
+        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "fn_clim" | "sg_clim" | "gt_ex"
+            | "c_power" | "c_ctrl" | "c_lug" | "t_gland" | "u_pipe" | "u_tray" | "u_chan"
             | "o_term" | "cw_term" | "st_term" | "kl_term" | "dg_term" | "mt_term" | "px_term" | "wg_term" | "wm_term"
-            | "tk_sens" | "wt_hmi" | "o_hmi" | "m_hmi" | "zz_gnd" | "tl_heat" | "sv_led" | "sp_cab"
+            | "tk_sens" | "wt_hmi" | "o_hmi" | "m_hmi" | "zz_gnd" | "tl_heat" | "sv_led" | "vt_led" | "sp_cab" | "rm_kip"
     ) || nl.contains("шкаф")
         || nl.contains("корпус щмп")
         || nl.contains("кабель")
         || nl.contains("провод ")
         || nl.contains("наконеч")
+        || nl.contains("гильз")
+        || nl.contains("кабельный ввод")
+        || nl.contains("сальник")
+        || nl.contains("термоусад")
         || nl.contains("гофротруб")
         || nl.contains("лоток")
         || nl.contains("термопаст")
@@ -203,8 +210,33 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
         || nl.contains("маркиров")
         || nl.contains("светильник")
         || nl.contains("датчик")
+        || nl.contains("термопреобразовател")
         || nl.contains("преобразователь давлен")
         || nl.contains("расходомер")
+        || nl.contains("манометр")
+        || nl.contains("термометр")
+        || nl.contains("панель оператора")
+        || sku_l.starts_with("etg-")
+        || sku_l.starts_with("аир-")
+        || sku_l.starts_with("тсп-")
+        || sku_l.starts_with("тха-")
+        || sku_l.starts_with("ддм-")
+        || sku_l.starts_with("рд-2")
+        || sku_l.starts_with("рд-016")
+        || sku_l.starts_with("сду-")
+        || sku_l.starts_with("эм-профи")
+        || sku_l.starts_with("эрсв-")
+        || sku_l.starts_with("урсв-")
+        || sku_l.contains("тпс-")
+        || sku_l.starts_with("дтк-")
+        || sku_l.starts_with("дтн-")
+        || sku_l.starts_with("ншив")
+        || sku_l.starts_with("ншви")
+        || sku_l.starts_with("тмл-")
+        || sku_l.starts_with("гмл-")
+        || sku_l.starts_with("тут-")
+        || sku_l.starts_with("din-th35")
+        || sku_l.starts_with("шни-")
     {
         return None;
     }
@@ -268,15 +300,38 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
     }
 
     // 2. Преобразователи частоты (ПЧ / VFD) — реальные габариты по типоразмерам кВт + 100 мм охл.!
-    if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "si_drv" | "dl_drv" | "vs_drv" | "rd_drv")
+    if matches!(cid, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "iv_drv" | "si_drv" | "dl_drv" | "vs_drv" | "rd_drv")
         || nl.contains("преобразователь частоты")
         || nl.contains("пчв")
         || sku_l.contains("gd20")
         || sku_l.contains("vf-51")
         || sku_l.contains("vf-101")
+        || sku_l.starts_with("isd")
+        || sku_l.starts_with("ibd")
+        || sku_l.starts_with("itd")
+        || sku_l.starts_with("a650")
+        || sku_l.starts_with("m680")
     {
         let kw = extract_vfd_kw(db, &nl, &sku_l);
-        let (w, h, d, series) = if sku_l.contains("пчв1") {
+        let (w, h, d, series) = if sku_l.starts_with("isd") || (row.b == "iv" && sku_l.contains("isd")) {
+            if kw <= 0.75 { (72.0, 141.0, 125.0, "INNOVERT ISD mini Plus") }
+            else if kw <= 2.2 { (82.0, 151.0, 138.0, "INNOVERT ISD mini Plus") }
+            else { (100.0, 175.0, 150.0, "INNOVERT ISD") }
+        } else if sku_l.starts_with("ibd") || (row.b == "iv" && sku_l.contains("ibd")) {
+            if kw <= 2.2 { (85.0, 155.0, 142.0, "INNOVERT IBD") }
+            else if kw <= 7.5 { (125.0, 215.0, 165.0, "INNOVERT IBD") }
+            else { (150.0, 265.0, 180.0, "INNOVERT IBD") }
+        } else if sku_l.starts_with("itd") || (row.b == "iv" && sku_l.contains("itd")) {
+            if kw <= 15.0 { (165.0, 295.0, 188.0, "INNOVERT ITD") }
+            else if kw <= 30.0 { (195.0, 345.0, 210.0, "INNOVERT ITD") }
+            else { (240.0, 415.0, 238.0, "INNOVERT ITD") }
+        } else if sku_l.starts_with("a650") || sku_l.starts_with("m680") || (row.b == "m" && cid == "m_drive") {
+            let ser = if sku_l.starts_with("m680") { "ONI M680" } else { "ONI A650" };
+            if kw <= 2.2 { (85.0, 142.0, 125.0, ser) }
+            else if kw <= 7.5 { (100.0, 185.0, 152.0, ser) }
+            else if kw <= 15.0 { (145.0, 260.0, 175.0, ser) }
+            else { (185.0, 320.0, 205.0, ser) }
+        } else if sku_l.contains("пчв1") {
             if kw <= 0.75 { (65.0, 177.0, 148.0, "ОВЕН ПЧВ1-Т1") }
             else if kw <= 2.2 { (75.0, 202.0, 163.0, "ОВЕН ПЧВ1-Т2") }
             else if kw <= 7.5 { (130.0, 320.0, 161.0, "ОВЕН ПЧВ1-Т3") }
@@ -315,33 +370,43 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
         });
     }
 
-    // 3. Барьеры искрозащиты Exi (КонтрАвт КА5000Ex — 12.5×114.5×112.5 мм)
-    if cid == "ka_exi" || nl.contains("барьер искро") || sku_l.contains("ка5") && sku_l.contains("ex") {
+    // 3. Барьеры искрозащиты Exi (КонтрАвт КА5000Ex 12.5×114.5×112.5 мм, ЭЛЕМЕР-БРИЗ 17.5×114.5×99 мм)
+    if cid == "ka_exi"
+        || nl.contains("барьер искро")
+        || sku_l.contains("бриз")
+        || (sku_l.contains("ка5") && sku_l.contains("ex"))
+    {
+        let (w, h, d, heat, cref) = if sku_l.contains("бриз") || row.b == "el" {
+            (17.5, 114.5, 99.0, 1.8, "ЭЛЕМЕР-БРИЗ (Exi) · 17.5×114.5×99 мм")
+        } else {
+            (12.5, 114.5, 112.5, 1.5, "КонтрАвт КА5000Ex · 12.5×114.5×112.5 мм")
+        };
         return Some(DeviceCadSpec {
             prefix: "A",
-            width_mm: 12.5,
-            height_mm: 114.5,
-            depth_mm: 112.5,
+            width_mm: w,
+            height_mm: h,
+            depth_mm: d,
             top_clear_mm: 30.0,
             bot_clear_mm: 30.0,
             side_clear_mm: 0.0,
-            heat_w: 1.5,
+            heat_w: heat,
             poles: 1,
             mount_type: "din",
             visual: VisualKind::ExiBarrier,
             zone: 2,
             fill: "#e0f2fe",
             stroke: "#0284c7",
-            cad_ref: "КонтрАвт КА5000Ex · 12.5×114.5×112.5 мм".into(),
+            cad_ref: cref.into(),
         });
     }
 
-    // 4. Модули ввода-вывода ПЛК (ОВЕН МВ210/МУ210/МК210, Siemens SM 1221/1223, Regul, АБАК)
+    // 4. Модули ввода-вывода ПЛК (ОВЕН МВ210/МУ210/МК210, Siemens SM, Regul, АБАК, МЗТА Контар MD/MR/ME, ONI)
     if matches!(cid, "o_io" | "r_io" | "b_io" | "w_io")
         || nl.contains("модуль ввода")
         || nl.contains("модуль вывода")
         || nl.contains("модуль дискрет")
         || nl.contains("модуль аналог")
+        || nl.contains("модуль расширен")
         || sku_l.contains("мв210")
         || sku_l.contains("му210")
         || sku_l.contains("мк210")
@@ -350,12 +415,21 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
         || sku_l.contains("sm 12")
         || sku_l.contains("cm 12")
         || sku_l.contains("wbio")
+        || sku_l.starts_with("md8")
+        || sku_l.starts_with("mr8")
+        || sku_l.starts_with("me8")
+        || (sku_l.starts_with("plc-m-") && !sku_l.contains("cpu"))
+        || (sku_l.starts_with("plr-s-e"))
     {
         let (w, h, d, clr, series) = if sku_l.contains("мв210") || sku_l.contains("му210") || sku_l.contains("мк210") {
             let wide = sku_l.contains("-214") || sku_l.contains("-403") || nl.contains("32");
             (if wide { 82.0 } else { 42.0 }, 124.0, 83.0, 50.0, "ОВЕН Mx210")
         } else if sku_l.contains("мв110") || sku_l.contains("му110") {
             (63.0, 110.0, 73.0, 40.0, "ОВЕН Mx110")
+        } else if sku_l.starts_with("md8") || sku_l.starts_with("mr8") || sku_l.starts_with("me8") || row.b == "mz" {
+            (70.0, 90.0, 65.0, 35.0, "МЗТА Контар I/O")
+        } else if sku_l.starts_with("plc-m-") || sku_l.starts_with("plr-s-e") {
+            (35.6, 90.0, 68.0, 35.0, "ONI I/O DIN")
         } else if sku_l.contains("sm 12") || sku_l.contains("cm 12") || row.b == "si" {
             let wide = nl.contains("16di/16do") || nl.contains("16/16") || nl.contains("32");
             (if wide { 70.0 } else { 45.0 }, 100.0, 75.0, 25.0, "Siemens S7-1200 SM")
@@ -386,17 +460,45 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
         });
     }
 
-    // 5. ПЛК / Программируемые реле (ОВЕН ПЛК210/110/ПР200, Siemens S7-1200/1500, Regul, АБАК)
-    if matches!(cid, "o_plc" | "r_plc" | "b_plc" | "m_plc" | "w_plc" | "g_plc" | "si_plc" | "dl_plc" | "td_auto")
+    // 5. ПЛК / Программируемые реле / Блоки автоматики (ОВЕН, ONI PLR-S/PLC-M, МЗТА Контар, ПРОМА БЗК/СУ, Siemens, Regul, АБАК)
+    if matches!(cid, "o_plc" | "r_plc" | "b_plc" | "m_plc" | "w_plc" | "g_plc" | "si_plc" | "dl_plc" | "td_auto" | "mz_plc" | "pm_kip")
         || nl.contains("плк")
         || nl.contains("пр200")
         || nl.contains("пр103")
+        || sku_l.starts_with("plr-")
+        || sku_l.starts_with("plc-m")
+        || sku_l.starts_with("plc-430")
+        || sku_l.starts_with("mc8")
+        || sku_l.starts_with("mc12")
+        || sku_l.starts_with("komega")
+        || sku_l.starts_with("бзк-")
+        || sku_l.starts_with("су-01")
         || sku_l.contains("cpu 12")
         || sku_l.contains("cpu 15")
         || nl.contains("контроллер")
+        || nl.contains("сигнализатор уровн")
+        || nl.contains("блок защит")
         || nl.contains("буэп")
     {
-        let (w, h, d, clr, series) = if sku_l.contains("плк210") {
+        let (w, h, d, clr, series): (f64, f64, f64, f64, &str) = if sku_l.starts_with("plr-s-cpu-10") {
+            (71.2, 90.0, 58.0, 35.0, "ONI PLR-S (4M)")
+        } else if sku_l.starts_with("plr-s") || sku_l.starts_with("plr-m") {
+            (124.6, 90.0, 58.0, 35.0, "ONI PLR-S/M (7M)")
+        } else if sku_l.starts_with("plc-m-cpu-14") {
+            (70.0, 90.0, 75.0, 40.0, "ONI PLC-M-14")
+        } else if sku_l.starts_with("plc-m") || sku_l.starts_with("plc-430") {
+            (110.0, 90.0, 75.0, 40.0, "ONI PLC-M/430")
+        } else if sku_l.starts_with("mc8") || sku_l.starts_with("mc12") {
+            (140.0, 90.0, 65.0, 40.0, "МЗТА Контар MC8/12")
+        } else if sku_l.starts_with("komega-pro") {
+            (140.0, 90.0, 65.0, 40.0, "МЗТА KOMEGA-Pro")
+        } else if sku_l.starts_with("komega") || row.b == "mz" {
+            (105.0, 90.0, 65.0, 40.0, "МЗТА Контар / KOMEGA")
+        } else if sku_l.starts_with("бзк-") {
+            (105.0, 90.0, 65.0, 35.0, "ПРОМА БЗК-М")
+        } else if sku_l.starts_with("су-01") || row.b == "pm" {
+            (70.0, 90.0, 65.0, 35.0, "ПРОМА СУ-01")
+        } else if sku_l.contains("плк210") {
             (105.0, 124.0, 83.0, 50.0, "ОВЕН ПЛК210")
         } else if sku_l.contains("плк200") {
             (105.0, 124.0, 83.0, 50.0, "ОВЕН ПЛК200")
@@ -418,6 +520,11 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
         } else {
             (105.0, 120.0, 83.0, 40.0, "ПЛК DIN")
         };
+        let w_str = if (w - w.round()).abs() < 0.05 {
+            format!("{w:.0}")
+        } else {
+            format!("{w:.1}")
+        };
         return Some(DeviceCadSpec {
             prefix: "A",
             width_mm: w,
@@ -433,6 +540,67 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
             zone: 2,
             fill: "#dcfce7",
             stroke: "#15803d",
+            cad_ref: format!("{series} · {w_str}×{h:.0}×{d:.0} мм"),
+        });
+    }
+
+    // 5b. Стабилизаторы ИнСтаб и ИБП ГК «Штиль» (настенные / панельные / стоечные — реальные габариты и охл.!)
+    if cid == "sl_ups"
+        || row.b == "sl"
+        || sku_l.starts_with("is550")
+        || sku_l.starts_with("is1000")
+        || sku_l.starts_with("is1500")
+        || sku_l.starts_with("is3500")
+        || sku_l.starts_with("is5000")
+        || sku_l.starts_with("is10000")
+        || sku_l.starts_with("is3310")
+        || sku_l.starts_with("st110")
+        || sku_l.starts_with("st3310")
+        || sku_l.starts_with("bmt-")
+    {
+        let (w, h, d, clr, heat, mnt, series): (f64, f64, f64, f64, f64, &'static str, &str) =
+            if sku_l.starts_with("is550") {
+                (155.0, 245.0, 82.0, 50.0, 22.0, "plate", "Штиль ИнСтаб IS550")
+            } else if sku_l.starts_with("is1000") {
+                (165.0, 265.0, 86.0, 60.0, 38.0, "plate", "Штиль ИнСтаб IS1000")
+            } else if sku_l.starts_with("is1500") {
+                (195.0, 300.0, 96.0, 70.0, 55.0, "plate", "Штиль ИнСтаб IS1500")
+            } else if sku_l.starts_with("is3500") {
+                (220.0, 375.0, 115.0, 80.0, 95.0, "plate", "Штиль ИнСтаб IS3500")
+            } else if sku_l.starts_with("is5000") {
+                (270.0, 430.0, 140.0, 100.0, 130.0, "plate", "Штиль ИнСтаб IS5000")
+            } else if sku_l.starts_with("is10000") {
+                (440.0, 132.0, 395.0, 100.0, 210.0, "plate", "Штиль ИнСтаб IS10000 (3U)")
+            } else if sku_l.starts_with("is3310") {
+                (440.0, 176.0, 480.0, 100.0, 240.0, "plate", "Штиль ИнСтаб IS3310RT (4U)")
+            } else if sku_l.starts_with("st1101") {
+                (144.0, 215.0, 336.0, 80.0, 75.0, "plate", "Штиль ИБП ST1101L")
+            } else if sku_l.starts_with("st1102") || sku_l.starts_with("st1103") {
+                (190.0, 318.0, 369.0, 100.0, 140.0, "plate", "Штиль ИБП ST1102L/1103L")
+            } else if sku_l.starts_with("st1106") {
+                (190.0, 368.0, 442.0, 100.0, 220.0, "plate", "Штиль ИБП ST1106L")
+            } else if sku_l.starts_with("st3310") {
+                (250.0, 530.0, 580.0, 100.0, 340.0, "plate", "Штиль ИБП ST3310L")
+            } else if sku_l.starts_with("bmt-") {
+                (190.0, 318.0, 369.0, 60.0, 15.0, "plate", "Штиль БМ АКБ BMT")
+            } else {
+                (165.0, 265.0, 90.0, 60.0, 40.0, "plate", "ГК Штиль ИБП/Стаб.")
+            };
+        return Some(DeviceCadSpec {
+            prefix: "G",
+            width_mm: w,
+            height_mm: h,
+            depth_mm: d,
+            top_clear_mm: clr,
+            bot_clear_mm: clr,
+            side_clear_mm: 15.0,
+            heat_w: heat,
+            poles: if sku_l.contains("3310") { 3 } else { 1 },
+            mount_type: mnt,
+            visual: VisualKind::PsuNdr,
+            zone: 3,
+            fill: "#fef3c7",
+            stroke: "#92400e",
             cad_ref: format!("{series} · {w:.0}×{h:.0}×{d:.0} мм"),
         });
     }
@@ -546,30 +714,46 @@ pub fn resolve_device_cad(db: Option<&Item>, row: &ExportRow) -> Option<DeviceCa
         });
     }
 
-    // 8. Счётчики электроэнергии (Меркурий 230/231/234, Энергомера CE102M/CE301)
-    if matches!(cid, "q_meter" | "mr_meter") || nl.contains("счетчик") || nl.contains("счётчик") {
-        let (w, h, d, mnt, series) = if sku_l.contains("234") {
-            (174.0, 288.5, 78.0, "plate", "Меркурий 234")
-        } else if sku_l.contains("230") {
-            (170.0, 258.0, 75.0, "plate", "Меркурий 230")
-        } else if sku_l.contains("231") {
-            if sku_l.contains("ш") { (120.0, 91.0, 66.0, "din", "Меркурий 231Ш") }
-            else { (157.0, 142.0, 74.0, "din", "Меркурий 231") }
-        } else if sku_l.contains("ce301") || sku_l.contains("се301") || nl.contains("3-фаз") || nl.contains("трёхфаз") {
-            (143.0, 113.0, 72.5, "din", "Энергомера CE301 R33")
-        } else {
-            (89.0, 110.0, 72.5, "din", "Энергомера CE102M R5")
-        };
+    // 8. Счётчики, тепловычислители Взлёт ТСРВ и технологические регистраторы ЭЛЕМЕР РМТ
+    if matches!(cid, "q_meter" | "mr_meter" | "vz_kip")
+        || nl.contains("счетчик")
+        || nl.contains("счётчик")
+        || sku_l.contains("тсрв")
+        || nl.contains("тепловычислител")
+        || sku_l.starts_with("рмт-")
+        || sku_l.starts_with("рмт ")
+    {
+        let (w, h, d, mnt, pref, heat, series): (f64, f64, f64, &'static str, &'static str, f64, &str) =
+            if sku_l.contains("тсрв-024") {
+                (205.0, 165.0, 78.0, "plate", "P", 4.0, "Взлёт ТСРВ-024М")
+            } else if sku_l.contains("тсрв") || row.b == "vz" {
+                (175.0, 140.0, 68.0, "plate", "P", 3.5, "Взлёт ТСРВ-043/042")
+            } else if sku_l.contains("рмт-69") || sku_l.contains("рмт 69") {
+                (144.0, 144.0, 155.0, "plate", "PR", 14.0, "ЭЛЕМЕР РМТ-69L")
+            } else if sku_l.starts_with("рмт-") || sku_l.starts_with("рмт ") {
+                (144.0, 144.0, 135.0, "plate", "PR", 12.0, "ЭЛЕМЕР РМТ-59М")
+            } else if sku_l.contains("234") {
+                (174.0, 288.5, 78.0, "plate", "WH", 2.0, "Меркурий 234")
+            } else if sku_l.contains("230") {
+                (170.0, 258.0, 75.0, "plate", "WH", 2.0, "Меркурий 230")
+            } else if sku_l.contains("231") {
+                if sku_l.contains("ш") { (120.0, 91.0, 66.0, "din", "WH", 2.0, "Меркурий 231Ш") }
+                else { (157.0, 142.0, 74.0, "din", "WH", 2.0, "Меркурий 231") }
+            } else if sku_l.contains("ce301") || sku_l.contains("се301") || nl.contains("3-фаз") || nl.contains("трёхфаз") {
+                (143.0, 113.0, 72.5, "din", "WH", 2.0, "Энергомера CE301 R33")
+            } else {
+                (89.0, 110.0, 72.5, "din", "WH", 2.0, "Энергомера CE102M R5")
+            };
         return Some(DeviceCadSpec {
-            prefix: "WH",
+            prefix: pref,
             width_mm: w,
             height_mm: h,
             depth_mm: d,
-            top_clear_mm: 30.0,
+            top_clear_mm: 35.0,
             bot_clear_mm: 40.0,
             side_clear_mm: 10.0,
-            heat_w: 2.0,
-            poles: if w > 110.0 { 3 } else { 1 },
+            heat_w: heat,
+            poles: if pref == "WH" && w > 110.0 { 3 } else { 1 },
             mount_type: mnt,
             visual: VisualKind::Meter,
             zone: 0,

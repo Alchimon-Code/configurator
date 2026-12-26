@@ -181,12 +181,13 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
         return groups;
     }
 
-    // 5. ПЛК, I/O, ПР, БУЭП
-    if matches!(c, "o_plc" | "o_pr" | "o_io" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc" | "w_plc" | "w_io" | "g_plc" | "si_plc" | "dl_plc")
+    // 5. ПЛК, I/O, ПР, БУЭП, МЗТА Контар
+    if matches!(c, "o_plc" | "o_pr" | "o_io" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc" | "mz_plc" | "w_plc" | "w_io" | "g_plc" | "si_plc" | "dl_plc")
         || (c == "td_auto" && nl.contains("буэп"))
     {
         let mut list = Vec::new();
         push_opt(&mut list, cat.find_bs("mw", "HDR-60-24"), 1, "БП =24 В DIN (60 Вт)");
+        push_opt(&mut list, cat.find_bs("sl", "ST1101L"), 1, "Онлайн-ИБП Штиль 1 кВА");
         push_opt(&mut list, cat.find_bs("cw", "CTS2.5UN"), 16, "Клеммы сигналов 2.5 мм²");
         push_opt(&mut list, cat.find_bs("cw", "CSFL4U"), 2, "Защита цепей =24В (LED)");
         push_opt(&mut list, cat.find_bs("qt", "QSW-2100-5T-I-DC"), 1, "Пром. Ethernet-коммутатор");
@@ -194,14 +195,14 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
         push_group(
             &mut groups,
             "Для запуска ПЛК / блока автоматики",
-            "Требуется питание =24 В DC, клеммный ряд для полевых сигналов и связь (Ethernet / RS-485).",
+            "Требуется питание =24 В DC, защита питания (ИБП/ИнСтаб), клеммный ряд и связь (Ethernet / RS-485).",
             list,
         );
         return groups;
     }
 
     // 6. ПЧ и УПП
-    if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") {
+    if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "iv_drv" | "eh_drv" | "in_drv" | "vs_drv" | "rd_drv" | "si_drv" | "dl_drv") {
         let mut list = Vec::new();
         let kw = item.attr_f64("kw").unwrap_or(2.2);
         let in_a = kw * 1000.0 / (3.0_f64.sqrt() * 380.0 * 0.85 * 0.88);
@@ -216,11 +217,11 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
         push_opt(&mut list, cb, 1, "Вводной автомат 3P");
         push_opt(&mut list, cat.find_bs("td", "РНЛ-1"), 1, "Контроль фаз и обрыва");
         push_opt(&mut list, cat.cat_slice("v_opt").first().map(|&i| &cat.items[i]), 1, "Дроссель / фильтр ЭМС");
-        push_opt(&mut list, cat.find_bs("mt", "MG20"), 2, "Кабельные вводы IP68");
+        push_opt(&mut list, cat.find_bs("t", "MG20-IP68-КВТ").or_else(|| cat.find_bs("mt", "MG20")), 2, "Кабельные вводы IP68");
         push_group(
             &mut groups,
             "Комплект защиты и подключения ПЧ / УПП",
-            "Для корректной работы ПЧ/УПП добавьте вводной автомат, реле контроля фаз/обрыва РНЛ-1 и экранированный ввод.",
+            "Для корректной работы ПЧ/УПП добавьте вводной автомат, реле контроля фаз/обрыва РНЛ-1 и герметичный ввод IP68.",
             list,
         );
         return groups;
@@ -298,13 +299,31 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
         return groups;
     }
 
-    // 10. Датчики КИПиА и НПК ТЕКО
-    if matches!(c, "o_sens" | "el_kip" | "rs_kip" | "m_kip" | "tk_sens" | "eh_kip") {
+    // 10. Датчики КИПиА, ИТП и НПК ТЕКО
+    if matches!(c, "o_sens" | "el_kip" | "pm_kip" | "vz_kip" | "rm_kip" | "rs_kip" | "m_kip" | "tk_sens" | "eh_kip") {
         let mut list = Vec::new();
+        if c == "vz_kip" && (nl.contains("тепловычислител") || item.s.starts_with("ТСРВ")) {
+            push_opt(&mut list, cat.find_bs("vz", "ЭРСВ-440Ф-DN50"), 2, "Расходомеры подача/обратка");
+            push_opt(&mut list, cat.find_bs("vz", "ВЗЛЕТ-ТПС-Pt100-K2"), 1, "Пара термометров Pt100");
+            push_opt(&mut list, cat.find_bs("pm", "РД-2-1.6"), 1, "Реле защиты давления ИТП");
+            push_opt(&mut list, cat.find_bs("sl", "IS550"), 1, "Стабилизатор ИнСтаб 550 ВА");
+            push_group(
+                &mut groups,
+                "Комплект узла учёта тепла (УУТЭ / ИТП)",
+                "Тепловычислителю ТСРВ необходимы 2 расходомера теплоносителя, подобранная пара Pt100 и стабилизированное питание.",
+                list,
+            );
+            return groups;
+        }
         if c == "tk_sens" && nl.contains("namur") {
             push_opt(&mut list, cat.find_bs("tk", "БСД-01"), 1, "Барьер искрозащиты NAMUR");
         } else if c == "tk_sens" && (nl.contains("s4") || nl.contains("m12")) {
             push_opt(&mut list, cat.find_bs("tk", "CS S42-31-2"), 1, "Кабель-разъём M12 2 м");
+        }
+        if c == "pm_kip" && nl.contains("бзк") {
+            push_opt(&mut list, cat.find_bs("sl", "ST1101L"), 1, "Онлайн-ИБП Штиль для котла");
+            push_opt(&mut list, cat.find_bs("pm", "РД-2-0.6"), 1, "Реле давления газа/воды");
+            push_opt(&mut list, cat.find_bs("pm", "СУ-01-4К"), 1, "Защита от сухого хода");
         }
         push_opt(&mut list, cat.find_bs("cw", "CSFL4U"), 1, "Питание датчика (предохр. + LED)");
         push_opt(&mut list, cat.find_bs("cw", "CDTTU"), 1, "Размыкатель петли 4–20 мА");
@@ -313,7 +332,61 @@ pub fn recommend_companions(cat: &Catalog, item: &Item) -> Vec<CompanionGroup> {
         push_group(
             &mut groups,
             "Подключение датчика КИПиА",
-            "Для обслуживания цепей датчиков рекомендуется клемма с предохранителем и размыкателем (для NAMUR — барьер БСД-01).",
+            "Для обслуживания цепей датчиков рекомендуется клемма с предохранителем и размыкателем (для NAMUR — барьер БСД-01 / БРИЗ).",
+            list,
+        );
+        return groups;
+    }
+
+    // 10b. ИБП и стабилизаторы напряжения (ГК Штиль / ИМПУЛЬС / Бастион)
+    if matches!(c, "sl_ups" | "ba_ups" | "im_ups") {
+        let mut list = Vec::new();
+        if item.s == "ST1101L" {
+            push_opt(&mut list, cat.find_bs("sl", "BMT-36-9"), 1, "Батарейный модуль 36 В");
+        } else if item.s == "ST1103L" {
+            push_opt(&mut list, cat.find_bs("sl", "BMT-96-9"), 1, "Батарейный модуль 96 В");
+        }
+        let mcb = cat.cat_slice("mcb").iter().map(|&i| &cat.items[i])
+            .find(|x| x.attr_str("poles").as_deref() == Some("2P") && x.attr_f64("cur") == Some(16.0) && x.p.is_some());
+        push_opt(&mut list, mcb, 1, "Вводной автомат защиты");
+        push_opt(&mut list, cat.find_bs("st", "УЗИП-СТЭЗ-AC275-2P"), 1, "УЗИП Тип 2 на ввод");
+        push_opt(&mut list, cat.find_bs("t", "НШВИ-2.5-8"), 1, "Наконечники НШВИ КВТ");
+        push_group(
+            &mut groups,
+            "Обвязка и защита ИБП / стабилизатора",
+            "Рекомендуется вводной автомат, УЗИП Тип 2 и внешний батарейный модуль (для онлайн-ИБП без встроенных АКБ).",
+            list,
+        );
+        return groups;
+    }
+
+    // 10c. Взрывозащищённые шкафы и коробки (ЗАВОД ГОРЭЛТЕХ)
+    if c == "gt_ex" && (nl.contains("шкаф") || nl.contains("коробк")) {
+        let mut list = Vec::new();
+        push_opt(&mut list, cat.find_bs("gt", "ВК-М20-Exd-Б"), 4, "Exd-кабельные вводы M20");
+        push_opt(&mut list, cat.find_bs("st", "КНВ 2,5-2"), 12, "Клеммы DIN 2.5 мм²");
+        push_opt(&mut list, cat.find_bs("el", "ЭЛЕМЕР-БРИЗ-АИ"), 1, "Барьер искрозащиты БРИЗ");
+        push_group(
+            &mut groups,
+            "Комплектация взрывозащищённого шкафа / коробки",
+            "Для сохранения маркировки Ex используйте сертифицированные Ex-вводы ВК и барьеры искрозащиты.",
+            list,
+        );
+        return groups;
+    }
+
+    // 10d. Промышленные и офисные LED-светильники (VARTON / Световые Технологии)
+    if matches!(c, "vt_led" | "sv_led") {
+        let mut list = Vec::new();
+        let mcb = cat.cat_slice("mcb").iter().map(|&i| &cat.items[i])
+            .find(|x| x.attr_str("poles").as_deref() == Some("1P") && x.attr_f64("cur") == Some(10.0) && x.p.is_some());
+        push_opt(&mut list, mcb, 1, "Автомат линии освещения C10");
+        push_opt(&mut list, cat.find_bs("t", "PG13.5-IP68-КВТ"), 2, "Кабельные вводы IP68 КВТ");
+        push_opt(&mut list, cat.find_bs("wg", "221-413"), 4, "Клеммы подключения 3-пров.");
+        push_group(
+            &mut groups,
+            "Подключение группы освещения",
+            "Добавьте автомат защиты C10, герметичные кабельные вводы КВТ и соединительные клеммы.",
             list,
         );
         return groups;
@@ -442,6 +515,14 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
     let mut has_thermo = false;
     let mut ex_sens_skus: Vec<String> = Vec::new();
     let mut has_exi_barrier = false;
+    // Новые счётчики Co-Pilot v1.4.0 (правила 16–18)
+    let mut has_ups_or_stab = false;
+    let mut boiler_skus: Vec<String> = Vec::new();
+    let mut power_cb_cable_skus: Vec<String> = Vec::new();
+    let mut has_lugs = false;
+    let mut itp_hvac_skus: Vec<String> = Vec::new();
+    let mut has_heat_meter = false;
+    let mut has_itp_safety = false;
 
     for r in rows {
         let q_f = r.q.max(1.0);
@@ -511,21 +592,25 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
         if sl.contains("буэп-бкк") || sl.contains("amb-l") { has_buep_ext = true; }
 
         // ПЧ / УПП
-        if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "eh_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
+        if matches!(c, "v_vfd" | "v_mcd" | "o_drive" | "m_drive" | "iv_drv" | "eh_drv" | "in_drv" | "vs_drv" | "rd_drv" | "si_drv" | "dl_drv") || nl.contains("преобразователь частоты") || nl.contains("пчв") {
             vfd_skus.push(r.s.clone());
             let kw = db.and_then(|x| x.attr_f64("kw")).unwrap_or(2.2);
             est_heat_w += kw * 35.0 * q_f;
         }
         if sl.contains("рнл-1") { has_rnl = true; }
-        if matches!(c, "mcb" | "mccb" | "k_din" | "k_power" | "sd_break") {
+        if matches!(c, "mcb" | "mccb" | "acb" | "k_din" | "k_power" | "kn_pwr" | "hy_pwr" | "sd_break" | "i_modul" | "tdm_mod" | "ab_mod" | "lg_mod" | "ea_mod") {
+            power_cb_cable_skus.push(r.s.clone());
             let cur = db.and_then(|x| x.attr_f64("cur")).unwrap_or(0.0);
             if cur > max_cb_a { max_cb_a = cur; }
             if db.and_then(|x| x.attr_str("poles")).as_deref() == Some("3P") {
                 has_cb3p = true;
             }
         }
-        if matches!(c, "c_power" | "i_cable") && db.and_then(|x| x.attr_f64("cs")).map(|v| v <= 1.51).unwrap_or(false) {
-            has_small_power_cable = true;
+        if matches!(c, "c_power" | "c_ctrl" | "sp_cab" | "i_cable") {
+            power_cb_cable_skus.push(r.s.clone());
+            if matches!(c, "c_power" | "i_cable") && db.and_then(|x| x.attr_f64("cs")).map(|v| v <= 1.51).unwrap_or(false) {
+                has_small_power_cable = true;
+            }
         }
 
         // Контакторы
@@ -538,18 +623,18 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
         }
 
         // ПЛК / I/O / HMI / Датчики
-        if matches!(c, "o_plc" | "o_io" | "o_pr" | "o_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc" | "m_hmi" | "w_plc" | "w_io" | "g_plc" | "si_plc" | "dl_plc")
+        if matches!(c, "o_plc" | "o_io" | "o_pr" | "o_hmi" | "wt_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc" | "m_hmi" | "mz_plc" | "w_plc" | "w_io" | "g_plc" | "si_plc" | "dl_plc")
             || nl.contains("плк") || nl.contains("cpu 12") || nl.contains("мв210") || nl.contains("му210")
         {
             plc_skus.push(r.s.clone());
-            let unit_w = if matches!(c, "o_hmi" | "m_hmi") { 12.0 } else if matches!(c, "o_io" | "r_io" | "b_io" | "w_io") { 4.5 } else { 10.0 };
+            let unit_w = if matches!(c, "o_hmi" | "m_hmi" | "wt_hmi") { 12.0 } else if matches!(c, "o_io" | "r_io" | "b_io" | "w_io") { 4.5 } else { 10.0 };
             load_24v_w += unit_w * q_f;
             est_heat_w += unit_w * 0.8 * q_f;
-            if nl.contains("210") || nl.contains("eth") || nl.contains("profinet") || nl.contains("s7-") || nl.contains("r500") || nl.contains("k3.") {
+            if nl.contains("210") || nl.contains("eth") || nl.contains("profinet") || nl.contains("s7-") || nl.contains("r500") || nl.contains("k3.") || nl.contains("plc-m") || nl.contains("komega") {
                 eth_plc_count += 1;
             }
         }
-        if matches!(c, "tk_sens" | "o_sens" | "eh_kip") && !nl.contains("блок питания") {
+        if matches!(c, "tk_sens" | "o_sens" | "eh_kip" | "el_kip" | "pm_kip") && !nl.contains("блок питания") {
             load_24v_w += 1.2 * q_f;
         }
         if (matches!(c, "mw_din" | "mw_psu" | "psu" | "o_comm" | "ar_psu") || nl.contains("блок питания") || nl.contains("hdr-") || nl.contains("ndr-") || nl.contains("qdr-"))
@@ -595,8 +680,33 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
         if c == "fn_clim" && nl.contains("вентилятор") || nl.contains("вентилятор с фильтром") || nl.contains("фильтр-вентилятор") {
             has_fan = true;
         }
-        if nl.contains("сальник") || nl.contains("кабельный ввод") || sl.starts_with("mg") {
+        if nl.contains("сальник") || nl.contains("кабельный ввод") || c == "t_gland" || sl.starts_with("mg") || sl.starts_with("pg") {
             has_gland = true;
+        }
+        if c == "c_lug" || nl.contains("ншви") || nl.contains("тмл") || nl.contains("гмл") || nl.contains("наконечник") {
+            has_lugs = true;
+        }
+        if matches!(c, "sl_ups" | "ba_ups" | "im_ups" | "dk_ups") || nl.contains("ибп") || nl.contains("стабилизатор") || nl.contains("инстаб") || nl.contains("ups") {
+            has_ups_or_stab = true;
+        }
+        if (c == "pm_kip" && (nl.contains("бзк") || nl.contains("котел") || nl.contains("су-01")))
+            || nl.contains("котельн") || nl.contains("горелк")
+        {
+            boiler_skus.push(r.s.clone());
+        }
+        if matches!(c, "vz_kip" | "pm_kip" | "mz_plc" | "rm_kip" | "rd_kip")
+            || nl.contains("итп") || nl.contains("цтп") || nl.contains("котел") || nl.contains("вентил")
+            || nl.contains("приточ") || nl.contains("теплообмен") || nl.contains("тепловычислител")
+        {
+            itp_hvac_skus.push(r.s.clone());
+        }
+        if nl.contains("тепловычислител") || sl.contains("тсрв") || nl.contains("расходомер") || sl.starts_with("эрсв") || sl.starts_with("урсв") || sl.starts_with("эм-профи") {
+            has_heat_meter = true;
+        }
+        if (nl.contains("реле") && nl.contains("давлен")) || sl.starts_with("рд-2") || sl.starts_with("рд-016")
+            || sl.starts_with("ддм-") || sl.starts_with("аир-") || sl.starts_with("тсп-") || nl.contains("датчик давления")
+        {
+            has_itp_safety = true;
         }
         if nl.contains("перфор") && (nl.contains("короб") || nl.contains("канал")) {
             has_duct = true;
@@ -621,7 +731,7 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
         if c == "ka_exi" || nl.contains("барьер искрозащит") || nl.contains("бриз") {
             has_exi_barrier = true;
         } else if (nl.contains("namur") || nl.contains("exd") || nl.contains("exia") || nl.contains("взрывозащищ"))
-            && !matches!(c, "sv_led")
+            && !matches!(c, "sv_led" | "vt_led" | "gt_ex")
         {
             ex_sens_skus.push(r.s.clone());
         }
@@ -800,7 +910,7 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
             hints.push(SmartHint {
                 id: "VFD_PROTECTION".into(),
                 severity: "warn",
-                trigger_skus: vfd_skus.into_iter().take(2).collect(),
+                trigger_skus: vfd_skus.iter().take(2).cloned().collect(),
                 title: "Рекомендуется защита ввода и контроль обрыва фаз для ПЧ/УПП".into(),
                 why: "Автомат 3P защищает цепи питания, а реле ТДС-Прибор РНЛ-1 контролирует фазы и обрыв линии перед ПЧ/УПП.".into(),
                 fixes,
@@ -842,7 +952,7 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
             hints.push(SmartHint {
                 id: "PLC_SWITCH".into(),
                 severity: "warn",
-                trigger_skus: plc_skus.into_iter().take(3).collect(),
+                trigger_skus: plc_skus.iter().take(3).cloned().collect(),
                 title: "Добавьте промышленный Ethernet-коммутатор".into(),
                 why: format!("В проекте {eth_plc_count} сетевых устройств ПЛК/I/O — для их объединения нужен коммутатор на DIN-рейку."),
                 fixes: vec![HintFix { item: it.clone(), qty: 1, label: format!("Коммутатор {}", it.s) }],
@@ -975,7 +1085,9 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
         if let Some(b1) = cat.find_bs("ka", "КА5131Ex") {
             fixes.push(HintFix { item: b1.clone(), qty: 1, label: "Барьер AI КА5131Ex".into() });
         }
-        if let Some(b2) = cat.find_bs("ka", "КА5241Ex") {
+        if let Some(b2) = cat.find_bs("el", "ЭЛЕМЕР-БРИЗ-ДИ") {
+            fixes.push(HintFix { item: b2.clone(), qty: 1, label: "Барьер БРИЗ-ДИ".into() });
+        } else if let Some(b2) = cat.find_bs("ka", "КА5241Ex") {
             fixes.push(HintFix { item: b2.clone(), qty: 1, label: "Барьер NAMUR КА5241Ex".into() });
         }
         if !fixes.is_empty() {
@@ -984,7 +1096,102 @@ pub fn analyze_spec_hints(cat: &Catalog, rows: &[ExportRow]) -> Vec<SmartHint> {
                 severity: "warn",
                 trigger_skus: ex_sens_skus.into_iter().take(2).collect(),
                 title: "Для датчиков Ex / NAMUR добавьте барьер искрозащиты".into(),
-                why: "Цепи из взрывоопасной зоны подключаются к ПЛК через искробезопасный барьер [Ex ia Ga] IIC с гальванической развязкой (НПФ КонтрАвт КА5000Ex).".into(),
+                why: "Цепи из взрывоопасной зоны подключаются к ПЛК через искробезопасный барьер [Ex ia Ga] IIC с гальванической развязкой (КонтрАвт КА5000Ex / ЭЛЕМЕР-БРИЗ).".into(),
+                fixes,
+            });
+        }
+    }
+
+    // 16. Рекомендация онлайн-ИБП / стабилизатора ГК «Штиль» для ПЛК, ПЧ и котельной автоматики
+    if (!plc_skus.is_empty() || !vfd_skus.is_empty() || !boiler_skus.is_empty()) && !has_ups_or_stab {
+        let mut fixes = Vec::new();
+        if let Some(ups) = cat.find_bs("sl", "ST1101L") {
+            fixes.push(HintFix { item: ups.clone(), qty: 1, label: "Онлайн-ИБП Штиль ST1101L".into() });
+        }
+        if let Some(bm) = cat.find_bs("sl", "BMT-36-9") {
+            fixes.push(HintFix { item: bm.clone(), qty: 1, label: "АКБ модуль BMT-36-9".into() });
+        }
+        if let Some(stab) = cat.find_bs("sl", "IS1000") {
+            fixes.push(HintFix { item: stab.clone(), qty: 1, label: "Стабилизатор ИнСтаб IS1000".into() });
+        }
+        if !fixes.is_empty() {
+            let mut trig: Vec<String> = Vec::new();
+            for s in boiler_skus.iter().chain(plc_skus.iter()).chain(vfd_skus.iter()).take(3) {
+                trig.push(s.clone());
+            }
+            hints.push(SmartHint {
+                id: "UPS_STAB_SUGGEST".into(),
+                severity: if !boiler_skus.is_empty() { "warn" } else { "info" },
+                trigger_skus: trig,
+                title: "Защитите питание ПЛК / автоматики онлайн-ИБП или ИнСтаб (ГК «Штиль»)".into(),
+                why: "Просадки и кратковременные отключения сети ~230 В приводят к сбросу ПЛК, сбою котловой автоматики и потере архивов. Инверторный стабилизатор или онлайн-ИБП с двойным преобразованием обеспечивает чистый синус и резерв.".into(),
+                fixes,
+            });
+        }
+    }
+
+    // 17. Наконечники КВТ (НШВИ / ТМЛ) и кабельные вводы PG / MG IP68 при наличии автоматов/кабеля
+    if !power_cb_cable_skus.is_empty() && (!has_lugs || !has_gland) {
+        let mut fixes = Vec::new();
+        if !has_lugs {
+            if let Some(nshvi) = cat.find_bs("t", "НШВИ-2.5-8") {
+                fixes.push(HintFix { item: nshvi.clone(), qty: 1, label: "НШВИ 2.5-8 (100 шт.) КВТ".into() });
+            }
+            if max_cb_a >= 40.0 {
+                if let Some(tml) = cat.find_bs("t", "ТМЛ-16-8-6") {
+                    fixes.push(HintFix { item: tml.clone(), qty: 6, label: "ТМЛ 16-8-6 КВТ × 6".into() });
+                }
+            }
+        }
+        if !has_gland {
+            if let Some(mg) = cat.find_bs("t", "MG20-IP68-КВТ") {
+                fixes.push(HintFix { item: mg.clone(), qty: 4, label: "Вводы MG20 IP68 КВТ × 4".into() });
+            }
+            if let Some(pg) = cat.find_bs("t", "PG16-IP68-КВТ") {
+                fixes.push(HintFix { item: pg.clone(), qty: 4, label: "Вводы PG16 IP68 КВТ × 4".into() });
+            }
+        }
+        if !fixes.is_empty() {
+            hints.push(SmartHint {
+                id: "KVT_LUGS_GLANDS".into(),
+                severity: "info",
+                trigger_skus: power_cb_cable_skus.into_iter().take(3).collect(),
+                title: "Добавьте наконечники КВТ (НШВИ/ТМЛ) и кабельные вводы PG/MG IP68".into(),
+                why: "Многопроволочные жилы в клеммах автоматов требуют опрессовки наконечниками НШВИ/ТМЛ по ПУЭ, а герметичные вводы КВТ PG/MG IP68 защищают ввод кабеля в щит от пыли и влаги.".into(),
+                fixes,
+            });
+        }
+    }
+
+    // 18. Узел учёта тепла и датчики безопасности для ИТП / вентиляции / котельной (Взлёт / ПРОМА / ЭЛЕМЕР)
+    if !itp_hvac_skus.is_empty() && (!has_heat_meter || !has_itp_safety) {
+        let mut fixes = Vec::new();
+        if !has_heat_meter {
+            if let Some(tsrv) = cat.find_bs("vz", "ТСРВ-043") {
+                fixes.push(HintFix { item: tsrv.clone(), qty: 1, label: "Тепловычислитель Взлёт ТСРВ-043".into() });
+            }
+            if let Some(ersv) = cat.find_bs("vz", "ЭРСВ-440Ф-DN50") {
+                fixes.push(HintFix { item: ersv.clone(), qty: 2, label: "Расходомер ЭРСВ-440Ф Ду50 × 2".into() });
+            }
+        }
+        if !has_itp_safety {
+            if let Some(rd) = cat.find_bs("pm", "РД-2-1.6") {
+                fixes.push(HintFix { item: rd.clone(), qty: 1, label: "Реле давления ПРОМА РД-2".into() });
+            }
+            if let Some(air) = cat.find_bs("el", "АИР-10H-ДИ-1.6") {
+                fixes.push(HintFix { item: air.clone(), qty: 1, label: "Датчик ЭЛЕМЕР АИР-10H".into() });
+            }
+            if let Some(tsp) = cat.find_bs("el", "ТСП-0193-Pt100-120") {
+                fixes.push(HintFix { item: tsp.clone(), qty: 2, label: "Термодатчик ЭЛЕМЕР ТСП × 2".into() });
+            }
+        }
+        if !fixes.is_empty() {
+            hints.push(SmartHint {
+                id: "ITP_HVAC_METERING".into(),
+                severity: "info",
+                trigger_skus: itp_hvac_skus.into_iter().take(3).collect(),
+                title: "Дополните проект ИТП / HVAC узлом учёта Взлёт и датчиками ПРОМА / ЭЛЕМЕР".into(),
+                why: "Для автоматизации ИТП, ЦТП и котельных требуются коммерческий узел учёта тепла (Взлёт ТСРВ + ЭРСВ) и аварийная защита по давлению/температуре (ПРОМА РД-2, ЭЛЕМЕР АИР/ТСП).".into(),
                 fixes,
             });
         }

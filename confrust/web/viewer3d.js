@@ -1,5 +1,6 @@
-/* ConfRust v1.3.0 — Studio-Grade Interactive 3D Cabinet Layout Viewer (1:1 mm)
+/* ConfRust v1.4.0 — Studio-Grade Interactive 3D Cabinet Layout Viewer (1:1 mm)
  * 100% standalone, zero external dependencies, zero CDNs, high-DPI Retina canvas.
+ * v1.4.0: 3D Wire Routing (ГОСТ Р 50462), Z-Depth Cutaway Section, Device Reordering & Trace Isolation.
  * Global API: window.ConfRust3D.mount(containerEl, scene3d, opts)
  */
 (function (global) {
@@ -58,6 +59,16 @@
     [0.75, [245, 158, 11]], // amber
     [1.0, [239, 68, 68]],   // hot crimson
   ];
+
+  /* ГОСТ Р 50462-2009 industrial panel wire color coding */
+  const WIRE_STYLE = {
+    L1:   { light: '#7c3f12', dark: '#c26d27', glow: '#f59e0b', label: 'L1',   desc: 'коричн.',   w: 2.3 },
+    L2:   { light: '#1e293b', dark: '#475569', glow: '#94a3b8', label: 'L2',   desc: 'чёрн.',     w: 2.3 },
+    L3:   { light: '#64748b', dark: '#94a3b8', glow: '#cbd5e1', label: 'L3',   desc: 'сер.',      w: 2.2 },
+    N:    { light: '#2563eb', dark: '#3b82f6', glow: '#60a5fa', label: 'N',    desc: 'синий',     w: 2.2 },
+    PE:   { light: '#16a34a', dark: '#22c55e', glow: '#86efac', stripe: '#facc15', label: 'PE', desc: 'жёлт-зел.', w: 2.35 },
+    DC24: { light: '#0284c7', dark: '#38bdf8', glow: '#7dd3fc', label: '=24В', desc: 'голуб.',    w: 1.85 },
+  };
 
   function heatColorRgb(t) {
     const u = clamp(t, 0, 1);
@@ -132,7 +143,18 @@ html.dark :where(.viewer3d-controls-hint){background:rgba(15,23,36,.72);color:#9
 :where(.viewer3d-insp-head){display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
 :where(.viewer3d-insp-title){font-size:13px;font-weight:700;line-height:1.3}
 :where(.viewer3d-insp-grid){display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12px;padding:8px 0;border-top:1px solid var(--line-2,#ecf0f5);border-bottom:1px solid var(--line-2,#ecf0f5);margin-bottom:9px}
-:where(.viewer3d-insp-acts){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+:where(.viewer3d-insp-acts){display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+:where(.viewer3d-btn-ico){padding:4px 7px;min-width:28px;justify-content:center;font-weight:700}
+:where(.viewer3d-net-chips){display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 7px}
+:where(.viewer3d-net-chip){display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;font-family:var(--font-mono,monospace);border:1px solid rgba(15,23,42,.15);background:var(--surface-2,#f1f5f9);color:var(--ink,#0f172a)}
+html.dark :where(.viewer3d-net-chip){border-color:rgba(255,255,255,.15);background:rgba(30,41,59,.8);color:#e6edf3}
+:where(.viewer3d-cut-slider){border-color:rgba(6,182,212,.55);background:rgba(6,182,212,.08)}
+html.dark :where(.viewer3d-cut-slider){border-color:rgba(56,189,248,.45);background:rgba(14,165,233,.14)}
+:where(.viewer3d-cut-slider[hidden]){display:none}
+:where(.viewer3d-legend-stack){position:absolute;left:10px;bottom:42px;z-index:5;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:calc(100% - 24px)}
+:where(.viewer3d-legend-stack .viewer3d-legend){position:static;left:auto;bottom:auto}
+:where(.viewer3d-wire-grid){display:grid;grid-template-columns:repeat(3,auto);gap:3px 10px;margin-top:4px;font-size:10.5px}
+:where(.viewer3d-swatch-pe){background:repeating-linear-gradient(45deg,#16a34a 0 4px,#facc15 4px 8px)}
 :where(.viewer3d-legend){position:absolute;left:10px;bottom:42px;z-index:5;padding:8px 10px;border-radius:var(--r-md,6px);background:rgba(255,255,255,.92);color:#0f172a;border:1px solid rgba(15,23,42,.12);backdrop-filter:blur(6px);font-size:11px;min-width:210px;pointer-events:none}
 html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;border-color:rgba(255,255,255,.14)}
 :where(.viewer3d-heat-scale){height:9px;border-radius:999px;margin:5px 0 3px;background:linear-gradient(90deg,#2563eb 0%,#06b6d4 25%,#10b981 50%,#f59e0b 75%,#ef4444 100%)}
@@ -182,13 +204,23 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
     const plateW = Number(scene3d.plate_w ?? (cabW - 48));
     const plateH = Number(scene3d.plate_h ?? (cabH - 48));
     const plateOff = Number(scene3d.plate_offset_mm ?? 22);
-    const devices = Array.isArray(scene3d.devices) ? scene3d.devices : [];
+    const origDevices = Array.isArray(scene3d.devices) ? scene3d.devices.map(d => Object.assign({}, d)) : [];
+    const devices = origDevices.map(d => Object.assign({}, d));
     const ducts = Array.isArray(scene3d.ducts) ? scene3d.ducts : [];
     const rails = Array.isArray(scene3d.rails_3d) ? scene3d.rails_3d : [];
     const doorCutouts = Array.isArray(scene3d.door_cutouts) ? scene3d.door_cutouts : [];
     const terminals = scene3d.terminals || null;
     const glands = Array.isArray(scene3d.glands) ? scene3d.glands : [];
+    let activeWires = Array.isArray(scene3d.wires) ? scene3d.wires.slice() : [];
     const hasCollision = !scene3d.depth_ok || devices.some(d => d.collision);
+
+    /* Compute sensible default Z-cutaway plane right across deepest device / door gap */
+    let maxDevProjZ = plateOff + (Number(scene3d.max_dev_depth_mm) || 74);
+    for (let i = 0; i < devices.length; i++) {
+      const p = plateOff + (devices[i].z_mm || 0) + (devices[i].d_mm || 74);
+      if (p > maxDevProjZ) maxDevProjZ = p;
+    }
+    const defaultCutZ = Math.round(clamp(maxDevProjZ + 12, plateOff + 35, cabD - 10));
 
     /* Thermal normalization stats */
     let maxHeatDens = 0.05;
@@ -224,6 +256,12 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       clearances: false,
       thermal: false,
       exploded: false,
+      wires: false,
+      cutaway: false,
+      cutZ: defaultCutZ,
+      tCutZ: defaultCutZ,
+      traceOnly: false,
+      reordered: false,
       dims: true,
       hoveredDev: null,
       selectedDev: null,
@@ -266,6 +304,13 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       </div>
       <span class="viewer3d-tb-sep" aria-hidden="true"></span>
       <div class="viewer3d-tb-group" data-grp="overlays">
+        <button type="button" class="viewer3d-btn" data-ov="wires" title="3D трассы монтажных проводов по ГОСТ Р 50462 (L1/L2/L3, N, PE, =24В)">Трассы проводов</button>
+        <button type="button" class="viewer3d-btn" data-ov="cutaway" title="Интерактивное сечение шкафа по глубине Z для контроля зазора Δ до двери">Сечение Z</button>
+        <label class="viewer3d-slider-wrap viewer3d-cut-slider" data-el="cut-wrap" hidden title="Положение секущей плоскости по глубине Z (мм от задней стенки)">
+          <span>Z</span>
+          <input type="range" min="${Math.round(plateOff + 10)}" max="${Math.round(cabD)}" step="2" value="${st.cutZ}" data-act="cut-slider" aria-label="Глубина сечения Z (мм)">
+          <span class="viewer3d-deg" data-el="cut-mm">${st.cutZ} мм</span>
+        </label>
         <button type="button" class="viewer3d-btn" data-ov="xray" title="Прозрачные стенки корпуса и двери (X-Ray)">Прозрачный корпус</button>
         <button type="button" class="viewer3d-btn" data-ov="clearances" title="3D зоны охлаждения ПЧ (100 мм) и дугогашения MCCB">Зоны охл. и дуги</button>
         <button type="button" class="viewer3d-btn" data-ov="thermal" title="Тепловая карта плотности тепловыделения (Вт/см²)">Тепловая карта</button>
@@ -310,7 +355,15 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
     hintEl.textContent = 'ЛКМ: вращение · ПКМ / Shift: сдвиг · Колесо: масштаб · Клик: карточка';
     stage.appendChild(hintEl);
 
-    /* Thermal Legend (hidden until Thermal mode enabled) */
+    /* Stacked Legends (Thermal + ГОСТ Р 50462 Wire Routing) */
+    const legendStack = document.createElement('div');
+    legendStack.className = 'viewer3d-legend-stack';
+
+    const wireLegendEl = document.createElement('div');
+    wireLegendEl.className = 'viewer3d-legend';
+    wireLegendEl.hidden = true;
+    legendStack.appendChild(wireLegendEl);
+
     const legendEl = document.createElement('div');
     legendEl.className = 'viewer3d-legend';
     legendEl.hidden = true;
@@ -324,7 +377,8 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       </div>
       <div style="margin-top:4px;opacity:.85">Σ ${Math.round(scene3d.total_heat_w || 0)} Вт · отвод ${Math.round(scene3d.nat_cooling_w || 0)} Вт ${scene3d.needs_fan ? '· <b>обдув</b>' : '· норма'}</div>
     `;
-    stage.appendChild(legendEl);
+    legendStack.appendChild(legendEl);
+    stage.appendChild(legendStack);
 
     /* Hover HUD Badge */
     const hoverEl = document.createElement('div');
@@ -346,6 +400,9 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
     const doorSlider = toolbar.querySelector('[data-act="door-slider"]');
     const doorDegEl = toolbar.querySelector('[data-el="door-deg"]');
     const doorToggleBtn = toolbar.querySelector('[data-act="door-toggle"]');
+    const cutWrapEl = toolbar.querySelector('[data-el="cut-wrap"]');
+    const cutSlider = toolbar.querySelector('[data-act="cut-slider"]');
+    const cutMmEl = toolbar.querySelector('[data-el="cut-mm"]');
 
     /* ---------- Coordinate Mapping (mm -> centered right-handed world space) ---------- */
     function mmToW(xm, ym, zm) {
@@ -485,44 +542,59 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
     }
 
     /* Draw an axis-aligned 3D box in world coords [x0..x1, y0..y1, z0..z1] with backface culling.
-       Because a box is convex, all visible faces (at most 3) are mutually non-overlapping! */
+       Supports interactive Z-depth cutaway clipping with CAD cross-section hatch cap! */
     function drawBoxW(cam, x0, y0, z0, x1, y1, z1, baseRgb, optsB) {
       const o = optsB || {};
+      let sliced = false;
+      if (st.cutaway && !o.noCut) {
+        const cutW = st.cutZ - cabD * 0.5;
+        if (z0 >= cutW - 0.15) return;
+        if (z1 > cutW + 0.15) {
+          z1 = cutW;
+          sliced = true;
+        }
+      }
       const facesRgb = o.faceColors || null; // optional { front, back, left, right, top, bottom }
       const recorded = o.recordPolys || null;
       const faces = [
         // Front (+Z)
         {
+          id: 'front',
           n: [0, 0, 1],
           pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
           c: facesRgb && facesRgb.front ? facesRgb.front : baseRgb,
         },
         // Back (-Z)
         {
+          id: 'back',
           n: [0, 0, -1],
           pts: [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]],
           c: facesRgb && facesRgb.back ? facesRgb.back : baseRgb,
         },
         // Right (+X)
         {
+          id: 'right',
           n: [1, 0, 0],
           pts: [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]],
           c: facesRgb && facesRgb.right ? facesRgb.right : baseRgb,
         },
         // Left (-X)
         {
+          id: 'left',
           n: [-1, 0, 0],
           pts: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]],
           c: facesRgb && facesRgb.left ? facesRgb.left : baseRgb,
         },
         // Top (+Y)
         {
+          id: 'top',
           n: [0, 1, 0],
           pts: [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]],
           c: facesRgb && facesRgb.top ? facesRgb.top : baseRgb,
         },
         // Bottom (-Y)
         {
+          id: 'bottom',
           n: [0, -1, 0],
           pts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]],
           c: facesRgb && facesRgb.bottom ? facesRgb.bottom : baseRgb,
@@ -530,8 +602,38 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       ];
       for (let i = 0; i < 6; i++) {
         const f = faces[i];
-        const p2 = drawQuad(cam, f.pts, f.n, f.c, o);
-        if (p2 && recorded) recorded.push(p2);
+        if (sliced && f.id === 'front') {
+          const capRgb = mixRgb(f.c, [245, 158, 11], 0.32);
+          const p2 = drawQuad(cam, f.pts, f.n, capRgb, {
+            ...o,
+            unlit: true,
+            alpha: o.alpha !== undefined ? Math.max(o.alpha, 0.35) : 0.94,
+            strokeColor: st.dark ? '#fbbf24' : '#d97706',
+            lineWidth: Math.max(o.lineWidth || 0.8, 1.35),
+          });
+          if (p2) {
+            if (recorded) recorded.push(p2);
+            // CAD 45-degree diagonal cross-section hatching across cut face
+            const bw = x1 - x0;
+            const bh = y1 - y0;
+            if (bw >= 6 && bh >= 10 && (!o.alpha || o.alpha > 0.35)) {
+              const step = clamp(Math.min(bw, bh) * 0.24, 9, 22);
+              const hCol = st.dark ? 'rgba(251,191,36,0.52)' : 'rgba(180,83,9,0.45)';
+              for (let s = step * 0.5; s < bw + bh; s += step) {
+                const ax = x0 + Math.max(0, s - bh);
+                const ay = y1 - Math.min(bh, s);
+                const bx = x0 + Math.min(bw, s);
+                const by = y1 - Math.max(0, s - bw);
+                if (Math.hypot(bx - ax, by - ay) > 3) {
+                  drawLine3D(cam, [ax, ay, z1 + 0.15], [bx, by, z1 + 0.15], hCol, 0.85);
+                }
+              }
+            }
+          }
+        } else {
+          const p2 = drawQuad(cam, f.pts, f.n, f.c, o);
+          if (p2 && recorded) recorded.push(p2);
+        }
       }
     }
 
@@ -667,7 +769,10 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       const hitPolys = [];
       const bOpts = { lineWidth: isSel ? 1.15 : 0.65, recordPolys: hitPolys };
       const frontNormal = [0, 0, 1];
-      const seeFront = cam.eye[2] > (z + d - cabD * 0.5);
+      const cutClippedFront = st.cutaway && (z + d > st.cutZ + 0.3);
+      const cutCompletely = st.cutaway && (z >= st.cutZ - 0.15);
+      if (cutCompletely) return;
+      const seeFront = !cutClippedFront && cam.eye[2] > (z + d - cabD * 0.5);
 
       // Helper for projecting front-face 2D artwork directly on zFront
       function frontRect(rx, ry, rw, rh, rz, rgb, o) {
@@ -1116,7 +1221,10 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
     /* ---------- Draw Perforated Ducts, DIN Rails & Terminals ---------- */
     function drawDuct3D(cam, d, zShift) {
       const z = plateOff + zShift;
+      const showWires = st.wires || (st.traceOnly && !!st.selectedDev);
+      const ductAlpha = showWires ? 0.34 : 1.0;
       drawBoxMM(cam, d.x_mm, d.y_mm, z, d.w_mm, d.h_mm, d.d_mm, hexToRgb('#94a3b8'), {
+        alpha: ductAlpha,
         faceColors: {
           front: hexToRgb('#cbd5e1'),
           left: hexToRgb('#94a3b8'),
@@ -1124,24 +1232,565 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
           top: hexToRgb('#b8c4d4'),
           bottom: hexToRgb('#7d8ba0'),
         },
+        strokeColor: showWires ? (st.dark ? 'rgba(148,163,184,0.45)' : 'rgba(71,85,105,0.42)') : undefined,
         lineWidth: 0.6,
       });
       // Comb perforation slots along side walls
       const isVert = d.kind === 'left' || d.kind === 'right';
-      const slotCol = 'rgba(51,65,85,0.52)';
-      if (isVert) {
-        const sx = d.kind === 'left' ? d.x_mm + d.w_mm : d.x_mm;
-        const step = Math.max(16, d.h_mm / 36);
-        for (let sy = d.y_mm + 12; sy < d.y_mm + d.h_mm - 10; sy += step) {
-          drawLine3D(cam, mmToW(sx, sy, z + 8), mmToW(sx, sy, z + d.d_mm - 6), slotCol, 0.85);
-        }
-      } else {
-        const step = Math.max(16, d.w_mm / 30);
-        for (let sx = d.x_mm + 10; sx < d.x_mm + d.w_mm - 10; sx += step) {
-          drawLine3D(cam, mmToW(sx, d.y_mm, z + 8), mmToW(sx, d.y_mm, z + d.d_mm - 6), slotCol, 0.75);
-          drawLine3D(cam, mmToW(sx, d.y_mm + d.h_mm, z + 8), mmToW(sx, d.y_mm + d.h_mm, z + d.d_mm - 6), slotCol, 0.75);
+      const slotCol = showWires ? 'rgba(51,65,85,0.28)' : 'rgba(51,65,85,0.52)';
+      const maxSlotZ = st.cutaway ? Math.min(z + d.d_mm - 6, st.cutZ) : z + d.d_mm - 6;
+      if (maxSlotZ > z + 8) {
+        if (isVert) {
+          const sx = d.kind === 'left' ? d.x_mm + d.w_mm : d.x_mm;
+          const step = Math.max(16, d.h_mm / 36);
+          for (let sy = d.y_mm + 12; sy < d.y_mm + d.h_mm - 10; sy += step) {
+            drawLine3D(cam, mmToW(sx, sy, z + 8), mmToW(sx, sy, maxSlotZ), slotCol, 0.85);
+          }
+        } else {
+          const step = Math.max(16, d.w_mm / 30);
+          for (let sx = d.x_mm + 10; sx < d.x_mm + d.w_mm - 10; sx += step) {
+            drawLine3D(cam, mmToW(sx, d.y_mm, z + 8), mmToW(sx, d.y_mm, maxSlotZ), slotCol, 0.75);
+            drawLine3D(cam, mmToW(sx, d.y_mm + d.h_mm, z + 8), mmToW(sx, d.y_mm + d.h_mm, maxSlotZ), slotCol, 0.75);
+          }
         }
       }
+    }
+
+    /* ---------- 3D Wire Routing Overlay (ГОСТ Р 50462) & Trace Isolation ---------- */
+    function wireMatchesDevice(w, tag) {
+      if (!tag) return true;
+      if (w.from_tag === tag || w.to_tag === tag) return true;
+      // Include outgoing XT1 -> gland continuation wires annotated with this device's tag
+      if (w.from_tag === 'XT1' && w.label && w.label.indexOf(tag) !== -1) return true;
+      return false;
+    }
+
+    function wiresConnectedTo(tag) {
+      if (!tag) return [];
+      const out = [];
+      for (let i = 0; i < activeWires.length; i++) {
+        if (wireMatchesDevice(activeWires[i], tag)) out.push(activeWires[i]);
+      }
+      return out;
+    }
+
+    function updateWireLegend() {
+      const show = st.wires || (st.traceOnly && !!st.selectedDev);
+      wireLegendEl.hidden = !show;
+      if (!show) return;
+      const isoTag = (st.traceOnly && st.selectedDev) ? st.selectedDev.tag : null;
+      const list = isoTag ? wiresConnectedTo(isoTag) : activeWires;
+      const head = isoTag
+        ? `Трасса: <b>${escHtml(isoTag)}</b> (${list.length} цеп.)`
+        : `Трассы проводов ГОСТ Р 50462 (${list.length})`;
+      wireLegendEl.innerHTML = `
+        <div style="font-weight:700;margin-bottom:3px">${head}</div>
+        <div class="viewer3d-wire-grid">
+          <span><i class="viewer3d-swatch" style="background:#7c3f12"></i>L1</span>
+          <span><i class="viewer3d-swatch" style="background:#1e293b"></i>L2</span>
+          <span><i class="viewer3d-swatch" style="background:#64748b"></i>L3</span>
+          <span><i class="viewer3d-swatch" style="background:#2563eb"></i>N</span>
+          <span><i class="viewer3d-swatch viewer3d-swatch-pe"></i>PE</span>
+          <span><i class="viewer3d-swatch" style="background:#0ea5e9"></i>=24В</span>
+        </div>
+        <div style="margin-top:3px;opacity:.82;font-size:10px">${isoTag ? 'Изолированный контур · клик в пустоту снимает выбор' : 'Левый короб: сила L1–L3 · Правый короб: =24В / PE'}</div>
+      `;
+    }
+
+    function clipSegmentZ(a, b, maxZ) {
+      const za = a[2], zb = b[2];
+      if (za > maxZ && zb > maxZ) return null;
+      if (za <= maxZ && zb <= maxZ) return [a, b];
+      const t = (maxZ - za) / ((zb - za) || 1e-6);
+      const mid = [lerp(a[0], b[0], t), lerp(a[1], b[1], t), maxZ];
+      return za <= maxZ ? [a, mid] : [mid, b];
+    }
+
+    function drawWires3D(cam, zWireShift) {
+      const isoTag = (st.traceOnly && st.selectedDev) ? st.selectedDev.tag : null;
+      const showAll = st.wires;
+      if (!showAll && !isoTag) return;
+      const cutW = st.cutZ - cabD * 0.5;
+      const pulse = isoTag ? (0.5 + 0.5 * Math.sin(st.pulsePhase * 5.0)) : 0;
+
+      function strokeWire(w, mode) {
+        // mode: 'dim' | 'normal' | 'highlight'
+        const pts = w.points;
+        if (!pts || pts.length < 2) return;
+        const sty = WIRE_STYLE[w.net] || WIRE_STYLE.DC24;
+        const baseCol = st.dark ? sty.dark : sty.light;
+        const secBoost = w.section_mm2 >= 10 ? 0.65 : w.section_mm2 >= 4 ? 0.30 : 0;
+        const lw = (mode === 'highlight' ? (sty.w + secBoost + 0.9) : mode === 'dim' ? 1.05 : (sty.w + secBoost)) * clamp(Math.sqrt(st.zoom), 0.78, 1.45);
+
+        // Convert mm points -> world space & clip segments if Z-cutaway active
+        const segs = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = mmToW(pts[i][0], pts[i][1], plateOff + pts[i][2] + zWireShift);
+          const p1 = mmToW(pts[i + 1][0], pts[i + 1][1], plateOff + pts[i + 1][2] + zWireShift);
+          if (st.cutaway) {
+            const c = clipSegmentZ(p0, p1, cutW);
+            if (c) segs.push(c);
+          } else {
+            segs.push([p0, p1]);
+          }
+        }
+        if (!segs.length) return;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = mode === 'dim' ? (st.dark ? 0.14 : 0.13) : mode === 'highlight' ? 1.0 : (st.dark ? 0.92 : 0.88);
+
+        // Soft luminous halo behind highlighted wires
+        if (mode === 'highlight') {
+          ctx.beginPath();
+          for (let s = 0; s < segs.length; s++) {
+            const pa = cam.project(segs[s][0][0], segs[s][0][1], segs[s][0][2]);
+            const pb = cam.project(segs[s][1][0], segs[s][1][1], segs[s][1][2]);
+            ctx.moveTo(pa[0], pa[1]);
+            ctx.lineTo(pb[0], pb[1]);
+          }
+          ctx.strokeStyle = sty.glow;
+          ctx.lineWidth = lw + 3.2 + pulse * 1.4;
+          ctx.globalAlpha = 0.28 + pulse * 0.16;
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
+        }
+
+        // Main ГОСТ Р 50462 colored conductor path
+        ctx.beginPath();
+        for (let s = 0; s < segs.length; s++) {
+          const pa = cam.project(segs[s][0][0], segs[s][0][1], segs[s][0][2]);
+          const pb = cam.project(segs[s][1][0], segs[s][1][1], segs[s][1][2]);
+          ctx.moveTo(pa[0], pa[1]);
+          ctx.lineTo(pb[0], pb[1]);
+        }
+        ctx.strokeStyle = baseCol;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+
+        // Yellow-green dashed stripe for PE conductors
+        if (sty.stripe && mode !== 'dim') {
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = sty.stripe;
+          ctx.lineWidth = Math.max(1.2, lw * 0.62);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Crisp terminal endpoint crimp dots
+        if (mode !== 'dim') {
+          const pStart = segs[0][0];
+          const pEnd = segs[segs.length - 1][1];
+          const rDot = mode === 'highlight' ? 3.2 : 2.1;
+          ctx.fillStyle = sty.stripe || baseCol;
+          for (const ep of [pStart, pEnd]) {
+            const q = cam.project(ep[0], ep[1], ep[2]);
+            ctx.beginPath();
+            ctx.arc(q[0], q[1], rDot, 0, TAU);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Pass 1: dim / regular wires
+      for (let i = 0; i < activeWires.length; i++) {
+        const w = activeWires[i];
+        if (isoTag) {
+          if (!wireMatchesDevice(w, isoTag) && showAll) {
+            strokeWire(w, 'dim');
+          }
+        } else {
+          strokeWire(w, 'normal');
+        }
+      }
+      // Pass 2: highlighted wires on top
+      if (isoTag) {
+        for (let i = 0; i < activeWires.length; i++) {
+          const w = activeWires[i];
+          if (wireMatchesDevice(w, isoTag)) {
+            strokeWire(w, 'highlight');
+          }
+        }
+      }
+    }
+
+    /* ---------- 3D Z-Depth Cutaway Section Plane & Door Clearance Gauge ---------- */
+    function drawCutawayPlane(cam, zEncShift, zDoorShift) {
+      if (!st.cutaway) return;
+      const cutW = st.cutZ - cabD * 0.5;
+      const pad = 16;
+      const x0 = -cabW * 0.5 - pad, x1 = cabW * 0.5 + pad;
+      const y0 = -cabH * 0.5 - pad, y1 = cabH * 0.5 + pad;
+      const cPts = [[x0, y0, cutW], [x1, y0, cutW], [x1, y1, cutW], [x0, y1, cutW]];
+
+      // Translucent section cutting plane + cyan technical frame
+      drawQuad(cam, cPts, [0, 0, 1], [6, 182, 212], {
+        doubleSided: true,
+        unlit: true,
+        alpha: st.dark ? 0.11 : 0.08,
+        strokeColor: st.dark ? '#22d3ee' : '#0891b2',
+        lineWidth: 1.7,
+        dash: [8, 4],
+      });
+
+      // Corner section brackets
+      const br = 24;
+      const brCol = st.dark ? '#22d3ee' : '#0e7490';
+      for (const [cx, dx, cy, dy] of [[x0, br, y1, -br], [x1, -br, y1, -br], [x0, br, y0, br], [x1, -br, y0, br]]) {
+        drawLine3D(cam, [cx, cy, cutW], [cx + dx, cy, cutW], brCol, 2.4);
+        drawLine3D(cam, [cx, cy, cutW], [cx, cy + dy, cutW], brCol, 2.4);
+      }
+
+      // Door inner clearance reference plane (z = cabD - door_protrusion_mm)
+      const doorProtr = Number(scene3d.door_protrusion_mm) || 32;
+      const doorInW = cabD * 0.5 + zDoorShift - doorProtr;
+      const refCol = scene3d.depth_ok ? (st.dark ? 'rgba(52,211,153,0.72)' : 'rgba(5,150,105,0.68)') : 'rgba(239,68,68,0.85)';
+      drawLine3D(cam, [-cabW * 0.5, y1 - 8, doorInW], [cabW * 0.5, y1 - 8, doorInW], refCol, 1.35, [5, 4]);
+      drawLine3D(cam, [cabW * 0.5, y0 + 8, doorInW], [cabW * 0.5, y1 - 8, doorInW], refCol, 1.35, [5, 4]);
+      drawLine3D(cam, [-cabW * 0.5, y0 + 8, doorInW], [cabW * 0.5, y0 + 8, doorInW], refCol, 1.35, [5, 4]);
+
+      // Pinned top-right HUD section readout pill (never overlaps 3D cabinet dimension pills at any orbit angle!)
+      const depthFromDoor = Math.round((cabD - doorProtr) - st.cutZ);
+      const cutLabel = st.width < 480
+        ? `Сечение Z=${Math.round(st.cutZ)} мм (${depthFromDoor >= 0 ? '+' : ''}${depthFromDoor})`
+        : `Сечение Z = ${Math.round(st.cutZ)} мм (до двери ${depthFromDoor >= 0 ? '+' : ''}${depthFromDoor} мм)`;
+      ctx.save();
+      ctx.font = '700 11px "Cascadia Mono",Consolas,monospace';
+      const tw = ctx.measureText(cutLabel).width;
+      const pillW = tw + 18;
+      const pillH = 22;
+      const px = Math.max(10, st.width - pillW - 12);
+      const py = st.width < 480 ? 38 : 10;
+      ctx.fillStyle = st.dark ? 'rgba(8,51,68,0.92)' : 'rgba(236,254,255,0.95)';
+      ctx.strokeStyle = st.dark ? '#22d3ee' : '#0891b2';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(px, py, pillW, pillH, 999);
+      else ctx.rect(px, py, pillW, pillH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = st.dark ? '#a5f3fc' : '#155e75';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cutLabel, px + pillW * 0.5, py + pillH * 0.5 + 0.5);
+      ctx.restore();
+
+      // Side depth ruler rail (Z=0 .. cabD) on right side
+      const rx = cabW * 0.5 + 14;
+      const ry = -cabH * 0.5 - 6;
+      const z0W = -cabD * 0.5 + zEncShift;
+      const z1W = cabD * 0.5 + zEncShift;
+      drawLine3D(cam, [rx, ry, z0W], [rx, ry, z1W], st.dark ? '#64748b' : '#475569', 1.4);
+      const pTick = cam.project(rx, ry, cutW);
+      ctx.save();
+      ctx.fillStyle = st.dark ? '#22d3ee' : '#0891b2';
+      ctx.beginPath();
+      ctx.arc(pTick[0], pTick[1], 4.2, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ---------- Client-Side Wire Router (Live Recompute After Interactive Reordering) ---------- */
+    function rebuildLocalWires() {
+      if (!devices.length) { activeWires = []; return; }
+      const leftDuct = ducts.find(d => d.kind === 'left');
+      const rightDuct = ducts.find(d => d.kind === 'right');
+      const leftX = leftDuct ? leftDuct.x_mm + leftDuct.w_mm * 0.5 : plateX + 18;
+      const rightX = rightDuct ? rightDuct.x_mm + rightDuct.w_mm * 0.5 : plateX + plateW - 18;
+      const hDucts = ducts.filter(d => d.kind === 'top' || d.kind === 'row').map(d => d.y_mm + d.h_mm * 0.5);
+      if (!hDucts.length) hDucts.push(plateY + 22);
+      const xtCorrY = terminals ? Math.max(plateY + 40, terminals.y_mm - 16) : (plateY + plateH - 40);
+      hDucts.push(xtCorrY);
+      hDucts.sort((a, b) => a - b);
+
+      function nearAbove(y) {
+        let best = hDucts[0];
+        for (let i = 0; i < hDucts.length; i++) if (hDucts[i] <= y + 6) best = hDucts[i];
+        return best;
+      }
+      function nearBelow(y) {
+        for (let i = 0; i < hDucts.length; i++) if (hDucts[i] >= y - 6) return hDucts[i];
+        return hDucts[hDucts.length - 1];
+      }
+      function netCfg(net) {
+        if (net === 'L1') return [-6.5, 42.0, true];
+        if (net === 'L2') return [-2.0, 44.5, true];
+        if (net === 'L3') return [2.5, 47.0, true];
+        if (net === 'N')  return [6.5, 36.0, false];
+        if (net === 'PE') return [9.5, 30.0, false];
+        return [-8.5, 49.5, false];
+      }
+      function termZ(d) {
+        if (d.visual === 'mccb') return d.z_mm + 20;
+        if (d.visual === 'vfd') return d.z_mm + Math.min(d.d_mm * 0.56, 64);
+        return d.z_mm + Math.min(d.d_mm * 0.60, 52);
+      }
+      function poleX(d, idx, tot) {
+        const p = Math.max(1, tot);
+        const pad = clamp(d.w_mm * 0.14, 2.5, 14);
+        const span = Math.max(2, d.w_mm - pad * 2);
+        return p === 1 ? d.x_mm + d.w_mm * 0.5 : d.x_mm + pad + span * idx / (p - 1);
+      }
+      function route(p1, up1, p2, top2, net, forceLeft) {
+        const [lane, zd, prefL] = netCfg(net);
+        const yd1 = (up1 ? nearAbove(p1[1]) : nearBelow(p1[1])) + lane;
+        const yd2 = (top2 ? nearAbove(p2[1]) : nearBelow(p2[1])) + lane;
+        const xs = (forceLeft !== undefined ? forceLeft : prefL ? leftX : rightX);
+        const sideX = (forceLeft === true ? leftX : forceLeft === false ? rightX : xs) + lane * 0.75;
+        const out = [p1, [p1[0], yd1, p1[2]], [p1[0], yd1, zd]];
+        if (Math.abs(yd1 - yd2) < 10) {
+          out.push([p2[0], yd1, zd], [p2[0], yd1, p2[2]]);
+        } else {
+          out.push([sideX, yd1, zd], [sideX, yd2, zd], [p2[0], yd2, zd], [p2[0], yd2, p2[2]]);
+        }
+        out.push(p2);
+        return out;
+      }
+
+      const out = [];
+      let wSeq = 0;
+      function addW(net, fromTag, toTag, sec, lbl, pts) {
+        wSeq++;
+        out.push({ id: 'W' + String(wSeq).padStart(2, '0'), net, from_tag: fromTag, to_tag: toTag, section_mm2: sec, label: lbl, points: pts });
+      }
+      const inc = devices.find(d => d.visual === 'mccb' || d.visual === 'load_switch') || devices.find(d => d.visual === 'mcb') || devices[0];
+      const meter = devices.find(d => d.visual === 'meter');
+      const spd = devices.find(d => d.visual === 'spd');
+      const psu = devices.find(d => d.visual === 'psu_hdr' || d.visual === 'psu_ndr');
+      const plc = devices.find(d => d.visual === 'plc_cpu');
+      const pwrG = glands.filter(g => g.kind === 'power');
+      const ctrlG = glands.filter(g => g.kind === 'ctrl');
+      const peG = glands.find(g => g.kind === 'pe') || glands[glands.length - 1];
+      const gPt = (g, dx) => [g.cx_mm + dx, cabH - 6, clamp(g.cz_mm - plateOff, 18, 52)];
+      const nPt = s => terminals ? [terminals.n_bus_x + 6 + (s % 6) * Math.max(8, terminals.n_bus_w - 12) / 5, terminals.n_bus_y + terminals.n_bus_h * 0.5, 28] : [rightX - 24, plateY + plateH - 36, 28];
+      const pePt = s => terminals ? [terminals.pe_bus_x + 6 + (s % 6) * Math.max(8, terminals.pe_bus_w - 12) / 5, terminals.pe_bus_y + terminals.pe_bus_h * 0.5, 28] : [rightX - 24, plateY + plateH - 18, 28];
+      let xtC = 0;
+      const xtTot = Math.max(6, Math.min(26, terminals ? terminals.count : 16));
+      const nextXt = () => {
+        const s = (xtC++) % xtTot;
+        return terminals ? terminals.x_mm + 7 + (s + 0.5) * (terminals.w_mm - 14) / xtTot : plateX + 56 + s * 14;
+      };
+      const xtTopY = terminals ? terminals.y_mm + 4 : plateY + plateH - 52;
+      const xtBotY = terminals ? terminals.y_mm + terminals.h_mm - 4 : plateY + plateH - 24;
+      const phases = ['L1', 'L2', 'L3'];
+      const incP = clamp(inc.poles || 3, 1, 3);
+      const mainSec = inc.visual === 'mccb' ? 16 : 6;
+
+      if (pwrG.length) {
+        const g0 = pwrG[0];
+        for (let pi = 0; pi < incP; pi++) {
+          const net = phases[pi];
+          const [lane, zd] = netCfg(net);
+          const pF = gPt(g0, (pi - 1) * 5);
+          const pT = [poleX(inc, pi, incP), inc.y_mm + 4, termZ(inc)];
+          const yT = nearAbove(inc.y_mm) + lane;
+          const xL = leftX + lane * 0.75;
+          addW(net, 'Ввод ' + g0.label, inc.tag, mainSec, `${net}: Ввод → ${inc.tag}`, [
+            pF, [pF[0], xtCorrY + lane, pF[2]], [pF[0], xtCorrY + lane, zd],
+            [xL, xtCorrY + lane, zd], [xL, yT, zd], [pT[0], yT, zd], [pT[0], yT, pT[2]], pT,
+          ]);
+        }
+        const pnIn = gPt(g0, 8), pnB = nPt(0);
+        addW('N', 'Ввод ' + g0.label, 'N_BUS', mainSec, 'N: Ввод → Шина N', [pnIn, [pnIn[0], xtBotY + 12, 32], [pnB[0], xtBotY + 12, 32], pnB]);
+      }
+      if (peG) {
+        const ppIn = gPt(peG, 0), ppB = pePt(0);
+        addW('PE', peG.label, 'PE_BUS', mainSec, 'PE: Ввод → Шина PE', [ppIn, [ppIn[0], xtBotY + 14, 28], [ppB[0], xtBotY + 14, 28], ppB]);
+      }
+      if (meter) {
+        for (let pi = 0; pi < incP; pi++) {
+          addW(phases[pi], inc.tag, meter.tag, mainSec, `${phases[pi]}: ${inc.tag} → ${meter.tag}`,
+            route([poleX(inc, pi, incP), inc.y_mm + inc.h_mm - 4, termZ(inc)], false, [poleX(meter, pi, incP), meter.y_mm + meter.h_mm - 8, termZ(meter)], false, phases[pi], true));
+        }
+        addW('N', meter.tag, 'N_BUS', 2.5, `N: ${meter.tag} → Шина N`, route([meter.x_mm + meter.w_mm - 14, meter.y_mm + meter.h_mm - 8, termZ(meter)], false, nPt(1), true, 'N', false));
+      }
+      if (spd) {
+        const spP = clamp(spd.poles || 3, 1, 3);
+        for (let pi = 0; pi < spP; pi++) {
+          addW(phases[pi], inc.tag, spd.tag, 10, `${phases[pi]}: ${inc.tag} → ${spd.tag}`,
+            route([poleX(inc, pi % incP, incP), inc.y_mm + inc.h_mm - 4, termZ(inc)], false, [poleX(spd, pi, spP), spd.y_mm + 4, termZ(spd)], true, phases[pi], true));
+        }
+        addW('PE', spd.tag, 'PE_BUS', 10, `PE: ${spd.tag} → Шина PE`, route([spd.x_mm + spd.w_mm * 0.5, spd.y_mm + spd.h_mm - 4, termZ(spd)], false, pePt(1), true, 'PE', false));
+      }
+
+      const feed = meter || inc;
+      let pRR = 0, nS = 2, peS = 2, cGR = 0;
+      for (let i = 0; i < devices.length; i++) {
+        const d = devices[i];
+        if (d === inc || d === meter || d === spd) continue;
+        const dz = termZ(d);
+        if (d.visual === 'mcb' || d.visual === 'rcd' || d.visual === 'contactor' || d.visual === 'ssr' || d.visual === 'vfd') {
+          const is3 = d.poles >= 3 || d.visual === 'vfd' || d.visual === 'contactor';
+          const cnt = is3 ? 3 : 1;
+          const sec = (is3 || d.visual === 'vfd') ? 4 : 2.5;
+          for (let pi = 0; pi < cnt; pi++) {
+            const net = is3 ? phases[pi] : phases[(pRR++) % 3];
+            addW(net, feed.tag, d.tag, sec, `${net}: ${feed.tag} → ${d.tag}`,
+              route([poleX(feed, pi % incP, incP), feed.y_mm + feed.h_mm - 4, termZ(feed)], false, [poleX(d, pi, cnt), d.y_mm + 4, dz], true, net, true));
+          }
+          if (d.visual === 'rcd') {
+            addW('N', 'N_BUS', d.tag, 2.5, `N: Шина N → ${d.tag}`, route(nPt(nS++), true, [d.x_mm + d.w_mm - 6, d.y_mm + 4, dz], true, 'N', false));
+          }
+          if (d.visual === 'vfd') {
+            addW('PE', d.tag, 'PE_BUS', 4, `PE: ${d.tag} → Шина PE`, route([d.x_mm + d.w_mm - 12, d.y_mm + d.h_mm - 10, dz], false, pePt(peS++), true, 'PE', false));
+          }
+          for (let pi = 0; pi < cnt; pi++) {
+            const net = is3 ? phases[pi] : phases[Math.max(0, pRR - 1) % 3];
+            const xx = nextXt();
+            addW(net, d.tag, 'XT1', sec, `${net}: ${d.tag} → XT1`, route([poleX(d, pi, cnt), d.y_mm + d.h_mm - 4, dz], false, [xx, xtTopY, 42], true, net, true));
+            if (pi === 0) {
+              const tg = (d.visual === 'vfd' || is3) ? (pwrG[pwrG.length - 1] || ctrlG[0]) : (ctrlG.length ? ctrlG[(cGR++) % ctrlG.length] : pwrG[pwrG.length - 1]);
+              if (tg) {
+                const pg = gPt(tg, 0);
+                addW(net, 'XT1', tg.label, sec, `${net} (отх. ${d.tag}): XT1 → ${tg.label}`, [[xx, xtBotY, 42], [xx, xtBotY + 12, pg[2]], [pg[0], xtBotY + 12, pg[2]], pg]);
+              }
+            }
+          }
+        } else if (d.visual === 'psu_hdr' || d.visual === 'psu_ndr') {
+          addW('L1', feed.tag, d.tag, 1.5, `L1: ${feed.tag} → ${d.tag}`, route([poleX(feed, 0, incP), feed.y_mm + feed.h_mm - 4, termZ(feed)], false, [d.x_mm + d.w_mm * 0.28, d.y_mm + d.h_mm - 5, dz], false, 'L1', true));
+          addW('N', 'N_BUS', d.tag, 1.5, `N: Шина N → ${d.tag}`, route(nPt(nS++), true, [d.x_mm + d.w_mm * 0.56, d.y_mm + d.h_mm - 5, dz], false, 'N', false));
+          addW('PE', 'PE_BUS', d.tag, 1.5, `PE: Шина PE → ${d.tag}`, route(pePt(peS++), true, [d.x_mm + d.w_mm * 0.80, d.y_mm + d.h_mm - 5, dz], false, 'PE', false));
+          const xx = nextXt();
+          addW('DC24', d.tag, 'XT1', 1.5, `=24В DC: ${d.tag} → XT1`, route([d.x_mm + d.w_mm * 0.5, d.y_mm + 5, dz], true, [xx, xtTopY, 42], true, 'DC24', false));
+        } else if (d.tag && d.tag.startsWith('KV')) {
+          addW('L1', feed.tag, d.tag, 2.5, `L1: ${feed.tag} → ${d.tag}`, route([poleX(feed, 0, incP), feed.y_mm + feed.h_mm - 4, termZ(feed)], false, [d.x_mm + d.w_mm * 0.35, d.y_mm + 4, dz], true, 'L1', true));
+          addW('N', 'N_BUS', d.tag, 1.5, `N: Шина N → ${d.tag}`, route(nPt(nS++), true, [d.x_mm + d.w_mm * 0.72, d.y_mm + 4, dz], true, 'N', false));
+        } else {
+          if (psu) {
+            addW('DC24', psu.tag, d.tag, 1.0, `=24В: ${psu.tag} → ${d.tag}`, route([psu.x_mm + psu.w_mm * 0.5, psu.y_mm + 5, termZ(psu)], true, [d.x_mm + d.w_mm * 0.35, d.y_mm + 5, dz], true, 'DC24', false));
+          }
+          if (d.visual !== 'eth_switch') {
+            const xx = nextXt();
+            addW('DC24', d.tag, 'XT1', 0.75, `=24В сигнал: ${d.tag} → XT1`, route([d.x_mm + d.w_mm * 0.65, d.y_mm + d.h_mm - 5, dz], false, [xx, xtTopY, 42], true, 'DC24', false));
+            if (ctrlG.length) {
+              const tg = ctrlG[(cGR++) % ctrlG.length];
+              const pg = gPt(tg, 0);
+              addW('DC24', 'XT1', tg.label, 0.75, `=24В (упр. ${d.tag}): XT1 → ${tg.label}`, [[xx, xtBotY, 42], [xx, xtBotY + 10, pg[2]], [pg[0], xtBotY + 10, pg[2]], pg]);
+            }
+          }
+        }
+      }
+      if (plc) {
+        devices.filter(d => d.visual === 'vfd').forEach(vfd => {
+          addW('DC24', plc.tag, vfd.tag, 0.75, `=24В упр./Modbus: ${plc.tag} → ${vfd.tag}`,
+            route([plc.x_mm + plc.w_mm * 0.72, plc.y_mm + plc.h_mm - 5, termZ(plc)], false, [vfd.x_mm + vfd.w_mm * 0.30, vfd.y_mm + vfd.h_mm - 12, termZ(vfd)], false, 'DC24', false));
+        });
+      }
+      activeWires = out;
+    }
+
+    if (!activeWires.length && devices.length) {
+      rebuildLocalWires();
+    }
+
+    /* ---------- Interactive Device Reordering (←/→ on rail, ↑/↓ across rows) ---------- */
+    function clusterDeviceRows() {
+      const rows = [];
+      for (let i = 0; i < devices.length; i++) {
+        const d = devices[i];
+        const cy = d.y_mm + d.h_mm * 0.5;
+        let grp = null;
+        for (let r = 0; r < rows.length; r++) {
+          if (Math.abs(rows[r].cy - cy) < 28) { grp = rows[r]; break; }
+        }
+        if (!grp) { grp = { cy, devs: [] }; rows.push(grp); }
+        grp.devs.push(d);
+      }
+      rows.sort((a, b) => a.cy - b.cy);
+      rows.forEach(r => r.devs.sort((a, b) => a.x_mm - b.x_mm));
+      return rows;
+    }
+
+    function repackRowX(rowDevs) {
+      const leftD = ducts.find(d => d.kind === 'left');
+      const rightD = ducts.find(d => d.kind === 'right');
+      const innerX = leftD ? (leftD.x_mm + leftD.w_mm + 10) : (plateX + 10);
+      const innerMaxX = rightD ? (rightD.x_mm - 10) : (plateX + plateW - 10);
+      let curX = innerX + 6;
+      for (let i = 0; i < rowDevs.length; i++) {
+        const d = rowDevs[i];
+        if (i > 0) {
+          const prev = rowDevs[i - 1];
+          const tight = (prev.visual === d.visual) && (d.visual === 'mcb' || d.visual === 'rcd' || d.visual === 'spd' || d.visual === 'plc_io' || d.visual === 'exi_barrier' || d.visual === 'relay_slim');
+          curX += tight ? 1.5 : 4.0;
+        }
+        d.x_mm = Math.round(Math.min(curX, Math.max(innerX + 4, innerMaxX - d.w_mm)) * 10) / 10;
+        curX += d.w_mm;
+      }
+    }
+
+    function reorderDevice(tag, dir) {
+      const dev = devices.find(d => d.tag === tag);
+      if (!dev) return false;
+      const rows = clusterDeviceRows();
+      let ri = -1, di = -1;
+      for (let r = 0; r < rows.length; r++) {
+        const idx = rows[r].devs.indexOf(dev);
+        if (idx !== -1) { ri = r; di = idx; break; }
+      }
+      if (ri === -1) return false;
+
+      if (dir === 'left' && di > 0) {
+        const arr = rows[ri].devs;
+        const tmp = arr[di - 1]; arr[di - 1] = arr[di]; arr[di] = tmp;
+        repackRowX(arr);
+      } else if (dir === 'right' && di < rows[ri].devs.length - 1) {
+        const arr = rows[ri].devs;
+        const tmp = arr[di + 1]; arr[di + 1] = arr[di]; arr[di] = tmp;
+        repackRowX(arr);
+      } else if ((dir === 'up' && ri > 0) || (dir === 'down' && ri < rows.length - 1)) {
+        const ti = dir === 'up' ? ri - 1 : ri + 1;
+        const srcRow = rows[ri];
+        const dstRow = rows[ti];
+        const leftD = ducts.find(d => d.kind === 'left');
+        const rightD = ducts.find(d => d.kind === 'right');
+        const availW = (rightD ? rightD.x_mm - 10 : plateX + plateW - 10) - (leftD ? leftD.x_mm + leftD.w_mm + 16 : plateX + 16);
+        const dstUsed = dstRow.devs.reduce((s, x) => s + x.w_mm + 4, 0);
+        srcRow.devs.splice(di, 1);
+        if (dstUsed + dev.w_mm <= availW) {
+          dstRow.devs.push(dev);
+        } else if (dstRow.devs.length) {
+          // Swap with closest X device in target row so nothing overflows the DIN rail!
+          let bestIdx = 0, bestDx = Infinity;
+          for (let j = 0; j < dstRow.devs.length; j++) {
+            const dx = Math.abs(dstRow.devs[j].x_mm - dev.x_mm);
+            if (dx < bestDx) { bestDx = dx; bestIdx = j; }
+          }
+          const swapped = dstRow.devs.splice(bestIdx, 1, dev)[0];
+          swapped.y_mm = Math.round((srcRow.cy - swapped.h_mm * 0.5) * 10) / 10;
+          srcRow.devs.splice(Math.min(di, srcRow.devs.length), 0, swapped);
+        } else {
+          dstRow.devs.push(dev);
+        }
+        dev.y_mm = Math.round((dstRow.cy - dev.h_mm * 0.5) * 10) / 10;
+        repackRowX(srcRow.devs);
+        repackRowX(dstRow.devs);
+      } else {
+        return false;
+      }
+
+      st.reordered = true;
+      rebuildLocalWires();
+      renderInspector();
+      updateWireLegend();
+      if (typeof options.onReorderDevice === 'function') options.onReorderDevice(devices.slice(), dev);
+      render();
+      return true;
+    }
+
+    function resetDeviceOrder() {
+      for (let i = 0; i < devices.length && i < origDevices.length; i++) {
+        devices[i].x_mm = origDevices[i].x_mm;
+        devices[i].y_mm = origDevices[i].y_mm;
+        devices[i].z_mm = origDevices[i].z_mm;
+      }
+      st.reordered = false;
+      activeWires = Array.isArray(scene3d.wires) && scene3d.wires.length ? scene3d.wires.slice() : (rebuildLocalWires(), activeWires);
+      renderInspector();
+      updateWireLegend();
+      render();
     }
 
     function drawRail3D(cam, r, zShift) {
@@ -1402,13 +2051,13 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         `Г ${Math.round(cabD)} мм`
       );
 
-      // Depth clearance Δ callout positioned cleanly on upper-right side (never clips top edge!)
+      // Depth clearance Δ callout positioned cleanly on upper-right flank (clear of Ш top & В middle!)
       const clr = scene3d.depth_clearance_mm;
       const clrCol = scene3d.depth_ok ? (st.dark ? '#34d399' : '#047857') : '#ef4444';
       const maxDevZ = zBack + plateOff + (scene3d.max_dev_depth_mm || 74);
       const doorInZ = cabD * 0.5 + zDoorShift - (scene3d.door_protrusion_mm || 32);
-      const yCall = edgeOnSide ? cabH * 0.30 : cabH * 0.5 + 16;
-      const xCall = edgeOnSide ? cabW * 0.5 + 22 : cabW * 0.5 + off * 0.72;
+      const yCall = edgeOnSide ? cabH * 0.30 : cabH * 0.36;
+      const xCall = edgeOnSide ? cabW * 0.5 + 24 : cabW * 0.5 + off * 1.15;
       drawDimLine(
         [xCall, yCall, Math.min(maxDevZ, zFront)],
         [xCall, yCall, Math.max(doorInZ, Math.min(maxDevZ, zFront) + 34)],
@@ -1481,17 +2130,18 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       const zDevs = 0.78 * E;
       const zDoor = 1.35 * E;
 
-      // In 'side' depth-control preset, automatically make the near right wall glass-cutaway!
-      const sideCutaway = st.preset === 'side' && !st.xray;
-      const wallThick = 8;
-      const encRgb = hexToRgb(st.dark ? '#aebbc9' : '#cbd5e1');
-      const encInRgb = hexToRgb(st.dark ? '#8d9cad' : '#b7c4d3');
-      const xRayOpts = { alpha: 0.14, strokeColor: st.dark ? 'rgba(96,165,250,0.45)' : 'rgba(37,99,235,0.38)', lineWidth: 0.9, unlit: true };
-
       // Classify enclosure walls as BACK (behind interior relative to camera) vs FRONT (in front of interior)
       const ex = cam.eye[0], ey = cam.eye[1], ez = cam.eye[2];
       const backZ = -cabD * 0.5 + zEnc;
       const frontZ = cabD * 0.5 + zEnc;
+
+      // In 'side' depth-control preset or 'cutaway' mode, automatically make the near side wall glass-cutaway!
+      const sideCutaway = (st.preset === 'side' || st.cutaway) && !st.xray;
+      const nearSideWallId = ex >= 0 ? 'right' : 'left';
+      const wallThick = 8;
+      const encRgb = hexToRgb(st.dark ? '#aebbc9' : '#cbd5e1');
+      const encInRgb = hexToRgb(st.dark ? '#8d9cad' : '#b7c4d3');
+      const xRayOpts = { alpha: 0.14, strokeColor: st.dark ? 'rgba(96,165,250,0.45)' : 'rgba(37,99,235,0.38)', lineWidth: 0.9, unlit: true };
 
       const walls = [
         {
@@ -1558,7 +2208,7 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       if (encBehindInterior) {
         for (let i = 0; i < walls.length; i++) {
           if (walls[i].isFront) {
-            const useGlass = st.xray || (sideCutaway && walls[i].id === 'right');
+            const useGlass = st.xray || (sideCutaway && walls[i].id === nearSideWallId);
             walls[i].draw(useGlass ? xRayOpts : { lineWidth: 0.9, mat: { spec: 0.14, shine: 16 } });
           }
         }
@@ -1639,6 +2289,12 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         drawMountingPlate();
       }
 
+      // PASS 2.5: 3D Wire Routing Overlay (ГОСТ Р 50462)
+      const zWires = zRails + (zDevs - zRails) * 0.35;
+      if (st.wires || (st.traceOnly && st.selectedDev)) {
+        drawWires3D(cam, zWires);
+      }
+
       // PASS 3: Translucent Clearance & Arc Overlays
       if (st.clearances) {
         drawClearanceOverlay(cam, zDevs);
@@ -1649,7 +2305,7 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         for (let i = 0; i < walls.length; i++) {
           const wl = walls[i];
           if (wl.isFront) {
-            const useGlass = st.xray || (sideCutaway && wl.id === 'right');
+            const useGlass = st.xray || (sideCutaway && wl.id === nearSideWallId);
             wl.draw(useGlass ? xRayOpts : { lineWidth: 0.9, mat: { spec: 0.14, shine: 16 } });
           }
         }
@@ -1657,7 +2313,7 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       }
 
       // Front perimeter folded lip & IP54 gasket ring on cabinet opening
-      if (!st.xray) {
+      if (!st.xray && !st.cutaway) {
         const fl = 10;
         const gCol = '#1e293b';
         drawLine3D(cam, [-cabW * 0.5 + fl, -cabH * 0.5 + fl, frontZ + 0.5], [cabW * 0.5 - fl, -cabH * 0.5 + fl, frontZ + 0.5], gCol, 1.5);
@@ -1666,9 +2322,14 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         drawLine3D(cam, [-cabW * 0.5 + fl, cabH * 0.5 - fl, frontZ + 0.5], [-cabW * 0.5 + fl, -cabH * 0.5 + fl, frontZ + 0.5], gCol, 1.5);
       }
 
-      // PASS 5: Hinged Front Door (if in front of cabinet)
+      // PASS 4.5: Interactive Z-Depth Cutaway Section Plane & Door Clearance Reference
+      if (st.cutaway) {
+        drawCutawayPlane(cam, zEnc, zDoor);
+      }
+
+      // PASS 5: Hinged Front Door (if in front of cabinet; ghosted in cutaway when sliced in front of door)
       if (!doorBehindCabinet) {
-        drawDoor3D(cam, zDoor, st.xray || sideCutaway);
+        drawDoor3D(cam, zDoor, st.xray || sideCutaway || st.cutaway);
       }
 
       // PASS 6: 3D Outer Dimension Axes & Depth Clearance Callout
@@ -1709,8 +2370,10 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       st.panY = lerp(st.panY, st.tPanY, k);
       st.doorDeg = lerp(st.doorDeg, st.tDoorDeg, k);
       st.explode = lerp(st.explode, st.tExplode, k);
+      st.cutZ = lerp(st.cutZ, st.tCutZ, k);
 
-      if (hasCollision) {
+      const pulseActive = hasCollision || (st.traceOnly && !!st.selectedDev);
+      if (pulseActive) {
         st.pulsePhase += dt;
       }
 
@@ -1722,6 +2385,7 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         Math.abs(st.panY - st.tPanY) > 0.25 ||
         Math.abs(st.doorDeg - st.tDoorDeg) > 0.15 ||
         Math.abs(st.explode - st.tExplode) > 0.003 ||
+        Math.abs(st.cutZ - st.tCutZ) > 0.25 ||
         Math.abs(st.velYaw) > 0.0005 ||
         Math.abs(st.velPitch) > 0.0005;
 
@@ -1733,11 +2397,12 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         st.panY = st.tPanY;
         st.doorDeg = st.tDoorDeg;
         st.explode = st.tExplode;
+        st.cutZ = st.tCutZ;
       }
 
       render();
 
-      if (moving || hasCollision) {
+      if (moving || pulseActive) {
         st.rafId = requestAnimationFrame(tick);
       }
     }
@@ -1781,6 +2446,7 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       const d = st.selectedDev;
       if (!d) {
         inspEl.hidden = true;
+        updateWireLegend();
         return;
       }
       const url = safeUrl(d.url);
@@ -1791,6 +2457,20 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         : d.uk === 'sku'
           ? '<span class="url-badge sku" title="Официальный поиск по артикулу">арт.</span>'
           : '';
+      const connWires = wiresConnectedTo(d.tag);
+      const netSet = [];
+      for (let i = 0; i < connWires.length; i++) {
+        if (netSet.indexOf(connWires[i].net) === -1) netSet.push(connWires[i].net);
+      }
+      const netChipsHtml = netSet.length
+        ? `<div class="viewer3d-net-chips">${netSet.map(n => {
+            const ws = WIRE_STYLE[n] || WIRE_STYLE.DC24;
+            const swCls = n === 'PE' ? 'viewer3d-swatch viewer3d-swatch-pe' : 'viewer3d-swatch';
+            const swBg = n === 'PE' ? '' : `style="background:${ws.light}"`;
+            return `<span class="viewer3d-net-chip"><i class="${swCls}" ${swBg}></i>${escHtml(ws.label)}</span>`;
+          }).join('')}</div>`
+        : '';
+      const isTraced = st.traceOnly;
       inspEl.innerHTML = `
         <div class="viewer3d-insp-head">
           <div class="viewer3d-insp-title">
@@ -1800,6 +2480,7 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
           <button type="button" class="viewer3d-btn" data-insp="close" aria-label="Закрыть инспектор" style="padding:2px 7px">×</button>
         </div>
         <div style="font-size:12px;color:var(--ink-2,#475569);line-height:1.35">${escHtml(d.name)}</div>
+        ${netChipsHtml}
         <div class="viewer3d-insp-grid">
           <div><span>Габариты Ш×В×Г</span><strong>${d.w_mm}×${d.h_mm}×${d.d_mm} мм</strong></div>
           <div><span>Монтаж / Z</span><strong>${d.mount_type === 'plate' ? 'Панель' : 'DIN TH35'} (+${d.z_mm})</strong></div>
@@ -1808,15 +2489,24 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
           <div><span>Зазоры охл. ↑/↓</span><strong>${d.top_clear_mm} / ${d.bot_clear_mm} мм</strong></div>
           <div><span>Коорд. X / Y</span><strong>${Math.round(d.x_mm)} / ${Math.round(d.y_mm)} мм</strong></div>
         </div>
-        <div style="font-size:11px;color:var(--ink-3,#64748b)">${escHtml(d.cad_ref || '')}</div>
+        <div style="font-size:11px;color:var(--ink-3,#64748b);margin-bottom:6px">${escHtml(d.cad_ref || '')}</div>
         <div class="viewer3d-insp-acts">
+          <button type="button" class="viewer3d-btn ${isTraced ? 'on' : ''}" data-insp="trace" title="Подсветить только провода этого аппарата">${isTraced ? 'Скрыть трассу' : 'Показать трассу'} (${connWires.length})</button>
+          <button type="button" class="viewer3d-btn viewer3d-btn-ico" data-insp="move-left" title="Сдвинуть влево по рейке" aria-label="Влево">←</button>
+          <button type="button" class="viewer3d-btn viewer3d-btn-ico" data-insp="move-right" title="Сдвинуть вправо по рейке" aria-label="Вправо">→</button>
+          <button type="button" class="viewer3d-btn viewer3d-btn-ico" data-insp="move-up" title="Переместить на ряд выше" aria-label="Вверх">↑</button>
+          <button type="button" class="viewer3d-btn viewer3d-btn-ico" data-insp="move-down" title="Переместить на ряд ниже" aria-label="Вниз">↓</button>
+          ${st.reordered ? '<button type="button" class="viewer3d-btn viewer3d-btn-ico" data-insp="reset-order" title="Вернуть исходный порядок">↺</button>' : ''}
+        </div>
+        <div class="viewer3d-insp-acts" style="margin-top:6px">
           ${url
-            ? `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="viewer3d-btn on" data-insp="open-url" style="text-decoration:none;justify-content:center">↗ Открыть на сайте</a>`
+            ? `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="viewer3d-btn on" data-insp="open-url" style="text-decoration:none;justify-content:center;flex:1">↗ Открыть на сайте</a>`
             : `<span style="font-size:11.5px;color:var(--ink-3,#64748b)">Ссылка отсутствует</span>`}
           <button type="button" class="viewer3d-btn" data-insp="focus" style="justify-content:center">Фокус</button>
         </div>
       `;
       inspEl.hidden = false;
+      updateWireLegend();
     }
 
     inspEl.addEventListener('click', (e) => {
@@ -1825,9 +2515,25 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       const act = btn.getAttribute('data-insp');
       if (act === 'close') {
         st.selectedDev = null;
+        st.traceOnly = false;
         renderInspector();
         if (typeof options.onSelectDevice === 'function') options.onSelectDevice(null);
         render();
+      } else if (act === 'trace' && st.selectedDev) {
+        st.traceOnly = !st.traceOnly;
+        renderInspector();
+        if (st.traceOnly) startLoop();
+        else render();
+      } else if (act === 'move-left' && st.selectedDev) {
+        reorderDevice(st.selectedDev.tag, 'left');
+      } else if (act === 'move-right' && st.selectedDev) {
+        reorderDevice(st.selectedDev.tag, 'right');
+      } else if (act === 'move-up' && st.selectedDev) {
+        reorderDevice(st.selectedDev.tag, 'up');
+      } else if (act === 'move-down' && st.selectedDev) {
+        reorderDevice(st.selectedDev.tag, 'down');
+      } else if (act === 'reset-order') {
+        resetDeviceOrder();
       } else if (act === 'open-url') {
         if (typeof options.onOpenUrl === 'function' && st.selectedDev) {
           options.onOpenUrl(safeUrl(st.selectedDev.url), st.selectedDev);
@@ -1860,7 +2566,22 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         doorToggleBtn.textContent = open ? 'Закрыть дверь' : 'Открыть дверь';
         doorToggleBtn.classList.toggle('on', open);
       }
+      if (cutWrapEl) cutWrapEl.hidden = !st.cutaway;
+      const cutInt = Math.round(st.tCutZ);
+      if (cutSlider) cutSlider.value = String(cutInt);
+      if (cutMmEl) cutMmEl.textContent = `${cutInt} мм`;
       legendEl.hidden = !st.thermal;
+      updateWireLegend();
+    }
+
+    function setCutZ(zMm, immediate) {
+      const zVal = clamp(Number(zMm) || defaultCutZ, plateOff + 10, cabD);
+      st.cutaway = true;
+      st.tCutZ = zVal;
+      if (immediate) st.cutZ = zVal;
+      syncToolbarUi();
+      if (immediate) render();
+      else startLoop();
     }
 
     function setPreset(name, immediate) {
@@ -1911,6 +2632,24 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
           st.yaw = st.tYaw;
           st.pitch = st.tPitch;
           st.zoom = st.tZoom;
+        }
+      } else if (key === 'cutaway') {
+        if (st.cutaway) {
+          if (st.tCutZ >= cabD - 2) st.tCutZ = defaultCutZ;
+          if (Math.abs(st.tYaw) < 0.55) {
+            st.tYaw = 0.88;
+            st.tPitch = 0.14;
+            st.tZoom = 1.06;
+            st.preset = '';
+          }
+          if (st.tDoorDeg > 35) st.tDoorDeg = 0; // close door so door HMI inward clearance Δ is directly visible!
+          if (immediate) {
+            st.cutZ = st.tCutZ;
+            st.yaw = st.tYaw;
+            st.pitch = st.tPitch;
+            st.zoom = st.tZoom;
+            st.doorDeg = st.tDoorDeg;
+          }
         }
       }
       syncToolbarUi();
@@ -1977,6 +2716,8 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       } else if (act === 'reset') {
         setDoorAngle(105, false);
         setOverlay('exploded', false, false);
+        setOverlay('cutaway', false, false);
+        if (st.reordered) resetDeviceOrder();
         setPreset('iso', false);
       } else if (act === 'png') {
         exportPng(true);
@@ -1986,6 +2727,11 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
     if (doorSlider) {
       doorSlider.addEventListener('input', () => {
         setDoorAngle(Number(doorSlider.value), false);
+      });
+    }
+    if (cutSlider) {
+      cutSlider.addEventListener('input', () => {
+        setCutZ(Number(cutSlider.value), false);
       });
     }
 
@@ -2098,6 +2844,7 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
         const rect = canvas.getBoundingClientRect();
         const hit = pickDeviceAt(e.clientX - rect.left, e.clientY - rect.top);
         st.selectedDev = hit;
+        if (!hit) st.traceOnly = false;
         renderInspector();
         if (typeof options.onSelectDevice === 'function') options.onSelectDevice(hit);
         render();
@@ -2203,9 +2950,27 @@ html.dark :where(.viewer3d-legend){background:rgba(15,23,36,.9);color:#e6edf3;bo
       selectDevice(tag) {
         const hit = tag ? devices.find(d => d.tag === tag) || null : null;
         st.selectedDev = hit;
+        if (!hit) st.traceOnly = false;
         renderInspector();
         if (typeof options.onSelectDevice === 'function') options.onSelectDevice(hit);
         render();
+      },
+      setCutZ(zMm, immediate) {
+        setCutZ(zMm, !!immediate);
+      },
+      isolateDeviceWires(tag) {
+        const hit = tag ? devices.find(d => d.tag === tag) || null : null;
+        st.selectedDev = hit;
+        st.traceOnly = !!hit;
+        renderInspector();
+        if (st.traceOnly) startLoop();
+        else render();
+      },
+      reorderDevice(tag, dir) {
+        return reorderDevice(tag, dir);
+      },
+      resetOrder() {
+        resetDeviceOrder();
       },
     };
   }

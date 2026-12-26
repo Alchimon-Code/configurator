@@ -138,6 +138,24 @@ pub struct CalcsReq {
     pub st_k_start: f64,
     #[serde(default = "d_st_kva")]
     pub st_tx_kva: f64,
+    // 13. Трансформатор ТМГ 10/0.4 кВ и ТТ учёта
+    #[serde(default = "d_tx_p")]
+    pub tx_p_kw: f64,
+    #[serde(default = "d_tx_cos")]
+    pub tx_cos: f64,
+    #[serde(default = "d_tx_kz")]
+    pub tx_kz_target: f64,
+    #[serde(default = "d_tx_n")]
+    pub tx_n_units: u32,
+    // 14. Кабельные вводы PG/MG и наконечники КВТ
+    #[serde(default = "d_gl_od")]
+    pub gl_cable_od_mm: f64,
+    #[serde(default = "d_gl_cs")]
+    pub gl_core_cs_mm2: f64,
+    #[serde(default = "d_gl_mat")]
+    pub gl_core_mat: String,
+    #[serde(default = "d_gl_thr")]
+    pub gl_thread: String,
 }
 fn d_kw_to_i() -> String { "kw_to_i".into() }
 fn d_3p() -> String { "3p".into() }
@@ -195,6 +213,91 @@ fn d_ht_out() -> bool { true }
 fn d_st_kw() -> f64 { 22.0 }
 fn d_st_mult() -> f64 { 6.5 }
 fn d_st_kva() -> f64 { 250.0 }
+fn d_tx_p() -> f64 { 320.0 }
+fn d_tx_cos() -> f64 { 0.88 }
+fn d_tx_kz() -> f64 { 0.75 }
+fn d_tx_n() -> u32 { 1 }
+fn d_gl_od() -> f64 { 14.5 }
+fn d_gl_cs() -> f64 { 16.0 }
+fn d_gl_mat() -> String { "cu_flex".into() }
+fn d_gl_thr() -> String { "mg".into() }
+
+impl Default for CalcsReq {
+    fn default() -> Self {
+        Self {
+            p_mode: d_kw_to_i(),
+            p_phs: d_3p(),
+            kw: d_kw(),
+            amp: d_amp(),
+            u: d_u(),
+            cos: d_cos(),
+            eta: d_eta(),
+            du_phs: d_3p(),
+            du_mat: d_cu(),
+            du_i: d_amp(),
+            du_u: d_u(),
+            len: d_len(),
+            s: d_s(),
+            uk_kw: d_uk_kw(),
+            uk_cos1: d_uk_cos1(),
+            cos2: d_cos2(),
+            h: d_h(),
+            w: d_w(),
+            d: d_d(),
+            cab_mount: d_free(),
+            p_loss: d_pw(),
+            dt: d_dt(),
+            kva: d_kva(),
+            uk_pct: d_uk_pct(),
+            sc_len: d_len(),
+            sc_s: d_sc_s(),
+            sc_mat: d_cu(),
+            cab_n: d_n(),
+            d_cab: d_dc(),
+            d_pipe: d_dp(),
+            tray_w: d_tray_w(),
+            tray_h: d_tray_h(),
+            sig_ma: d_sig_ma(),
+            scale_lo: 0.0,
+            scale_hi: d_scale_hi(),
+            psu_v: d_psu_v(),
+            u_drop_dev: d_u_drop_dev(),
+            r_shunt: d_r_shunt(),
+            bat_v: d_bat_v(),
+            i_stby: d_i_stby(),
+            t_stby_h: d_t_stby(),
+            i_alm: d_i_alm(),
+            t_alm_h: d_t_alm(),
+            k_aging: d_k_aging(),
+            psu_plc_n: d_psu_plc(),
+            psu_io_n: d_psu_io(),
+            psu_hmi_n: d_psu_hmi(),
+            psu_sw_n: d_psu_sw(),
+            psu_rel_n: d_psu_rel(),
+            psu_sens_n: d_psu_sens(),
+            psu_reserve_pct: d_psu_res(),
+            pe_phase_cs: d_pe_s(),
+            lsi_in_a: d_lsi_in(),
+            lsi_load_a: d_lsi_load(),
+            lsi_down_a: d_lsi_down(),
+            ht_t_min_c: d_ht_tmin(),
+            ht_t_in_c: d_ht_tin(),
+            ht_p_loss_w: d_ht_ploss(),
+            ht_outdoor: d_ht_out(),
+            st_kw: d_st_kw(),
+            st_k_start: d_st_mult(),
+            st_tx_kva: d_st_kva(),
+            tx_p_kw: d_tx_p(),
+            tx_cos: d_tx_cos(),
+            tx_kz_target: d_tx_kz(),
+            tx_n_units: d_tx_n(),
+            gl_cable_od_mm: d_gl_od(),
+            gl_core_cs_mm2: d_gl_cs(),
+            gl_core_mat: d_gl_mat(),
+            gl_thread: d_gl_thr(),
+        }
+    }
+}
 
 #[derive(Debug, Serialize)]
 pub struct CalcsResp {
@@ -270,6 +373,20 @@ pub struct CalcsResp {
     pub st_istart_a: f64,
     pub st_du_start_pct: f64,
     pub st_method: String,
+    // 13. Трансформатор ТМГ 10/0.4 кВ и ТТ учёта
+    pub tx_s_calc_kva: f64,
+    pub tx_std_kva: u32,
+    pub tx_load_pct: f64,
+    pub tx_i_lv_a: f64,
+    pub tx_i_hv_a: f64,
+    pub tx_ct_ratio: String,
+    pub tx_loss_kw: f64,
+    pub tx_advice: String,
+    // 14. Кабельные вводы PG/MG и наконечники КВТ
+    pub gl_gland_size: String,
+    pub gl_drill_mm: f64,
+    pub gl_lug_code: String,
+    pub gl_heatshrink: String,
 }
 
 const STD_CB: &[u32] = &[6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200];
@@ -279,6 +396,23 @@ const STD_PIPE: &[u32] = &[16, 20, 25, 32, 40, 50, 63, 75, 90, 110];
 const STD_TRAY_W: &[u32] = &[50, 100, 150, 200, 300, 400, 500, 600];
 const STD_BAT_AH: &[u32] = &[7, 9, 12, 17, 26, 40, 65, 100, 120, 200];
 const STD_PSU_W: &[u32] = &[15, 30, 60, 100, 120, 240, 480, 960];
+const STD_TX_KVA: &[(u32, f64, f64)] = &[
+    // (S_ном кВА, P0 кВт х.х., Pk кВт к.з. по ГОСТ Р 52719 ТМГ11/12)
+    (25, 0.11, 0.60),
+    (40, 0.15, 0.88),
+    (63, 0.22, 1.28),
+    (100, 0.29, 1.97),
+    (160, 0.41, 2.65),
+    (250, 0.55, 3.70),
+    (400, 0.76, 5.50),
+    (630, 1.05, 7.60),
+    (1000, 1.55, 10.80),
+    (1250, 1.80, 13.50),
+    (1600, 2.20, 16.50),
+    (2000, 2.65, 20.00),
+    (2500, 3.10, 24.00),
+];
+const STD_CT_A: &[u32] = &[50, 75, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000];
 
 pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
     let rnd = |v: f64| (v * 100.0).round() / 100.0;
@@ -494,6 +628,160 @@ pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
         "Рекомендуется УПП или ПЧ (VEDA MC / INVT / Веспер) — пуск без просадки сети и гидроудара.".into()
     };
 
+    // 13. Трансформатор ТМГ 10/0.4 кВ и трансформаторы тока (ТТ) учёта
+    let tx_p = r.tx_p_kw.clamp(5.0, 20000.0);
+    let tx_cos = r.tx_cos.clamp(0.5, 0.995);
+    let tx_kz = r.tx_kz_target.clamp(0.4, 1.0);
+    let tx_n = if r.tx_n_units >= 2 { 2u32 } else { 1u32 };
+    let tx_s_load = tx_p / tx_cos;
+    let tx_s_calc_kva = if tx_n == 2 {
+        // 2КТП (N+1): нормальный режим при Кз + послеаварийный 1.4× по ГОСТ 14209
+        ((tx_s_load / 2.0) / tx_kz).max(tx_s_load / 1.4)
+    } else {
+        tx_s_load / tx_kz
+    };
+    let &(tx_std_kva, tx_p0, tx_pk) = STD_TX_KVA
+        .iter()
+        .find(|&&(s, _, _)| (s as f64) >= tx_s_calc_kva - 0.01)
+        .unwrap_or(&STD_TX_KVA[STD_TX_KVA.len() - 1]);
+    let tx_beta = tx_s_load / ((tx_std_kva as f64) * (tx_n as f64));
+    let tx_load_pct = tx_beta * 100.0;
+    let tx_i_lv_a = tx_s_load * 1000.0 / (sqrt3 * 400.0 * (tx_n as f64));
+    let tx_i_hv_a = tx_s_load * 1000.0 / (sqrt3 * 10_000.0 * (tx_n as f64));
+    let ct_prim = STD_CT_A
+        .iter()
+        .copied()
+        .find(|&c| (c as f64) >= tx_i_lv_a * 1.05)
+        .unwrap_or(4000);
+    let tx_ct_ratio = format!("{ct_prim}/5 А");
+    let tx_loss_kw = (tx_n as f64) * (tx_p0 + tx_beta * tx_beta * tx_pk);
+    let tx_advice = if tx_n == 2 {
+        format!(
+            "2×ТМГ-{tx_std_kva}/10/0.4 (N+1) · норм. Кз = {tx_load_pct:.1}% · авар. Кз = {:.1}% · ТТ {tx_ct_ratio} (кл. 0.5S).",
+            tx_load_pct * 2.0
+        )
+    } else {
+        format!(
+            "1×ТМГ-{tx_std_kva}/10/0.4 · Кз = {tx_load_pct:.1}% · ТТ учёта {tx_ct_ratio} (кл. 0.5S) на стороне 0.4 кВ."
+        )
+    };
+
+    // 14. Кабельные вводы PG/MG (IP68) и наконечники КВТ
+    let od = r.gl_cable_od_mm.clamp(2.0, 65.0);
+    let (gl_gland_size, gl_drill_mm) = if r.gl_thread == "pg" {
+        if od <= 6.5 {
+            ("PG7 (3–6.5 мм) IP68".to_string(), 12.5)
+        } else if od <= 8.0 {
+            ("PG9 (4–8 мм) IP68".to_string(), 15.2)
+        } else if od <= 10.0 {
+            ("PG11 (5–10 мм) IP68".to_string(), 18.6)
+        } else if od <= 12.0 {
+            ("PG13.5 (6–12 мм) IP68".to_string(), 20.4)
+        } else if od <= 14.0 {
+            ("PG16 (10–14 мм) IP68".to_string(), 22.5)
+        } else if od <= 18.0 {
+            ("PG21 (13–18 мм) IP68".to_string(), 28.3)
+        } else if od <= 25.0 {
+            ("PG29 (18–25 мм) IP68".to_string(), 37.0)
+        } else if od <= 32.0 {
+            ("PG36 (22–32 мм) IP68".to_string(), 47.0)
+        } else if od <= 38.0 {
+            ("PG42 (30–38 мм) IP68".to_string(), 54.0)
+        } else {
+            ("PG48 (34–44 мм) IP68".to_string(), 59.3)
+        }
+    } else if od <= 6.5 {
+        ("MG12×1.5 (3–6.5 мм) IP68".to_string(), 12.5)
+    } else if od <= 8.0 {
+        ("MG16×1.5 (4–8 мм) IP68".to_string(), 16.5)
+    } else if od <= 12.0 {
+        ("MG20×1.5 (6–12 мм) IP68".to_string(), 20.5)
+    } else if od <= 18.0 {
+        ("MG25×1.5 (13–18 мм) IP68".to_string(), 25.5)
+    } else if od <= 25.0 {
+        ("MG32×1.5 (18–25 мм) IP68".to_string(), 32.5)
+    } else if od <= 32.0 {
+        ("MG40×1.5 (22–32 мм) IP68".to_string(), 40.5)
+    } else if od <= 38.0 {
+        ("MG50×1.5 (30–38 мм) IP68".to_string(), 50.5)
+    } else if od <= 44.0 {
+        ("MG63×1.5 (37–44 мм) IP68".to_string(), 63.5)
+    } else {
+        ("MG75×1.5 (44–56 мм) IP68".to_string(), 75.5)
+    };
+
+    let cs = r.gl_core_cs_mm2.clamp(0.5, 240.0);
+    let gl_lug_code = match r.gl_core_mat.as_str() {
+        "al" => {
+            if cs <= 16.0 { "ТАМ 16-8 КВТ (Cu-Al)".to_string() }
+            else if cs <= 25.0 { "ТАМ 25-8 КВТ (Cu-Al)".to_string() }
+            else if cs <= 35.0 { "ТАМ 35-10 КВТ (Cu-Al)".to_string() }
+            else if cs <= 50.0 { "ТАМ 50-10 КВТ (Cu-Al)".to_string() }
+            else if cs <= 70.0 { "ТАМ 70-12 КВТ (Cu-Al)".to_string() }
+            else if cs <= 95.0 { "ТАМ 95-12 КВТ (Cu-Al)".to_string() }
+            else if cs <= 120.0 { "ТАМ 120-12 КВТ (Cu-Al)".to_string() }
+            else if cs <= 150.0 { "ТАМ 150-16 КВТ (Cu-Al)".to_string() }
+            else if cs <= 185.0 { "ТАМ 185-16 КВТ (Cu-Al)".to_string() }
+            else { "ТАМ 240-16 КВТ (Cu-Al)".to_string() }
+        }
+        "cu_solid" => {
+            if cs <= 2.5 { "НКИ 2.5-4 / ТМЛ 2.5-5-3 КВТ".to_string() }
+            else if cs <= 4.0 { "ТМЛ 4-5-4 КВТ".to_string() }
+            else if cs <= 6.0 { "ТМЛ 6-6-4 КВТ".to_string() }
+            else if cs <= 10.0 { "ТМЛ 10-6-5 КВТ".to_string() }
+            else if cs <= 16.0 { "ТМЛ 16-8-6 КВТ".to_string() }
+            else if cs <= 25.0 { "ТМЛ 25-8-7 КВТ".to_string() }
+            else if cs <= 35.0 { "ТМЛ 35-8-9 КВТ".to_string() }
+            else if cs <= 50.0 { "ТМЛ 50-10-11 КВТ".to_string() }
+            else if cs <= 70.0 { "ТМЛ 70-10-13 КВТ".to_string() }
+            else if cs <= 95.0 { "ТМЛ 95-12-15 КВТ".to_string() }
+            else if cs <= 120.0 { "ТМЛ 120-12-17 КВТ".to_string() }
+            else if cs <= 150.0 { "ТМЛ 150-12-19 КВТ".to_string() }
+            else if cs <= 185.0 { "ТМЛ 185-16-21 КВТ".to_string() }
+            else { "ТМЛ 240-16-23 КВТ".to_string() }
+        }
+        _ => {
+            // cu_flex (ПуГВ / КГ кл. 5)
+            if cs <= 0.75 { "НШВИ 0.75-8 КВТ".to_string() }
+            else if cs <= 1.0 { "НШВИ 1.0-8 КВТ".to_string() }
+            else if cs <= 1.5 { "НШВИ 1.5-8 КВТ".to_string() }
+            else if cs <= 2.5 { "НШВИ 2.5-8 КВТ".to_string() }
+            else if cs <= 4.0 { "НШВИ 4.0-10 КВТ".to_string() }
+            else if cs <= 6.0 { "НШВИ 6.0-12 КВТ".to_string() }
+            else if cs <= 10.0 { "НШВИ 10-12 КВТ".to_string() }
+            else if cs <= 16.0 { "НШВИ 16-12 КВТ".to_string() }
+            else if cs <= 25.0 { "НШВИ 25-16 / ТМЛ 25-8-7 КВТ".to_string() }
+            else if cs <= 35.0 { "ТМЛ 35-8-9 КВТ".to_string() }
+            else if cs <= 50.0 { "ТМЛ 50-10-11 КВТ".to_string() }
+            else if cs <= 70.0 { "ТМЛ 70-10-13 КВТ".to_string() }
+            else if cs <= 95.0 { "ТМЛ 95-12-15 КВТ".to_string() }
+            else if cs <= 120.0 { "ТМЛ 120-12-17 КВТ".to_string() }
+            else if cs <= 150.0 { "ТМЛ 150-12-19 КВТ".to_string() }
+            else if cs <= 185.0 { "ТМЛ 185-16-21 КВТ".to_string() }
+            else { "ТМЛ 240-16-23 КВТ".to_string() }
+        }
+    };
+    let gl_heatshrink = if cs <= 2.5 {
+        "ТУТ 4/2"
+    } else if cs <= 6.0 {
+        "ТУТ 8/4"
+    } else if cs <= 10.0 {
+        "ТУТ 12/6"
+    } else if cs <= 16.0 {
+        "ТУТ 16/8"
+    } else if cs <= 35.0 {
+        "ТУТ 20/10"
+    } else if cs <= 70.0 {
+        "ТУТ 25/12.5"
+    } else if cs <= 120.0 {
+        "ТУТ 30/15"
+    } else if cs <= 185.0 {
+        "ТУТ 40/20"
+    } else {
+        "ТУТ 50/25"
+    }
+    .to_string();
+
     CalcsResp {
         current_3p_a: rnd(i3),
         current_1p_a: rnd(i1),
@@ -555,5 +843,56 @@ pub fn calc_engineering(r: &CalcsReq) -> CalcsResp {
         st_istart_a: rnd(st_istart_a),
         st_du_start_pct: rnd(st_du_start_pct),
         st_method,
+        tx_s_calc_kva: rnd(tx_s_calc_kva),
+        tx_std_kva,
+        tx_load_pct: rnd(tx_load_pct),
+        tx_i_lv_a: rnd(tx_i_lv_a),
+        tx_i_hv_a: rnd(tx_i_hv_a),
+        tx_ct_ratio,
+        tx_loss_kw: rnd(tx_loss_kw),
+        tx_advice,
+        gl_gland_size,
+        gl_drill_mm,
+        gl_lug_code,
+        gl_heatshrink,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn calcs_cards_13_and_14_defaults_and_variants() {
+        let req: CalcsReq = serde_json::from_str("{}").expect("backward-compatible defaults");
+        let res = calc_engineering(&req);
+        // Card 13 defaults: 320 kW, cos=0.88, kz=0.75, n=1
+        assert_eq!(res.tx_std_kva, 630);
+        assert_eq!(res.tx_ct_ratio, "600/5 А");
+        assert!(res.tx_load_pct > 55.0 && res.tx_load_pct < 60.0);
+        assert!(res.tx_i_lv_a > 520.0 && res.tx_i_lv_a < 530.0);
+        assert!(res.tx_i_hv_a > 20.0 && res.tx_i_hv_a < 22.0);
+        assert!(res.tx_loss_kw > 3.0 && res.tx_loss_kw < 4.5);
+        // Card 14 defaults: 14.5 mm, 16 mm2, cu_flex, mg
+        assert_eq!(res.gl_gland_size, "MG25×1.5 (13–18 мм) IP68");
+        assert_eq!(res.gl_drill_mm, 25.5);
+        assert_eq!(res.gl_lug_code, "НШВИ 16-12 КВТ");
+        assert_eq!(res.gl_heatshrink, "ТУТ 16/8");
+
+        // Variants: 2xTMG N+1, PG thread, cu_solid, al
+        let req2: CalcsReq = serde_json::from_str(
+            r#"{"tx_n_units":2,"gl_thread":"pg","gl_core_mat":"cu_solid","gl_core_cs_mm2":16.0}"#,
+        )
+        .unwrap();
+        let res2 = calc_engineering(&req2);
+        assert_eq!(res2.tx_std_kva, 400);
+        assert_eq!(res2.gl_gland_size, "PG21 (13–18 мм) IP68");
+        assert_eq!(res2.gl_drill_mm, 28.3);
+        assert_eq!(res2.gl_lug_code, "ТМЛ 16-8-6 КВТ");
+
+        let req3: CalcsReq = serde_json::from_str(r#"{"gl_core_mat":"al","gl_core_cs_mm2":50.0}"#).unwrap();
+        let res3 = calc_engineering(&req3);
+        assert!(res3.gl_lug_code.contains("ТАМ 50"));
+        assert_eq!(res3.gl_heatshrink, "ТУТ 25/12.5");
     }
 }

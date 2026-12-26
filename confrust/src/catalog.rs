@@ -1861,9 +1861,15 @@ mod tests {
     }
 
     #[test]
-    fn url_resolver_covers_all_80_brands_and_edge_cases() {
-        assert_eq!(BRANDS.len(), 80);
+    fn url_resolver_covers_all_88_brands_and_edge_cases() {
+        assert_eq!(BRANDS.len(), 88);
+        let mut unique_ids = HashSet::new();
         for b in BRANDS {
+            assert!(
+                unique_ids.insert(b.id),
+                "duplicate brand id in BRANDS: {}",
+                b.id
+            );
             let (u, uk) = build_brand_sku_url(b.id, "TEST-SKU-123");
             assert!(
                 u.starts_with("https://"),
@@ -2062,7 +2068,58 @@ mod tests {
             pmax: None,
         });
         assert_eq!(r_all.total, cat.items.len());
-        assert_eq!(r_all.facets.brands.len(), 80);
+        assert_eq!(r_all.facets.brands.len(), 88);
+
+        // Verify all 8 new v1.4.0 brands have >= 10 priced items and 100% valid official URLs
+        for new_b in ["pm", "iv", "sl", "vt", "vz", "rm", "gt", "mz"] {
+            let idxs = cat.by_brand.get(new_b).expect("new brand present");
+            assert!(idxs.len() >= 10, "brand {new_b} has only {} items", idxs.len());
+            for &idx in idxs {
+                let it = &cat.items[idx];
+                assert!(it.p.is_some(), "new brand item {}:{} missing price", it.b, it.s);
+                let u = it.u.as_deref().expect("url");
+                assert!(u.starts_with("https://") && !is_generic_url(u), "bad url {u}");
+            }
+        }
+        // Verify enriched existing brands (ONI, ELEMER, KVT) have curated priced SKUs
+        assert!(cat.find_bs("m", "PLC-M-CPU-1410R-DC").and_then(|x| x.p).is_some());
+        assert!(cat.find_bs("m", "M680-33E040TM").and_then(|x| x.p).is_some());
+        assert!(cat.find_bs("el", "АИР-10H-ДИ-1.6").and_then(|x| x.p).is_some());
+        assert!(cat.find_bs("el", "ЭЛЕМЕР-БРИЗ-ДИ").and_then(|x| x.p).is_some());
+        assert!(cat.find_bs("t", "НШВИ-2.5-8").and_then(|x| x.p).is_some());
+        assert!(cat.find_bs("t", "MG20-IP68-КВТ").and_then(|x| x.p).is_some());
+
+        // Verify v1.4.0 cross-brand analogs
+        let iv_an = crate::analogs::find_item_analogs(cat, "iv", "IBD402M43B", Some("rf_domestic"), 10);
+        assert!(iv_an.iter().any(|h| matches!(h.item.b.as_str(), "v" | "o" | "in" | "m" | "vs")), "INNOVERT analogs: {:?}", iv_an.iter().map(|h| &h.item.b).collect::<Vec<_>>());
+        let sl_an = crate::analogs::find_item_analogs(cat, "sl", "ST1101L", Some("rf_domestic"), 10);
+        assert!(sl_an.iter().any(|h| matches!(h.item.b.as_str(), "ba" | "im")), "Shtyl UPS analogs: {:?}", sl_an.iter().map(|h| &h.item.b).collect::<Vec<_>>());
+        let vt_an = crate::analogs::find_item_analogs(cat, "vt", "V1-I0-70072-01000-6503650", Some("rf_domestic"), 10);
+        assert!(vt_an.iter().any(|h| h.item.b == "sv"), "VARTON analogs: {:?}", vt_an.iter().map(|h| &h.item.b).collect::<Vec<_>>());
+        let wi_an = crate::analogs::find_item_analogs(cat, "wi", "A-10-16BAR", Some("rf_domestic"), 15);
+        assert!(wi_an.iter().any(|h| matches!(h.item.b.as_str(), "el" | "pm" | "me" | "em" | "rd")), "WIKA analogs: {:?}", wi_an.iter().map(|h| &h.item.b).collect::<Vec<_>>());
+        let vz_an = crate::analogs::find_item_analogs(cat, "vz", "ЭМ-ПРОФИ-221-DN50", Some("rf_domestic"), 10);
+        assert!(vz_an.iter().any(|h| h.item.b == "em"), "Vzljot flow analogs: {:?}", vz_an.iter().map(|h| &h.item.b).collect::<Vec<_>>());
+        let t_an = crate::analogs::find_item_analogs(cat, "t", "MG20-IP68-КВТ", Some("rf_domestic"), 10);
+        assert!(t_an.iter().any(|h| matches!(h.item.b.as_str(), "mt" | "gt")), "KVT gland analogs: {:?}", t_an.iter().map(|h| &h.item.b).collect::<Vec<_>>());
+        let m_an = crate::analogs::find_item_analogs(cat, "m", "PLC-M-CPU-1410R-DC", None, 15);
+        assert!(m_an.iter().any(|h| matches!(h.item.b.as_str(), "o" | "si" | "mz")), "ONI PLC analogs: {:?}", m_an.iter().map(|h| &h.item.b).collect::<Vec<_>>());
+
+        // Verify v1.4.0 Smart Co-Pilot Rules 16, 17, 18
+        let mk_row = |b: &str, s: &str| {
+            let it = cat.find_bs(b, s).unwrap_or_else(|| panic!("missing {b}:{s}"));
+            crate::models::ExportRow {
+                b: it.b.clone(), s: it.s.clone(), n: it.n.clone(),
+                role: String::new(), q: 1.0, p: it.p,
+                u: it.u.clone().unwrap_or_default(),
+            }
+        };
+        let h16 = crate::companion::analyze_spec_hints(cat, &[mk_row("m", "PLC-M-CPU-1410R-DC")]);
+        assert!(h16.iter().any(|h| h.id == "UPS_STAB_SUGGEST"), "Rule 16 UPS_STAB_SUGGEST missing");
+        let h17 = crate::companion::analyze_spec_hints(cat, &[mk_row("k", "144412")]);
+        assert!(h17.iter().any(|h| h.id == "KVT_LUGS_GLANDS"), "Rule 17 KVT_LUGS_GLANDS missing");
+        let h18 = crate::companion::analyze_spec_hints(cat, &[mk_row("mz", "MC8.32")]);
+        assert!(h18.iter().any(|h| h.id == "ITP_HVAC_METERING"), "Rule 18 ITP_HVAC_METERING missing");
 
         let r_exact = cat.search(&SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),

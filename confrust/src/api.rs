@@ -5,13 +5,13 @@ use crate::companion;
 use crate::docx::{build_gost_docx, build_passport_docx};
 use crate::dxf::{build_avr_dxf, build_door_dxf, build_grounding_dxf, build_layout_dxf, build_sld_dxf, build_terminals_dxf};
 use crate::meta::{
-    param_labels_json, ru_aggregators_json, ru_suppliers_json, trip_help_json, BRANDS, FAMILIES,
-    RANGE_KEYS,
+    brand_name, param_labels_json, resolve_official_url, ru_aggregators_json, ru_suppliers_json,
+    trip_help_json, BRANDS, FAMILIES, RANGE_KEYS,
 };
 use crate::models::{BulkLookupRequest, ExportRow, ExportXlsxRequest, ProjectMeta, SearchParams};
 use crate::storage::{SharedProject, WorkspaceStore};
 use crate::tkp::{self, TkpRow};
-use crate::wizards::{avr, board, cable_bus, cablesched, calcs, drive, grounding, heating, layout, led_eui, lighting, meter_cab, sec_net, selectivity, signals, sld, terminals, wiring};
+use crate::wizards::{avr, board, cable_bus, cablesched, calcs, drive, grounding, heating, hvac, layout, led_eui, lighting, meter_cab, sec_net, selectivity, signals, sld, terminals, ups, wiring};
 use crate::xlsx::{build_xlsx, parse_tabular_file};
 use axum::extract::{Path, Query, State};
 use axum::http::{header, StatusCode};
@@ -104,6 +104,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/wiz/lighting", post(wiz_lighting))
         .route("/api/wiz/grounding", post(wiz_grounding))
         .route("/api/wiz/heating", post(wiz_heating))
+        .route("/api/wiz/ups", post(wiz_ups))
+        .route("/api/wiz/hvac", post(wiz_hvac))
         .route("/api/wiz/calcs", post(wiz_calcs))
         .route("/api/export/xlsx", post(export_xlsx))
         .route("/api/export/docx", post(export_docx))
@@ -862,6 +864,16 @@ async fn wiz_heating(State(st): State<AppState>, Json(req): Json<heating::Heatin
     Json(v)
 }
 
+async fn wiz_ups(State(st): State<AppState>, Json(req): Json<ups::UpsReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    timed(t0, ups::calc_ups(&st.cat, &req))
+}
+
+async fn wiz_hvac(State(st): State<AppState>, Json(req): Json<hvac::HvacReq>) -> Json<Value> {
+    let t0 = Instant::now();
+    timed(t0, hvac::calc_hvac(&st.cat, &req))
+}
+
 async fn bom_diff(State(st): State<AppState>, Json(req): Json<BomDiffReq>) -> Json<Value> {
     let t0 = Instant::now();
     let mut v = serde_json::to_value(audit::diff_bom(&st.cat, &req)).unwrap_or(Value::Null);
@@ -875,6 +887,17 @@ async fn project_dashboard(State(st): State<AppState>, Json(req): Json<ProjectDa
     let t0 = Instant::now();
     let mut v = serde_json::to_value(audit::project_dashboard(&st.cat, &req)).unwrap_or(Value::Null);
     if let Some(obj) = v.as_object_mut() {
+        if let Some(arr) = obj.get_mut("bundle_files").and_then(Value::as_array_mut) {
+            let has_11 = arr
+                .iter()
+                .any(|e| e.get(0).and_then(Value::as_str) == Some("11_Svodka_Ssylok_Postavshchikam.csv"));
+            if !has_11 {
+                arr.push(json!([
+                    "11_Svodka_Ssylok_Postavshchikam.csv",
+                    "Сводка прямых ссылок поставщикам (Excel CSV UTF-8)"
+                ]));
+            }
+        }
         obj.insert("took_us".into(), json!(t0.elapsed().as_micros() as u64));
     }
     Json(v)
@@ -941,7 +964,90 @@ async fn export_cablesched_xlsx(State(st): State<AppState>, Json(req): Json<Cabl
     }
 }
 
-/// Пакетный экспорт полного комплекта проектной документации в 1 ZIP-архив (7 файлов).
+fn csv_escape_cell(s: &str) -> String {
+    if s.contains(';') || s.contains('"') || s.contains('\n') || s.contains('\r') {
+        let mut out = String::with_capacity(s.len() + 4);
+        out.push('"');
+        for ch in s.chars() {
+            if ch == '"' {
+                out.push('"');
+            }
+            out.push(ch);
+        }
+        out.push('"');
+        out
+    } else {
+        s.to_string()
+    }
+}
+
+fn fmt_ru_qty(q: f64) -> String {
+    let clean = if q.is_finite() && q >= 0.0 { q } else { 0.0 };
+    if (clean - clean.round()).abs() < 1e-6 {
+        format!("{:.0}", clean.round())
+    } else {
+        format!("{:.2}", clean).replace('.', ",")
+    }
+}
+
+fn fmt_ru_rub(v: f64) -> String {
+    format!("{:.2}", v).replace('.', ",")
+}
+
+/// Формирует 11-й файл комплекта: сводку поставщикам `11_Svodka_Ssylok_Postavshchikam.csv`
+/// (UTF-8 BOM, разделитель `;` для русского Excel) со 100% разрешёнными официальными `https://` SKU-ссылками.
+pub fn build_supplier_links_csv(cat: &Catalog, req: &ExportXlsxRequest) -> Vec<u8> {
+    let mult = if req.mult.is_finite() && req.mult > 0.0 { req.mult } else { 1.0 };
+    let mut csv = String::with_capacity(req.rows.len() * 180 + 160);
+    // UTF-8 BOM для корректного открытия кириллицы в русском Excel без мастера импорта
+    csv.push('\u{FEFF}');
+    csv.push_str("№;Раздел;Бренд;Артикул;Наименование;Кол-во;Цена ₽;Сумма ₽;Тип ссылки;Прямая ссылка на сайт\r\n");
+
+    for (idx, r) in req.rows.iter().enumerate() {
+        let db_it = cat.find_bs(&r.b, &r.s);
+        let bname = brand_name(&r.b);
+        let section = {
+            let t = r.role.trim();
+            if t.is_empty() { "Основное оборудование" } else { t }
+        };
+        let unit_p = r.p.or_else(|| db_it.and_then(|x| x.p)).map(|p| p * mult);
+        let price_s = unit_p.map(fmt_ru_rub).unwrap_or_default();
+        let sum_s = unit_p.map(|p| fmt_ru_rub(p * r.q)).unwrap_or_default();
+
+        let raw_u = db_it
+            .and_then(|x| x.u.as_deref())
+            .map(str::trim)
+            .filter(|u| !u.is_empty())
+            .or_else(|| {
+                let t = r.u.trim();
+                if t.is_empty() { None } else { Some(t) }
+            });
+        let (url, uk) = resolve_official_url(&r.b, &r.s, raw_u);
+        let uk_label = if uk == "direct" {
+            "Прямая карточка"
+        } else {
+            "Поиск SKU на сайте"
+        };
+
+        csv.push_str(&format!(
+            "{};{};{};{};{};{};{};{};{};{}\r\n",
+            idx + 1,
+            csv_escape_cell(section),
+            csv_escape_cell(bname),
+            csv_escape_cell(&r.s),
+            csv_escape_cell(&r.n),
+            fmt_ru_qty(r.q),
+            price_s,
+            sum_s,
+            uk_label,
+            csv_escape_cell(&url),
+        ));
+    }
+
+    csv.into_bytes()
+}
+
+/// Пакетный экспорт полного комплекта проектной документации в 1 ZIP-архив (11 файлов).
 pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Result<Vec<u8>, String> {
     use std::io::{Cursor, Write};
     use zip::write::SimpleFileOptions;
@@ -1027,6 +1133,8 @@ pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Resul
         }
     }
 
+    let links_csv = build_supplier_links_csv(cat, req);
+
     let mut buf = Cursor::new(Vec::new());
     {
         let mut zw = ZipWriter::new(&mut buf);
@@ -1042,6 +1150,7 @@ pub fn build_project_bundle_zip(cat: &Catalog, req: &ExportXlsxRequest) -> Resul
             ("08_Tablica_Soedineniy_E4.xlsx", &w_xlsx),
             ("09_Pasport_NKU_i_Protokol_PSI.docx", &psi_docx),
             ("10_Kontur_Zazemleniya_GOST.dxf", dxf_gnd.as_bytes()),
+            ("11_Svodka_Ssylok_Postavshchikam.csv", &links_csv),
         ];
         for &(name, data) in files {
             zw.start_file(name, opt).map_err(|e| e.to_string())?;
@@ -1063,5 +1172,82 @@ async fn export_bundle(State(st): State<AppState>, Json(req): Json<ExportXlsxReq
         )
             .into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": e}))).into_response(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+
+    #[test]
+    fn bundle_zip_has_11_files_with_utf8_bom_supplier_links_csv() {
+        let cat = Catalog::load_embedded().expect("catalog load");
+        let req = ExportXlsxRequest {
+            title: "ШУ-14".into(),
+            mult: 1.0,
+            rows: vec![
+                ExportRow {
+                    b: "o".into(),
+                    s: "ПЛК210-03-CS".into(),
+                    n: "Контроллер ОВЕН ПЛК210-03-CS".into(),
+                    role: "ПЛК; шкаф".into(),
+                    q: 1.0,
+                    p: Some(49800.0),
+                    u: String::new(),
+                },
+                ExportRow {
+                    b: "mw".into(),
+                    s: "HDR-60-24".into(),
+                    n: "Блок питания Mean Well HDR-60-24".into(),
+                    role: "Питание 24В".into(),
+                    q: 2.0,
+                    p: Some(3200.0),
+                    u: String::new(),
+                },
+                ExportRow {
+                    b: "i".into(),
+                    s: "ВА47-29 3P C25".into(),
+                    n: "Автоматический выключатель IEK ВА47-29 3P C25".into(),
+                    role: String::new(),
+                    q: 3.0,
+                    p: None,
+                    u: String::new(),
+                },
+            ],
+            meta: ProjectMeta {
+                project: "ШУ-14".into(),
+                object: "ИТП".into(),
+                customer: "ООО Тест".into(),
+                author: "Инженер".into(),
+            },
+        };
+
+        let zip_bytes = build_project_bundle_zip(&cat, &req).expect("11-file bundle zip");
+        let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).expect("open zip");
+        assert_eq!(archive.len(), 11, "expected exactly 11 files in bundle ZIP");
+
+        let mut csv_file = archive
+            .by_name("11_Svodka_Ssylok_Postavshchikam.csv")
+            .expect("11th CSV file must exist in bundle");
+        let mut raw = Vec::new();
+        csv_file.read_to_end(&mut raw).expect("read csv");
+        assert!(raw.starts_with(&[0xEF, 0xBB, 0xBF]), "CSV must start with UTF-8 BOM");
+        let text = String::from_utf8(raw[3..].to_vec()).expect("utf8 csv");
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 4, "1 header + 3 BOM rows");
+        assert_eq!(
+            lines[0],
+            "№;Раздел;Бренд;Артикул;Наименование;Кол-во;Цена ₽;Сумма ₽;Тип ссылки;Прямая ссылка на сайт"
+        );
+        // Check semicolon escaping on role "ПЛК; шкаф"
+        assert!(lines[1].contains("\"ПЛК; шкаф\""));
+        for line in &lines[1..] {
+            let last_col = line.rsplit(';').next().unwrap_or("");
+            assert!(
+                last_col.starts_with("https://"),
+                "expected resolved https:// URL in 10th column, got: {line}"
+            );
+        }
     }
 }

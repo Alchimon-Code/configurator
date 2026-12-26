@@ -7,6 +7,7 @@ pub mod dev_cad;
 pub mod drive;
 pub mod grounding;
 pub mod heating;
+pub mod hvac;
 pub mod layout;
 pub mod led_eui;
 pub mod lighting;
@@ -16,6 +17,7 @@ pub mod selectivity;
 pub mod signals;
 pub mod sld;
 pub mod terminals;
+pub mod ups;
 pub mod wiring;
 
 use crate::catalog::Catalog;

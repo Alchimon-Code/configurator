@@ -581,7 +581,7 @@ pub fn project_dashboard(cat: &Catalog, req: &ProjectDashboardReq) -> ProjectDas
     } else {
         checks.push(DashCheck {
             id: "bom".into(), title: "Состав спецификации".into(), status: "err",
-            detail: "Спецификация пуста — добавьте позиции из каталога или одного из 24 мастеров.".into(),
+            detail: "Спецификация пуста — добавьте позиции из каталога или одного из 26 мастеров.".into(),
             action_view: Some("signals".into()),
         });
     }
@@ -613,21 +613,21 @@ pub fn project_dashboard(cat: &Catalog, req: &ProjectDashboardReq) -> ProjectDas
     if total_rows > 0 && err_h == 0 && warn_h == 0 {
         score += 25;
         checks.push(DashCheck {
-            id: "copilot".into(), title: "Умный контроль Co-Pilot (15 правил)".into(), status: "ok",
-            detail: "Замечаний по комплектности, БП =24В, УЗО, радиаторам, клеммам и Exi нет.".into(),
+            id: "copilot".into(), title: "Умный контроль Co-Pilot (18 правил)".into(), status: "ok",
+            detail: "Замечаний по комплектности, БП =24В, ИБП, УЗО, радиаторам, клеммам, КВТ, ИТП и Exi нет.".into(),
             action_view: None,
         });
     } else if err_h == 0 {
         score += 15;
         checks.push(DashCheck {
-            id: "copilot".into(), title: "Умный контроль Co-Pilot (15 правил)".into(), status: "warn",
+            id: "copilot".into(), title: "Умный контроль Co-Pilot (18 правил)".into(), status: "warn",
             detail: format!("Предупреждений: {warn_h} — нажмите кнопки «＋» в правой панели."),
             action_view: None,
         });
     } else {
         score += 5;
         checks.push(DashCheck {
-            id: "copilot".into(), title: "Умный контроль Co-Pilot (15 правил)".into(), status: "err",
+            id: "copilot".into(), title: "Умный контроль Co-Pilot (18 правил)".into(), status: "err",
             detail: format!("Критичных пропусков: {err_h}, предупреждений: {warn_h}."),
             action_view: None,
         });
@@ -728,6 +728,7 @@ pub fn project_dashboard(cat: &Catalog, req: &ProjectDashboardReq) -> ProjectDas
             ("08_Tablica_Soedineniy_E4.xlsx", "Таблица соединений Э4 + ПуГВ (.xlsx)"),
             ("09_Pasport_NKU_i_Protokol_PSI.docx", "Паспорт НКУ + Протокол ПСИ (.docx)"),
             ("10_Kontur_Zazemleniya_GOST.dxf", "Контур заземления ПУЭ-7 (AutoCAD R2010)"),
+            ("11_Svodka_Ssylok_Postavshchikam.csv", "Сводка прямых ссылок поставщикам (Excel CSV UTF-8)"),
         ],
     }
 }

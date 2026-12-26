@@ -266,7 +266,7 @@ mod tests {
     fn loads_full_catalog_and_searches_fast() {
         let cat = load_test_catalog();
         assert!(cat.items.len() >= 310_000, "items={}", cat.items.len());
-        assert_eq!(meta::BRANDS.len(), 80);
+        assert_eq!(meta::BRANDS.len(), 88);
 
         let res = cat.search(&models::SearchParams {
             q: "6ES7214-1AG40-0XB0".into(),
@@ -446,6 +446,7 @@ mod tests {
             pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
             ht_t_min_c: -25.0, ht_t_in_c: 5.0, ht_p_loss_w: 40.0, ht_outdoor: true,
             st_kw: 22.0, st_k_start: 6.5, st_tx_kva: 250.0,
+            ..Default::default()
         });
         assert!(c_out.rec_cb_a >= 25 && c_out.ukrm_std_kvar >= 25 && c_out.rec_icu_ka >= 6);
 
@@ -598,6 +599,7 @@ mod tests {
             pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
             ht_t_min_c: -25.0, ht_t_in_c: 5.0, ht_p_loss_w: 40.0, ht_outdoor: true,
             st_kw: 22.0, st_k_start: 6.5, st_tx_kva: 250.0,
+            ..Default::default()
         });
         let s_check = (c.p_elec_kw * c.p_elec_kw + c.q_kvar * c.q_kvar).sqrt();
         assert!((c.s_kva - s_check).abs() < 0.15, "S^2 != P^2 + Q^2: {} vs {}", c.s_kva, s_check);
@@ -692,6 +694,7 @@ mod tests {
             pe_phase_cs: 50.0, lsi_in_a: 250.0, lsi_load_a: 185.0, lsi_down_a: 63.0,
             ht_t_min_c: -25.0, ht_t_in_c: 5.0, ht_p_loss_w: 40.0, ht_outdoor: true,
             st_kw: 22.0, st_k_start: 6.5, st_tx_kva: 250.0,
+            ..Default::default()
         });
         assert!((c10.psu_load_w - 67.6).abs() < 0.2 && c10.psu_std_w == 100, "Card 9 wrong: {:?}", (c10.psu_load_w, c10.psu_std_w));
         assert!((c10.pe_min_cs - 25.0).abs() < 0.1 && c10.lsi_ir_a > 200.0 && c10.lsi_isd_a >= 850.0, "Card 10 wrong: {:?}", (c10.pe_min_cs, c10.lsi_ir_a, c10.lsi_isd_a));
@@ -856,8 +859,8 @@ mod tests {
     #[test]
     fn v090_80_brands_grounding_dxf_heating_copilot_and_10file_bundle() {
         let cat = load_test_catalog();
-        // 1. 6 new brands (80 total) with verified official URLs
-        assert_eq!(meta::BRANDS.len(), 80);
+        // 1. 6 new brands (80+ total) with verified official URLs
+        assert_eq!(meta::BRANDS.len(), 88);
         for b in ["zz", "tl", "em", "ka", "im", "wi"] {
             let cnt = cat.brand_counts.get(b).copied().unwrap_or(0);
             assert!(cnt >= 5, "expected >=5 items for brand {b}, got {cnt}");
@@ -961,7 +964,7 @@ mod tests {
         });
         assert!(dash.score >= 50 && dash.score <= 100);
         assert_eq!(dash.checks.len(), 6);
-        assert_eq!(dash.bundle_files.len(), 10);
+        assert_eq!(dash.bundle_files.len(), 11);
         assert!((dash.rf_share_pct - 100.0).abs() < 0.1);
     }
 
@@ -1037,8 +1040,8 @@ mod tests {
     fn v130_full_url_coverage_scene3d_and_perf() {
         let cat = load_test_catalog();
 
-        // 1. 100.0% official SKU URL coverage across ALL ~311,579 items, 80 brands, and all accessories
-        assert_eq!(meta::BRANDS.len(), 80);
+        // 1. 100.0% official SKU URL coverage across ALL 311,716+ items, 88 brands, and all accessories
+        assert_eq!(meta::BRANDS.len(), 88);
         assert!(cat.items.len() >= 311_000, "items={}", cat.items.len());
         assert_eq!(cat.total_with_url, cat.items.len());
         assert_eq!(cat.direct_urls + cat.sku_urls, cat.items.len());
@@ -1111,5 +1114,128 @@ mod tests {
         assert!(r_exact.items[0].u.as_deref().unwrap_or("").starts_with("https://"));
         assert!(matches!(r_exact.items[0].uk.as_deref(), Some("direct" | "sku")));
         assert!(r_exact.took_us < 100_000, "exact SKU search too slow: {}us", r_exact.took_us);
+    }
+
+    #[test]
+    fn v140_88_brands_ups_hvac_calcs14_wire3d_and_11file_bundle() {
+        let cat = load_test_catalog();
+
+        // 1. 88 unique industrial brands, 100.00% direct-to-SKU URL coverage, and all 8 new + 3 enriched brands
+        assert_eq!(meta::BRANDS.len(), 88);
+        let mut seen_b = std::collections::HashSet::new();
+        for b in meta::BRANDS {
+            assert!(seen_b.insert(b.id), "duplicate brand id {}", b.id);
+        }
+        assert!(cat.items.len() >= 311_700, "items={}", cat.items.len());
+        assert_eq!(cat.total_with_url, cat.items.len());
+        assert_eq!(cat.url_stats.coverage_pct, 100.0);
+        for new_b in ["pm", "iv", "sl", "vt", "vz", "rm", "gt", "mz"] {
+            let cnt = cat.brand_counts.get(new_b).copied().unwrap_or(0);
+            assert!(cnt >= 10, "expected >=10 items for {new_b}, got {cnt}");
+        }
+        for (b, s) in [
+            ("m", "PLC-M-CPU-1410R-DC"),
+            ("m", "M680-33E040TM"),
+            ("el", "АИР-10H-ДИ-1.6"),
+            ("el", "ЭЛЕМЕР-БРИЗ-АИ"),
+            ("t", "НШВИ-2.5-8"),
+            ("t", "MG20-IP68-КВТ"),
+        ] {
+            let it = cat.find_bs(b, s).unwrap_or_else(|| panic!("missing {b}:{s}"));
+            assert!(it.p.is_some(), "missing price on {b}:{s}");
+            assert!(it.u.as_deref().unwrap_or("").starts_with("https://"));
+        }
+
+        // 2. Wizard #25: UPS & Stabilizers (online + stab, autonomy curve, SVG, 100% priced Kits)
+        let u_on = wizards::ups::calc_ups(&cat, &serde_json::from_value(serde_json::json!({
+            "mode": "ups_online", "phases": "1P", "load_w": 1500.0, "autonomy_min": 30.0
+        })).unwrap());
+        assert!(u_on.rec_kva >= 2.0 && u_on.bat_total_qty >= 3 && u_on.autonomy_curve.len() == 4);
+        assert!(u_on.svg.contains("<svg") && u_on.kits.len() >= 2);
+        assert!(u_on.kits.iter().any(|k| k.bom.iter().any(|r| r.b == "sl")));
+        assert!(u_on.kits.iter().all(|k| k.unpriced == 0), "UPS kits should be 100% priced");
+
+        let u_st = wizards::ups::calc_ups(&cat, &serde_json::from_value(serde_json::json!({
+            "mode": "stab", "phases": "1P", "load_w": 2200.0
+        })).unwrap());
+        assert!(u_st.rec_kva >= 3.0 && u_st.svg.contains("<svg") && !u_st.kits.is_empty());
+
+        // 3. Wizard #26: HVAC Ventilation & ITP (vent_water + itp_heat, I/O, P&ID SVG, 100% priced Kits)
+        let hv_v = wizards::hvac::calc_hvac(&cat, &serde_json::from_value(serde_json::json!({
+            "system_type": "vent_water", "supply_kw": 4.0, "supply_vfd": true, "exhaust_kw": 2.2, "has_recup": true
+        })).unwrap());
+        assert!(hv_v.io.total >= 10 && hv_v.svg.contains("<svg") && hv_v.kits.len() >= 2);
+        assert!(hv_v.kits.iter().all(|k| k.unpriced == 0), "HVAC vent kits should be 100% priced");
+
+        let hv_i = wizards::hvac::calc_hvac(&cat, &serde_json::from_value(serde_json::json!({
+            "system_type": "itp_heat", "supply_kw": 3.0, "pump_reserve": true, "has_heat_meter": true
+        })).unwrap());
+        assert!(hv_i.svg.contains("<svg") && hv_i.kits.iter().any(|k| k.bom.iter().any(|r| r.b == "vz")));
+        assert!(hv_i.kits.iter().all(|k| k.unpriced == 0), "HVAC ITP kits should be 100% priced");
+
+        // 4. Calcs Cards 13 & 14 (Transformer TMG 10/0.4 kV + KVT PG/MG Glands & Lugs)
+        let c14 = wizards::calcs::calc_engineering(&wizards::calcs::CalcsReq {
+            tx_p_kw: 320.0, tx_cos: 0.88, tx_kz_target: 0.75, tx_n_units: 1,
+            gl_cable_od_mm: 14.5, gl_core_cs_mm2: 16.0, gl_core_mat: "cu_flex".into(), gl_thread: "mg".into(),
+            ..Default::default()
+        });
+        assert_eq!(c14.tx_std_kva, 630);
+        assert_eq!(c14.tx_ct_ratio, "600/5 А");
+        assert!(c14.gl_gland_size.contains("MG25") && c14.gl_lug_code.contains("НШВИ") && c14.gl_heatshrink.contains("ТУТ"));
+
+        // 5. 3D Wire Routing (GOST R 50462) + v1.4.0 New Brand CAD Dimensions
+        let mk_row = |b: &str, s: &str, role: &str| {
+            let it = cat.find_bs(b, s).unwrap_or_else(|| panic!("missing {b}:{s}"));
+            models::ExportRow {
+                b: it.b.clone(), s: it.s.clone(), n: it.n.clone(),
+                role: role.into(), q: 1.0, p: it.p, u: it.u.clone().unwrap_or_default(),
+            }
+        };
+        let bom_v14 = vec![
+            mk_row("k", "144412", "Ввод"),
+            mk_row("m", "PLC-M-CPU-1410R-DC", "ПЛК ONI"),
+            mk_row("iv", "IBD402M43B", "ПЧ притока"),
+            mk_row("el", "ЭЛЕМЕР-БРИЗ-АИ", "Барьер Exi"),
+            mk_row("pm", "БЗК-М-220", "Котельная"),
+            mk_row("vz", "ТСРВ-043", "УУТЭ"),
+            mk_row("mz", "MC8.32", "ИТП контроллер"),
+        ];
+        let lay = wizards::layout::calc_layout(&cat, &wizards::layout::LayoutReq {
+            rows: bom_v14.clone(), cab_h: 1000.0, cab_w: 800.0, cab_d: 300.0, auto_size: true,
+            ip: "IP54".into(), spare_pct: 25, add_ducts: true, add_terminals: true,
+        });
+        assert!(!lay.scene_3d.wires.is_empty(), "expected 3D wire routes in scene_3d.wires");
+        assert!(lay.scene_3d.devices.len() >= 6, "expected v1.4.0 brand devices placed in 3D");
+
+        // 6. Smart Co-Pilot Rules 16–18
+        let hints = companion::analyze_spec_hints(&cat, &bom_v14);
+        assert!(hints.iter().any(|h| h.id == "UPS_STAB_SUGGEST"), "Rule 16 missing");
+        assert!(hints.iter().any(|h| h.id == "KVT_LUGS_GLANDS"), "Rule 17 missing");
+
+        let hints_itp = companion::analyze_spec_hints(&cat, &[mk_row("mz", "MC8.32", "Контроллер ИТП")]);
+        assert!(hints_itp.iter().any(|h| h.id == "ITP_HVAC_METERING"), "Rule 18 missing");
+
+        // 7. Dashboard (11 unique bundle files + 18 rules) & 11-file ZIP Bundle with UTF-8 BOM CSV
+        let meta = models::ProjectMeta {
+            project: "ШУ-140".into(), object: "ИТП и Венткамера".into(),
+            customer: "ООО ПромАвтоматика".into(), author: "ГИП".into(),
+        };
+        let dash = audit::project_dashboard(&cat, &audit::ProjectDashboardReq {
+            rows: bom_v14.clone(), mult: 1.0, meta: meta.clone(),
+        });
+        assert_eq!(dash.bundle_files.len(), 11);
+        assert!(dash.checks.iter().any(|c| c.title.contains("18 правил")));
+
+        let zip_bytes = api::build_project_bundle_zip(&cat, &models::ExportXlsxRequest {
+            title: "ШУ-140".into(), mult: 1.0, rows: bom_v14, meta,
+        }).expect("11-file bundle zip");
+        let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).expect("valid zip");
+        assert_eq!(archive.len(), 11, "expected exactly 11 files in v1.4.0 ZIP bundle");
+        let mut csv_entry = archive.by_name("11_Svodka_Ssylok_Postavshchikam.csv").expect("11th csv file");
+        let mut csv_raw = Vec::new();
+        std::io::Read::read_to_end(&mut csv_entry, &mut csv_raw).expect("read csv");
+        assert!(csv_raw.starts_with(&[0xEF, 0xBB, 0xBF]), "CSV must have UTF-8 BOM");
+        let csv_txt = std::str::from_utf8(&csv_raw[3..]).expect("valid utf-8 csv");
+        assert!(csv_txt.contains("https://www.promav.ru") && csv_txt.contains("https://innovert.ru") && csv_txt.contains("https://www.vzljot.ru"));
     }
 }

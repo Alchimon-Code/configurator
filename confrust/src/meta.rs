@@ -45,7 +45,7 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "bl", name: "Болид", color: "#be123c", price_src: "с НДС, bolid.ru/sale/price", site: "https://bolid.ru", phones: &["+7 (495) 775-71-55"], emails: &["sales@bolid.ru"] },
     BrandInfo { id: "rb", name: "Рубеж", color: "#dc2626", price_src: "РРЦ с НДС, products.rubezh.ru", site: "https://products.rubezh.ru", phones: &["8 (800) 600-12-12"], emails: &["sales@rubezh.ru"] },
     BrandInfo { id: "pc", name: "PERCo", color: "#0369a1", price_src: "с НДС, сайт perco.ru", site: "https://www.perco.ru", phones: &["8 (800) 333-52-53"], emails: &["mail@perco.ru"] },
-    BrandInfo { id: "el", name: "ЭЛЕМЕР", color: "#0f766e", price_src: "цена по запросу (elemer.ru)", site: "https://www.elemer.ru", phones: &["+7 (495) 988-48-55"], emails: &["elemer@elemer.ru"] },
+    BrandInfo { id: "el", name: "ЭЛЕМЕР", color: "#0f766e", price_src: "с НДС / по запросу, elemer.ru (РФ)", site: "https://www.elemer.ru", phones: &["+7 (495) 988-48-55"], emails: &["elemer@elemer.ru"] },
     BrandInfo { id: "rs", name: "РЭЛСИБ", color: "#1d4ed8", price_src: "с НДС, relsib.com", site: "https://relsib.com", phones: &["+7 (383) 383-02-90"], emails: &["relsib@relsib.com"] },
     BrandInfo { id: "es", name: "Энергосервис", color: "#4338ca", price_src: "цена по запросу (enip2.ru)", site: "https://enip2.ru", phones: &["+7 (8182) 20-34-15"], emails: &["enip2@enip2.ru"] },
     BrandInfo { id: "mx", name: "Moxa", color: "#007a5a", price_src: "цена по запросу (moxa.ru.com)", site: "https://moxa.ru.com", phones: &["+7 (495) 797-11-36"], emails: &["support@moxa.ru"] },
@@ -58,7 +58,7 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "mr", name: "Меркурий", color: "#b91c1c", price_src: "цена по запросу (incotexcom.ru)", site: "https://www.incotexcom.ru", phones: &["+7 (495) 651-65-25"], emails: &["support@incotexcom.ru"] },
     BrandInfo { id: "wk", name: "Werkel", color: "#0f766e", price_src: "с НДС, сайт werkel.ru", site: "https://werkel.ru", phones: &["8 (800) 555-37-04"], emails: &["info@werkel.ru"] },
     BrandInfo { id: "ar", name: "Arlight", color: "#b45309", price_src: "с НДС, сайт arlight.ru", site: "https://arlight.ru", phones: &["+7 (495) 280-75-75"], emails: &["info@arlight.ru"] },
-    BrandInfo { id: "t", name: "КВТ", color: "#b45309", price_src: "цена по запросу (kvt.su)", site: "https://kvt.su", phones: &["+7 (4842) 70-19-19"], emails: &["info@kvt.su"] },
+    BrandInfo { id: "t", name: "КВТ", color: "#b45309", price_src: "с НДС / по запросу, kvt.su (Калуга, РФ)", site: "https://kvt.su", phones: &["+7 (4842) 70-19-19"], emails: &["info@kvt.su"] },
     BrandInfo { id: "f", name: "Паритет", color: "#0e7490", price_src: "цена по запросу (paritet.su)", site: "https://paritet.su", phones: &["+7 (495) 995-99-55"], emails: &["sales@paritet.su"] },
     BrandInfo { id: "y", name: "Кабель ГОСТ", color: "#4338ca", price_src: "биржевая цена по запросу", site: "https://podolskkabel.ru", phones: &["+7 (495) 926-44-00"], emails: &[] },
     BrandInfo { id: "u", name: "Промрукав", color: "#ea580c", price_src: "базовая с НДС, b2b.promrukav.ru", site: "https://www.promrukav.ru", phones: &["+7 (495) 969-27-20"], emails: &["info@promrukav.ru"] },
@@ -100,23 +100,31 @@ pub const BRANDS: &[BrandInfo] = &[
     BrandInfo { id: "ka", name: "НПФ КонтрАвт", color: "#4338ca", price_src: "с НДС, contravt.ru (Н.Новгород, РФ)", site: "https://contravt.ru", phones: &["+7 (831) 260-13-08"], emails: &["sales@contravt.ru"] },
     BrandInfo { id: "im", name: "ИМПУЛЬС", color: "#0284c7", price_src: "РРЦ с НДС, impuls.energy (РФ)", site: "https://impuls.energy", phones: &["+7 (495) 921-40-50", "8 (800) 500-40-50"], emails: &["info@impuls.energy"] },
     BrandInfo { id: "wi", name: "WIKA", color: "#1d4ed8", price_src: "ориентир РФ, параллельный импорт (wika.com)", site: "https://www.wika.com", phones: &["+7 (495) 648-01-80"], emails: &["info@wika.ru"] },
+    BrandInfo { id: "pm", name: "НПП «ПРОМА»", color: "#b91c1c", price_src: "с НДС, promav.ru (Казань, РФ)", site: "https://www.promav.ru", phones: &["+7 (843) 202-40-40", "8 (800) 700-40-41"], emails: &["sales@promav.ru"] },
+    BrandInfo { id: "iv", name: "INNOVERT", color: "#0369a1", price_src: "с НДС, innovert.ru / Промситех (РФ)", site: "https://innovert.ru", phones: &["+7 (495) 727-22-72", "8 (800) 700-22-72"], emails: &["info@prst.ru"] },
+    BrandInfo { id: "sl", name: "ГК «Штиль»", color: "#0f766e", price_src: "РРЦ с НДС, shtyl.ru (Тула, РФ)", site: "https://www.shtyl.ru", phones: &["8 (800) 707-99-55", "+7 (4872) 24-13-62"], emails: &["sales@shtyl.ru"] },
+    BrandInfo { id: "vt", name: "VARTON", color: "#ca8a04", price_src: "РРЦ с НДС, varton.ru (Богородицк, РФ)", site: "https://www.varton.ru", phones: &["+7 (495) 649-81-33", "8 (800) 777-81-33"], emails: &["info@varton.ru"] },
+    BrandInfo { id: "vz", name: "АО «Взлёт»", color: "#1d4ed8", price_src: "с НДС, vzljot.ru (Санкт-Петербург, РФ)", site: "https://www.vzljot.ru", phones: &["8 (800) 333-88-87", "+7 (812) 714-88-87"], emails: &["mail@vzljot.ru"] },
+    BrandInfo { id: "rm", name: "РОСМА", color: "#0e7490", price_src: "с НДС, rosma.spb.ru (Санкт-Петербург, РФ)", site: "https://rosma.spb.ru", phones: &["+7 (812) 325-25-08", "8 (800) 333-25-08"], emails: &["sales@rosma.spb.ru"] },
+    BrandInfo { id: "gt", name: "ЗАВОД «ГОРЭЛТЕХ»", color: "#9a3412", price_src: "с НДС, exd.ru (Санкт-Петербург, РФ)", site: "https://exd.ru", phones: &["8 (800) 100-10-04", "+7 (812) 380-40-50"], emails: &["mail@exd.ru"] },
+    BrandInfo { id: "mz", name: "МЗТА «Контар»", color: "#4338ca", price_src: "с НДС, mzta.ru (Москва, РФ)", site: "https://www.mzta.ru", phones: &["+7 (495) 720-54-44", "8 (800) 555-61-84"], emails: &["sales@mzta.ru"] },
 ];
 
 pub const FAMILIES: &[FamilyDef] = &[
-    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "rs_kip", "me_kip", "em_kip", "ka_exi", "rd_kip", "wi_kip", "td_auto", "tk_sens", "eh_kip", "om_auto"] },
+    FamilyDef { id: "plc", title: "ПЛК, АСУ ТП и КИПиА", cats: &["o_plc", "o_pr", "o_io", "o_hmi", "wt_hmi", "r_plc", "r_io", "b_plc", "b_io", "m_plc", "m_hmi", "mz_plc", "w_plc", "w_io", "w_meas", "g_plc", "v_plc", "si_plc", "dl_plc", "o_kip", "o_comm", "m_kip", "o_sens", "el_kip", "pm_kip", "vz_kip", "rm_kip", "rs_kip", "me_kip", "em_kip", "ka_exi", "rd_kip", "wi_kip", "td_auto", "tk_sens", "eh_kip", "om_auto"] },
     FamilyDef { id: "terms", title: "Клеммы, кросс-модули и маркировка", cats: &["cw_term", "st_term", "kl_term", "dg_term", "mt_term", "px_term", "wg_term", "wm_term", "o_term", "dk_wire", "c_lug"] },
     FamilyDef { id: "sec", title: "АПС, ОС и СКУД", cats: &["bl_orion", "bl_rip", "rb_aps", "rb_skud", "pc_skud"] },
     FamilyDef { id: "net", title: "Пром. сети и телемеханика", cats: &["mx_eth", "mx_com", "ky_eth", "qt_eth", "es_tm"] },
-    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "eh_drv", "in_drv", "vs_drv", "rd_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
+    FamilyDef { id: "drive", title: "Привод, ПЧ, УПП и двигатели", cats: &["v_vfd", "v_mcd", "v_opt", "v_mech", "o_drive", "m_drive", "iv_drv", "eh_drv", "in_drv", "vs_drv", "rd_drv", "si_drv", "dl_drv", "m_motor", "l_motor"] },
     FamilyDef { id: "auto", title: "Автоматические выключатели", cats: &["mccb", "acb", "k_power", "kn_pwr", "hy_pwr", "mcb", "avdt", "k_din", "sd_break", "i_modul", "tdm_mod", "wk_mod", "se_mod", "ab_mod", "lg_mod", "ea_mod"] },
     FamilyDef { id: "uzo", title: "УЗО и дифзащита", cats: &["uzo", "sd_uzo", "surge"] },
     FamilyDef { id: "switch", title: "Коммутация и контакторы", cats: &["vn", "km", "k_switch", "k_ctrl", "sd_ctrl", "i_switch", "k_hv"] },
     FamilyDef { id: "relay", title: "Реле", cats: &["relay", "sh_rel", "st_rel", "fn_rel", "ra_rel", "kp_ssr", "k_rel", "k_auto", "z_prot", "z_relay", "j_auto", "nv_rel"] },
-    FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab", "x_frame", "x_panel", "x_door", "fn_clim", "sg_clim"] },
+    FamilyDef { id: "cab", title: "Шкафы, корпуса и микроклимат", cats: &["p_cab", "dk_enc", "sd_cab", "enc", "x_cab", "rt_cab", "gt_ex", "x_frame", "x_panel", "x_door", "fn_clim", "sg_clim"] },
     FamilyDef { id: "acc", title: "Розетки, ЭУИ и аксессуары", cats: &["wk_mech", "wk_frame", "ar_eui", "se_eui", "acc", "sh_acc", "sd_socket", "i_elec", "dk_sock", "p_acc", "swacc"] },
-    FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["ba_ups", "im_ups", "mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
-    FamilyDef { id: "cable", title: "Кабель, обогрев и арматура", cats: &["c_power", "c_ctrl", "sp_cab", "tl_heat", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
-    FamilyDef { id: "mount", title: "Монтаж, заземление и свет", cats: &["zz_gnd", "sv_led", "ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
+    FamilyDef { id: "ctl", title: "ИБП, приборы и автоматика", cats: &["sl_ups", "ba_ups", "im_ups", "mw_din", "mw_psu", "ar_psu", "ar_ctrl", "i_auto", "sd_auto", "dk_ups", "dk_ram", "p_el", "i_tele", "meas", "q_meter", "mr_meter", "psu", "n_ctl", "e_ctl", "l_rp"] },
+    FamilyDef { id: "cable", title: "Кабель, обогрев и арматура", cats: &["c_power", "c_ctrl", "sp_cab", "tl_heat", "t_gland", "u_pipe", "u_tray", "u_chan", "u_box", "i_cable", "i_mount"] },
+    FamilyDef { id: "mount", title: "Монтаж, заземление и свет", cats: &["zz_gnd", "vt_led", "sv_led", "ar_led", "i_light", "sd_mount", "dk_fire", "dk_ground", "dk_work"] },
     FamilyDef { id: "other", title: "Прочее и инструмент", cats: &["dk_lv", "dk_ex", "i_other", "sd_other", "dk_other", "k_nosec", "k_other", "e_other", "n_other", "x_acc", "l_other", "tool"] },
 ];
 
@@ -134,7 +142,8 @@ pub const ALL_PARAM_KEYS: &[&str] = &[
     "series", "group", "cur", "poles", "icu", "trip", "curve", "leak", "type", "coil", "range",
     "cnt", "kind", "frame", "mount", "mak", "ip", "ik", "color", "material", "door", "h", "w",
     "d", "env", "bus", "pwr", "io_type", "ch", "di", "do", "out_t", "ai", "ao", "scr", "kw",
-    "phs", "rpm", "cores", "cs", "fire", "bolt", "rmin", "rmax", "watts", "pitch", "levels",
+    "phs", "rpm", "cores", "cs", "fire", "bolt", "rmin", "rmax", "watts", "pw", "kva", "v",
+    "lm", "dn", "pitch", "levels",
 ];
 
 pub fn param_label(k: &str) -> &'static str {
@@ -184,6 +193,11 @@ pub fn param_label(k: &str) -> &'static str {
         "rmin" => "Уставка мин., А",
         "rmax" => "Уставка макс., А",
         "watts" => "Мощность, Вт",
+        "pw" => "Активная мощность, Вт",
+        "kva" => "Полная мощность, кВА",
+        "v" => "Напряжение, В",
+        "lm" => "Световой поток, лм",
+        "dn" => "Условный проход DN",
         "pitch" => "Шаг / ширина, мм",
         "levels" => "Ярусов / выводов",
         _ => "Параметр",
@@ -200,7 +214,7 @@ pub fn param_labels_json() -> Value {
 
 pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
     match cat {
-        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "x_frame" | "x_panel" | "x_door" | "fn_clim" | "sg_clim" => {
+        "p_cab" | "dk_enc" | "sd_cab" | "enc" | "x_cab" | "rt_cab" | "gt_ex" | "x_frame" | "x_panel" | "x_door" | "fn_clim" | "sg_clim" => {
             &["h", "w", "d", "ip", "watts", "pwr", "material", "door", "color", "ik", "mount", "group"]
         }
         "mccb" | "acb" | "k_power" | "kn_pwr" | "hy_pwr" => {
@@ -220,17 +234,23 @@ pub fn params_for_cat(cat: &str) -> &'static [&'static str] {
             &["group", "mount", "cs", "cur", "color", "levels", "pitch", "series"]
         }
         "o_plc" | "o_pr" | "o_io" | "o_hmi" | "wt_hmi" | "r_plc" | "r_io" | "b_plc" | "b_io" | "m_plc"
-        | "m_hmi" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
-        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "rs_kip" | "me_kip" | "em_kip" | "ka_exi" | "rd_kip" | "wi_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" | "ba_ups" | "im_ups" => {
-            &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "cur", "coil", "ip"]
+        | "m_hmi" | "mz_plc" | "w_plc" | "w_io" | "w_meas" | "g_plc" | "v_plc" | "si_plc" | "dl_plc"
+        | "o_kip" | "o_comm" | "m_kip" | "o_sens" | "el_kip" | "pm_kip" | "vz_kip" | "rm_kip" | "rs_kip" | "me_kip" | "em_kip" | "ka_exi" | "rd_kip" | "wi_kip" | "td_auto" | "tk_sens" | "eh_kip" | "qt_eth" => {
+            &["group", "env", "bus", "pwr", "io_type", "di", "do", "out_t", "ai", "ao", "ch", "scr", "dn", "range", "cur", "coil", "ip"]
         }
-        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "eh_drv" | "in_drv" | "vs_drv" | "rd_drv" | "si_drv" | "dl_drv"
+        "sl_ups" | "ba_ups" | "im_ups" => {
+            &["group", "kva", "watts", "v", "phs", "pwr", "cur", "ip", "h", "w", "d", "series"]
+        }
+        "vt_led" | "sv_led" | "ar_led" | "i_light" => {
+            &["group", "watts", "lm", "ip", "pwr", "h", "w", "d", "series"]
+        }
+        "v_vfd" | "v_mcd" | "v_opt" | "v_mech" | "o_drive" | "m_drive" | "iv_drv" | "eh_drv" | "in_drv" | "vs_drv" | "rd_drv" | "si_drv" | "dl_drv"
         | "m_motor" | "l_motor" => {
-            &["kw", "phs", "cur", "rpm", "ip", "group"]
+            &["kw", "phs", "cur", "rpm", "ip", "h", "w", "d", "group"]
         }
-        "c_power" | "c_ctrl" | "sp_cab" | "c_lug" | "u_pipe" | "u_tray" | "u_chan" | "u_box" | "i_cable"
+        "c_power" | "c_ctrl" | "sp_cab" | "c_lug" | "t_gland" | "u_pipe" | "u_tray" | "u_chan" | "u_box" | "i_cable"
         | "i_mount" => {
-            &["group", "cores", "cs", "fire", "material", "bolt", "w", "h", "d", "ip"]
+            &["group", "cores", "cs", "fire", "material", "bolt", "range", "w", "h", "d", "ip"]
         }
         _ => &[
             "group", "poles", "cur", "curve", "icu", "trip", "frame", "leak", "type", "coil",
@@ -695,10 +715,105 @@ pub fn ru_suppliers_json() -> Value {
         "wi": {
             "mode": "parallel",
             "badge": "Параллельный импорт / эталон КИПиА",
-            "note": "Приборы WIKA (датчики давления A-10/S-20, манометры 232.50, термометры TR10). Переводятся в 1 клик на российские ПГ Метран, Ридан, ЭМИС, ЭЛЕМЕР и ОВЕН.",
+            "note": "Приборы WIKA (датчики давления A-10/S-20, манометры 232.50, термометры TR10). Переводятся в 1 клик на российские ПГ Метран, Ридан, ЭМИС, ЭЛЕМЕР, ПРОМА, РОСМА и ОВЕН.",
             "dealers": [
                 {"name": "WIKA Catalog", "url": "https://www.wika.com", "city": "Каталог"},
                 {"name": "eFind.ru", "url": "https://efind.ru", "city": "РФ"}
+            ]
+        },
+        "m": {
+            "mode": "official",
+            "badge": "Бренд IEK Group (РФ)",
+            "note": "ONI — промышленная автоматизация IEK Group: ПЛК PLR-S / PLC-M / PLC-430, HMI-панели ETG и векторные ПЧ A650 / M680 в наличии на складах РФ.",
+            "dealers": [
+                {"name": "ONI (oni-system.com)", "url": "https://oni-system.com", "city": "Москва/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "el": {
+            "mode": "official",
+            "badge": "Завод РФ (Зеленоград, Москва)",
+            "note": "НПП «ЭЛЕМЕР» — ведущий российский приборостроительный завод: датчики давления АИР-10/20/30, ТСП/ТХА, барьеры БРИЗ и видеографические регистраторы РМТ.",
+            "dealers": [
+                {"name": "НПП ЭЛЕМЕР (elemer.ru)", "url": "https://www.elemer.ru", "city": "Зеленоград/РФ"}
+            ]
+        },
+        "t": {
+            "mode": "official",
+            "badge": "Завод РФ (Калуга)",
+            "note": "Электротехнический завод «КВТ» — наконечники НШВИ/ТМЛ, гильзы ГМЛ, кабельные вводы PG/MG IP68, термоусадка ТУТ, DIN-рейки и шины.",
+            "dealers": [
+                {"name": "КВТ (kvt.su)", "url": "https://kvt.su", "city": "Калуга/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Русский Свет", "url": "https://russvet.ru", "city": "РФ"}
+            ]
+        },
+        "pm": {
+            "mode": "official",
+            "badge": "Завод РФ (Казань)",
+            "note": "НПП «ПРОМА» — автоматика котельных, ИТП и горелок: датчики давления/перепада ДДМ-03, реле РД-2/РД-016, сигнализаторы уровня СУ-01/СДУ и блоки БЗК.",
+            "dealers": [
+                {"name": "НПП ПРОМА (promav.ru)", "url": "https://www.promav.ru", "city": "Казань/РФ"}
+            ]
+        },
+        "iv": {
+            "mode": "official",
+            "badge": "Официальные склады РФ (Промситех)",
+            "note": "INNOVERT — компактные и векторные частотные преобразователи ISD mini Plus, IBD и ITD (0.37–55 кВт) с поддержкой Modbus RTU и гарантией в РФ.",
+            "dealers": [
+                {"name": "INNOVERT (innovert.ru)", "url": "https://innovert.ru", "city": "Москва/РФ"},
+                {"name": "Промситех (prst.ru)", "url": "https://www.prst.ru", "city": "РФ"}
+            ]
+        },
+        "sl": {
+            "mode": "official",
+            "badge": "Завод РФ (Тула)",
+            "note": "ГК «Штиль» — российские инверторные стабилизаторы ИнСтаб IS550–IS10000 и онлайн-ИБП двойного преобразования ST1101L–ST3310L + батарейные модули BMT.",
+            "dealers": [
+                {"name": "ГК Штиль (shtyl.ru)", "url": "https://www.shtyl.ru", "city": "Тула/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"}
+            ]
+        },
+        "vt": {
+            "mode": "official",
+            "badge": "Завод РФ (Богородицк, Тульская обл.)",
+            "note": "ТПК «Вартон» (VARTON) — промышленные, офисные и взрывозащищённые LED-светильники серий Айсберг IP65, Армстронг, Торнадо IP66 и ДСП57 Ex.",
+            "dealers": [
+                {"name": "VARTON (varton.ru)", "url": "https://www.varton.ru", "city": "Москва/РФ"},
+                {"name": "ЭТМ iPRO", "url": "https://www.etm.ru", "city": "РФ"},
+                {"name": "Русский Свет", "url": "https://russvet.ru", "city": "РФ"}
+            ]
+        },
+        "vz": {
+            "mode": "official",
+            "badge": "Завод РФ (Санкт-Петербург)",
+            "note": "АО «Взлёт» — ведущий российский производитель расходомеров ЭМ ПРОФИ / ЭРСВ / УРСВ и тепловычислителей ТСРВ-024М / ТСРВ-043 для узлов учёта ИТП и ЦТП.",
+            "dealers": [
+                {"name": "АО Взлёт (vzljot.ru)", "url": "https://www.vzljot.ru", "city": "СПб/РФ"}
+            ]
+        },
+        "rm": {
+            "mode": "official",
+            "badge": "Завод РФ (Санкт-Петербург)",
+            "note": "ЗАО «РОСМА» — российские манометры ТМ-510/610, нержавеющие ТМ-520, биметаллические термометры БТ-51, термоманометры ТМТБ и реле давления РД-2Р.",
+            "dealers": [
+                {"name": "РОСМА (rosma.spb.ru)", "url": "https://rosma.spb.ru", "city": "СПб/РФ"}
+            ]
+        },
+        "gt": {
+            "mode": "official",
+            "badge": "Завод РФ (Санкт-Петербург)",
+            "note": "ЗАВОД «ГОРЭЛТЕХ» — крупнейший российский производитель взрывозащищённого оборудования Exd/Exe: шкафы ЩОРВ, коробки КВА, посты ПВК и кабельные вводы ВК.",
+            "dealers": [
+                {"name": "ЗАВОД ГОРЭЛТЕХ (exd.ru)", "url": "https://exd.ru", "city": "СПб/РФ"}
+            ]
+        },
+        "mz": {
+            "mode": "official",
+            "badge": "Завод РФ (Москва)",
+            "note": "МЗТА «Контар» — свободно программируемые контроллеры MC8 / MC12 / Комега, пульты MD8 и модули расширения для автоматизации вентиляции, ИТП и котельных.",
+            "dealers": [
+                {"name": "МЗТА (mzta.ru)", "url": "https://www.mzta.ru", "city": "Москва/РФ"}
             ]
         }
     })
@@ -862,7 +977,7 @@ pub fn classify_url_kind(url: &str) -> &'static str {
 }
 
 /// Constructs a verified official manufacturer or authorized RF portal SKU URL
-/// for every one of the 80 brands in `BRANDS`.
+/// for every one of the 88 brands in `BRANDS`.
 pub fn build_brand_sku_url(brand: &str, sku: &str) -> (String, &'static str) {
     let clean_sku = sku.trim();
     let enc = url_encode_component(clean_sku);
@@ -948,6 +1063,14 @@ pub fn build_brand_sku_url(brand: &str, sku: &str) -> (String, &'static str) {
         "ka" => (format!("https://contravt.ru/search/?q={enc}"), "sku"),
         "im" => (format!("https://impuls.energy/search/?q={enc}"), "sku"),
         "wi" => (format!("https://www.wika.com/en-en/search.WIKA?searchString={enc}"), "sku"),
+        "pm" => (format!("https://www.promav.ru/search/?q={enc}"), "sku"),
+        "iv" => (format!("https://innovert.ru/search/?q={enc}"), "sku"),
+        "sl" => (format!("https://www.shtyl.ru/search/?q={enc}"), "sku"),
+        "vt" => (format!("https://www.varton.ru/search/?q={enc}"), "sku"),
+        "vz" => (format!("https://www.vzljot.ru/search/?q={enc}"), "sku"),
+        "rm" => (format!("https://rosma.spb.ru/search/?q={enc}"), "sku"),
+        "gt" => (format!("https://exd.ru/search/?q={enc}"), "sku"),
+        "mz" => (format!("https://www.mzta.ru/search/?q={enc}"), "sku"),
 
         // Safe fallback for any future brand added to BRANDS
         _ => {
